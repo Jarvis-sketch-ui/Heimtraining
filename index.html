@@ -400,6 +400,13 @@ body.sheet-open .tabbar,body.wo-open .tabbar{transform:translateX(-50%) translat
 .eff.e1{--w:33%}.eff.e2{--w:66%}.eff.e3{--w:100%}
 .medal{background:none}
 .wd.rest svg .f[data-to]{}
+.mini b{color:var(--ink)}
+body.sheet-open .navbar,body.wo-open .navbar{opacity:0}
+.list .num{white-space:nowrap}
+.spark path{stroke-linejoin:round}
+.rec .glyph{width:38px;height:38px}
+.rec .prog i{background:linear-gradient(90deg,var(--c,var(--acc)),var(--c2,var(--acc-2)));box-shadow:0 0 10px color-mix(in srgb,var(--c,var(--acc)) 50%,transparent)}
+.rec .btn.primary{background:linear-gradient(160deg,var(--c2,var(--acc-2)) -40%,var(--c,var(--acc)) 60%);box-shadow:0 8px 24px color-mix(in srgb,var(--c,var(--acc)) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -482,8 +489,9 @@ const exBy = id => S.cfg.ex.find(x => x.id === id) || { id, name: 'Gelöschte Ü
 function fmt(ex, v) {
   v = Math.round(v * 10) / 10;
   if (ex.type !== 'time') return String(v);
-  if (v < 60) return v + ' s';
-  return Math.floor(v / 60) + ':' + pad(Math.round(v % 60)) + ' min';
+  if (v < 60) return v + '\u00a0s';
+  if (v >= 3600) return Math.floor(v / 3600) + ':' + pad(Math.floor(v % 3600 / 60)) + '\u00a0h';
+  return Math.floor(v / 60) + ':' + pad(Math.round(v % 60)) + '\u00a0min';
 }
 const unit = ex => ex.type === 'time' ? 'Sekunden' : 'Wiederholungen';
 
@@ -565,6 +573,8 @@ const TITLES = { today: 'Heute', plan: 'Plan', coach: 'Coach', stats: 'Statistik
 const PAL = [['#fa114f', '#ff5f8c'], ['#5ad700', '#b8f55a'], ['#00b4fe', '#7df3ff'], ['#ff9f0a', '#ffd60a'], ['#8e5cff', '#c9a8ff'], ['#ff2d95', '#ff9ad0'], ['#00c7a5', '#66f0d0'], ['#ff6a3d', '#ffb38a']];
 const exPal = x => { const i = Math.max(0, S.cfg.ex.findIndex(e => e.id === x)); return PAL[i % PAL.length]; };
 const EFF = { 1: 'leicht', 2: 'mittel', 3: 'hart' };
+/* soft curve through points (midpoint quadratic) */
+const smooth = P => P.length < 2 ? '' : 'M' + P[0].map(n => n.toFixed(1)).join(' ') + P.slice(1).map((q, i) => { const p0 = P[i], mx = (p0[0] + q[0]) / 2, my = (p0[1] + q[1]) / 2; return ` Q${p0[0].toFixed(1)} ${p0[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`; }).join('') + ` L${P[P.length - 1][0].toFixed(1)} ${P[P.length - 1][1].toFixed(1)}`;
 const exStyle = x => { const c = exPal(x); return `--c:${c[0]};--c2:${c[1]}`; };
 const planEmpty = () => Object.values(S.cfg.plan).every(a => !a.length);
 
@@ -607,7 +617,7 @@ function vToday() {
       ${[65, 48, 31].map((r, k) => { const L = 2 * Math.PI * r, g = ['#fa114f', '#5ad700', '#00b4fe'][k]; return `<circle class="t" cx="74" cy="74" r="${r}" stroke="${g}"/><circle class="f" data-ring="${k}" cx="74" cy="74" r="${r}" stroke="url(#rg${k + 1})" style="--g:${g}" stroke-dasharray="${L}" stroke-dashoffset="${(L * (1 - (ui.rp[k] || 0))).toFixed(2)}" data-f="${Math.min(1, R3[k].f)}"/>`; }).join('')}</svg></div>
     <div class="rk">${R3.map(r => `<div><p class="l" style="color:${r.c}">${r.l}</p><p class="n">${r.n}<small>/${r.of}</small></p></div>`).join('')}</div></div>`;
   const last14 = Array.from({ length: 14 }, (_, i) => (cache().byDay[addDays(t, i - 13)] || []).length), mx = Math.max(1, ...last14);
-  const spark = `<svg class="spark" viewBox="0 0 130 28" preserveAspectRatio="none" aria-hidden="true"><path stroke="var(--ring3)" d="${last14.map((v, i) => (i ? 'L' : 'M') + (2 + i * 9.7).toFixed(1) + ' ' + (25 - v / mx * 22).toFixed(1)).join(' ')}"/></svg>`;
+  const spark = `<svg class="spark" viewBox="0 0 130 28" preserveAspectRatio="none" aria-hidden="true"><path stroke="var(--ring3)" d="${smooth(last14.map((v, i) => [2 + i * 9.7, 25 - v / mx * 22]))}"/></svg>`;
   const wk7 = last14.slice(7).reduce((a, v) => a + v, 0);
   const freeCard = !free.length ? `<button class="ghost" data-a="logFree">+ Freien Satz eintragen</button>` : `<article class="card glass"><div class="ex-head"><h3>Zusätzlich</h3><span class="muted">außerhalb des Plans</span></div><div class="sets">${free.map(e => `<button class="set done" style="${exStyle(e.x)};max-width:none" data-a="edit" data-id="${e.id}">${esc(exBy(e.x).name)} · ${fmt(exBy(e.x), e.v)}</button>`).join('')}<button class="set add" data-a="logFree" aria-label="Freien Satz eintragen">+</button></div></article>`;
   const onboarding = `<article class="card glass"><h3>Dein Plan ist noch leer</h3><p class="muted" style="margin:6px 0 14px">Lege fest, an welchen Tagen du welche Übungen machst. Danach hakst du hier nur noch ab.</p><div class="row"><button class="btn primary" data-a="tab" data-t="plan">Plan anlegen</button><button class="btn" data-a="sample">Beispielplan laden</button></div></article>`;
@@ -656,7 +666,7 @@ function niceMax(v) { if (v <= 0) return 10; const p = Math.pow(10, Math.floor(M
 function chartSvg(ex, bs) {
   const W = 340, H = 170, L = 34, B = 22, T = 10, max = niceMax(Math.max(...bs.map(b => b.val))), n = bs.length, slot = (W - L) / n, bw = Math.max(3, slot * .68), ph = H - B - T;
   const axis = v => ex.type === 'time' && v >= 120 ? Math.round(v / 60) + 'm' : String(v);
-  let g = '<defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc-2)"/><stop offset="1" style="stop-color:var(--acc)"/></linearGradient></defs>';
+  let g = '<defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${exPal(ex.id)[1]}"/><stop offset="1" stop-color="${exPal(ex.id)[0]}"/></linearGradient></defs>';
   for (const f of [0, .5, 1]) { const y = T + ph * (1 - f); g += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 3}" text-anchor="end">${axis(max * f)}</text>`; }
   bs.forEach((b, i) => {
     const h = b.val ? Math.max(3, ph * b.val / max) : 0, x = L + slot * i + (slot - bw) / 2;
@@ -702,7 +712,7 @@ function vStats() {
     <div class="card glass tile"><p class="label">Serie</p><div class="big">${st.cur}<small>Tage</small></div></div>
     <div class="card glass tile"><p class="label">Längste Serie</p><div class="big">${st.max}<small>Tage</small></div></div>
   </section>
-  <div class="chips">${exs.map(x => `<button data-a="statEx" data-x="${x.id}" aria-pressed="${x.id === ex.id}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="chips">${exs.map(x => `<button data-a="statEx" data-x="${x.id}" style="--acc:${exPal(x.id)[0]};--acc-2:${exPal(x.id)[1]}" aria-pressed="${x.id === ex.id}">${esc(x.name)}</button>`).join('')}</div>
   <article class="card glass">
     <div class="row between"><div><p class="label" style="margin-bottom:4px">${esc(ex.name)} · ${ui.metric === 'sum' ? 'Summe' : 'bester Satz'}</p><div class="big">${fmt(ex, tot)}${ex.type === 'time' ? '' : '<small>Wdh.</small>'}</div></div>${trend != null ? `<span class="trend ${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '▲ +' : '▼ '}${trend} % zum Vorzeitraum</span>` : ''}</div>
     ${chartSvg(ex, bs)}
@@ -719,7 +729,7 @@ function vStats() {
   <article class="card glass"><div class="row between"><p class="label" style="margin:0">Körpergewicht</p><button class="btn small" data-a="weight">Eintragen</button></div>${lw ? `<div class="big" style="font-size:26px;margin-top:8px">${String(lw.kg).replace('.', ',')}<small>kg · ${dm(lw.d)}</small></div>${spark}${wDelta != null ? `<p class="muted">${wDelta > 0 ? '+' : ''}${String(wDelta).replace('.', ',')} kg seit dem ersten Eintrag</p>` : ''}` : `<p class="muted" style="margin-top:8px">Optional. Trage dein Gewicht ein, um den Verlauf zu sehen.</p>`}</article></div>
   <article class="card glass"><div class="row between"><button class="icon" data-a="calNav" data-d="-1" aria-label="Vorheriger Monat">‹</button><h3>${MON_L[fd.getMonth()]} ${fd.getFullYear()}</h3><button class="icon" data-a="calNav" data-d="1" aria-label="Nächster Monat">›</button></div>
     <div class="cal">${cal}</div>
-    <div class="legend"><span><i style="background:var(--acc)"></i>geschafft</span><span><i style="box-shadow:inset 0 0 0 2px var(--acc)"></i>teilweise</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--bad)"></i>ausgelassen</span><span>Tag antippen zum Ansehen und Nachtragen</span></div></article></div>`;
+    <div class="legend"><span><i style="background:var(--ring1)"></i>geschafft</span><span><i style="box-shadow:inset 0 0 0 2px var(--ring1)"></i>teilweise</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--bad)"></i>ausgelassen</span><span>Tag antippen zum Ansehen und Nachtragen</span></div></article></div>`;
 }
 
 function vMore() {
@@ -827,7 +837,7 @@ function muscleSection() {
     ? MUS.slice().sort((a, b) => rec[a[0]] - rec[b[0]]).map(([id, n]) => `<button data-a="mus" data-m="${id}"><span>${n}</span><span class="row" style="gap:8px"><span class="muted num">${rec[id]} %</span><span class="st ${RC[rLvl(rec[id])]}">${RL[rLvl(rec[id])]}</span></span></button>`).join('')
     : MUS.slice().sort((a, b) => (load[a[0]] || 0) - (load[b[0]] || 0)).map(([id, n]) => `<button data-a="mus" data-m="${id}"><span>${n}</span><span class="row" style="gap:8px"><span class="muted num">${nf(load[id])} Sätze</span><span class="st ${LC[mLvl(load[id])]}">${LV[mLvl(load[id])]}</span></span></button>`).join('');
   const have = new Set(activeEx().map(x => x.name.trim().toLowerCase()));
-  const gl = MUS.filter(m => gaps.has(m[0])), shown = gl.slice(0, 6);
+  const gl = MUS.filter(m => gaps.has(m[0])), shown = gl.slice(0, ui.allGaps ? 12 : 3);
   const gapCards = shown.map(([id, n]) => { const sug = LIB.filter(l => l.mu[id] === 1 && !have.has(l.n.toLowerCase())).slice(0, 2);
     return `<div class="gapb"><div class="row between"><b>${n}</b><span class="st warn">Nicht im Plan</span></div>${sug.length ? `<div class="row">${sug.map(l => `<button class="btn small" data-a="sugAdd" data-n="${esc(l.n)}">+ ${esc(l.n)}</button>`).join('')}</div>${sug.some(l => l.note) ? `<span class="muted" style="font-size:13px">${sug.filter(l => l.note).map(l => esc(l.n) + ' ' + l.note).join(' · ')}</span>` : ''}` : '<span class="muted">Eine passende Übung hast du schon angelegt. Nimm sie in den Plan auf.</span>'}</div>`; }).join('');
   const lagging = MUS.filter(([id]) => plan[id] > 0 && (done[id] || 0) < plan[id] * .5 && cache().all.length).map(([id, n]) => `${n} (${nf(done[id])} von ${nf(plan[id])})`);
@@ -841,10 +851,10 @@ function muscleSection() {
   </article>
   <article class="card glass">
     <p class="label">${gl.length ? 'Hier fehlt Training' : 'Abdeckung'}</p>
-    ${gl.length ? gapCards + (gl.length > shown.length ? `<p class="muted">Außerdem nicht im Plan: ${gl.slice(6).map(m => m[1]).join(', ')}.</p>` : '') : '<p class="muted">Dein Plan deckt alle Muskelgruppen ab.</p>'}
+    ${gl.length ? gapCards + (gl.length > shown.length ? `<button class="btn small" data-a="allGaps">${gl.length - shown.length} weitere anzeigen</button>` : '') : '<p class="muted">Dein Plan deckt alle Muskelgruppen ab.</p>'}
     ${lagging.length ? `<p class="muted" style="margin-top:10px"><b style="color:var(--ink)">Im Plan, aber diese Woche zu wenig:</b> ${lagging.slice(0, 4).join(', ')} Sätze${lagging.length > 4 ? ' und ' + (lagging.length - 4) + ' weitere' : ''}.</p>` : ''}
   </article>
-  <article class="card glass"><p class="label">Alle Muskelgruppen · ${mode === 'rec' ? 'Erholung' : mode === 'plan' ? 'laut Plan' : 'letzte 7 Tage'}</p><div class="list">${rows}</div></article>`;
+  <article class="card glass"><div class="list"><button data-a="pTog" data-k="musAll" aria-expanded="${!!ui.pOpen.musAll}"><span>Alle Muskelgruppen · ${mode === 'rec' ? 'Erholung' : mode === 'plan' ? 'laut Plan' : 'letzte 7 Tage'}</span><span class="chev">${ui.pOpen.musAll ? '−' : '+'}</span></button>${ui.pOpen.musAll ? rows.replace(/<button /g, '<button style="animation:rise .4s var(--soft) both" ') : ''}</div></article>`;
 }
 
 
@@ -1155,7 +1165,7 @@ function planCard() {
 }
 
 /* ---------- coach: rule-based progression + optional answers from Claude ---------- */
-const planTxt = (ex, sets, target) => `${sets} × ${fmt(ex, target)}`;
+const planTxt = (ex, sets, target) => `${sets}\u00a0×\u00a0${fmt(ex, target)}`;
 function coachGroups() {
   const g = {};
   for (let d = 0; d < 7; d++) for (const it of S.cfg.plan[d]) {
@@ -1240,7 +1250,7 @@ function vCoach() {
   const ord = { ready: 0, hard: 1, almost: 2, hold: 3, new: 4 };
   const rs = coachGroups().map(g => ({ g, a: analyze(g) })).sort((p, q) => ord[p.a.state] - ord[q.a.state]);
   const cons = consistency(), ins = insights();
-  const recs = rs.map(({ g, a }) => `<article class="card glass rec">
+  const recs = rs.map(({ g, a }) => `<article class="card glass rec" style="${exStyle(g.x)}">
     <div class="ex-head" style="margin:0"><div class="ex-name"><span class="glyph">${esc(a.ex.name.trim().charAt(0).toUpperCase())}</span><div><h3>${esc(a.ex.name)}</h3><span class="muted">${g.days.map(d => DAYS[d]).join(', ')} · ${planTxt(a.ex, g.sets, g.target)}</span></div></div><span class="st ${a.state}">${ST[a.state]}</span></div>
     ${a.n ? `<div class="prog" role="img" aria-label="Erfüllung ${a.score} Prozent"><i style="width:${a.score}%"></i></div>` : ''}
     <p>${esc(a.text)}</p>
@@ -1252,13 +1262,13 @@ function vCoach() {
     : `<article class="card glass"><p class="muted">Freie Fragen an den Coach gibt es nur in der Claude-Version der App. Die Empfehlungen oben funktionieren trotzdem.</p></article>`;
   return `<div class="wrap">${head('Coach', 'Dein Trainingsberater')}
   <article class="card glass w-ring" style="display:flex">${cons ? `<div><p class="label">Letzte 4 Wochen</p><div class="big">${cons.pct}<small>% der geplanten Trainings</small></div><p class="muted">${cons.pct >= 85 ? 'Sehr konstant. Das ist die Basis für jede Steigerung.' : cons.pct >= 60 ? 'Solide. Mit weniger Ausfällen geht es schneller voran.' : 'Regelmäßigkeit bringt gerade mehr als höhere Zahlen.'}</p></div>` : `<div><p class="label">Coach</p><p class="muted">Sobald du ein paar Trainings eingetragen hast, wertet der Coach sie aus und sagt dir, wann du steigern kannst.</p></div>`}</article>
-  ${profileCard()}
-  ${muscleSection()}
-  ${planCard()}
-  ${testCard()}
-  ${deloadCard()}
   <h2>Steigerung</h2>
   ${recs || `<article class="card glass"><p class="muted">Lege zuerst einen Plan an. Dann prüft der Coach für jede Übung, ob du bereit für mehr bist.</p></article>`}
+  ${muscleSection()}
+  ${testCard()}
+  ${deloadCard()}
+  ${planCard()}
+  ${profileCard()}
   ${ins.length ? `<h2>Hinweise</h2>${ins.map(i => `<article class="card glass ins"><span class="st ${i.tone}">${i.tag}</span><div><b>${esc(i.title)}</b><span class="muted">${esc(i.text)}</span></div></article>`).join('')}` : ''}
   <h2>Coach fragen</h2>${aiCard}</div>`;
 }
@@ -1732,6 +1742,7 @@ const A = {
     if (kg && kg !== sh.kg0) { const t = today(); S.cfg.weight = S.cfg.weight.filter(w => w.d !== t); S.cfg.weight.push({ d: t, kg }); }
     S.cfg.prof = { age, h, sex: sh.sex === 'm' || sh.sex === 'w' ? sh.sex : '' }; closeSheet(); touchCfg(); toast('Profil gespeichert.');
   },
+  allGaps() { ui.allGaps = true; render(); },
   pTog(d) { ui.pOpen[d.k] = !ui.pOpen[d.k]; render(); },
   guide(d) { openSheet({ kind: 'guide', x: d.x }); },
   rtStart(d) { rtStart(d.k); },
