@@ -1285,8 +1285,17 @@ function checkBadges(quiet) {
 const CHK = [['e', 'Energie', '#ff9f0a', ['sehr müde', 'müde', 'okay', 'gut', 'top']], ['s', 'Schlaf', '#00b4fe', ['kaum', 'wenig', 'okay', 'gut', 'super']], ['m', 'Muskelkater', '#fa114f', ['keiner', 'leicht', 'mittel', 'stark', 'heftig']]];
 function chkCard() {
   const c = (S.cfg.chk || {})[today()] || {}, done = c.e && c.s && c.m;
-  return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div><p class="muted" style="margin:2px 0 6px">Der Coach berücksichtigt das bei seinen Tipps.</p>${CHK.map(([k, n, col, w]) => { const v = c[k] || 0; return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}</article>`;
+  return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div><p class="muted" style="margin:2px 0 6px">Der Coach berücksichtigt das bei seinen Tipps.</p>${CHK.map(([k, n, col, w]) => { const v = c[k] || 0;
+    if (k === 's') return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="mini" style="justify-self:start"><button data-a="chkH" data-d="-1" aria-label="Weniger Schlaf">−</button><b class="hrs">${c.h != null ? nf(c.h) + ' h' : '–'}</b><button data-a="chkH" data-d="1" aria-label="Mehr Schlaf">+</button></span><em>${v ? w[v - 1] : 'offen'}</em></div>${sleepNote(c)}`;
+    return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}</article>`;
 }
+function sleepNote(c) {
+  const a = prof().age, rec = a && a < 13 ? [9, 12] : a && a < 18 ? [8, 10] : [7, 9], t = today(), hs = [];
+  for (let i = 0; i < 7; i++) { const x = (S.cfg.chk || {})[addDays(t, -i)]; if (x && x.h != null) hs.push(x.h); }
+  const avg = hs.length ? hs.reduce((p, q) => p + q, 0) / hs.length : null;
+  return `<p class="muted" style="font-size:13px;margin:-2px 0 4px">${avg != null && hs.length > 1 ? `Schnitt 7 Tage: ${nf(avg)} h. ` : ''}Empfohlen${a ? ` mit ${a}` : ''}: ${rec[0]} bis ${rec[1]} Stunden.</p>`;
+}
+const sleepScore = h => { const a = prof().age, lo = a && a < 18 ? 8 : 7; return h < lo - 2 ? 1 : h < lo - 1 ? 2 : h < lo ? 3 : h < lo + 1 ? 4 : 5; };
 function chkPop() {
   if (!ui.chkPop) return; const el = view.querySelector(`.dots [data-k="${ui.chkPop.k}"][data-v="${ui.chkPop.v}"] i`), xp = ui.chkPop.xp; ui.chkPop = null;
   if (!el || REDUCE || !el.animate) return;
@@ -1557,7 +1566,7 @@ function insights() {
   const first = all[0].d, w = wd(t), planned = effItems(t).reduce((a, it) => a + it.sets, 0);
   const ck = (S.cfg.chk || {})[t];
   if (ck && planned) {
-    const why = [ck.e && ck.e <= 2 ? 'wenig Energie' : '', ck.s && ck.s <= 2 ? 'kaum Schlaf' : '', ck.m && ck.m >= 4 ? 'starker Muskelkater' : ''].filter(Boolean);
+    const why = [ck.e && ck.e <= 2 ? 'wenig Energie' : '', ck.s && ck.s <= 2 ? (ck.h != null ? 'nur ' + nf(ck.h) + ' Stunden Schlaf' : 'kaum Schlaf') : '', ck.m && ck.m >= 4 ? 'starker Muskelkater' : ''].filter(Boolean);
     if (why.length) out.push({ tone: 'warn', tag: 'Tagescheck', title: 'Heute lieber locker', text: `Laut Tagescheck ${why.join(', ')}. Mach die Sätze sauber und lass den letzten weg, wenn es zu schwer wird.` });
     else if (ck.e >= 4 && (!ck.m || ck.m <= 2)) out.push({ tone: 'good', tag: 'Tagescheck', title: 'Gute Form heute', text: 'Viel Energie und kaum Muskelkater. Ein guter Tag, um im letzten Satz ans Limit zu gehen.' });
   }
@@ -1984,6 +1993,14 @@ const A = {
   zoomBack() { zoomSwap(ZV.rank()); },
   zoomClose() { zoomClose(); },
   unlockOk() { unlockClose(); },
+  chkH(d) {
+    const t = today(); S.cfg.chk = S.cfg.chk || {}; const was = S.cfg.chk[t] || {}, c = Object.assign({}, was);
+    c.h = c.h == null ? 8 : Math.max(0, Math.min(14, c.h + (+d.d) * .5)); c.s = sleepScore(c.h); S.cfg.chk[t] = c;
+    const b = view.querySelector('.chk .hrs'); if (b && b.animate && !REDUCE) b.animate([{ transform: `translateY(${d.d > 0 ? 8 : -8}px)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: ez(SPRB) });
+    clearTimeout(ui.chkT); const done = !(was.e && was.s && was.m) && c.e && c.s && c.m;
+    if (b) b.textContent = nf(c.h) + ' h';
+    ui.chkT = setTimeout(() => { if (done) ui.chkPop = { k: 'e', v: c.e, xp: true }; touchCfg(); checkBadges(); }, 450);
+  },
   chk(d) {
     const t = today(); S.cfg.chk = S.cfg.chk || {}; const was = S.cfg.chk[t] || {}, c = Object.assign({}, was); c[d.k] = +d.v; S.cfg.chk[t] = c;
     const lim = addDays(t, -180); for (const k in S.cfg.chk) if (k < lim) delete S.cfg.chk[k];
