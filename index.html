@@ -522,6 +522,15 @@ body.zoom-open .navbar,body.ul-open .navbar{opacity:0}
 .live .lv-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 .live .lv-row b{display:block;font-size:30px;font-weight:700}
 .goalc .prog{margin:8px 0 4px}
+
+.cal.sl{gap:6px}
+.cal.sl button{border-radius:12px;aspect-ratio:auto;min-height:46px;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--well)}
+.cal.sl button b{font:600 12px var(--round);color:var(--ink-2)}
+.cal.sl button em{font:700 13px var(--round);font-style:normal;color:var(--ink);min-height:15px}
+.cal.sl button.sl-g{background:color-mix(in srgb,var(--ring2) 30%,var(--well))}
+.cal.sl button.sl-o{background:color-mix(in srgb,var(--warn) 34%,var(--well))}
+.cal.sl button.sl-r{background:color-mix(in srgb,var(--bad) 32%,var(--well))}
+.cal.sl button.now::after{display:none}.cal.sl button.now b{color:var(--ink);font-weight:800;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -835,7 +844,10 @@ function vStats() {
   // calendar
   const first = ui.cal + '-01', fd = parse(first), dim = new Date(fd.getFullYear(), fd.getMonth() + 1, 0).getDate();
   let cal = DAYS.map(d => `<span>${d}</span>`).join('') + '<span></span>'.repeat(wd(first));
-  for (let i = 1; i <= dim; i++) { const d = ui.cal + '-' + pad(i), s = d > t ? '' : dayStatus(d); cal += `<button class="${s}${d === t ? ' now' : ''}" data-a="day" data-d="${d}" aria-label="${i}. ${MON_L[fd.getMonth()]}">${i}</button>`; }
+  const slm = ui.calMode === 's';
+  for (let i = 1; i <= dim; i++) { const d = ui.cal + '-' + pad(i), s = d > t ? '' : dayStatus(d), h = sleepOf(d);
+    cal += slm ? `<button class="${h != null ? 'sl-' + slLvl(h) : ''}${d === t ? ' now' : ''}" data-a="day" data-d="${d}" aria-label="${i}. ${MON_L[fd.getMonth()]}${h != null ? ', ' + nf(h) + ' Stunden Schlaf' : ''}"><b>${i}</b><em>${h != null ? nf(h) : ''}</em></button>` : `<button class="${s}${d === t ? ' now' : ''}" data-a="day" data-d="${d}" aria-label="${i}. ${MON_L[fd.getMonth()]}">${i}</button>`; }
+  const mhs = Array.from({ length: dim }, (_, i) => sleepOf(ui.cal + '-' + pad(i + 1))).filter(v => v != null), mavg = mhs.length ? mhs.reduce((p, q) => p + q, 0) / mhs.length : null;
   // weight
   const ws = S.cfg.weight.slice().sort((a, b) => a.d < b.d ? -1 : 1), lw = ws[ws.length - 1];
   let spark = '';
@@ -848,6 +860,7 @@ function vStats() {
   ${recordsCard()}
   ${runCard()}
   ${measCard()}
+  ${sleepCard()}
   <h2>Verlauf</h2>
   <div class="seg glass" style="background:none">${[[7,'Woche'],[30,'Monat'],[90,'3 Monate'],[365,'Jahr']].map(([v, l]) => `<button data-a="range" data-v="${v}" aria-pressed="${ui.range === v}">${l}</button>`).join('')}</div>
   <section class="tiles">
@@ -872,8 +885,10 @@ function vStats() {
   <div class="two">${goalCard}
   <article class="card glass"><div class="row between"><p class="label" style="margin:0">Körpergewicht</p><button class="btn small" data-a="weight">Eintragen</button></div>${lw ? `<div class="big" style="font-size:26px;margin-top:8px">${String(lw.kg).replace('.', ',')}<small>kg · ${dm(lw.d)}</small></div>${spark}${wDelta != null ? `<p class="muted">${wDelta > 0 ? '+' : ''}${String(wDelta).replace('.', ',')} kg seit dem ersten Eintrag</p>` : ''}` : `<p class="muted" style="margin-top:8px">Optional. Trage dein Gewicht ein, um den Verlauf zu sehen.</p>`}</article></div>
   <article class="card glass"><div class="row between"><button class="icon" data-a="calNav" data-d="-1" aria-label="Vorheriger Monat">‹</button><h3>${MON_L[fd.getMonth()]} ${fd.getFullYear()}</h3><button class="icon" data-a="calNav" data-d="1" aria-label="Nächster Monat">›</button></div>
-    <div class="cal">${cal}</div>
-    <div class="legend"><span><i style="background:var(--ring1)"></i>geschafft</span><span><i style="box-shadow:inset 0 0 0 2px var(--ring1)"></i>teilweise</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--bad)"></i>ausgelassen</span><span>Tag antippen zum Ansehen und Nachtragen</span></div></article></div>`;
+    <div class="seg" style="margin-top:12px"><button data-a="calMode" data-v="t" aria-pressed="${!slm}">Training</button><button data-a="calMode" data-v="s" aria-pressed="${slm}">Schlaf</button></div>
+    <div class="cal${slm ? ' sl' : ''}">${cal}</div>
+    ${slm ? `<div class="legend"><span><i style="background:var(--ring2)"></i>genug</span><span><i style="background:var(--warn)"></i>etwas wenig</span><span><i style="background:var(--bad)"></i>zu wenig</span><span>Stunden pro Nacht${mavg != null ? ' · Ø im Monat ' + nf(mavg) + ' h' : ''}</span><span>Tag antippen zum Eintragen</span></div>` : ''}
+    ${slm ? '' : `<div class="legend"><span><i style="background:var(--ring1)"></i>geschafft</span><span><i style="box-shadow:inset 0 0 0 2px var(--ring1)"></i>teilweise</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--bad)"></i>ausgelassen</span><span>Tag antippen zum Ansehen und Nachtragen</span></div>`}</article></div>`;
 }
 
 function vMore() {
@@ -1234,8 +1249,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 9, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 10, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 10, items: [['Schlaf-Auswertung', 'In der Statistik siehst du deinen Schlaf-Schnitt der letzten 7 und 30 Tage und die letzten 14 Nächte als Diagramm.'], ['Schlaf im Kalender', 'Schalte den Kalender auf Schlaf um und sieh jede Nacht auf einen Blick. Tippe einen Tag an, um die Stunden nachzutragen.']] },
   { v: 9, items: [['Mehr Ränge, schwerer', '25 Ränge von Bronze bis Titan. Neu: Diamant, Meister, Champion und Legende. Jede Stufe ist schwerer als die davor.'], ['Diamant-Abzeichen', 'Jedes Abzeichen hat eine fünfte, sehr schwere Stufe. Dazu kommt das Abzeichen Herausforderer.'], ['Monatsziele', 'Jeden Monat neue Ziele, die zu deinem letzten Monat passen. Für jedes geschaffte gibt es 100 Punkte.'], ['Über Heimtraining', 'Unter Mehr findest du jetzt Version, Datenschutz, Impressum und Hinweise zur Gesundheit.']] },
   { v: 8, items: [['Joggen', 'Läufe eintragen oder per GPS aufzeichnen. Du siehst Strecke, Tempo, Wochenkilometer und Rekorde.'], ['Wochenziel', 'Lege fest, an wie vielen Tagen du trainierst und wie viele Kilometer du joggst. Der Fortschritt steht auf Heute.'], ['Körpermaße', 'Brust, Taille, Oberarm und Oberschenkel mit Verlauf, in der Statistik.'], ['Erinnerung', 'Ein Kalender-Eintrag mit Wecker für deine Trainingstage, unter Mehr.'], ['Neue Abzeichen', 'Laufen, Langstrecke und Wochenziel. Läufe zählen auch für Serie und Rang.']] },
   { v: 7, items: [['Schlafdauer', 'Im Tagescheck trägst du ein, wie lange du geschlafen hast.']] },
@@ -1517,6 +1533,25 @@ function chkCard() {
   return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div><p class="muted" style="margin:2px 0 6px">Der Coach berücksichtigt das bei seinen Tipps.</p>${CHK.map(([k, n, col, w]) => { const v = c[k] || 0;
     if (k === 's') return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="mini" style="justify-self:start"><button data-a="chkH" data-d="-1" aria-label="Weniger Schlaf">−</button><b class="hrs">${c.h != null ? nf(c.h) + ' h' : '–'}</b><button data-a="chkH" data-d="1" aria-label="Mehr Schlaf">+</button></span><em>${v ? w[v - 1] : 'offen'}</em></div>${sleepNote(c)}`;
     return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}</article>`;
+}
+
+/* sleep overview: averages and a per-day view in the calendar */
+const sleepRec = () => { const a = prof().age; return a && a < 13 ? [9, 12] : a && a < 18 ? [8, 10] : [7, 9]; };
+const sleepOf = d => { const x = (S.cfg.chk || {})[d]; return x && x.h != null ? x.h : null; };
+const slLvl = h => { const lo = sleepRec()[0]; return h >= lo ? 'g' : h >= lo - 1 ? 'o' : 'r'; };
+function sleepAvg(n) { const t = today(), hs = []; for (let i = 0; i < n; i++) { const h = sleepOf(addDays(t, -i)); if (h != null) hs.push(h); } return { avg: hs.length ? hs.reduce((a, b) => a + b, 0) / hs.length : null, n: hs.length }; }
+function sleepCard() {
+  const a7 = sleepAvg(7), a30 = sleepAvg(30), [lo, hi] = sleepRec(), t = today(), a = prof().age;
+  if (!a30.n) return `<h2>Schlaf</h2><article class="card glass"><p class="muted">Trage im Tagescheck auf Heute ein, wie lange du geschlafen hast. Hier siehst du dann deinen Schnitt und jede Nacht im Kalender.</p></article>`;
+  const days = Array.from({ length: 14 }, (_, i) => addDays(t, i - 13)), Y = 88, K = 76 / 12;
+  const bars = days.map((d, i) => { const h = sleepOf(d), x = 6 + i * 20.8; return (h != null ? `<rect x="${x}" y="${(Y - Math.max(2, h * K)).toFixed(1)}" width="15" height="${Math.max(2, h * K).toFixed(1)}" rx="5" fill="var(--${{ g: 'ring2', o: 'warn', r: 'bad' }[slLvl(h)]})"/>` : `<rect x="${x}" y="${Y - 2}" width="15" height="2" rx="1" fill="var(--well)"/>`) + `<text x="${x + 7.5}" y="102" text-anchor="middle" font-size="9" fill="var(--ink-2)">${DAYS[wd(d)][0]}</text>`; }).join('');
+  const band = `<rect x="0" y="${(Y - hi * K).toFixed(1)}" width="300" height="${((hi - lo) * K).toFixed(1)}" fill="var(--acc)" opacity=".12"/>`;
+  const good = days.filter(d => sleepOf(d) != null && sleepOf(d) >= lo).length, have = days.filter(d => sleepOf(d) != null).length;
+  return `<h2>Schlaf</h2><section class="tiles">
+    <div class="card glass tile"><p class="label">Ø 7 Tage</p><div class="big">${a7.avg != null ? nf(a7.avg) : '–'}<small>h</small></div><p class="muted">${a7.n} ${a7.n === 1 ? 'Nacht' : 'Nächte'}</p></div>
+    <div class="card glass tile"><p class="label">Ø 30 Tage</p><div class="big">${nf(a30.avg)}<small>h</small></div><p class="muted">${a30.n} ${a30.n === 1 ? 'Nacht' : 'Nächte'}</p></div></section>
+  <article class="card glass"><p class="label">Letzte 14 Tage</p><svg viewBox="0 0 300 108" class="chart" role="img" aria-label="Schlafdauer der letzten 14 Tage">${band}${bars}</svg>
+    <p class="muted">Empfohlen${a ? ` mit ${a}` : ''}: ${lo} bis ${hi} Stunden (hinterlegter Bereich). ${have ? `In ${good} von ${have} eingetragenen Nächten hast du genug geschlafen.` : ''} Den genauen Wert pro Tag siehst du im Kalender unten.</p></article>`;
 }
 function sleepNote(c) {
   const a = prof().age, rec = a && a < 13 ? [9, 12] : a && a < 18 ? [8, 10] : [7, 9], t = today(), hs = [];
@@ -2064,7 +2099,8 @@ function drawSheet() {
     h = `<h2>${DAYS_L[ui.planDay]} kopieren nach</h2><p class="muted">Der Plan der gewählten Tage wird ersetzt.</p><div class="chips" style="flex-wrap:wrap">${DAYS.map((n, i) => i === ui.planDay ? '' : `<button data-a="copyT" data-d="${i}" aria-pressed="${sh.days.includes(i)}">${DAYS_L[i]}</button>`).join('')}</div><button class="btn primary block" data-a="copyDo">Kopieren</button>`;
   } else if (sh.kind === 'day') {
     const es = cache().byDay[sh.d] || [];
-    h = `<h2>${longDate(sh.d)}</h2>${es.length ? `<div class="list">${es.map(e => `<button data-a="edit" data-id="${e.id}"><span>${esc(exBy(e.x).name)}</span><span class="muted">${fmt(exBy(e.x), e.v)} ›</span></button>`).join('')}</div>` : '<p class="muted">Keine Einträge an diesem Tag.</p>'}<button class="btn primary block" data-a="logFree" data-d="${sh.d}">Satz nachtragen</button>`;
+    const sh_ = sleepOf(sh.d), slRow = sh.d > today() ? '' : `<div class="field">Schlaf in dieser Nacht<span class="row" style="gap:10px;flex-wrap:nowrap"><span class="mini"><button data-a="dayH" data-d="-1" aria-label="Weniger Schlaf">−</button><b>${sh_ != null ? nf(sh_) + ' h' : '–'}</b><button data-a="dayH" data-d="1" aria-label="Mehr Schlaf">+</button></span>${sh_ != null ? '<button class="icon" data-a="dayHx" aria-label="Schlaf-Eintrag entfernen">✕</button>' : ''}</span></div>`;
+    h = `<h2>${longDate(sh.d)}</h2>${slRow}${es.length ? `<div class="list">${es.map(e => `<button data-a="edit" data-id="${e.id}"><span>${esc(exBy(e.x).name)}</span><span class="muted">${fmt(exBy(e.x), e.v)} ›</span></button>`).join('')}</div>` : '<p class="muted">Keine Einträge an diesem Tag.</p>'}<button class="btn primary block" data-a="logFree" data-d="${sh.d}">Satz nachtragen</button>`;
   } else if (sh.kind === 'weight') {
     const ws = S.cfg.weight.slice().sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 6);
     h = `<h2>Körpergewicht</h2><label class="field">Gewicht heute in kg<input id="sh-kg" type="text" inputmode="decimal" autocomplete="off" data-f="kg" value="${String(sh.kg).replace('.', ',')}" placeholder="z. B. 67,5"></label><button class="btn primary block" data-a="weightSave">Speichern</button>
@@ -2334,6 +2370,9 @@ const A = {
   metric(d) { ui.metric = d.v; render(); },
   statEx(d) { ui.statEx = d.x; ui.sel = null; render(); },
   bar(d) { ui.sel = ui.sel === +d.i ? null : +d.i; render(); },
+  calMode(d) { ui.calMode = d.v; render(); },
+  dayH(d) { S.cfg.chk = S.cfg.chk || {}; const c = Object.assign({}, S.cfg.chk[sh.d] || {}); c.h = c.h == null ? 8 : Math.max(0, Math.min(14, c.h + (+d.d) * .5)); c.s = sleepScore(c.h); S.cfg.chk[sh.d] = c; touchCfg(); drawSheet(); },
+  dayHx() { const c = Object.assign({}, (S.cfg.chk || {})[sh.d] || {}); delete c.h; if (c.e || c.m) { S.cfg.chk[sh.d] = c; } else delete S.cfg.chk[sh.d]; touchCfg(); drawSheet(); },
   calNav(d) { const a = parse(ui.cal + '-01'); a.setMonth(a.getMonth() + +d.d); ui.cal = ymd(a).slice(0, 7); render(); },
   day(d) { openSheet({ kind: 'day', d: d.d }); },
   weight() { const ws = S.cfg.weight; openSheet({ kind: 'weight', kg: ws.length ? ws.slice().sort((a, b) => a.d < b.d ? -1 : 1)[ws.length - 1].kg : '' }); },
