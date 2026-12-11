@@ -2302,6 +2302,7 @@ const A = {
   remOpen() { const [h, m] = (S.cfg.rem && S.cfg.rem.t || '18:00').split(':').map(Number), pd = [0, 1, 2, 3, 4, 5, 6].filter(i => (S.cfg.plan[i] || []).length); openSheet({ kind: 'rem', tm: h * 60 + m, days: pd.length ? pd : [0, 2, 4] }); },
   remInc(d) { sh.tm = Math.max(300, Math.min(1320, sh.tm + 30 * +d.d)); drawSheet(); },
   remMake() {
+    if (!window.HT_SITE) return toast('Die Kalender-Datei lädst du auf der Website herunter.');
     if (!sh.days.length) return toast('Wähle mindestens einen Tag.');
     const t = pad(Math.floor(sh.tm / 60)) + ':' + pad(sh.tm % 60), ics = makeICS(sh.days, t); S.cfg.rem = { t };
     try { const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), a = document.createElement('a'); a.href = url; a.download = 'Heimtraining-Erinnerung.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); } catch (e) { return toast('Die Datei konnte nicht erstellt werden.'); }
