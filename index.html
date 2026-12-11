@@ -1345,7 +1345,6 @@ function render() {
   });
   requestAnimationFrame(() => view.querySelectorAll('.wd .f').forEach(c => c.style.strokeDashoffset = c.dataset.to));
   rollNumbers(enter);
-  if (enter) setTimeout(() => view.querySelectorAll('.wrap > .card, .wrap > section > .card, .tiles > .card').forEach((g, i) => i < 8 && setTimeout(() => shine(g), i * 90)), 650);
   if (ui.pop) { const el = view.querySelector(`[data-id="${ui.pop}"]`); ui.pop = null;
     if (el) { el.classList.add('fresh'); el.animate && el.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 600, easing: 'cubic-bezier(.3,1.4,.45,1)' });
       const card = el.closest('.card'), g = card && card.querySelector('.glyph.ok'), nx = el.nextElementSibling;
