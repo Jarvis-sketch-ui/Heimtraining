@@ -10,6 +10,9 @@
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <title>Heimtraining</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22lg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%234cc2ff%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230a7aff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22%230b0b0d%22/%3E%3Cpath%20d=%22M-6%2050L30%20-6M6%2070L48%204%22%20stroke=%22%23fff%22%20stroke-opacity=%22.06%22%20stroke-width=%225%22/%3E%3Cg%20transform=%22translate(32%2032)%20rotate(-24)%20translate(-32%20-32)%22%20fill=%22url(%23lg)%22%3E%3Crect%20x=%2217%22%20y=%2228.5%22%20width=%2230%22%20height=%227%22%20rx=%223.5%22/%3E%3Crect%20x=%2215%22%20y=%2217%22%20width=%228%22%20height=%2230%22%20rx=%224%22/%3E%3Crect%20x=%2241%22%20y=%2217%22%20width=%228%22%20height=%2230%22%20rx=%224%22/%3E%3Crect%20x=%227.5%22%20y=%2223%22%20width=%226%22%20height=%2218%22%20rx=%223%22/%3E%3Crect%20x=%2250.5%22%20y=%2223%22%20width=%226%22%20height=%2218%22%20rx=%223%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -407,6 +410,21 @@ body.sheet-open .navbar,body.wo-open .navbar{opacity:0}
 .rec .glyph{width:38px;height:38px}
 .rec .prog i{background:linear-gradient(90deg,var(--c,var(--acc)),var(--c2,var(--acc-2)));box-shadow:0 0 10px color-mix(in srgb,var(--c,var(--acc)) 50%,transparent)}
 .rec .btn.primary{background:linear-gradient(160deg,var(--c2,var(--acc-2)) -40%,var(--c,var(--acc)) 60%);box-shadow:0 8px 24px color-mix(in srgb,var(--c,var(--acc)) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+#auth{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;background:color-mix(in srgb,var(--base) 55%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);animation:fade .4s ease}
+#auth[hidden]{display:none}
+#auth.out{opacity:0;transition:opacity .45s ease}
+.authbox{width:min(420px,100%);display:flex;flex-direction:column;gap:14px;padding:26px 22px;border-radius:32px;animation:rise .8s var(--soft) both}
+.authbox h1{margin-top:4px}
+/* tap light inside buttons; it must stay out of the layout */
+.rip{position:absolute!important;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(255,255,255,.45),rgba(255,255,255,0) 62%);animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}
+.btn,.set,.icon,.ghost,.circle,.stepper button,.mini button,.chips button,.seg button,.cal button,.list > button,.effort button{position:relative;overflow:hidden}
+/* installed web app on iPhone: fill the whole screen down to the home indicator */
+@media (display-mode: standalone){
+  html{min-height:calc(100% + env(safe-area-inset-top,0px))}
+  html,body,#view{height:100vh}
+  #aurora,.grain{height:100vh}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -426,6 +444,7 @@ body.sheet-open .navbar,body.wo-open .navbar{opacity:0}
 <div id="sheetwrap" class="sheet-wrap" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" class="glass" role="status"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div id="auth" hidden></div>
 
 <script>
 window.HT_SITE = true;
@@ -450,7 +469,8 @@ const longDate = s => { const d = parse(s); return DAYS_L[wd(s)] + ', ' + d.getD
 const ACCENTS = { blue:'#0a7aff', mint:'#0c9f78', orange:'#f26a0f', pink:'#ee2f6b', violet:'#7556f5' };
 
 /* ---------- state ---------- */
-const LS = 'heimtraining-v1';
+const LS0 = 'heimtraining-v1';
+let LS = LS0;
 function defCfg() {
   return { u: 0,
     ex: [ {id:'pu', name:'Liegestütze', type:'reps', goal:0}, {id:'su', name:'Sit-ups', type:'reps', goal:0}, {id:'pl', name:'Plank', type:'time', goal:0} ],
@@ -465,10 +485,12 @@ function normCfg(c) {
 }
 function normMonth(m) { m = m || {}; return { u: m.u || 0, e: Array.isArray(m.e) ? m.e : [], del: Array.isArray(m.del) ? m.del : [] }; }
 let S = { cfg: defCfg(), m: {} };
-try {
-  const p = JSON.parse(localStorage.getItem(LS) || 'null');
-  if (p && p.cfg) { S.cfg = normCfg(p.cfg); for (const k in (p.m || {})) S.m[k] = normMonth(p.m[k]); }
-} catch (e) {}
+function loadLocal(key) {
+  const st = { cfg: defCfg(), m: {} };
+  try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); } } catch (e) {}
+  return st;
+}
+S = loadLocal(LS);
 let persistT;
 function persist() { clearTimeout(persistT); persistT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }, 200); }
 
@@ -734,9 +756,11 @@ function vStats() {
 
 function vMore() {
   const s = S.cfg.set;
-  const syncTxt = { ok:'Deine Daten liegen in deinem Claude-Konto. Öffne die App auf Handy und iPad mit demselben Konto, dann siehst du überall denselben Stand.', saving:'Änderungen werden gerade gespeichert.', init:'Verbindung wird aufgebaut.', local:window.HT_SITE ? 'Auf der Website bleiben deine Daten auf diesem Gerät. Willst du sie auf ein anderes Gerät bringen, nutze unten „Daten kopieren“ und „Sicherung einfügen“.' : 'Die Synchronisation ist in dieser Ansicht nicht verfügbar. Deine Daten bleiben auf diesem Gerät gespeichert.', offline:'Der Speicher ist gerade nicht erreichbar. Änderungen bleiben auf diesem Gerät und werden später übertragen.', error:'Beim Speichern ist ein Fehler aufgetreten. Deine Daten sind auf diesem Gerät gesichert. Lade die Seite neu, um es erneut zu versuchen.' }[syncState];
+  const syncTxt = { ok: window.HT_SITE ? 'Deine Daten liegen in deinem Heimtraining-Konto. Melde dich auf Handy und iPad mit derselben E-Mail an, dann siehst du überall denselben Stand.' : 'Deine Daten liegen in deinem Claude-Konto. Öffne die App auf Handy und iPad mit demselben Konto, dann siehst du überall denselben Stand.', saving:'Änderungen werden gerade gespeichert.', init:'Verbindung wird aufgebaut.', local:window.HT_SITE ? 'Auf der Website bleiben deine Daten auf diesem Gerät. Willst du sie auf ein anderes Gerät bringen, nutze unten „Daten kopieren“ und „Sicherung einfügen“.' : 'Die Synchronisation ist in dieser Ansicht nicht verfügbar. Deine Daten bleiben auf diesem Gerät gespeichert.', offline:'Der Speicher ist gerade nicht erreichbar. Änderungen bleiben auf diesem Gerät und werden später übertragen.', error:'Beim Speichern ist ein Fehler aufgetreten. Deine Daten sind auf diesem Gerät gesichert. Lade die Seite neu, um es erneut zu versuchen.' }[syncState];
   return `<div class="wrap">${head('Mehr', 'Einstellungen')}
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Profil</p><p class="muted">${prof().age || prof().h ? [prof().age ? prof().age + ' Jahre' : '', prof().h ? prof().h + ' cm' : ''].filter(Boolean).join(' · ') : 'Alter und Größe eintragen, damit der Coach besser zu dir passt.'}</p></div><button class="btn small" data-a="profile">${prof().age || prof().h ? 'Ändern' : 'Eintragen'}</button></div></article>
+  ${window.HT_SITE && !FB.user && window.firebase ? `<article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Konto</p><p class="muted">Nicht angemeldet. Mit Konto sind deine Daten auf allen Geräten.</p></div><button class="btn small primary" data-a="fbLogin">Anmelden</button></div></article>` : ''}
+  ${window.HT_SITE && FB.user ? `<article class="card glass"><div class="row between"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Konto</p><p class="muted" style="overflow-wrap:anywhere">${esc(FB.user.email)}</p></div><button class="btn small" data-a="logout">Abmelden</button></div><button class="btn small danger" style="margin-top:12px" data-a="delAccAsk">Konto und Daten löschen</button></article>` : ''}
   <article class="card glass"><p class="label">Darstellung</p><div class="seg">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v, l]) => `<button data-a="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div>
     <p class="label" style="margin-top:16px">Akzentfarbe</p><div class="swatches">${Object.keys(ACCENTS).map(k => `<button data-a="accent" data-v="${k}" style="background:${ACCENTS[k]}" aria-pressed="${s.accent === k}" aria-label="Akzent ${k}"></button>`).join('')}</div></article>
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Pausen-Timer</p><p class="muted">${s.rest ? 'Startet nach jedem eingetragenen Satz.' : 'Ausgeschaltet.'}</p></div><span class="mini"><button data-a="restInc" data-d="-15" aria-label="Kürzer">−</button><b>${s.rest ? s.rest + ' s' : 'Aus'}</b><button data-a="restInc" data-d="15" aria-label="Länger">+</button></span></div></article>
@@ -1376,7 +1400,7 @@ document.addEventListener('pointermove', e => {
   const g = e.target.closest && e.target.closest('.glass'); if (g) { const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
   if (held && !REDUCE) tiltTo(held, e);
 }, { passive: true });
-document.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('#view .card'); if (!g || REDUCE) return; held = g; g.classList.add('held'); tiltTo(g, e); const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
+document.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('#view .card'); if (!g || REDUCE || e.target.closest('button, input, textarea, a, label, .chart')) return; held = g; g.classList.add('held'); tiltTo(g, e); const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
 const release = () => { if (!held) return; held.classList.remove('held'); held.style.transform = ''; held = null; };
 ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, release));
 view.addEventListener('scroll', release, { passive: true });
@@ -1878,6 +1902,7 @@ function onSnap(snap) {
   if (ch) { persist(); applyTheme(); render(); }
 }
 async function initSync() {
+  if (window.HT_SITE) return fbInit();
   try {
     if (!window.claude || !window.claude.use) return setSync('local');
     const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
@@ -1888,6 +1913,102 @@ async function initSync() {
     col.onSnapshot(onSnap, () => { clearTimeout(loadT); setSync('error'); });
   } catch (e) { setSync('local'); }
 }
+
+
+/* ---------- website: accounts with Firebase (e-mail, password, confirmation link) ---------- */
+const FB = { user: null, auth: null, db: null, unsub: null, mode: 'login', busy: false, msg: '', err: '' };
+const FB_CFG = { apiKey: 'AIzaSyAZ5xSx2ZcSBqvkRq9O9ZK9lT1W8QEl53Y', authDomain: 'heimtraining-d3218.firebaseapp.com', projectId: 'heimtraining-d3218', storageBucket: 'heimtraining-d3218.firebasestorage.app', messagingSenderId: '188469733897', appId: '1:188469733897:web:bda5a0c49713e8df2ce6d8' };
+const AUTH_ERR = { 'auth/invalid-email': 'Diese E-Mail-Adresse ist ungültig.', 'auth/email-already-in-use': 'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.', 'auth/weak-password': 'Das Passwort braucht mindestens 6 Zeichen.', 'auth/invalid-credential': 'E-Mail oder Passwort stimmt nicht.', 'auth/wrong-password': 'E-Mail oder Passwort stimmt nicht.', 'auth/user-not-found': 'Mit dieser E-Mail gibt es kein Konto.', 'auth/too-many-requests': 'Zu viele Versuche. Warte kurz und versuche es dann noch einmal.', 'auth/network-request-failed': 'Keine Internetverbindung. Prüfe dein Netz und versuche es erneut.', 'auth/requires-recent-login': 'Aus Sicherheitsgründen: Melde dich ab und wieder an, dann noch einmal löschen.', 'auth/missing-password': 'Bitte gib ein Passwort ein.', 'auth/operation-not-allowed': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.', 'auth/configuration-not-found': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.' };
+const authErr = e => AUTH_ERR[e && e.code] || 'Das hat nicht geklappt. Versuche es noch einmal.';
+const gate = () => $('#auth');
+function drawGate() {
+  const g = gate(); if (!g) return;
+  const u = FB.user, m = FB.mode;
+  const logo = `<span class="logo" style="width:72px;height:72px;border-radius:18px;margin:0 auto">${LOGO}</span>`;
+  let body;
+  if (m === 'wait') body = `<div class="center">${logo}<p class="muted" style="margin-top:16px">Einen Moment …</p></div>`;
+  else if (u && !u.emailVerified) body = `${logo}<h1 class="center" style="font-size:30px">Bestätige deine E-Mail</h1>
+    <p class="muted center">Wir haben einen Link an <b style="color:var(--ink)">${esc(u.email)}</b> geschickt. Tippe in der E-Mail auf den Link und komm dann hierher zurück. Schau auch im Spam-Ordner nach.</p>
+    <button class="btn primary block" data-a="fbCheck" ${FB.busy ? 'disabled' : ''}>Ich habe bestätigt</button>
+    <button class="btn block" data-a="fbResend" ${FB.busy ? 'disabled' : ''}>E-Mail erneut senden</button>
+    <button class="btn small" style="align-self:center" data-a="logout">Andere E-Mail verwenden</button>`;
+  else if (m === 'reset') body = `${logo}<h1 class="center" style="font-size:30px">Passwort vergessen</h1><p class="muted center">Gib deine E-Mail ein. Du bekommst einen Link, mit dem du ein neues Passwort festlegst.</p>
+    <label class="field">E-Mail<input id="fb-mail" type="email" autocomplete="email" inputmode="email" value="${esc(FB.mail || '')}" placeholder="name@beispiel.de"></label>
+    <button class="btn primary block" data-a="fbReset" ${FB.busy ? 'disabled' : ''}>Link senden</button><button class="btn small" style="align-self:center" data-a="fbMode" data-m="login">Zurück zur Anmeldung</button>`;
+  else body = `${logo}<h1 class="center" style="font-size:34px">Heimtraining</h1><p class="muted center">${m === 'signup' ? 'Lege ein Konto an. Deine Trainings sind dann auf allen Geräten da.' : 'Melde dich an, um weiterzutrainieren.'}</p>
+    <div class="seg"><button data-a="fbMode" data-m="login" aria-pressed="${m === 'login'}">Anmelden</button><button data-a="fbMode" data-m="signup" aria-pressed="${m === 'signup'}">Registrieren</button></div>
+    <label class="field">E-Mail<input id="fb-mail" type="email" autocomplete="email" inputmode="email" value="${esc(FB.mail || '')}" placeholder="name@beispiel.de"></label>
+    <label class="field">Passwort<input id="fb-pass" type="password" autocomplete="${m === 'signup' ? 'new-password' : 'current-password'}" placeholder="${m === 'signup' ? 'mindestens 6 Zeichen' : 'dein Passwort'}"></label>
+    ${m === 'signup' ? '<label class="field">Passwort wiederholen<input id="fb-pass2" type="password" autocomplete="new-password"></label>' : ''}
+    <button class="btn primary block" data-a="fbSubmit" ${FB.busy ? 'disabled' : ''}>${FB.busy ? 'Bitte warten …' : m === 'signup' ? 'Konto erstellen' : 'Anmelden'}</button>
+    ${m === 'login' ? '<button class="btn small" style="align-self:center" data-a="fbMode" data-m="reset">Passwort vergessen?</button>' : '<p class="muted center" style="font-size:13px">Nach dem Registrieren bekommst du eine E-Mail mit einem Bestätigungslink.</p>'}
+    <button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="fbGuest">Ohne Konto weiter (nur dieses Gerät)</button>`;
+  const keep = ['fb-pass', 'fb-pass2'].map(id => [id, ($('#' + id) || {}).value || '']), modeWas = g.dataset.mode; g.dataset.mode = m;
+  g.innerHTML = `<div class="authbox card glass">${body}${FB.err ? `<p class="center" style="color:var(--bad);font-weight:600" role="alert">${esc(FB.err)}</p>` : ''}${FB.msg ? `<p class="center" style="color:var(--good);font-weight:600" role="status">${esc(FB.msg)}</p>` : ''}</div>`;
+  if (modeWas === m) keep.forEach(([id, v]) => { const el = $('#' + id); if (el && v) el.value = v; });
+  g.hidden = false;
+}
+function hideGate() { const g = gate(); if (g) { g.classList.add('out'); setTimeout(() => { g.hidden = true; g.classList.remove('out'); }, 450); } }
+function useAccount(uid) {
+  // each account keeps its own copy on this device; the very first account takes over what was here before
+  const key = LS0 + ':' + uid;
+  let owner = null; try { owner = localStorage.getItem(LS0 + ':owner'); } catch (e) {}
+  if (!owner) { try { localStorage.setItem(LS0 + ':owner', uid); if (!localStorage.getItem(key) && localStorage.getItem(LS0)) localStorage.setItem(key, localStorage.getItem(LS0)); } catch (e) {} }
+  try { localStorage.setItem(LS0 + ':last', uid); } catch (e) {}
+  LS = key; S = loadLocal(key); C = null;
+  for (const k in dirty) dirty[k] = false;
+  applyTheme(); try { checkBadges(true); } catch (e) {} ui.enter = true; render();
+}
+function fbStartSync(uid) {
+  if (FB.unsub) FB.unsub();
+  col = FB.db.collection('users').doc(uid).collection('docs');
+  setSync('init'); clearTimeout(loadT);
+  loadT = setTimeout(() => { if (syncState === 'init') setSync('offline'); }, 10000);
+  FB.unsub = col.onSnapshot({ includeMetadataChanges: false }, snap => onSnap({ metadata: snap.metadata, docs: snap.docs.map(d => ({ id: d.id, exists: d.exists, data: () => d.data(), metadata: d.metadata })) }), () => { clearTimeout(loadT); setSync('error'); });
+}
+function fbInit() {
+  if (!window.firebase || !firebase.initializeApp) { let last = null; try { last = localStorage.getItem(LS0 + ':last'); } catch (e) {} if (last) { LS = LS0 + ':' + last; S = loadLocal(LS); C = null; render(); } setSync('local'); return; }
+  try { firebase.initializeApp(FB_CFG); } catch (e) {}
+  FB.auth = firebase.auth(); FB.db = firebase.firestore(); FB.auth.languageCode = 'de';
+  FB.mode = 'wait'; drawGate();
+  FB.auth.onAuthStateChanged(u => {
+    FB.user = u; FB.busy = false;
+    if (!u) { if (FB.unsub) { FB.unsub(); FB.unsub = null; } col = null; FB.mode = FB.mode === 'wait' ? 'login' : FB.mode; setSync('local'); let guest = null; try { guest = localStorage.getItem(LS0 + ':guest'); } catch (e) {} if (guest && !FB.wantLogin) { LS = LS0; S = loadLocal(LS0); C = null; render(); return hideGate(); } return drawGate(); }
+    if (!u.emailVerified) return drawGate();
+    FB.err = FB.msg = ''; try { localStorage.removeItem(LS0 + ':guest'); } catch (e) {} useAccount(u.uid); fbStartSync(u.uid); hideGate();
+  });
+}
+Object.assign(A, {
+  fbGuest() { try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; LS = LS0; S = loadLocal(LS0); C = null; ui.enter = true; render(); hideGate(); },
+  fbLogin() { FB.wantLogin = true; FB.mode = 'login'; FB.err = FB.msg = ''; drawGate(); },
+  fbMode(d) { FB.mail = ($('#fb-mail') || {}).value || FB.mail; FB.mode = d.m; FB.err = FB.msg = ''; drawGate(); },
+  async fbSubmit() {
+    const mail = ($('#fb-mail').value || '').trim(), pass = $('#fb-pass').value || ''; FB.mail = mail; FB.err = FB.msg = '';
+    if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); }
+    if (FB.mode === 'signup' && pass !== ($('#fb-pass2').value || '')) { FB.err = 'Die Passwörter sind nicht gleich.'; return drawGate(); }
+    FB.busy = true; drawGate();
+    try {
+      if (FB.mode === 'signup') { const r = await FB.auth.createUserWithEmailAndPassword(mail, pass); await r.user.sendEmailVerification(); FB.user = r.user; FB.msg = ''; }
+      else await FB.auth.signInWithEmailAndPassword(mail, pass);
+    } catch (e) { FB.err = authErr(e); }
+    FB.busy = false; drawGate();
+  },
+  async fbCheck() {
+    FB.busy = true; FB.err = FB.msg = ''; drawGate();
+    try { await FB.user.reload(); FB.user = FB.auth.currentUser; if (FB.user.emailVerified) { await FB.user.getIdToken(true); FB.busy = false; useAccount(FB.user.uid); fbStartSync(FB.user.uid); toast('Willkommen bei Heimtraining.'); return hideGate(); } FB.err = 'Noch nicht bestätigt. Tippe zuerst auf den Link in der E-Mail.'; } catch (e) { FB.err = authErr(e); }
+    FB.busy = false; drawGate();
+  },
+  async fbResend() { FB.busy = true; FB.err = FB.msg = ''; drawGate(); try { await FB.user.sendEmailVerification(); FB.msg = 'E-Mail ist unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
+  async fbReset() { const mail = ($('#fb-mail').value || '').trim(); FB.mail = mail; FB.err = FB.msg = ''; if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); } FB.busy = true; drawGate(); try { await FB.auth.sendPasswordResetEmail(mail); FB.msg = 'Falls es ein Konto mit dieser E-Mail gibt, ist der Link unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
+  async logout() { closeSheet(); stopRest(); FB.mode = 'login'; FB.err = FB.msg = ''; try { await FB.auth.signOut(); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); drawGate(); },
+  delAccAsk() { openSheet({ kind: 'confirm', title: 'Konto und Daten löschen?', msg: 'Dein Konto und alle Trainingsdaten darin werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'delAccDo', yesLabel: 'Endgültig löschen' }); },
+  async delAccDo() {
+    closeSheet(); const u = FB.user; if (!u) return;
+    try { const snap = await col.get(); for (const d of snap.docs) await d.ref.delete(); if (FB.unsub) { FB.unsub(); FB.unsub = null; } col = null; await u.delete(); try { localStorage.removeItem(LS); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); toast('Konto gelöscht.'); }
+    catch (e) { toast(authErr(e)); }
+  }
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && gate() && !gate().hidden && ev.target.closest && ev.target.closest('#auth')) { const b = $('#auth .btn.primary'); if (b) b.click(); } });
 
 applyTheme(); try { checkBadges(true); } catch (e) {} render(); initSync();
 try { if (window.claude && window.claude.use) window.claude.use('sample').then(s => { ai = s || null; if (ai && ui.tab === 'coach') render(); }, () => {}); } catch (e) {}
