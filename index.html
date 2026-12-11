@@ -498,8 +498,8 @@ body.zoom-open .navbar,body.ul-open .navbar{opacity:0}
 .bcat .pr{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink-2);margin-top:1px}
 .bcat .pb{display:block;height:4px;border-radius:2px;background:var(--well);margin-top:7px;overflow:hidden}
 .bcat .pb i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#c9a45c,#f3dfae)}
-.tiers4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
-.tiers4>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);text-align:center}
+.tiers4{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:22px}
+.tiers4>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--ink-2);text-align:center}
 .tiers4 .off svg{opacity:.25;filter:grayscale(1)}
 .tiers4 .cur{color:var(--ink);font-weight:700}
 .rankrow{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
@@ -543,6 +543,10 @@ body.zoom-open .navbar,body.ul-open .navbar{opacity:0}
 <radialGradient id="hxS" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#d4d7dc"/><stop offset="1" stop-color="#7c8088"/></radialGradient>
 <radialGradient id="hxB" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#ffe0c4"/><stop offset=".4" stop-color="#cf8f5c"/><stop offset="1" stop-color="#7a4a26"/></radialGradient>
 <radialGradient id="hxP" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#cfe9f5"/><stop offset="1" stop-color="#6d8ea0"/></radialGradient>
+<radialGradient id="hxD" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#a8f0ff"/><stop offset="1" stop-color="#2a9fd0"/></radialGradient>
+<radialGradient id="hxM" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#f1dcff"/><stop offset=".4" stop-color="#a45cf0"/><stop offset="1" stop-color="#34167a"/></radialGradient>
+<radialGradient id="hxC" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#ffd9d9"/><stop offset=".4" stop-color="#ef4259"/><stop offset="1" stop-color="#6e0c22"/></radialGradient>
+<radialGradient id="hxL" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" stop-color="#ffb21a"/><stop offset="1" stop-color="#c2410c"/></radialGradient>
 <radialGradient id="hxT" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#e8e8ec"/><stop offset=".45" stop-color="#6c6c74"/><stop offset="1" stop-color="#1c1c20"/></radialGradient>
 <linearGradient id="hxRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#c9a45c"/><stop offset="1" stop-color="#f1dcaa"/></linearGradient>
 </defs></svg>
@@ -580,7 +584,7 @@ let LS = LS0;
 function defCfg() {
   return { u: 0,
     ex: [ {id:'pu', name:'Liegestütze', type:'reps', goal:0}, {id:'su', name:'Sit-ups', type:'reps', goal:0}, {id:'pl', name:'Plank', type:'time', goal:0} ],
-    plan: {0:[],1:[],2:[],3:[],4:[],5:[],6:[]}, weight: [], runs: [], meas: {}, goal: { d: 0, km: 0, hit: '', since: '' }, rem: { t: '18:00' }, deloads: [], prof: { age: 0, h: 0 }, plans: [], activePlan: '', moves: [], tests: [], seenB: [], set: { theme:'auto', accent:'blue', rest:60 } };
+    plan: {0:[],1:[],2:[],3:[],4:[],5:[],6:[]}, weight: [], runs: [], meas: {}, goal: { d: 0, km: 0, hit: '', since: '' }, rem: { t: '18:00' }, ch: {}, deloads: [], prof: { age: 0, h: 0 }, plans: [], activePlan: '', moves: [], tests: [], seenB: [], set: { theme:'auto', accent:'blue', rest:60 } };
 }
 function normCfg(c) {
   const d = defCfg(); c = c || {};
@@ -592,6 +596,7 @@ function normCfg(c) {
     meas: c.meas && typeof c.meas === 'object' && !Array.isArray(c.meas) ? c.meas : {},
     goal: c.goal && typeof c.goal === 'object' ? { d: +c.goal.d || 0, km: +c.goal.km || 0, hit: c.goal.hit || '', since: c.goal.since || '' } : { d: 0, km: 0, hit: '', since: '' },
     rem: c.rem && typeof c.rem === 'object' && /^\d\d:\d\d$/.test(c.rem.t || '') ? { t: c.rem.t } : { t: '18:00' },
+    ch: c.ch && typeof c.ch === 'object' && !Array.isArray(c.ch) ? c.ch : {},
     set: Object.assign(d.set, c.set || {}) };
 }
 function normMonth(m) { m = m || {}; return { u: m.u || 0, e: Array.isArray(m.e) ? m.e : [], del: Array.isArray(m.del) ? m.del : [] }; }
@@ -838,6 +843,7 @@ function vStats() {
   const wDelta = ws.length > 1 ? Math.round((lw.kg - ws[0].kg) * 10) / 10 : null;
   return `<div class="wrap">${head('Statistik', 'Dein Fortschritt')}
   ${weekCard()}
+  ${chCard()}
   ${rankCard()}
   ${recordsCard()}
   ${runCard()}
@@ -882,7 +888,13 @@ function vMore() {
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Pausen-Timer</p><p class="muted">${s.rest ? 'Startet nach jedem eingetragenen Satz.' : 'Ausgeschaltet.'}</p></div><span class="mini"><button data-a="restInc" data-d="-15" aria-label="Kürzer">−</button><b>${s.rest ? s.rest + ' s' : 'Aus'}</b><button data-a="restInc" data-d="15" aria-label="Länger">+</button></span></div></article>
   <article class="card glass"><p class="label">Reihenfolge im Trainingsmodus</p><div class="seg"><button data-a="circuit" data-v="0" aria-pressed="${!s.circuit}">Übung für Übung</button><button data-a="circuit" data-v="1" aria-pressed="${!!s.circuit}">Zirkel</button></div><p class="muted" style="margin-top:10px">${s.circuit ? 'Zirkel: von jeder Übung ein Satz, dann die nächste Runde. Die Pause läuft nur zwischen den Runden.' : 'Erst alle Sätze einer Übung mit Pause dazwischen, dann die nächste Übung.'}</p></article>
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Erinnerung</p><p class="muted">Kalender-Eintrag mit Wecker an deinen Trainingstagen.</p></div><button class="btn small" data-a="remOpen">Einrichten</button></div></article>
-  <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Neuigkeiten</p><p class="muted">Was in den letzten Updates dazugekommen ist.</p></div><button class="btn small" data-a="newsOpen">Ansehen</button></div></article>
+  <article class="card glass"><p class="label">Über Heimtraining</p><div class="list">
+    <div><span>Version</span><span class="muted num">${APP_VER}.0</span></div>
+    <button data-a="newsOpen"><span>Neuigkeiten</span><span class="muted">›</span></button>
+    <button data-a="info" data-k="priv"><span>Datenschutz</span><span class="muted">›</span></button>
+    <button data-a="info" data-k="imp"><span>Impressum</span><span class="muted">›</span></button>
+    <button data-a="info" data-k="med"><span>Hinweise zur Gesundheit</span><span class="muted">›</span></button>
+    <button data-a="info" data-k="lic"><span>Dienste und Lizenzen</span><span class="muted">›</span></button></div></article>
   <article class="card glass"><p class="label">Synchronisation</p><div class="row" style="gap:8px;margin-bottom:6px"><i class="dot ${syncLabels[syncState][0]}"></i><b>${syncLabels[syncState][1]}</b></div><p class="muted">${syncTxt}</p></article>
   <article class="card glass"><p class="label">Sicherung</p><p class="muted" style="margin-bottom:12px">Kopiere alle Daten als Text und bewahre sie zum Beispiel in den Notizen auf.</p><div class="row"><button class="btn" data-a="export">Daten kopieren</button><button class="btn" data-a="import">Sicherung einfügen</button></div></article>
   <article class="card glass"><p class="label">Zurücksetzen</p><div class="row">${planEmpty() ? '<button class="btn" data-a="sample">Beispielplan laden</button>' : ''}<button class="btn danger" data-a="wipeAsk">Alle Daten löschen</button></div></article></div>`;
@@ -1222,8 +1234,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 8, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 9, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 9, items: [['Mehr Ränge, schwerer', '25 Ränge von Bronze bis Titan. Neu: Diamant, Meister, Champion und Legende. Jede Stufe ist schwerer als die davor.'], ['Diamant-Abzeichen', 'Jedes Abzeichen hat eine fünfte, sehr schwere Stufe. Dazu kommt das Abzeichen Herausforderer.'], ['Monatsziele', 'Jeden Monat neue Ziele, die zu deinem letzten Monat passen. Für jedes geschaffte gibt es 100 Punkte.'], ['Über Heimtraining', 'Unter Mehr findest du jetzt Version, Datenschutz, Impressum und Hinweise zur Gesundheit.']] },
   { v: 8, items: [['Joggen', 'Läufe eintragen oder per GPS aufzeichnen. Du siehst Strecke, Tempo, Wochenkilometer und Rekorde.'], ['Wochenziel', 'Lege fest, an wie vielen Tagen du trainierst und wie viele Kilometer du joggst. Der Fortschritt steht auf Heute.'], ['Körpermaße', 'Brust, Taille, Oberarm und Oberschenkel mit Verlauf, in der Statistik.'], ['Erinnerung', 'Ein Kalender-Eintrag mit Wecker für deine Trainingstage, unter Mehr.'], ['Neue Abzeichen', 'Laufen, Langstrecke und Wochenziel. Läufe zählen auch für Serie und Rang.']] },
   { v: 7, items: [['Schlafdauer', 'Im Tagescheck trägst du ein, wie lange du geschlafen hast.']] },
   { v: 6, items: [['Rang und Abzeichen', 'Sammle Punkte, steige im Rang auf und schalte Abzeichen frei.'], ['Antippbare Widgets', 'Tippe auf die Karten auf Heute für mehr Details.'], ['Tagescheck', 'Energie, Schlaf und Muskelkater, der Coach berücksichtigt es.']] }
@@ -1245,6 +1258,30 @@ const newsT = setInterval(() => {
   clearInterval(newsT); try { newsMaybe(); } catch (e) {}
 }, 1500);
 
+/* ---------- monthly goals: targets come from last month, finished ones are stored and give points ---------- */
+const chDone = () => Object.values(S.cfg.ch || {}).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0);
+const monthRange = m => { const d = parse(m + '-01'); return [m + '-01', m + '-' + pad(new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())]; };
+const prevMonth = m => { const d = parse(m + '-01'); d.setMonth(d.getMonth() - 1); return ymd(d).slice(0, 7); };
+function monthStats(m) {
+  const [a, b] = monthRange(m), bd = cache().byDay, rb = runBy(); let sets = 0, days = 0;
+  for (let d = a; d <= b; d = addDays(d, 1)) { const e = bd[d]; if (e) sets += e.length; if (e || rb[d]) days++; }
+  return { sets, days, km: kmBetween(a, b), chk: Object.keys(S.cfg.chk || {}).filter(d => d >= a && d <= b).length };
+}
+function chList(m) {
+  const pv = monthStats(prevMonth(m)), cur = monthStats(m), rnd = (v, st) => Math.round(v / st) * st;
+  const L = [{ k: 'sets', n: 'Sätze', t: Math.max(40, rnd(pv.sets * 1.1, 5)), v: cur.sets, u: '' }, { k: 'days', n: 'Trainingstage', t: Math.min(24, Math.max(8, pv.days + 1)), v: cur.days, u: '' }, { k: 'chk', n: 'Tagescheck ausgefüllt', t: 15, v: cur.chk, u: ' Tage' }];
+  if ((S.cfg.runs || []).length) L.push({ k: 'km', n: 'Kilometer joggen', t: Math.max(5, rnd(pv.km * 1.15, 1)), v: Math.floor(cur.km * 10) / 10, u: ' km' });
+  return L;
+}
+function chCheck() {
+  const m = today().slice(0, 7), had = (S.cfg.ch || {})[m] || [], fresh = chList(m).filter(c => c.v >= c.t && !had.includes(c.k)); if (!fresh.length) return;
+  S.cfg.ch = S.cfg.ch || {}; S.cfg.ch[m] = had.concat(fresh.map(c => c.k)); S.cfg.u = Date.now(); persist(); markDirty('cfg');
+  setTimeout(() => toast('Monatsziel geschafft: ' + fresh[0].n + '. +100 Punkte'), 1100);
+}
+function chCard() {
+  const m = today().slice(0, 7), L = chList(m), done = (S.cfg.ch || {})[m] || [], left = dayDiff(today(), monthRange(m)[1]);
+  return `<h2>Monatsziele</h2><article class="card glass"><div class="row between"><p class="label" style="margin:0">${MON_L[parse(m + '-01').getMonth()]}</p><span class="muted">noch ${left} ${left === 1 ? 'Tag' : 'Tage'} · +100 Punkte je Ziel</span></div>${L.map(c => { const ok = done.includes(c.k) || c.v >= c.t; return `<div class="row between" style="margin-top:12px"><b>${c.n}</b><span class="num" ${ok ? 'style="color:var(--ring2)"' : ''}>${ok ? '✓ ' : ''}${nf(c.v)} von ${c.t}${c.u}</span></div><div class="prog"><i style="width:${Math.min(100, c.v / c.t * 100).toFixed(0)}%"></i></div>`; }).join('')}<p class="muted" style="font-size:13px">Die Ziele richten sich nach deinem letzten Monat.</p></article>`;
+}
 /* ---------- jogging, body measurements, weekly goal, reminders ---------- */
 var RBK = null, RBU = -1, RBV = null;
 function runBy() {
@@ -1252,6 +1289,38 @@ function runBy() {
   const by = {}; for (const r of S.cfg.runs || []) (by[r.d] = by[r.d] || []).push(r);
   RBK = S.cfg; RBU = S.cfg.u; return RBV = by;
 }
+const INFO = {
+  priv: () => ['Datenschutz', window.HT_SITE ? [
+    ['Kurz gesagt', 'Heimtraining ist ein privates Projekt ohne Werbung und ohne Tracking. Deine Daten gehören dir und werden nicht verkauft oder weitergegeben.'],
+    ['Was gespeichert wird', 'Deine E-Mail-Adresse und dein Passwort für die Anmeldung. Außerdem deine Trainingsdaten: Einträge, Plan, Läufe, Gewicht, Körpermaße, Tagescheck, Wochenziel sowie Alter und Größe aus deinem Profil.'],
+    ['Wo es liegt', 'Die Daten liegen bei Google Firebase (Anmeldung und Datenbank, Server in Frankfurt). Auf deinem Gerät liegt eine Kopie im Browser, damit die App auch offline läuft. Die Seite selbst wird über GitHub Pages ausgeliefert, dabei kann GitHub technisch deine IP-Adresse verarbeiten.'],
+    ['Wozu', 'Nur für die Anmeldung und damit du auf mehreren Geräten denselben Stand siehst.'],
+    ['Standort', 'Nur wenn du einen Lauf aufzeichnest. Die Positionen bleiben auf deinem Gerät. Gespeichert werden nur Strecke und Zeit.'],
+    ['Deine Rechte', 'Du kannst deine Daten jederzeit kopieren (Mehr, Sicherung) und dein Konto samt allen Daten selbst löschen (Mehr, Konto). Fragen dazu beantwortet die Person, von der du den Link hast.'],
+    ['', 'Das ist eine einfache Erklärung für ein privates Projekt und keine Rechtsberatung.']
+  ] : [
+    ['Kurz gesagt', 'Deine Daten liegen in deinem Claude-Konto und werden dort von Claude gespeichert. Heimtraining selbst nutzt kein Tracking und gibt nichts weiter.'],
+    ['Standort', 'Nur wenn du einen Lauf aufzeichnest. Die Positionen bleiben auf deinem Gerät, gespeichert werden Strecke und Zeit.'],
+    ['Coach', 'Fragen an den Coach und Anleitungen werden an Claude von Anthropic gesendet, um eine Antwort zu erzeugen.'],
+    ['', 'Das ist eine einfache Erklärung für ein privates Projekt und keine Rechtsberatung.']
+  ]],
+  imp: () => ['Impressum', [
+    ['Angaben', 'Heimtraining ist ein privates, nicht kommerzielles Projekt. Es gibt keine Werbung, keine Einnahmen und keinen Verkauf. Es richtet sich an einen kleinen Kreis von Freunden.'],
+    ['Kontakt', 'Bei Fragen wende dich an die Person, von der du den Link zur App bekommen hast.']
+  ]],
+  med: () => ['Hinweise zur Gesundheit', [
+    ['', 'Heimtraining ersetzt keine ärztliche Beratung. Die Tipps des Coaches sind allgemeine Hinweise und keine Diagnose.'],
+    ['Training', 'Wärm dich vor jedem Training auf. Brich ab, wenn etwas schmerzt, dir schwindelig wird oder du dich unwohl fühlst. Frag bei Vorerkrankungen vorher eine Ärztin oder einen Arzt.'],
+    ['BMI und Maße', 'Der BMI ist nur ein grober Richtwert. Unter 18 Jahren wird er mit Referenzwerten der WHO für dein Alter eingeordnet. Beim Wachsen verändern sich Gewicht und Maße ganz normal.'],
+    ['Schlaf', 'Jugendliche brauchen meist 8 bis 10 Stunden Schlaf. Das ist für Muskeln und Erholung genauso wichtig wie das Training.']
+  ]],
+  lic: () => ['Dienste und Lizenzen', [
+    ['Firebase', 'Anmeldung und Datenbank der Website: Google Firebase (Google LLC).'],
+    ['GitHub Pages', 'Hosting der Website: GitHub (Microsoft).'],
+    ['Coach', 'In der Claude-Version nutzt der Coach Claude von Anthropic.'],
+    ['Design', 'Die App nutzt die Systemschrift deines Geräts. Alle Grafiken, Abzeichen und die Muskelkarte sind für Heimtraining selbst gezeichnet.']
+  ]]
+};
 const kmT = v => (Math.round(v * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 const fmtDur = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ':' + pad(m) + ':' + pad(x) : m + ':' + pad(x); };
 const fmtPace = (s, km) => km > 0 && s > 0 ? fmtDur(s / km) : '–';
@@ -1359,29 +1428,32 @@ function lvStop() { try { if (LV.wid != null) navigator.geolocation.clearWatch(L
 document.addEventListener('visibilitychange', () => { if (LV.on && document.visibilityState === 'visible' && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { LV.lock = l; }).catch(() => {}); });
 
 /* ---------- rank, badges, daily check, widget details ---------- */
-const RANKS = ['Bronze I', 'Bronze II', 'Bronze III', 'Silber I', 'Silber II', 'Silber III', 'Gold I', 'Gold II', 'Gold III', 'Platin I', 'Platin II', 'Platin III', 'Titan'];
-const METAL = ['hxB', 'hxB', 'hxB', 'hxS', 'hxS', 'hxS', 'hxG', 'hxG', 'hxG', 'hxP', 'hxP', 'hxP', 'hxT'];
-const TIERS = [['Bronze', 100], ['Silber', 250], ['Gold', 500], ['Platin', 1000]];
+const RN = ['Bronze', 'Silber', 'Gold', 'Platin', 'Diamant', 'Meister', 'Champion', 'Legende'], RM = ['hxB', 'hxS', 'hxG', 'hxP', 'hxD', 'hxM', 'hxC', 'hxL'];
+const RANKS = RN.flatMap(n => ['I', 'II', 'III'].map(r => n + ' ' + r)).concat(['Titan']);
+const METAL = RM.flatMap(m => [m, m, m]).concat(['hxT']);
+const TIERS = [['Bronze', 100], ['Silber', 250], ['Gold', 500], ['Platin', 1000], ['Diamant', 2500]];
+const RT = i => 1400 * i + 750 * i * i;   // points needed for rank step i; every step is harder than the one before
 const BCATS = [
-  ['reps', 'Wiederholungen', 'Wiederholungen insgesamt', [1000, 5000, 10000, 50000]],
-  ['streak', 'Serie', 'Tage am Stück', [7, 30, 100, 365]],
-  ['days', 'Trainingstage', 'Tage mit Training', [10, 50, 150, 500]],
-  ['sets', 'Sätze', 'Sätze insgesamt', [100, 500, 2000, 10000]],
-  ['best', 'Kraft', 'Wiederholungen in einem Satz', [15, 30, 50, 80]],
-  ['hold', 'Halten', 'Sekunden am Stück', [60, 120, 240, 360]],
-  ['holdT', 'Ausdauer', 'Minuten insgesamt gehalten', [10, 30, 120, 500]],
-  ['full', 'Volle Ringe', 'komplette Trainingstage', [1, 10, 50, 200]],
-  ['pweek', 'Perfekte Woche', 'Wochen komplett nach Plan', [1, 5, 20, 52]],
-  ['recs', 'Rekordjäger', 'neue Bestwerte', [5, 25, 75, 200]],
-  ['tests', 'Max-Test', 'Tests gemacht', [1, 3, 6, 12]],
-  ['chk', 'Tagescheck', 'Tage eingetragen', [7, 30, 100, 365]],
-  ['early', 'Frühaufsteher', 'Trainings vor 8 Uhr', [1, 10, 30, 100]],
-  ['wkend', 'Wochenende', 'Trainingstage am Wochenende', [5, 25, 75, 200]],
-  ['back', 'Comeback', 'Neustarts nach 4 Tagen Pause', [1, 3, 6, 12]],
-  ['var', 'Vielseitig', 'verschiedene Übungen', [3, 5, 8, 12]],
-  ['km', 'Laufen', 'Kilometer gelaufen', [10, 50, 150, 500]],
-  ['run1', 'Langstrecke', 'Kilometer in einem Lauf', [3, 5, 10, 21]],
-  ['goal', 'Wochenziel', 'Wochen geschafft', [1, 4, 12, 26]]
+  ['reps', 'Wiederholungen', 'Wiederholungen insgesamt', [1000, 5000, 10000, 50000, 150000]],
+  ['streak', 'Serie', 'Tage am Stück', [7, 30, 100, 365, 730]],
+  ['days', 'Trainingstage', 'Tage mit Training', [10, 50, 150, 500, 1000]],
+  ['sets', 'Sätze', 'Sätze insgesamt', [100, 500, 2000, 10000, 25000]],
+  ['best', 'Kraft', 'Wiederholungen in einem Satz', [15, 30, 50, 80, 120]],
+  ['hold', 'Halten', 'Sekunden am Stück', [60, 120, 240, 360, 600]],
+  ['holdT', 'Ausdauer', 'Minuten insgesamt gehalten', [10, 30, 120, 500, 2000]],
+  ['full', 'Volle Ringe', 'komplette Trainingstage', [1, 10, 50, 200, 500]],
+  ['pweek', 'Perfekte Woche', 'Wochen komplett nach Plan', [1, 5, 20, 52, 104]],
+  ['recs', 'Rekordjäger', 'neue Bestwerte', [5, 25, 75, 200, 500]],
+  ['tests', 'Max-Test', 'Tests gemacht', [1, 3, 6, 12, 24]],
+  ['chk', 'Tagescheck', 'Tage eingetragen', [7, 30, 100, 365, 730]],
+  ['early', 'Frühaufsteher', 'Trainings vor 8 Uhr', [1, 10, 30, 100, 300]],
+  ['wkend', 'Wochenende', 'Trainingstage am Wochenende', [5, 25, 75, 200, 500]],
+  ['back', 'Comeback', 'Neustarts nach 4 Tagen Pause', [1, 3, 6, 12, 25]],
+  ['var', 'Vielseitig', 'verschiedene Übungen', [3, 5, 8, 12, 20]],
+  ['km', 'Laufen', 'Kilometer gelaufen', [10, 50, 150, 500, 1500]],
+  ['run1', 'Langstrecke', 'Kilometer in einem Lauf', [3, 5, 10, 21, 42]],
+  ['goal', 'Wochenziel', 'Wochen geschafft', [1, 4, 12, 26, 52]],
+  ['chal', 'Herausforderer', 'Monatsziele geschafft', [3, 10, 25, 50, 100]]
 ];
 const shortN = n => n >= 1000 ? (n / 1000) + 'K' : String(n);
 const de = n => Number(n).toLocaleString('de-DE');
@@ -1402,32 +1474,31 @@ function badgeStats() {
   let early = 0, wkend = 0, back = 0;
   dl.forEach((d, i) => { if (wd(d) >= 5) wkend++; if (i && dayDiff(dl[i - 1], d) >= 5) back++; if ((byDay[d] || []).some(e => e.t && new Date(e.t).getHours() < 8 && ymd(new Date(e.t)) === d)) early++; });
   BSK = cache(); BSU = S.cfg.u;
-  return BSV = { reps, streak: st.max, days: dl.length, sets: all.length, best, hold, holdT: Math.floor(secs / 60), full, pweek, recs, tests: (S.cfg.tests || []).length, chk: Object.keys(S.cfg.chk || {}).length, early, wkend, back, var: xs.size, km: Math.floor(rs.km), run1: Math.floor(rs.longest ? rs.longest.km : 0), runs: rs.rs.length, goal: goalWeeks() };
+  return BSV = { reps, streak: st.max, days: dl.length, sets: all.length, best, hold, holdT: Math.floor(secs / 60), full, pweek, recs, tests: (S.cfg.tests || []).length, chk: Object.keys(S.cfg.chk || {}).length, early, wkend, back, var: xs.size, km: Math.floor(rs.km), run1: Math.floor(rs.longest ? rs.longest.km : 0), runs: rs.rs.length, goal: goalWeeks(), chDone: chDone(), chal: chDone() };
 }
 const tierOf = (c, bs) => c[3].filter(x => bs[c[0]] >= x).length;
 function xpInfo() {
-  const bs = badgeStats(); let p = bs.sets * 10 + bs.full * 50 + bs.days * 5 + bs.chk * 5 + bs.recs * 20 + bs.runs * 15 + bs.km * 5, tiers = 0;
-  const cnt = [0, 0, 0, 0];
+  const bs = badgeStats(); let p = bs.sets * 10 + bs.full * 50 + bs.days * 5 + bs.chk * 5 + bs.recs * 20 + bs.runs * 15 + bs.km * 5 + bs.chDone * 100, tiers = 0;
+  const cnt = TIERS.map(() => 0);
   for (const c of BCATS) { const k = tierOf(c, bs); for (let j = 0; j < k; j++) { p += TIERS[j][1]; tiers++; cnt[j]++; } }
-  const need = L => 400 + 150 * L; let L = 1, cur = p;
-  while (cur >= need(L) && L < 99) { cur -= need(L); L++; }
-  const ri = Math.min(12, Math.floor((L - 1) / 3));
-  return { p, L, cur, need: need(L), ri, name: RANKS[ri], tiers, cnt, bs };
+  const top = RANKS.length - 1; let ri = 0; while (ri < top && p >= RT(ri + 1)) ri++;
+  return { p, L: ri + 1, cur: ri < top ? p - RT(ri) : 1, need: ri < top ? RT(ri + 1) - RT(ri) : 1, ri, max: ri === top, name: RANKS[ri], tiers, cnt, bs };
 }
+const nextTxt = x => x.max ? `Level ${x.L}, höchster Rang erreicht` : `Level ${x.L}, noch ${de(x.need - x.cur)} Punkte bis Level ${x.L + 1}`;
 function medalSvg2(metal, size, txt, ring) {
-  const r = ring != null ? 24 : 30, dark = metal === 'hxT';
+  const r = ring != null ? 24 : 30, dark = ['hxT', 'hxM', 'hxC'].includes(metal);
   return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${ring != null ? `<circle cx="32" cy="32" r="30" fill="none" stroke="var(--well)" stroke-width="3.5"/><circle class="xpr" cx="32" cy="32" r="30" fill="none" stroke="url(#hxRim)" stroke-width="3.5" stroke-linecap="round" transform="rotate(-90 32 32)" stroke-dasharray="188.5" stroke-dashoffset="${(188.5 * (1 - ring)).toFixed(1)}"/>` : ''}<circle cx="32" cy="32" r="${r}" fill="url(#${metal})"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1"/><circle cx="32" cy="32" r="${r - 5}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>${txt !== '' && txt != null ? `<text x="32" y="${ring != null ? 37.5 : 38}" text-anchor="middle" font-family="ui-rounded,-apple-system,sans-serif" font-weight="700" font-size="${ring != null ? 15 : String(txt).length > 3 ? 13 : 16}" fill="${dark ? 'rgba(255,255,255,.9)' : 'rgba(40,30,15,.82)'}">${txt}</text>` : ''}</svg>`;
 }
-const tierSvg = (j, txt, size) => medalSvg2(['hxB', 'hxS', 'hxG', 'hxP'][j], size, txt);
+const tierSvg = (j, txt, size) => medalSvg2(['hxB', 'hxS', 'hxG', 'hxP', 'hxD'][j], size, txt);
 function rankBtn() { const x = xpInfo(); return `<button class="rankbtn" data-a="zoom" data-k="rank" aria-label="Rang ${x.name}, Level ${x.L}">${medalSvg2(METAL[x.ri], 50, x.L, x.cur / x.need)}</button>`; }
 function rankCard() {
   const x = xpInfo();
   return `<h2>Rang und Abzeichen</h2><article class="card glass tap" data-a="zoom" data-k="rank" role="button" tabindex="0" aria-label="Rang und Abzeichen öffnen"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg>
-    <div class="rankrow"><span>${medalSvg2(METAL[x.ri], 64, x.L)}</span><div><h3>${x.name}</h3><p class="muted">Level ${x.L}, noch ${de(x.need - x.cur)} Punkte bis Level ${x.L + 1}</p><div class="xpbar show"><i style="--w:${(x.cur / x.need).toFixed(3)}"></i></div></div><span></span></div>
-    <div class="tcount">${x.cnt.map((n, j) => `<span>${tierSvg(j, '', 20)}${n}</span>`).join('')}<span class="muted" style="font-weight:500">${x.tiers} von ${BCATS.length * 4} Abzeichen</span></div></article>`;
+    <div class="rankrow"><span>${medalSvg2(METAL[x.ri], 64, x.L)}</span><div><h3>${x.name}</h3><p class="muted">${nextTxt(x)}</p><div class="xpbar show"><i style="--w:${(x.cur / x.need).toFixed(3)}"></i></div></div><span></span></div>
+    <div class="tcount">${x.cnt.map((n, j) => `<span>${tierSvg(j, '', 20)}${n}</span>`).join('')}<span class="muted" style="font-weight:500">${x.tiers} von ${BCATS.length * TIERS.length} Abzeichen</span></div></article>`;
 }
 function checkBadges(quiet) {
-  if (!quiet) goalCheck();
+  if (!quiet) { goalCheck(); chCheck(); }
   const bs = badgeStats(), got = [];
   BCATS.forEach(c => { const k = tierOf(c, bs); for (let j = 0; j < k; j++) got.push(c[0] + ':' + j); });
   const seen = S.cfg.seenB || [], fresh = got.filter(id => !seen.includes(id));
@@ -1552,18 +1623,18 @@ const ZV = {
   },
   rank() {
     const x = xpInfo(), bs = x.bs;
-    const ladder = RANKS.map((n, i) => `<div class="rung${i === x.ri ? ' cur' : ''}${i > x.ri ? ' off' : ''}">${medalSvg2(METAL[i], 44, i === 12 ? '' : ['I', 'II', 'III'][i % 3])}<span>${n}</span></div>`).join('');
-    const cats = BCATS.map((c, i) => { const k = tierOf(c, bs), nx = c[3][Math.min(k, 3)], v = bs[c[0]];
-      return `<button class="bcat" data-a="zoomCat" data-i="${i}">${k ? tierSvg(k - 1, shortN(c[3][k - 1]), 46) : `<span class="off">${tierSvg(0, '', 46)}</span>`}<span><b>${c[1]}</b><span class="pr"><span>${k ? TIERS[k - 1][0] : 'Noch keins'}</span><span>${k === 4 ? 'alle Stufen' : de(v) + ' von ' + de(nx)}</span></span><span class="pb"><i style="width:${k === 4 ? 100 : Math.min(100, v / nx * 100).toFixed(0)}%"></i></span></span><svg class="tapc" style="position:static!important" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></button>`; }).join('');
-    return `<div class="bigmed">${medalSvg2(METAL[x.ri], 210, x.L)}</div><h2 class="center" style="padding-top:6px">${x.name}</h2><p class="zt center">Level ${x.L}, noch ${de(x.need - x.cur)} Punkte bis Level ${x.L + 1}</p><div class="xpbar"><i style="--w:${(x.cur / x.need).toFixed(3)}"></i></div><p class="muted center">${de(x.p)} Punkte insgesamt</p>
-      <p class="zh">Ränge</p><div class="ladder">${ladder}</div><p class="muted">Alle drei Level steigst du einen Rang auf. Ganz oben wartet Titan.</p>
-      <p class="zh">So sammelst du Punkte</p>${zrows([['Ein Satz', '+10'], ['Training komplett', '+50'], ['Jeder Trainingstag', '+5'], ['Tagescheck ausgefüllt', '+5'], ['Neuer Bestwert', '+20'], ['Lauf eintragen', '+15'], ['Jeder Kilometer', '+5'], ['Abzeichen', '+100 bis +1.000']])}
-      <p class="zh">Abzeichen <span class="muted" style="font-size:15px;font-weight:500">${x.tiers} von ${BCATS.length * 4}</span></p><div>${cats}</div>`;
+    const ladder = RANKS.map((n, i) => `<div class="rung${i === x.ri ? ' cur' : ''}${i > x.ri ? ' off' : ''}">${medalSvg2(METAL[i], 44, i === RANKS.length - 1 ? '' : ['I', 'II', 'III'][i % 3])}<span>${n}</span></div>`).join('');
+    const cats = BCATS.map((c, i) => { const k = tierOf(c, bs), nx = c[3][Math.min(k, c[3].length - 1)], v = bs[c[0]];
+      return `<button class="bcat" data-a="zoomCat" data-i="${i}">${k ? tierSvg(k - 1, shortN(c[3][k - 1]), 46) : `<span class="off">${tierSvg(0, '', 46)}</span>`}<span><b>${c[1]}</b><span class="pr"><span>${k ? TIERS[k - 1][0] : 'Noch keins'}</span><span>${k === c[3].length ? 'alle Stufen' : de(v) + ' von ' + de(nx)}</span></span><span class="pb"><i style="width:${k === c[3].length ? 100 : Math.min(100, v / nx * 100).toFixed(0)}%"></i></span></span><svg class="tapc" style="position:static!important" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></button>`; }).join('');
+    return `<div class="bigmed">${medalSvg2(METAL[x.ri], 210, x.L)}</div><h2 class="center" style="padding-top:6px">${x.name}</h2><p class="zt center">${nextTxt(x)}</p><div class="xpbar"><i style="--w:${(x.cur / x.need).toFixed(3)}"></i></div><p class="muted center">${de(x.p)} Punkte insgesamt</p>
+      <p class="zh">Ränge</p><div class="ladder">${ladder}</div><p class="muted">Jede Stufe ist schwerer als die davor. Ganz oben wartet Titan.</p>
+      <p class="zh">So sammelst du Punkte</p>${zrows([['Ein Satz', '+10'], ['Training komplett', '+50'], ['Jeder Trainingstag', '+5'], ['Tagescheck ausgefüllt', '+5'], ['Neuer Bestwert', '+20'], ['Lauf eintragen', '+15'], ['Jeder Kilometer', '+5'], ['Monatsziel geschafft', '+100'], ['Abzeichen', '+100 bis +2.500']])}
+      <p class="zh">Abzeichen <span class="muted" style="font-size:15px;font-weight:500">${x.tiers} von ${BCATS.length * TIERS.length}</span></p><div>${cats}</div>`;
   },
   cat(i) {
     const c = BCATS[i], bs = badgeStats(), k = tierOf(c, bs), v = bs[c[0]];
-    return `<button class="btn small" data-a="zoomBack" style="margin-bottom:14px">‹ Rang und Abzeichen</button><p class="zk">${c[1]}</p><p class="zv">${de(v)}</p><p class="zt">${c[2]}. ${k < 4 ? `Noch ${de(c[3][k] - v)} bis ${TIERS[k][0]}.` : 'Alle vier Stufen geschafft.'}</p>
-      <div class="tiers4">${c[3].map((n, j) => `<div class="${j >= k ? 'off' : ''}${j === k - 1 ? ' cur' : ''}">${tierSvg(j, shortN(n), 60)}<span>${TIERS[j][0]}</span><span>+${de(TIERS[j][1])}</span></div>`).join('')}</div>`;
+    return `<button class="btn small" data-a="zoomBack" style="margin-bottom:14px">‹ Rang und Abzeichen</button><p class="zk">${c[1]}</p><p class="zv">${de(v)}</p><p class="zt">${c[2]}. ${k < c[3].length ? `Noch ${de(c[3][k] - v)} bis ${TIERS[k][0]}.` : 'Alle Stufen geschafft.'}</p>
+      <div class="tiers4">${c[3].map((n, j) => `<div class="${j >= k ? 'off' : ''}${j === k - 1 ? ' cur' : ''}">${tierSvg(j, shortN(n), 52)}<span>${TIERS[j][0]}</span><span>+${de(TIERS[j][1])}</span></div>`).join('')}</div>`;
   }
 };
 let ZF = null;
@@ -2073,10 +2144,13 @@ function drawSheet() {
     const list = NEWS.filter(n => n.v > sh.from).slice(0, 3);
     h = `<div><p class="eyebrow">Version ${APP_VER}</p><h2>Das ist neu</h2></div>${list.map(n => `<div>${list.length > 1 ? `<p class="label">Version ${n.v}</p>` : ''}<div class="list">${n.items.map(([t, d]) => `<div style="flex-direction:column;align-items:flex-start;gap:3px"><b>${t}</b><span class="muted" style="text-align:left">${d}</span></div>`).join('')}</div></div>`).join('')}
       <button class="btn primary block" data-a="close">Los geht's</button>`;
+  } else if (sh.kind === 'info') {
+    const T = INFO[sh.k](), blk = T[1].map(([t, d]) => `<div>${t ? `<p class="label">${t}</p>` : ''}<p style="line-height:1.5">${d}</p></div>`).join('');
+    h = `<h2>${T[0]}</h2>${blk}`;
   } else if (sh.kind === 'confirm') {
     h = `<h2>${sh.title}</h2><p class="muted">${sh.msg}</p><button class="btn danger block" data-a="${sh.yes}">${sh.yesLabel}</button>`;
   }
-  el.innerHTML = h + (sh.kind === 'live' && LV.on ? '<button class="btn block" data-a="lvAbort">Verwerfen</button>' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'live' || sh.kind === 'news' ? 'Schließen' : 'Abbrechen'}</button>`);
+  el.innerHTML = h + (sh.kind === 'live' && LV.on ? '<button class="btn block" data-a="lvAbort">Verwerfen</button>' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'live' || sh.kind === 'news' || sh.kind === 'info' ? 'Schließen' : 'Abbrechen'}</button>`);
 }
 const lastVal = x => { const es = cache().all.filter(e => e.x === x); return es.length ? es[es.length - 1].v : (exBy(x).type === 'time' ? 30 : 10); };
 const findItem = id => { for (let d = 0; d < 7; d++) { const i = S.cfg.plan[d].findIndex(it => it.id === id); if (i >= 0) return { d, i, it: S.cfg.plan[d][i] }; } return null; };
@@ -2265,6 +2339,7 @@ const A = {
   weight() { const ws = S.cfg.weight; openSheet({ kind: 'weight', kg: ws.length ? ws.slice().sort((a, b) => a.d < b.d ? -1 : 1)[ws.length - 1].kg : '' }); },
   weightDel(d) { S.cfg.weight = S.cfg.weight.filter(w => w.d !== d.d); touchCfg(); drawSheet(); toast('Eintrag gelöscht.'); },
   weightSave() { const kg = Math.round((+String(sh.kg).replace(',', '.') || 0) * 10) / 10; if (kg <= 0) return toast('Bitte ein Gewicht eingeben.'); const t = today(); S.cfg.weight = S.cfg.weight.filter(w => w.d !== t); S.cfg.weight.push({ d: t, kg }); closeSheet(); touchCfg(); },
+  info(d) { openSheet({ kind: 'info', k: d.k }); },
   newsOpen() { openSheet({ kind: 'news', from: 5 }); },
   runNew() { openSheet({ kind: 'run', d: today(), km: '', min: '', sec: '' }); },
   runEdit(d) { const r = (S.cfg.runs || []).find(x => x.id === d.id); if (!r) return; openSheet({ kind: 'run', id: r.id, d: r.d, km: String(r.km).replace('.', ','), min: Math.floor(r.s / 60), sec: r.s % 60, gps: !!r.g }); },
