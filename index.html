@@ -1249,8 +1249,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 10, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 11, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 11, items: [['Plan-Vorschlag: ersetzen oder hinzufügen', 'Du kannst den Vorschlag des Coaches jetzt als weiteren Plan speichern. Dein bisheriger Plan bleibt dann erhalten. Oder du ersetzt damit wie bisher deinen aktuellen Plan.']] },
   { v: 10, items: [['Schlaf-Auswertung', 'In der Statistik siehst du deinen Schlaf-Schnitt der letzten 7 und 30 Tage und die letzten 14 Nächte als Diagramm.'], ['Schlaf im Kalender', 'Schalte den Kalender auf Schlaf um und sieh jede Nacht auf einen Blick. Tippe einen Tag an, um die Stunden nachzutragen.']] },
   { v: 9, items: [['Mehr Ränge, schwerer', '25 Ränge von Bronze bis Titan. Neu: Diamant, Meister, Champion und Legende. Jede Stufe ist schwerer als die davor.'], ['Diamant-Abzeichen', 'Jedes Abzeichen hat eine fünfte, sehr schwere Stufe. Dazu kommt das Abzeichen Herausforderer.'], ['Monatsziele', 'Jeden Monat neue Ziele, die zu deinem letzten Monat passen. Für jedes geschaffte gibt es 100 Punkte.'], ['Über Heimtraining', 'Unter Mehr findest du jetzt Version, Datenschutz, Impressum und Hinweise zur Gesundheit.']] },
   { v: 8, items: [['Joggen', 'Läufe eintragen oder per GPS aufzeichnen. Du siehst Strecke, Tempo, Wochenkilometer und Rekorde.'], ['Wochenziel', 'Lege fest, an wie vielen Tagen du trainierst und wie viele Kilometer du joggst. Der Fortschritt steht auf Heute.'], ['Körpermaße', 'Brust, Taille, Oberarm und Oberschenkel mit Verlauf, in der Statistik.'], ['Erinnerung', 'Ein Kalender-Eintrag mit Wecker für deine Trainingstage, unter Mehr.'], ['Neue Abzeichen', 'Laufen, Langstrecke und Wochenziel. Läufe zählen auch für Serie und Rang.']] },
@@ -1768,13 +1769,22 @@ async function makePlan(o) {
   }
   ui.prop = prop || fallbackPlan(o); ui.propBusy = false; render();
 }
+function planFromProp(p) {
+  const plan = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+  for (const d in p.days) for (const it of p.days[d]) {
+    let x = S.cfg.ex.find(x => x.name.trim().toLowerCase() === it.name.toLowerCase());
+    if (x) delete x.arch; else { const l = LIB.find(l => l.n.toLowerCase() === it.name.toLowerCase()); x = { id: newId(), name: it.name, type: it.type, goal: 0 }; if (l) x.mu = Object.assign({}, l.mu); S.cfg.ex.push(x); }
+    plan[d].push({ id: newId(), x: x.id, sets: it.sets, target: it.target, ch: Date.now() });
+  }
+  return plan;
+}
 function planCard() {
   const p = ui.prop;
   const body = ui.propBusy ? `<span class="think" aria-label="Der Coach erstellt den Plan"><i></i><i></i><i></i></span><p>Der Coach stellt deinen Plan zusammen …</p>`
     : p ? `<div class="row between"><p class="label" style="margin:0">Vorschlag</p><span class="st ${p.src === 'ai' ? 'almost' : ''}">${p.src === 'ai' ? 'von Claude' : 'Standardplan der App'}</span></div>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}
       <div class="list">${Object.keys(p.days).sort().map(d => `<div style="align-items:flex-start"><b style="flex:none;width:34px">${DAYS[d]}</b><span class="muted" style="text-align:left;flex:1">${p.days[d].map(it => esc(it.name) + ' ' + it.sets + ' × ' + fmt(it, it.target)).join('<br>')}</span></div>`).join('')}</div>
-      <p style="font-size:13px">Übernehmen ersetzt deinen aktuellen Wochenplan. Deine Einträge und Statistiken bleiben erhalten.</p>
-      <button class="btn primary block" data-a="planApply">Plan übernehmen</button><button class="btn block" data-a="planDrop">Verwerfen</button>`
+      <p style="font-size:13px">Speichere den Vorschlag als weiteren Plan oder ersetze damit deinen aktuellen Plan${(S.cfg.plans.find(x => x.id === S.cfg.activePlan) || {}).name ? ' „' + esc(S.cfg.plans.find(x => x.id === S.cfg.activePlan).name) + '“' : ''}. Deine Einträge und Statistiken bleiben in beiden Fällen erhalten.</p>
+      <button class="btn primary block" data-a="planAdd">${S.cfg.plans.length >= 2 ? 'Als weiteren Plan hinzufügen' : 'Als 2. Plan hinzufügen'}</button><button class="btn block" data-a="planApply">Aktuellen Plan ersetzen</button><button class="btn block" data-a="planDrop">Verwerfen</button>`
     : `<p>Der Coach erstellt dir einen kompletten Wochenplan, passend zu deinen Tagen, deiner Zeit und deinem aktuellen Niveau. Du bekommst genau einen Vorschlag und entscheidest, ob du ihn übernimmst.</p><button class="btn primary" data-a="planAsk">Plan vorschlagen lassen</button>${ui.undoPlan ? '<button class="btn" data-a="planUndo">Vorherigen Plan wiederherstellen</button>' : ''}`;
   return `<h2>Plan vom Coach</h2><article class="card glass rec">${body}</article>`;
 }
@@ -2456,13 +2466,14 @@ const A = {
   planApply() {
     const p = ui.prop; if (!p) return;
     ui.undoPlan = JSON.stringify(S.cfg.plan);
-    const plan = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
-    for (const d in p.days) for (const it of p.days[d]) {
-      let x = S.cfg.ex.find(x => x.name.trim().toLowerCase() === it.name.toLowerCase());
-      if (x) delete x.arch; else { const l = LIB.find(l => l.n.toLowerCase() === it.name.toLowerCase()); x = { id: newId(), name: it.name, type: it.type, goal: 0 }; if (l) x.mu = Object.assign({}, l.mu); S.cfg.ex.push(x); }
-      plan[d].push({ id: newId(), x: x.id, sets: it.sets, target: it.target, ch: Date.now() });
-    }
-    S.cfg.plan = plan; ui.prop = null; touchCfg(); toast('Neuer Wochenplan übernommen.'); confetti();
+    S.cfg.plan = planFromProp(p); ui.prop = null; touchCfg(); toast('Aktueller Plan ersetzt.'); confetti();
+  },
+  planAdd() {
+    const p = ui.prop; if (!p) return; ensurePlans();
+    let name = 'Coach-Plan', n = 2; while (S.cfg.plans.some(x => x.name === name)) name = 'Coach-Plan ' + n++;
+    const old = S.cfg.plans.find(x => x.id === S.cfg.activePlan), np = { id: newId(), name, plan: planFromProp(p) };
+    S.cfg.plans.push(np); S.cfg.activePlan = np.id; S.cfg.plan = np.plan; ui.prop = null; ui.undoPlan = null;
+    touchCfg(); toast(`„${name}“ hinzugefügt und aktiv. „${old ? old.name : 'Dein Plan'}“ bleibt erhalten.`); confetti();
   },
   planUndo() { if (!ui.undoPlan) return; S.cfg.plan = normCfg({ plan: JSON.parse(ui.undoPlan) }).plan; ui.undoPlan = null; touchCfg(); toast('Vorheriger Plan wiederhergestellt.'); },
   profile() { const p = prof(); openSheet({ kind: 'profile', age: p.age || '', h: p.h || '', sex: p.sex || '', kg: lastWeight() || '', kg0: lastWeight() || '' }); },
