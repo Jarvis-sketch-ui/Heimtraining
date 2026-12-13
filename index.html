@@ -1249,8 +1249,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 11, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 12, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 12, items: [['Updates kommen von selbst', 'Die App sucht beim Öffnen und alle 15 Minuten nach einer neuen Version und lädt sie selbst. Du musst nichts mehr tun.']] },
   { v: 11, items: [['Plan-Vorschlag: ersetzen oder hinzufügen', 'Du kannst den Vorschlag des Coaches jetzt als weiteren Plan speichern. Dein bisheriger Plan bleibt dann erhalten. Oder du ersetzt damit wie bisher deinen aktuellen Plan.']] },
   { v: 10, items: [['Schlaf-Auswertung', 'In der Statistik siehst du deinen Schlaf-Schnitt der letzten 7 und 30 Tage und die letzten 14 Nächte als Diagramm.'], ['Schlaf im Kalender', 'Schalte den Kalender auf Schlaf um und sieh jede Nacht auf einen Blick. Tippe einen Tag an, um die Stunden nachzutragen.']] },
   { v: 9, items: [['Mehr Ränge, schwerer', '25 Ränge von Bronze bis Titan. Neu: Diamant, Meister, Champion und Legende. Jede Stufe ist schwerer als die davor.'], ['Diamant-Abzeichen', 'Jedes Abzeichen hat eine fünfte, sehr schwere Stufe. Dazu kommt das Abzeichen Herausforderer.'], ['Monatsziele', 'Jeden Monat neue Ziele, die zu deinem letzten Monat passen. Für jedes geschaffte gibt es 100 Punkte.'], ['Über Heimtraining', 'Unter Mehr findest du jetzt Version, Datenschutz, Impressum und Hinweise zur Gesundheit.']] },
@@ -1266,6 +1267,22 @@ function newsMaybe() {
   if (!hasData) { markSeen(); return true; }
   openSheet({ kind: 'news', from: seen == null ? APP_VER - 1 : seen }); markSeen(); return true;
 }
+const UPD = {
+  busy: false, reg: null,
+  async check() {
+    if (UPD.busy || !window.HT_SITE) return; UPD.busy = true;
+    try {
+      const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+      const m = (await r.text()).match(/APP_VER = (\d+)/);
+      if (m && +m[1] > APP_VER) {
+        if (sh || LV.on) { UPD.busy = false; return; }   // not while something is open or a run is recording
+        try { if (UPD.reg) await UPD.reg.update(); } catch (e) {}
+        toast('Neue Version wird geladen …'); setTimeout(() => location.reload(), 900); return;
+      }
+    } catch (e) {}
+    UPD.busy = false;
+  }
+};
 let newsN = 0;
 const newsT = setInterval(() => {
   if (++newsN > 40) return clearInterval(newsT);
@@ -2739,7 +2756,13 @@ try { if (window.claude && window.claude.use) window.claude.use('sample').then(s
 let lastDay = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); render(); } });
 })();
-  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js'); } catch (e) {}
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => { UPD.reg = r; }).catch(() => {}); } catch (e) {}
+  /* updates come by themselves: look for a newer version on start, when the app comes back to the front, and every 15 minutes */
+  if (location.protocol === 'https:') {
+    const chk = () => UPD.check();
+    setTimeout(chk, 4000); setInterval(chk, 15 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(chk, 600); });
+  }
 </script>
 </body>
 </html>
