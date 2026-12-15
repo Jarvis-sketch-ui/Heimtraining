@@ -699,26 +699,62 @@ function streaks() {
   }
   return { cur: run, max };
 }
+const dnum = v => String(Math.round(v * 10) / 10).replace('.', ',');
+const dlong = d => { const x = parse(d); return x.getDate() + '. ' + MON_L[x.getMonth()] + (x.getFullYear() !== parse(today()).getFullYear() ? ' ' + x.getFullYear() : ''); };
+function median(a) { const b = a.slice().sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; }
+// goal forecast: robust trend of your best values, gains that flatten out over time, a range instead of one date
+function tsSlope(pts) { const sl = []; for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (pts[j][0] - pts[i][0] >= .5) sl.push((pts[j][1] - pts[i][1]) / (pts[j][0] - pts[i][0])); return sl.length ? median(sl) : 0; }
+// goal forecast: estimated maxima instead of raw sets, robust trend with recent weeks weighted, flattening gains, a range instead of one date
 function forecast(ex) {
   if (!ex.goal) return null;
-  const es = cache().all.filter(e => e.x === ex.id);
-  if (!es.length) return { best: 0, txt: 'Noch keine Einträge.' };
-  const best = Math.max(...es.map(e => e.v));
+  const c = cache(), es = c.all.filter(e => e.x === ex.id), tests = testsOf(ex.id);
+  if (!es.length && !tests.length) return { best: 0, txt: 'Noch keine Einträge.' };
+  const best = Math.max(0, ...es.map(e => e.v), ...tests.map(r => r.v));
   if (best >= ex.goal) return { best, txt: 'Ziel erreicht.', done: true };
-  const t = today(), from = addDays(t, -41), bd = {};
-  for (const e of es) if (e.d >= from) bd[e.d] = Math.max(bd[e.d] || 0, e.v);
-  const pts = Object.keys(bd).sort().map(d => [dayDiff(from, d), bd[d]]);
-  if (pts.length < 3) return { best, txt: 'Prognose ab 3 Trainingstagen in den letzten 6 Wochen.' };
-  const n = pts.length, sx = pts.reduce((a, p) => a + p[0], 0), sy = pts.reduce((a, p) => a + p[1], 0);
-  const sxx = pts.reduce((a, p) => a + p[0] * p[0], 0), sxy = pts.reduce((a, p) => a + p[0] * p[1], 0);
-  const den = n * sxx - sx * sx; if (!den) return { best, txt: 'Noch zu wenig Daten für eine Prognose.' };
-  const a = (n * sxy - sx * sy) / den, b = (sy - a * sx) / n, cur = a * 41 + b;
-  if (a <= 0.005) return { best, txt: 'Aktuell kein Aufwärtstrend. Bleib dran.' };
-  const days = Math.max(1, Math.ceil((ex.goal - cur) / a));
-  if (days > 730) return { best, txt: 'Beim aktuellen Tempo dauert es noch über 2 Jahre.' };
-  const when = parse(addDays(t, days));
-  const per = Math.round(a * 7 * 10) / 10;
-  return { best, txt: `Trend: +${String(per).replace('.', ',')} pro Woche. Ziel voraussichtlich um den ${when.getDate()}. ${MON_L[when.getMonth()]} ${when.getFullYear()}.` };
+  const t = today(), from = addDays(t, -56), bd = {};
+  for (const e of es) if (e.d >= from) bd[e.d] = Math.max(bd[e.d] || 0, estMax(e));
+  for (const r of tests) if (r.d >= from) bd[r.d] = Math.max(bd[r.d] || 0, r.v);
+  const days = Object.keys(bd).sort(), pts = days.map(d => [dayDiff(from, d) / 7, bd[d]]), n = pts.length;
+  if (n < 4 || pts[n - 1][0] - pts[0][0] < 2) return { best, txt: 'Prognose ab 4 Trainingstagen innerhalb von 2 Wochen.' };
+  const tNow = dayDiff(from, t) / 7, s1 = tsSlope(pts), rp = pts.filter(p => p[0] >= tNow - 3), s2 = rp.length >= 3 && rp[rp.length - 1][0] - rp[0][0] >= 1 ? tsSlope(rp) : null;
+  const slope = s2 == null ? s1 : .6 * s1 + .4 * s2, icpt = median(pts.map(p => p[1] - slope * p[0]));
+  const res = pts.map(p => p[1] - (icpt + slope * p[0])), sd = Math.sqrt(res.reduce((a, r) => a + r * r, 0) / Math.max(1, n - 2)), tb = avgOf(pts.map(p => p[0])), sxx = pts.reduce((a, p) => a + (p[0] - tb) ** 2, 0) || 1, se = sd / Math.sqrt(sxx);
+  const gap = dayDiff(days[n - 1], t), detr = gap > 10 ? Math.max(.8, 1 - .01 * (gap - 10)) : 1;
+  const rec14 = Math.max(0, ...pts.filter(p => p[0] >= tNow - 2).map(p => p[1])), cur = Math.max(icpt + slope * tNow, rec14) * detr, need = ex.goal - cur;
+  const sa = sleepAvg(14), lo = sleepRec()[0], slF = sa.n >= 5 && sa.avg < lo - .5 ? clamp(1 - (lo - sa.avg) * .05, .85, 1) : 1;
+  const age = prof().age, tauF = age && age < 18 ? 1.15 : age >= 40 ? .85 : 1;
+  const first = c.all.length ? c.all[0].d : t, wk = dayDiff(first, t) / 7, tau = clamp(18 + wk * .5, 18, 40) * tauF;
+  const A = acwr(), loadF = A.ratio > 1.5 ? .9 : 1, X = recCtx(), lifeF = clamp(1 - (X.stressF - 1) - (X.foodF - 1) * .5, .85, 1.02);
+  const pg = S.cfg.prog && S.cfg.prog.x === ex.id ? S.cfg.prog : null, planned = pg ? (pg.days || []).length : Object.values(S.cfg.plan).filter(dd => dd.some(it => it.x === ex.id)).length;
+  const fx = es.length ? es.reduce((a, e) => e.d < a ? e.d : a, t) : t, span = clamp(dayDiff(fx, t) / 7, 1, 8), actual = new Set(es.filter(e => e.d >= from).map(e => e.d)).size / span;
+  const planF = planned && actual ? clamp(Math.sqrt(planned / actual), .7, 1.5) : 1;
+  const when = w0 => { w0 *= slF * loadF * lifeF; if (w0 <= .02) return null; const mx = w0 * tau; if (need >= mx * .97) return null; const w = -tau * Math.log(1 - need / mx); return w > 104 ? Infinity : w; };
+  const dt = w => dlong(addDays(t, Math.round(w * 7)));
+  const score = (n >= 6) + (n >= 10) + (sd / Math.max(1, cur) < .08) + (se < Math.max(.15, slope * .4)) + (tests.some(r => r.d >= from)), conf = score >= 4 ? 'hoch' : score >= 2 ? 'mittel' : 'niedrig';
+  const now = `Jetzt etwa ${fmt(ex, Math.round(cur))} am Stück möglich (geschätzt aus deinen Sätzen und wie schwer sie waren). `;
+  let txt;
+  if (need <= 0) txt = `Deine Sätze deuten darauf hin, dass du ${fmt(ex, ex.goal)} schon schaffen könntest. Mach einen Maxtest!`;
+  else if (slope <= .02) txt = now + `Aktuell kein Aufwärtstrend. Für ${fmt(ex, ex.goal)} brauchst du mehr Umfang, mehr Tage oder eine schwerere Variante. Sicherheit: ${conf}.`;
+  else {
+    const mid = when(slope), early = when(slope + 1.5 * se), late = when(Math.max(.02, slope - 1.5 * se));
+    if (mid == null) txt = now + `Tempo +${dnum(slope)} pro Woche, die Zuwächse werden kleiner. So wird ${fmt(ex, ex.goal)} wahrscheinlich nicht erreicht. Sicherheit: ${conf}.`;
+    else if (mid === Infinity) txt = now + `Tempo +${dnum(slope)} pro Woche. Das Ziel liegt über 2 Jahre entfernt. Sicherheit: ${conf}.`;
+    else txt = now + `Tempo +${dnum(slope)} pro Woche, wird langsamer. Ziel voraussichtlich um den ${dt(mid)}${early != null && late != null && late !== Infinity ? ` (frühestens ${dt(early)}, spätestens ${dt(late)})` : ''}. Sicherheit: ${conf}.`;
+    if (planF > 1.1) { const pm = when(slope * planF); if (pm != null && pm !== Infinity && (mid == null || mid === Infinity || pm < mid - .5)) txt += ` Wenn du alle ${planned} geplanten Tage pro Woche schaffst: etwa ${dt(pm)}.`; }
+  }
+  if (s2 != null && slope > .02) { if (s2 < s1 * .5) txt += ' Zuletzt ging es langsamer voran.'; else if (s2 > s1 * 1.5) txt += ' Zuletzt ging es schneller voran.'; }
+  if (detr < 1) txt += ` ${gap} Tage Pause kosten etwa ${Math.round((1 - detr) * 100)} % Kraft.`;
+  if (slF < 1) txt += ` Wenig Schlaf (Ø ${dnum(sa.avg)} Stunden) bremst.`;
+  if (loadF < 1) txt += ' Deine Belastung ist gerade zu hoch, das bremst.';
+  if (lifeF < .99) txt += ' Stress und Essen bremsen etwas.';
+  const fA = es.filter(e => e.f && e.d >= addDays(t, -13)).map(e => e.f), fB = es.filter(e => e.f && e.d < addDays(t, -13) && e.d >= addDays(t, -27)).map(e => e.f);
+  if (fA.length >= 4 && fB.length >= 4 && avgOf(fA) - avgOf(fB) >= .4 && slope < 1) txt += ' Die Sätze fühlen sich härter an als vorher, das kann Müdigkeit sein.';
+  const mu = exMu(ex), ws = (S.cfg.weight || []).slice().sort((a, b) => a.d < b.d ? -1 : 1), wl = ws[ws.length - 1], wo = ws.filter(x => x.d <= addDays(t, -42)).pop();
+  if (wl && wo && wl.kg - wo.kg >= 2 && (mu.brust || mu.ruecken || mu.vorn)) txt += ` Du wiegst ${dnum(wl.kg - wo.kg)} kg mehr als vor 6 Wochen, das macht jede Wiederholung etwas schwerer.`;
+  const lt = tests[tests.length - 1]; if (!lt || dayDiff(lt.d, t) > 35) txt += ' Ein Maxtest macht die Prognose genauer.';
+  if (activeDeload()) txt += ' In der Pause-Woche ruht der Fortschritt kurz.';
+  if (pg) txt += ` Dein Programm endet mit dem Test am ${dlong(progFinal(pg))}, Ziel ${fmt(ex, pg.g)}.`;
+  return { best, txt };
 }
 
 /* ---------- views ---------- */
@@ -963,9 +999,10 @@ const LIB = [
 function exMu(ex) { if (ex.mu && Object.keys(ex.mu).length) return ex.mu; const l = libOf(ex.name); return l ? l.mu : {}; }
 function muscleLoad() {
   const t = today(), from = addDays(t, -6), done = {}, plan = {}, by = {};
-  for (const e of cache().all) if (e.d >= from) { const ex = exBy(e.x), mu = exMu(ex); for (const m in mu) { done[m] = (done[m] || 0) + mu[m]; (by[m] = by[m] || {})[ex.name] = 1; } }
-  for (let d = 0; d < 7; d++) for (const it of S.cfg.plan[d]) { const mu = exMu(exBy(it.x)); for (const m in mu) plan[m] = (plan[m] || 0) + mu[m] * it.sets; }
-  return { done, plan, by };
+  const eff = {}; for (const e of cache().all) if (e.d >= from) { const ex = exBy(e.x); if (!ex) continue; const mu = exMu(ex), l = setLoad(e) / 1.2; for (const m in mu) { done[m] = (done[m] || 0) + mu[m]; eff[m] = (eff[m] || 0) + mu[m] * l; (by[m] = by[m] || {})[ex.name] = 1; } }
+  for (const r of S.cfg.runs || []) if (r.d >= from) for (const m in RUN_MU) { eff[m] = (eff[m] || 0) + RUN_MU[m] * r.km * .6; (by[m] = by[m] || {})['Joggen'] = 1; }
+  for (let d = 0; d < 7; d++) for (const it of S.cfg.plan[d]) { const mu = muOf(it.x); for (const m in mu) plan[m] = (plan[m] || 0) + mu[m] * it.sets; }
+  return { done, plan, by, eff };
 }
 const nf = v => String(Math.round((v || 0) * 10) / 10).replace('.', ',');
 const mLvl = v => !(v > 0) ? 0 : v < 4 ? 1 : v < 10 ? 2 : 3;
@@ -997,27 +1034,161 @@ function bodySvg(cls) {
     + M('waden', '<path d="M32.4 170C34.4 167.6 37.4 167.4 38.6 169C39 176 38.8 184 38 190.5C36.4 193 34 192.6 33 190C31.4 184 31.2 176 32.4 170Z"/><path d="M39.8 169C41.4 167.2 44.4 167.6 45.8 170C46.8 176 46.6 184 45.2 190.6C44 193.4 41.4 193.4 40 191C39.8 184 39.8 176 39.8 169Z"/>');
   return `<svg class="body-svg" viewBox="0 0 220 240" role="img" aria-label="Muskelkarte von vorne und hinten"><g transform="translate(5 1)">${front}<text x="50" y="236">VORNE</text></g><g transform="translate(115 1)">${back}<text x="50" y="236">HINTEN</text></g></svg>`;
 }
-const REC_H = { brust: 72, ruecken: 72, unten: 72, gesaess: 72, vorn: 72, hinten: 72 };
-function recovery(at) {
-  at = at || Date.now(); const F = {}, from = addDays(today(), -4), out = {};
-  for (const e of cache().all) {
-    if (e.d < from) continue;
-    const ts = e.t && ymd(new Date(e.t)) === e.d ? e.t : parse(e.d).getTime() + 432e5, h = (at - ts) / 36e5; if (h < 0) continue;
-    const mu = exMu(exBy(e.x)); for (const m in mu) { const R = (REC_H[m] || 48) * ageF(); if (h < R) F[m] = (F[m] || 0) + mu[m] * (1 - h / R); }
-  }
-  for (const [id] of MUS) out[id] = Math.round(100 - Math.min(100, (F[id] || 0) / 8 * 100));
-  return out;
+const REC_H = { brust: 72, ruecken: 72, unten: 72, gesaess: 72, vorn: 72, hinten: 72, schultern: 56, bizeps: 48, trizeps: 48, bauch: 36, waden: 40, unterarm: 32 };
+const RUN_MU = { vorn: .8, hinten: .6, waden: 1, gesaess: .5 };
+/* ---------- coach engine: personal strength, load, recovery, readiness ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const avgOf = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const muOf = x => { const ex = exBy(x); return ex ? exMu(ex) : {}; };
+// muscle damage by kind of exercise: holds cause less, jumps and lunges more
+function dmgOf(ex) { if (!ex) return 1; if (ex.type === 'time') return .75; return /sprung|spring|jump|burpee|ausfall|lunge|bulgar|pistol|nordic|step/i.test(ex.name) ? 1.25 : 1; }
+// your all-out maximum, estimated from one set and how hard it felt (reps left in the tank)
+function estMax(e) { const ex = exBy(e.x), tm = ex && ex.type === 'time'; return e.v * (e.f === 1 ? (tm ? 1.4 : 1.3) : e.f === 3 ? 1.02 : e.f === 2 ? (tm ? 1.15 : 1.12) : 1.08); }
+// personal maximum on a day: tests, estimated maxima of the 6 weeks before, minus loss after long breaks
+function capOf(xid, at) {
+  const c = cache(); c.caps = c.caps || {}; const t = at || today(), key = xid + '|' + t + '|' + (S.cfg.u || 0); if (c.caps[key] != null) return c.caps[key];
+  const from = addDays(t, -42), ex = exBy(xid); let best = 0, anyBest = 0, last = '';
+  for (const e of c.all) if (e.x === xid && e.d <= t) { const m = estMax(e); if (m > anyBest) anyBest = m; if (e.d >= from && m > best) best = m; if (e.d > last) last = e.d; }
+  for (const r of testsOf(xid)) if (r.d <= t) { if (r.d >= addDays(t, -70) && r.v > best) best = r.v; if (r.v > anyBest) anyBest = r.v; if (r.d > last) last = r.d; }
+  let v = best || anyBest * .9; const gap = last ? dayDiff(last, t) : 0; if (gap > 14) v *= Math.max(.75, 1 - .01 * (gap - 14));
+  return c.caps[key] = v || (ex && ex.type === 'time' ? 30 : 10);
 }
-function readyIn(id) { for (let h = 1; h <= 96; h++) if (recovery(Date.now() + h * 36e5)[id] >= 85) return h; return null; }
+// how hard one set was for YOU at that time: share of your maximum, weighted by how hard it felt
+function setLoad(e) { const r = clamp(e.v / capOf(e.x, e.d), .05, 1.15); return (.3 + 1.2 * r) * (e.f === 1 ? .8 : e.f === 3 ? 1.3 : 1); }
+const tsOf = (t, d) => t && ymd(new Date(t)) === d ? t : parse(d).getTime() + 648e5;
+// every set and run of the last 7 weeks with training load (l) and muscle stress for recovery (r)
+function loadsAll() {
+  const c = cache(), key = (S.cfg.u || 0) + '|' + today(); if (c.la && c.la.key === key) return c.la;
+  const t = today(), from = addDays(t, -48), L = [], dx = {}, grp = {};
+  for (const e of c.all) (dx[e.x] = dx[e.x] || new Set()).add(e.d);
+  for (const x in dx) dx[x] = [...dx[x]].sort();
+  for (const e of c.all) if (e.d >= from && e.d <= t) (grp[e.d + '|' + e.x] = grp[e.d + '|' + e.x] || []).push(e);
+  for (const k in grp) {
+    const arr = grp[k].sort((a, b) => (a.t || 0) - (b.t || 0)), ex = exBy(arr[0].x); if (!ex) continue;
+    const mu = exMu(ex), ds = dx[ex.id], d = arr[0].d, prev = ds.filter(q => q < d).pop();
+    const nov = dayDiff(ds[0], d) < 14 ? 1.3 : !prev || dayDiff(prev, d) > 28 ? 1.15 : 1, dmg = dmgOf(ex);
+    arr.forEach((e, i) => {
+      const l = setLoad(e), p = arr[i - 1]; let dens = 1;
+      if (p && p.t && e.t) { const g = (e.t - p.t) / 6e4; if (g > 0 && g < 20) dens = g < 1 ? 1.12 : g < 1.5 ? 1.06 : g > 3 ? .95 : 1; }
+      L.push({ d, ts: tsOf(e.t, d), mu, l, r: l * dmg * dens * nov, e, dens, nov, dmg, km: 0 });
+    });
+  }
+  for (const r of S.cfg.runs || []) { if (r.d < from || r.d > t) continue; const l = r.km * .9 * clamp(360 / (r.s / r.km), .7, 1.4); L.push({ d: r.d, ts: tsOf(r.t, r.d), mu: RUN_MU, l, r: l * 1.1, e: null, dens: 1, nov: 1, dmg: 1.1, km: r.km }); }
+  L.sort((a, b) => a.ts - b.ts);
+  return c.la = { key, L };
+}
+function recCtx() {
+  const c = cache(), key = (S.cfg.u || 0) + '|' + today(); if (c.rc && c.rc.key === key) return c.rc;
+  const t = today(), { L } = loadsAll(), dayL = {}, ch = {}, f28 = addDays(t, -27), ck = S.cfg.chk || {}, c0 = ck[t] || {}, c1 = ck[addDays(t, -1)] || {};
+  for (const it of L) for (const m in it.mu) { const v = it.mu[m] * it.r; (dayL[m] = dayL[m] || {})[it.d] = (dayL[m][it.d] || 0) + v; if (it.d >= f28) (ch[m] = ch[m] || {})[it.d] = (ch[m][it.d] || 0) + v; }
+  const nd = Object.keys(c.byDay).length, statusF = nd < 15 ? 1.15 : nd < 60 ? 1.05 : nd < 150 ? 1 : .92;
+  const sl = sleepAvg(3), lo = sleepRec()[0], sleepF = sl.n ? (sl.avg < lo ? 1 + clamp(lo - sl.avg, 0, 3) * .07 : sl.avg >= lo + .5 ? .97 : 1) : 1;
+  const sts = [c0.st, c1.st].filter(Boolean), st = sts.length ? avgOf(sts) : 0, stressF = st >= 4 ? 1 + (st - 3) * .05 : st && st <= 2 ? .98 : 1;
+  const fd = c0.n || c1.n || 0, foodF = fd === 1 ? 1.12 : fd === 2 ? 1.06 : fd >= 4 ? .97 : 1, sickF = c0.k || c1.k ? 1.3 : 1;
+  const fcap = {}; for (const [id] of MUS) { const vals = ch[id] ? Object.values(ch[id]) : []; fcap[id] = 8 * clamp(.8 + avgOf(vals) / 20, .8, 1.6); }
+  const X = { key, L, dayL, fcap, statusF, sleepF, stressF, foodF, sickF, persF: 1, nd, sl, st, fd,
+    volF: (m, d) => clamp(.6 + .1 * ((dayL[m] || {})[d] || 0), .7, 1.6),
+    base(m, d) { return (REC_H[m] || 48) * ageF() * statusF * X.volF(m, d); },
+    R(m, d) { return X.base(m, d) * sleepF * stressF * foodF * sickF * X.persF; } };
+  c.rc = X; X.cal = calibrate(X); X.persF = X.cal.f;
+  return X;
+}
+function fatigueAt(X, at, plain) {
+  const F = {}; for (const it of X.L) { const h = (at - it.ts) / 36e5; if (h < 0 || h > 260) continue; for (const m in it.mu) { const R = plain ? X.base(m, it.d) : X.R(m, it.d); if (h < R) F[m] = (F[m] || 0) + it.mu[m] * it.r * (1 - h / R); } }
+  return F;
+}
+const recFrom = (X, F) => { const o = {}; for (const [id] of MUS) o[id] = Math.round(100 - Math.min(100, (F[id] || 0) / X.fcap[id] * 100)); return o; };
+function recovery(at) { const X = recCtx(); return recFrom(X, fatigueAt(X, at || Date.now())); }
+// learns how fast YOU recover: soreness you reported and how strong you were when the coach thought you were (not) recovered
+function calibrate(X) {
+  const t = today(), chk = S.cfg.chk || {}, sore = [], pa = [], pb = [];
+  for (let i = 1; i <= 42; i++) {
+    const d = addDays(t, -i), c = chk[d]; if (!c || !c.m) continue; const at = parse(d).getTime() + 288e5, tr = {};
+    for (const it of X.L) if (it.ts < at && it.ts >= at - 2592e5) for (const m in it.mu) tr[m] = (tr[m] || 0) + it.mu[m] * it.r;
+    const ms = Object.keys(tr); if (!ms.length) continue; const rc = recFrom(X, fatigueAt(X, at, true));
+    let s = 0, w = 0; for (const m of ms) { s += rc[m] * tr[m]; w += tr[m]; } sore.push(c.m - (1 + (100 - s / w) / 25));
+  }
+  const seen = {}, f42 = addDays(t, -42);
+  for (const it of X.L) {
+    if (!it.e || it.d < f42 || it.d === t) continue; const k = it.d + '|' + it.e.x; if (seen[k]) continue; seen[k] = 1;
+    const pm = Object.keys(it.mu).sort((a, b) => it.mu[b] - it.mu[a])[0]; if (!pm) continue;
+    const day = X.L.filter(q => q.e && q.e.x === it.e.x && q.d === it.d), p = Math.max(...day.map(q => estMax(q.e))) / capOf(it.e.x, addDays(it.d, -1));
+    const rc = recFrom(X, fatigueAt(X, it.ts - 6e4, true))[pm]; if (rc >= 85) pa.push(p); else if (rc < 70) pb.push(p);
+  }
+  let fs = 1, fp = 1;
+  if (sore.length >= 4) fs = clamp(1 + .08 * avgOf(sore), .85, 1.3);
+  if (pa.length >= 3 && pb.length >= 3) { const d = avgOf(pa) - avgOf(pb); fp = d < .03 ? .9 : d > .12 ? clamp(1 + (d - .12) * 1.5, 1, 1.2) : 1; }
+  return { f: clamp(fs * fp, .75, 1.4), fs, fp, ns: sore.length, np: pa.length + pb.length };
+}
+function readyIn(id) { for (let h = 1; h <= 140; h++) if (recovery(Date.now() + h * 36e5)[id] >= 85) return h; return null; }
+const pct = (f, up, down) => f > 1.005 ? `${up} +${Math.round((f - 1) * 100)} %` : f < .995 ? `${down} −${Math.round((1 - f) * 100)} %` : '';
+function recWhy(m) {
+  const X = recCtx(), d = X.dayL[m]; if (!d) return ''; const last = Object.keys(d).sort().pop(), t = today();
+  const its = X.L.filter(i => i.d === last && i.mu[m]), sets = its.filter(i => i.e), runs = its.filter(i => !i.e); if (!its.length) return '';
+  const rel = sets.length ? avgOf(sets.map(i => clamp(i.e.v / capOf(i.e.x, i.d), 0, 1.2))) : 0, R = Math.round(X.R(m, last));
+  const bits = [pct(X.sleepF, 'kurze Nächte', 'gut geschlafen'), pct(X.statusF, 'wenig Trainingserfahrung', 'viel Erfahrung'), pct(X.volF(m, last), 'viel Umfang', 'wenig Umfang'), pct(ageF(), 'Alter', 'Alter'), pct(X.stressF, 'Stress', 'wenig Stress'), pct(X.foodF, 'wenig gegessen/getrunken', 'gut gegessen'), pct(X.sickF, 'krank', ''), pct(X.persF, 'deine persönliche Erholung', 'deine persönliche Erholung')];
+  if (sets.some(i => i.nov > 1)) bits.push(sets.some(i => i.nov > 1.2) ? 'neue Übung +30 %' : 'lange nicht gemacht +15 %');
+  if (sets.length && avgOf(sets.map(i => i.dens)) > 1.04) bits.push('kurze Satzpausen');
+  if (sets.some(i => i.dmg < 1)) bits.push('Halteübung schont'); if (sets.some(i => i.dmg > 1)) bits.push('Sprünge/Ausfallschritte belasten mehr');
+  const b = bits.filter(Boolean);
+  return ` Zuletzt ${last === t ? 'heute' : last === addDays(t, -1) ? 'gestern' : 'am ' + dm(last)}: ${sets.length ? `${sets.length} ${sets.length === 1 ? 'Satz' : 'Sätze'}, im Schnitt ${Math.round(rel * 100)} % deiner Höchstleistung` : ''}${runs.length ? (sets.length ? ', dazu ' : '') + nf(runs.reduce((a, r) => a + r.km, 0)) + ' km gelaufen' : ''}. Erholung dafür etwa ${R} Stunden (Grundwert ${REC_H[m] || 48}${b.length ? '; ' + b.join(', ') : ''}).`;
+}
+// load trend: exponentially weighted acute (7 days) vs chronic (28 days), per muscle, and monotony of the last week
+function acwr() {
+  const c = cache(), key = (S.cfg.u || 0) + '|' + today(); if (c.aw && c.aw.key === key) return c.aw;
+  const t = today(), { L } = loadsAll(), day = {}, md = {};
+  for (const it of L) { day[it.d] = (day[it.d] || 0) + it.l; for (const m in it.mu) { const o = (md[m] = md[m] || {}); o[it.d] = (o[it.d] || 0) + it.mu[m] * it.l; } }
+  const firsts = [c.all.length ? c.all[0].d : '', ...(S.cfg.runs || []).map(r => r.d)].filter(Boolean).sort(), hist = firsts.length ? dayDiff(firsts[0], t) : 0, span = Math.min(47, hist);
+  const ew = o => { const init = avgOf([...Array(7)].map((_, i) => o[addDays(t, -span + i)] || 0)); let a = init, ch = init; for (let i = span; i >= 0; i--) { const v = o[addDays(t, -i)] || 0; a = .25 * v + .75 * a; ch = (2 / 29) * v + (1 - 2 / 29) * ch; } return { a, ch }; };
+  const all = ew(day), ok = hist >= 21 && all.ch > .5, m = {};
+  if (ok) for (const id in md) { const r = ew(md[id]); if (r.ch > .3) m[id] = r.a / r.ch; }
+  const wk = [...Array(7)].map((_, i) => day[addDays(t, -i)] || 0), mean = avgOf(wk), sd = Math.sqrt(avgOf(wk.map(v => (v - mean) ** 2)));
+  const mono = mean > 0 ? Math.min(4, sd > 0 ? mean / sd : 4) : 0, trainDays = Object.keys(day).filter(d => d >= addDays(t, -27) && day[d] > 0), typ = avgOf(trainDays.map(d => day[d]));
+  return c.aw = { key, ratio: ok ? all.a / all.ch : 0, m, mono, strain: wk.reduce((a, b) => a + b, 0) * mono, wk: wk.reduce((a, b) => a + b, 0), day, typ };
+}
+function readiness() {
+  const c = cache(); if (!c.all.length && !(S.cfg.runs || []).length) return null;
+  const t = today(), ck = (S.cfg.chk || {})[t] || {}, rc = recovery(), items = effItems(t), w = {}, A = acwr();
+  for (const it of items) { const mu = muOf(it.x); for (const m in mu) w[m] = (w[m] || 0) + mu[m] * it.sets; }
+  let tot = 0, n = 0; for (const m in w) { tot += rc[m] * w[m]; n += w[m]; }
+  const mus = n ? tot / n : avgOf(MUS.map(([id]) => rc[id])), parts = [{ k: 'Muskeln', v: mus, w: .30, txt: n ? 'Erholung der Muskeln von heute: ' + Math.round(mus) + ' %' : 'Durchschnitt aller Muskeln: ' + Math.round(mus) + ' %' }];
+  const lo = sleepRec()[0], h = sleepOf(t);
+  if (h != null) parts.push({ k: 'Schlaf', v: clamp((h - (lo - 3)) / 3 * 100, 10, 100), w: .14, txt: nf(h) + ' Stunden, empfohlen ab ' + lo });
+  else if (ck.s) parts.push({ k: 'Schlaf', v: ck.s * 20, w: .14, txt: 'Schlafqualität ' + ck.s + ' von 5' });
+  const nights = [0, 1, 2].map(i => sleepOf(addDays(t, -i))).filter(x => x != null);
+  if (nights.length >= 2) { const debt = nights.reduce((a, x) => a + Math.max(0, lo - x), 0); parts.push({ k: 'Schlafschuld', v: clamp(100 - debt * 20, 10, 100), w: .06, txt: debt ? nf(debt) + ' Stunden zu wenig in ' + nights.length + ' Nächten' : 'keine in den letzten Nächten' }); }
+  if (ck.e) parts.push({ k: 'Energie', v: (ck.e - 1) * 25 + 10, w: .10, txt: 'Energie ' + ck.e + ' von 5' });
+  if (ck.m) parts.push({ k: 'Muskelkater', v: (5 - ck.m) * 25, w: .07, txt: 'Muskelkater ' + ck.m + ' von 5' });
+  if (ck.st) parts.push({ k: 'Stress', v: Math.max(10, (5 - ck.st) * 25), w: .07, txt: 'Stress ' + ck.st + ' von 5' });
+  if (ck.n) parts.push({ k: 'Essen & Trinken', v: Math.max(10, (ck.n - 1) * 25), w: .05, txt: ck.n + ' von 5' });
+  if (A.ratio) parts.push({ k: 'Belastung', v: A.ratio <= 1.3 ? 100 : clamp(100 - (A.ratio - 1.3) * 160, 20, 100), w: .07, txt: 'aktuell das ' + dnum(A.ratio) + '-Fache deines Schnitts' });
+  if (A.typ > 0) { const y = ((A.day[addDays(t, -1)] || 0) + .5 * (A.day[addDays(t, -2)] || 0) + (A.day[t] || 0)) / A.typ; parts.push({ k: 'Gesamtmüdigkeit', v: clamp(100 - Math.max(0, y - 1) * 45, 15, 100), w: .06, txt: y < .05 ? 'die letzten 2 Tage kein Training' : 'letzte 2 Tage das ' + dnum(y) + '-Fache einer normalen Einheit' }); }
+  let run = 0; for (let i = 1; i < 30; i++) if (A.day[addDays(t, -i)] > 0) run++; else break;
+  parts.push({ k: 'Tage am Stück', v: run <= 3 ? 100 : clamp(100 - (run - 3) * 15, 25, 100), w: .04, txt: run ? run + (run === 1 ? ' Tag' : ' Tage') + ' ohne Pause bis gestern' : 'gestern Pause' });
+  if (A.wk > 0) parts.push({ k: 'Abwechslung', v: A.mono <= 1.5 ? 100 : clamp(100 - (A.mono - 1.5) * 60, 20, 100), w: .04, txt: A.mono > 1.5 ? 'jeder Tag ähnlich hart' : 'harte und leichte Tage im Wechsel' });
+  const W = parts.reduce((a, p) => a + p.w, 0); parts.forEach(p => p.pc = Math.round(p.w / W * 100));
+  let score = Math.round(parts.reduce((a, p) => a + p.v * p.w, 0) / W), weak = parts.slice().sort((a, b) => a.v - b.v)[0];
+  if (ck.k) { score = Math.min(score, 20); weak = { k: 'Krankheit', v: 0, txt: 'du hast eingetragen, dass du krank bist' }; }
+  return { score, lvl: score >= 80 ? 3 : score >= 60 ? 2 : score >= 40 ? 1 : 0, parts, weak, planned: items.length, A, sick: !!ck.k };
+}
+const RDY = [['Ruhe', 'bad', 'Heute lieber leicht oder Pause. Dehnen und ein Spaziergang helfen mehr als ein hartes Training.'], ['Locker', 'warn', 'Geh es locker an. Lass bei jedem Satz etwa 3 Wiederholungen übrig und kürze, wenn es zäh wird.'], ['Gut', 'good', 'Normales Training. Mach alle Sätze sauber, ohne zu quälen.'], ['Top', 'good', 'Volles Training möglich. Im letzten Satz darfst du ans Limit gehen.']];
+function readyCard() {
+  const r = readiness(); if (!r) return ''; const R = RDY[r.lvl], open = !!ui.pOpen.rdy;
+  const easy = !r.sick && r.lvl <= 1 && r.planned && !(S.cfg.adj && S.cfg.adj[today()]) ? '<button class="btn small" style="margin-top:10px" data-a="adjEasy">Heute leichter machen</button>' : '';
+  return `<h2>Bereitschaft</h2><article class="card glass rec"><div class="row between"><div><div class="big">${r.score}<small>von 100</small></div></div><span class="st ${R[1]}">${R[0]}</span></div><div class="prog" role="img" aria-label="Bereitschaft ${r.score} Prozent"><i style="width:${r.score}%"></i></div>
+    <p>${r.sick ? 'Du bist krank: heute kein Training. Erst wieder einsteigen, wenn du 1 bis 2 Tage ohne Beschwerden bist.' : R[2]}${!r.sick && r.weak.v < 60 ? ` Am meisten bremst: ${r.weak.k} (${esc(r.weak.txt)}).` : ''}${activeDeload() ? ' Du bist in einer Pause-Woche.' : ''}</p>${easy}
+    <div class="list"><button data-a="pTog" data-k="rdy" aria-expanded="${open}"><span>So kommt die Zahl zustande</span><span class="chev">${open ? '−' : '+'}</span></button></div>
+    ${open ? `<div class="list">${r.parts.map(p => `<div><span>${p.k} <small class="muted">${p.pc} %</small></span><span class="row" style="gap:8px"><span class="muted" style="font-size:13px;text-align:right">${esc(p.txt)}</span><span class="st ${p.v >= 70 ? 'good' : p.v >= 45 ? 'warn' : 'bad'}">${Math.round(p.v)}</span></span></div>`).join('')}</div><p class="muted" style="font-size:13px">Die Prozentzahl hinter jedem Faktor ist sein Gewicht. Was du im Tagescheck nicht einträgst, zählt nicht mit. Stress, Essen und Krankheit trägst du auf Heute ein.</p>` : ''}</article>`;
+}
 const rLvl = v => v >= 85 ? 2 : v >= 50 ? 1 : 0, RL = ['Müde', 'Erholt sich', 'Bereit'], RC = ['bad', 'warn', 'good'];
 function muscleSection() {
-  const { done, plan, by } = muscleLoad(), mode = ui.mMode, rec = recovery(), load = mode === 'plan' ? plan : done;
+  const { done, plan, by, eff } = muscleLoad(), mode = ui.mMode, rec = recovery(), load = mode === 'plan' ? plan : eff;
   const gaps = new Set(MUS.filter(m => !(plan[m[0]] > 0)).map(m => m[0])), LV = ['Fehlt', 'Wenig', 'Gut', 'Viel'], LC = ['warn', 'almost', 'good', 'good'];
   const cls = mode === 'rec' ? id => 'r' + rLvl(rec[id]) : id => 'm' + mLvl(load[id]) + (gaps.has(id) ? ' gap' : '');
   const sel = MUS.find(m => m[0] === ui.mSel);
   let detail = 'Tippe einen Muskel an, um die Zahlen zu sehen.';
-  if (sel && mode === 'rec') { const v = rec[sel[0]], h = v < 85 ? readyIn(sel[0]) : 0; detail = `<b style="color:var(--ink)">${sel[1]}:</b> ${v} % erholt. ${v >= 85 ? 'Bereit für das nächste Training.' : h ? `Voraussichtlich wieder bereit in etwa ${h} ${h === 1 ? 'Stunde' : 'Stunden'}.` : ''}`; }
-  else if (sel) detail = `<b style="color:var(--ink)">${sel[1]}:</b> ${nf(done[sel[0]])} Sätze in den letzten 7 Tagen, ${nf(plan[sel[0]])} pro Woche im Plan.${by[sel[0]] ? ' Trainiert durch ' + esc(Object.keys(by[sel[0]]).join(', ')) + '.' : ''}`;
+  if (sel && mode === 'rec') { const v = rec[sel[0]], h = v < 85 ? readyIn(sel[0]) : 0; detail = `<b style="color:var(--ink)">${sel[1]}:</b> ${v} % erholt. ${v >= 85 ? 'Bereit für das nächste Training.' : h ? `Voraussichtlich wieder bereit in etwa ${h} ${h === 1 ? 'Stunde' : 'Stunden'}.` : ''}${recWhy(sel[0])}`; }
+  else if (sel) detail = `<b style="color:var(--ink)">${sel[1]}:</b> ${nf(done[sel[0]])} Sätze in den letzten 7 Tagen, das entspricht ${nf(eff[sel[0]])} harten Sätzen gemessen an deiner Stärke, ${nf(plan[sel[0]])} pro Woche im Plan.${by[sel[0]] ? ' Trainiert durch ' + esc(Object.keys(by[sel[0]]).join(', ')) + '.' : ''}`;
   const rows = mode === 'rec'
     ? MUS.slice().sort((a, b) => rec[a[0]] - rec[b[0]]).map(([id, n]) => `<button data-a="mus" data-m="${id}"><span>${n}</span><span class="row" style="gap:8px"><span class="muted num">${rec[id]} %</span><span class="st ${RC[rLvl(rec[id])]}">${RL[rLvl(rec[id])]}</span></span></button>`).join('')
     : MUS.slice().sort((a, b) => (load[a[0]] || 0) - (load[b[0]] || 0)).map(([id, n]) => `<button data-a="mus" data-m="${id}"><span>${n}</span><span class="row" style="gap:8px"><span class="muted num">${nf(load[id])} Sätze</span><span class="st ${LC[mLvl(load[id])]}">${LV[mLvl(load[id])]}</span></span></button>`).join('');
@@ -1362,8 +1533,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 15, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 16, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 16, items: [['Viel genauerer Coach', 'Der Coach rechnet jetzt mit deiner eigenen Stärke: 100 Liegestütze belasten dich anders als einen Starken. Dazu kommen Schlaf, Stress, Essen, Alter, Erfahrung, Satzpausen, neue Übungen, Joggen und der Verlauf deiner Belastung. Er lernt sogar, wie schnell du dich erholst.'], ['Neu im Tagescheck', 'Stress, Essen & Trinken und Krank.'], ['Bereitschaft', 'Im Coach-Tab siehst du eine Zahl für heute und wie sie entsteht, mit einem Knopf für ein leichteres Training.'], ['Bessere Prognose', 'Die Zielprognose zeigt jetzt einen Zeitraum statt eines Datums und berücksichtigt, dass Zuwächse langsamer werden.']] },
   { v: 15, items: [['Coach übersichtlicher', 'Der Coach-Tab hat jetzt vier Reiter: Heute, Körper, Training und Fragen. Die Steigerung zeigt pro Übung nur eine Zeile, ein Tipp klappt sie auf.']] },
   { v: 14, items: [['Übungsbibliothek', 'Über 100 Übungen mit Anleitung, Fehlern, leichter und schwerer. Suche sie nach Muskel und Schwierigkeit und wähle aus, welche Ausrüstung du zu Hause hast. Mit einem Tipp kommt eine Übung in deinen Plan. Du findest sie im Plan-Tab.']] },
   { v: 13, items: [['Heute anpassen', 'Wenig Zeit oder ein schlechter Tag? Tippe bei Heute auf „Heute anpassen“ und wähle 10, 20 oder 30 Minuten, leichter oder ohne eine Muskelgruppe. Dein Plan bleibt unverändert.'], ['8-Wochen-Programme', 'Unter Coach: Liegestütze, Sit-ups, Kniebeugen oder Plank. Du machst einen Test, die App plant 8 Wochen und am Ende testest du noch einmal. Fürs Schaffen gibt es 300 Punkte.']] },
@@ -1661,12 +1833,12 @@ function checkBadges(quiet) {
 }
 
 /* daily check */
-const CHK = [['e', 'Energie', '#ff9f0a', ['sehr müde', 'müde', 'okay', 'gut', 'top']], ['s', 'Schlaf', '#00b4fe', ['kaum', 'wenig', 'okay', 'gut', 'super']], ['m', 'Muskelkater', '#fa114f', ['keiner', 'leicht', 'mittel', 'stark', 'heftig']]];
+const CHK = [['e', 'Energie', '#ff9f0a', ['sehr müde', 'müde', 'okay', 'gut', 'top']], ['s', 'Schlaf', '#00b4fe', ['kaum', 'wenig', 'okay', 'gut', 'super']], ['m', 'Muskelkater', '#fa114f', ['keiner', 'leicht', 'mittel', 'stark', 'heftig']], ['st', 'Stress', '#bf5af2', ['keiner', 'wenig', 'mittel', 'viel', 'extrem']], ['n', 'Essen', '#30d158', ['schlecht', 'wenig', 'okay', 'gut', 'super']]];
 function chkCard() {
   const c = (S.cfg.chk || {})[today()] || {}, done = c.e && c.s && c.m;
   return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div><p class="muted" style="margin:2px 0 6px">Der Coach berücksichtigt das bei seinen Tipps.</p>${CHK.map(([k, n, col, w]) => { const v = c[k] || 0;
     if (k === 's') return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="mini" style="justify-self:start"><button data-a="chkH" data-d="-1" aria-label="Weniger Schlaf">−</button><b class="hrs">${c.h != null ? nf(c.h) + ' h' : '–'}</b><button data-a="chkH" data-d="1" aria-label="Mehr Schlaf">+</button></span><em>${v ? w[v - 1] : 'offen'}</em></div>${sleepNote(c)}`;
-    return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}</article>`;
+    return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}<div class="crow" style="--cc:#ff453a"><span>Krank</span><span style="justify-self:start"><button class="btn small" data-a="chkSick" aria-pressed="${!!c.k}" style="${c.k ? 'background:#ff453a;color:#fff' : ''}">${c.k ? 'Ja' : 'Nein'}</button></span><em>${c.k ? 'Pause' : ''}</em></div></article>`;
 }
 
 /* sleep overview: averages and a per-day view in the calendar */
@@ -2030,8 +2202,12 @@ function coachGroups() {
   return Object.values(g);
 }
 function nextLevel(g, ex, over) {
-  if (ex.type === 'time') return g.target >= 90 && g.sets < 5 ? { sets: g.sets + 1, target: Math.max(30, Math.round(g.target * .75 / 5) * 5) } : { sets: g.sets, target: g.target + (over >= 10 && !cautious() ? 10 : 5) };
-  return g.target >= 20 && g.sets < 5 ? { sets: g.sets + 1, target: Math.max(8, Math.round(g.target * .8)) } : { sets: g.sets, target: g.target + (over >= 2 && !cautious() ? 2 : 1) };
+  const cap = capOf(g.x), rel = g.target / cap;
+  if (ex.type === 'time') return g.target >= 90 && g.sets < 5 ? { sets: g.sets + 1, target: Math.max(30, Math.round(g.target * .75 / 5) * 5) } : { sets: g.sets, target: g.target + (rel < .5 || (over >= 10 && !cautious()) ? 10 : 5) };
+  if (g.target >= 20 && g.sets < 5) return { sets: g.sets + 1, target: Math.max(8, Math.round(g.target * .8)) };
+  let step = rel < .45 ? Math.max(2, Math.round(g.target * .2)) : rel < .7 ? Math.max(1, Math.round(g.target * .1)) : 1;
+  if (over >= step * 2 && !cautious()) step++; if (cautious()) step = Math.min(step, 2);
+  return { sets: g.sets, target: g.target + step };
 }
 function analyze(g) {
   const ex = exBy(g.x), since = {}, by = {}, t = today();
@@ -2055,7 +2231,19 @@ function analyze(g) {
     state = 'hard'; change = { sets: g.sets, target: ex.type === 'time' ? Math.max(5, g.target - 5) : Math.max(1, g.target - Math.max(1, Math.round(g.target * .1))) };
     text = `In den letzten zwei Trainings hast du ${cur} klar verfehlt. Geh einen Schritt zurück auf ${planTxt(ex, change.sets, change.target)} und bau von dort wieder auf.`;
   } else { const l = last[n - 1]; text = `Zuletzt ${l.done} von ${g.sets} Sätzen, schwächster Satz ${fmt(ex, l.mn)}. Bleib bei ${cur}, bis alle Sätze sitzen.`; }
-  return { ex, state, text, change, score, n };
+  const cap = capOf(g.x), rel = Math.round(g.target / cap * 100), gate = holdReason();
+  if (state === 'ready' && gate) { state = 'almost'; change = null; text = `Du hast ${cur} geschafft. ${gate} Steigere in ein bis zwei Trainings, wenn das besser ist.`; }
+  else if (state === 'hard' && rel >= 90) text += ` Die Vorgabe liegt bei ${rel} % deiner Höchstleistung, das ist sehr nah am Maximum.`;
+  else if (state === 'ready' && rel < 45) text += ` Die Vorgabe liegt erst bei ${rel} % deiner Höchstleistung, da ist ein größerer Schritt gut möglich.`;
+  return { ex, state, text, change, score, n, rel };
+}
+function holdReason() {
+  const A = acwr(), sa = sleepAvg(7), lo = sleepRec()[0], ck = (S.cfg.chk || {})[today()] || {};
+  if (ck.k) return 'Du bist gerade krank.';
+  if (ck.st >= 5) return 'Du hast heute extremen Stress eingetragen.';
+  if (A.ratio > 1.5) return `Deine Belastung ist diese Woche das ${dnum(A.ratio)}-Fache deines Schnitts.`;
+  if (sa.n >= 4 && sa.avg < lo - 1.5) return `Du hast zuletzt im Schnitt nur ${dnum(sa.avg)} Stunden geschlafen.`;
+  return '';
 }
 const ST = { ready: 'Bereit für mehr', almost: 'Fast so weit', hard: 'Zu schwer', hold: 'Dranbleiben', new: 'Noch keine Daten' };
 function consistency() {
@@ -2079,11 +2267,29 @@ function insights() {
     for (let i = 0; i < 4; i++) { const day = addDays(t, -(back + 7 * i)); if (day < first) break; n++; if (dayStatus(day) === 'miss') miss++; }
     if (n >= 3 && miss >= 2) out.push({ tone: 'warn', tag: 'Plan', title: `${DAYS_L[d]} fällt oft aus`, text: `${miss} der letzten ${n} ${DAYS_L[d]}e ohne Training. Verschiebe den Tag im Plan oder kürze ihn.` });
   }
-  const cnt = (a, b) => all.filter(e => e.d >= a && e.d <= b).length, cur = cnt(addDays(t, -6), t), prev = cnt(addDays(t, -27), addDays(t, -7)) / 3;
-  if (first <= addDays(t, -21) && prev >= 3) {
-    if (cur > prev * 1.4) out.push({ tone: 'warn', tag: 'Belastung', title: 'Belastung stark gestiegen', text: `${cur} Sätze in 7 Tagen, davor im Schnitt ${Math.round(prev)} pro Woche. Steigere lieber in kleinen Schritten.` });
-    else if (cur < prev * .5) out.push({ tone: 'info', tag: 'Belastung', title: 'Ruhigere Woche', text: `${cur} Sätze in 7 Tagen, davor im Schnitt ${Math.round(prev)} pro Woche.` });
-  }
+  const A = acwr();
+  if (A.ratio > 1.5) out.push({ tone: 'warn', tag: 'Belastung', title: 'Belastung viel zu schnell gestiegen', text: `Diese Woche war deine Belastung das ${dnum(A.ratio)}-Fache deines Schnitts der Wochen davor. So eine Spitze erhöht das Verletzungsrisiko. Mach die nächsten Tage lockerer.` });
+  else if (A.ratio > 1.3) out.push({ tone: 'info', tag: 'Belastung', title: 'Belastung deutlich höher', text: `Das ${dnum(A.ratio)}-Fache deines Schnitts. Steigere weiter nur in kleinen Schritten.` });
+  else if (A.ratio && A.ratio < .6) out.push({ tone: 'info', tag: 'Belastung', title: 'Ruhigere Woche', text: `Nur etwa ${Math.round(A.ratio * 100)} % deines üblichen Pensums. Wenn das geplant war, passt es.` });
+  const hot = Object.keys(A.m).filter(m => A.m[m] > 1.8).map(m => MUS.find(x => x[0] === m)[1]);
+  if (hot.length && A.ratio <= 1.5) out.push({ tone: 'warn', tag: 'Belastung', title: 'Einzelne Muskeln überlastet', text: `${hot.slice(0, 3).join(', ')} ${hot.length === 1 ? 'hat' : 'haben'} diese Woche mehr als das Doppelte des Üblichen abbekommen. Gib ${hot.length === 1 ? 'dem Muskel' : 'ihnen'} Pausen.` });
+  const wk = all.filter(e => e.d >= addDays(t, -6) && e.f);
+  if (wk.length >= 8) { const hard = wk.filter(e => e.f === 3).length / wk.length, easy = wk.filter(e => e.f === 1).length / wk.length;
+    if (hard > .6) out.push({ tone: 'warn', tag: 'Intensität', title: 'Fast alles war hart', text: `${Math.round(hard * 100)} % deiner Sätze diese Woche hast du als hart bewertet. Plane einen leichteren Tag ein, sonst stockt der Fortschritt.` });
+    else if (easy > .7) out.push({ tone: 'info', tag: 'Intensität', title: 'Du könntest mehr fordern', text: `${Math.round(easy * 100)} % deiner Sätze waren leicht. Ein Schritt nach oben lohnt sich.` }); }
+  const ckT = (S.cfg.chk || {})[t] || {}, X = recCtx();
+  if (ckT.k) out.unshift({ tone: 'warn', tag: 'Gesundheit', title: 'Krank: lieber Pause', text: 'Mit Erkältung oder Fieber solltest du nicht trainieren. Steig erst wieder ein, wenn du 1 bis 2 Tage ohne Beschwerden bist, und dann leichter.' });
+  if (A.mono > 2 && A.wk > 0) out.push({ tone: 'info', tag: 'Abwechslung', title: 'Jeder Tag gleich hart', text: `Deine Tage sind sich sehr ähnlich (Monotonie ${dnum(A.mono)}). Wechsle harte und leichte Tage ab, das bringt mehr und schont.` });
+  if (X.cal.ns + X.cal.np >= 6 && Math.abs(X.persF - 1) >= .08) out.push({ tone: 'info', tag: 'Erholung', title: X.persF > 1 ? 'Du brauchst etwas mehr Erholung' : 'Du erholst dich schnell', text: `Aus deinem Muskelkater und deiner Leistung hat der Coach gelernt: Deine Muskeln brauchen etwa ${Math.round(Math.abs(X.persF - 1) * 100)} % ${X.persF > 1 ? 'mehr' : 'weniger'} Zeit als üblich. Das ist überall eingerechnet.` });
+  const c7 = [...Array(7)].map((_, i) => (S.cfg.chk || {})[addDays(t, -i)] || {}), stv = c7.map(x => x.st).filter(Boolean), nv = c7.map(x => x.n).filter(Boolean);
+  if (stv.length >= 3 && avgOf(stv) >= 3.8) out.push({ tone: 'info', tag: 'Stress', title: 'Viel Stress diese Woche', text: 'Stress verlangsamt die Erholung der Muskeln. Plane lieber kürzere, lockere Einheiten und schlaf genug.' });
+  if (nv.length >= 3 && avgOf(nv) <= 2.2) out.push({ tone: 'info', tag: 'Essen', title: 'Zu wenig gegessen oder getrunken', text: 'Muskeln wachsen nur, wenn du regelmäßig isst und genug trinkst. Das macht auch das Training leichter.' });
+  { const B = { morgens: [], nachmittags: [], abends: [] }, seen = {}; for (const e of all) { if (!e.t || e.d < addDays(t, -56) || seen[e.d + e.x]) continue; const ds = all.filter(q => q.d === e.d && q.x === e.x); seen[e.d + e.x] = 1; const hr = new Date(e.t).getHours(); B[hr < 12 ? 'morgens' : hr < 17 ? 'nachmittags' : 'abends'].push(Math.max(...ds.map(estMax)) / capOf(e.x, addDays(e.d, -1))); }
+    const ok = Object.entries(B).filter(([, v]) => v.length >= 5).map(([k, v]) => [k, avgOf(v)]).sort((a, b) => b[1] - a[1]);
+    if (ok.length >= 2 && ok[0][1] - ok[ok.length - 1][1] >= .06) out.push({ tone: 'good', tag: 'Tageszeit', title: `Du bist ${ok[0][0]} am stärksten`, text: `${ok[0][0][0].toUpperCase() + ok[0][0].slice(1)} schaffst du im Schnitt etwa ${Math.round((ok[0][1] / ok[ok.length - 1][1] - 1) * 100)} % mehr als ${ok[ok.length - 1][0]}. Leg harte Einheiten und Tests am besten dorthin.` }); }
+  { const r14 = X.L.filter(i => i.e && i.d >= addDays(t, -13)); if (r14.length >= 12 && r14.filter(i => i.dens > 1.1).length / r14.length > .5) out.push({ tone: 'info', tag: 'Pausen', title: 'Sehr kurze Satzpausen', text: 'Bei über der Hälfte deiner Sätze lag weniger als eine Minute dazwischen. Das ermüdet mehr. Für mehr Wiederholungen helfen 1,5 bis 2 Minuten Pause.' }); }
+  const bal = (() => { let push = 0, pull = 0; for (const e of all) { if (e.d < addDays(t, -27)) continue; const mu = exMu(exBy(e.x)); push += (mu.brust || 0) + (mu.trizeps || 0) * .5; pull += (mu.ruecken || 0) + (mu.bizeps || 0) * .5; } return { push, pull }; })();
+  if (bal.push + bal.pull >= 40 && bal.push > bal.pull * 1.7) out.push({ tone: 'info', tag: 'Balance', title: 'Mehr ziehen als drücken', text: 'Du trainierst viel Brust und Trizeps, aber wenig Rücken und Bizeps. Das belastet die Schultern auf Dauer. Rudern oder Klimmzüge gleichen es aus.' });
   let run = 0; for (let i = 0; i < 60; i++) { if (byDay[addDays(t, -i)]) run++; else if (i > 0) break; }
   const rc = recovery(), tired = {};
   for (const it of (S.cfg.plan[w] || [])) { const mu = exMu(exBy(it.x)); for (const m in mu) if (mu[m] === 1 && rc[m] < 50) tired[m] = rc[m]; }
@@ -2123,7 +2329,7 @@ function vCoach() {
   return `<div class="wrap">${head('Coach', 'Dein Trainingsberater')}
   <article class="card glass w-ring" style="display:flex">${cons ? `<div><p class="label">Letzte 4 Wochen</p><div class="big">${cons.pct}<small>% der geplanten Trainings</small></div><p class="muted">${cons.pct >= 85 ? 'Sehr konstant. Das ist die Basis für jede Steigerung.' : cons.pct >= 60 ? 'Solide. Mit weniger Ausfällen geht es schneller voran.' : 'Regelmäßigkeit bringt gerade mehr als höhere Zahlen.'}</p></div>` : `<div><p class="label">Coach</p><p class="muted">Sobald du ein paar Trainings eingetragen hast, wertet der Coach sie aus und sagt dir, wann du steigern kannst.</p></div>`}</article>
   <div class="seg glass" style="background:none">${[['heute', 'Heute'], ['koerper', 'Körper'], ['training', 'Training'], ['fragen', 'Fragen']].map(([k, l]) => `<button data-a="ctab" data-k="${k}" aria-pressed="${ui.ct === k}">${l}</button>`).join('')}</div>
-  ${ui.ct === 'heute' ? `${ins.length ? `<h2>Hinweise</h2>${ins.map(i => `<article class="card glass ins"><span class="st ${i.tone}">${i.tag}</span><div><b>${esc(i.title)}</b><span class="muted">${esc(i.text)}</span></div></article>`).join('')}` : ''}
+  ${ui.ct === 'heute' ? `${readyCard()}${ins.length ? `<h2>Hinweise</h2>${ins.map(i => `<article class="card glass ins"><span class="st ${i.tone}">${i.tag}</span><div><b>${esc(i.title)}</b><span class="muted">${esc(i.text)}</span></div></article>`).join('')}` : ''}
   <h2>Steigerung</h2>
   ${recs || `<article class="card glass"><p class="muted">Lege zuerst einen Plan an. Dann prüft der Coach für jede Übung, ob du bereit für mehr bist.</p></article>`}` : ''}
   ${ui.ct === 'koerper' ? `${muscleSection()}${deloadCard()}${profileCard()}` : ''}
@@ -2578,6 +2784,7 @@ const A = {
     ui.chkPop = { k: d.k, v: d.v, xp: !(was.e && was.s && was.m) && c.e && c.s && c.m };
     touchCfg(); checkBadges();
   },
+  chkSick() { const t = today(); S.cfg.chk = S.cfg.chk || {}; const c = Object.assign({}, S.cfg.chk[t] || {}); if (c.k) delete c.k; else c.k = 1; S.cfg.chk[t] = c; touchCfg(); toast(c.k ? 'Gute Besserung! Der Coach plant mit Pause.' : 'Schön, dass es dir besser geht.'); },
   ctab(d) { ui.ct = d.k; render(); view.scrollTop = 0; },
   recT(d) { const g = coachGroups().find(q => q.k === d.k), a = g && analyze(g), cur = ui.recOpen[d.k] != null ? ui.recOpen[d.k] : (a && a.state === 'ready'); ui.recOpen[d.k] = !cur; render(); },
   tab(d) { if (ui.tab === d.t) { view.scrollTo({ top: 0, behavior: 'smooth' }); return; } ui.tab = d.t; ui.sel = null; ui.enter = true; render(); view.scrollTop = 0; },
@@ -2765,6 +2972,7 @@ const A = {
   libLv(d) { ui.lib.lv = +d.v; drawSheet(); },
   libAll(d) { ui.lib.all = d.v === '1'; drawSheet(); },
   libEq(d) { const a = Array.isArray(S.cfg.eq) ? S.cfg.eq.slice() : [], i = a.indexOf(d.k); i >= 0 ? a.splice(i, 1) : a.push(d.k); S.cfg.eq = a; touchCfg(); drawSheet(); },
+  adjEasy() { const t = today(); S.cfg.adj = normAdj(S.cfg.adj); S.cfg.adj[t] = { m: 0, e: 1, no: [] }; touchCfg(); toast('Das heutige Training ist leichter eingestellt.'); },
   adjOpen() { const a = (S.cfg.adj || {})[today()] || {}; openSheet({ kind: 'adj', m: a.m || 0, e: a.e ? 1 : 0, no: (a.no || []).slice() }); },
   adjM(d) { sh.m = +d.v; drawSheet(); },
   adjE(d) { sh.e = +d.v; drawSheet(); },
