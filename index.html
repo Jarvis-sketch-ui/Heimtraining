@@ -631,7 +631,7 @@ S = loadLocal(LS);
 let persistT;
 function persist() { clearTimeout(persistT); persistT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }, 200); }
 
-const ui = { rp:[0,0,0], odo:{}, pOpen:{}, wk:0, guides:{}, guideBusy:false, pp:{ days:[0,2,4], dur:30, goal:'all', bar:false }, lib:{ q:'', mu:'', lv:0, all:false }, prop:null, propBusy:false, undoPlan:null, mSel:null, mMode:'done', aiQ:'', aiA:'', aiBusy:false, enter:true, pop:null, tab:'today', planDay: wd(today()), statEx: null, range: 30, metric: 'sum', sel: null, cal: today().slice(0, 7) };
+const ui = { rp:[0,0,0], odo:{}, pOpen:{}, wk:0, guides:{}, guideBusy:false, pp:{ days:[0,2,4], dur:30, goal:'all', bar:false }, lib:{ q:'', mu:'', lv:0, all:false }, ct:'heute', recOpen:{}, prop:null, propBusy:false, undoPlan:null, mSel:null, mMode:'done', aiQ:'', aiA:'', aiBusy:false, enter:true, pop:null, tab:'today', planDay: wd(today()), statEx: null, range: 30, metric: 'sum', sel: null, cal: today().slice(0, 7) };
 let sh = null;           // open sheet state
 let C = null;            // derived cache
 function cache() {
@@ -1035,9 +1035,9 @@ function muscleSection() {
     <p class="muted" style="margin-top:12px">${detail}</p>
   </article>
   <article class="card glass">
-    <p class="label">${gl.length ? 'Hier fehlt Training' : 'Abdeckung'}</p>
-    ${gl.length ? gapCards + (gl.length > shown.length ? `<button class="btn small" data-a="allGaps">${gl.length - shown.length} weitere anzeigen</button>` : '') : '<p class="muted">Dein Plan deckt alle Muskelgruppen ab.</p>'}
-    ${lagging.length ? `<p class="muted" style="margin-top:10px"><b style="color:var(--ink)">Im Plan, aber diese Woche zu wenig:</b> ${lagging.slice(0, 4).join(', ')} Sätze${lagging.length > 4 ? ' und ' + (lagging.length - 4) + ' weitere' : ''}.</p>` : ''}
+    <div class="list"><button data-a="pTog" data-k="musGap" aria-expanded="${!!ui.pOpen.musGap}"><span>${gl.length ? 'Hier fehlt Training · ' + gl.length : 'Abdeckung'}</span><span class="chev">${ui.pOpen.musGap ? '−' : '+'}</span></button></div>
+    ${!ui.pOpen.musGap ? '' : gl.length ? gapCards + (gl.length > shown.length ? `<button class="btn small" data-a="allGaps">${gl.length - shown.length} weitere anzeigen</button>` : '') : '<p class="muted">Dein Plan deckt alle Muskelgruppen ab.</p>'}
+    ${ui.pOpen.musGap && lagging.length ? `<p class="muted" style="margin-top:10px"><b style="color:var(--ink)">Im Plan, aber diese Woche zu wenig:</b> ${lagging.slice(0, 4).join(', ')} Sätze${lagging.length > 4 ? ' und ' + (lagging.length - 4) + ' weitere' : ''}.</p>` : ''}
   </article>
   <article class="card glass"><div class="list"><button data-a="pTog" data-k="musAll" aria-expanded="${!!ui.pOpen.musAll}"><span>Alle Muskelgruppen · ${mode === 'rec' ? 'Erholung' : mode === 'plan' ? 'laut Plan' : 'letzte 7 Tage'}</span><span class="chev">${ui.pOpen.musAll ? '−' : '+'}</span></button>${ui.pOpen.musAll ? rows.replace(/<button /g, '<button style="animation:rise .4s var(--soft) both" ') : ''}</div></article>`;
 }
@@ -1362,8 +1362,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 14, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 15, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 15, items: [['Coach übersichtlicher', 'Der Coach-Tab hat jetzt vier Reiter: Heute, Körper, Training und Fragen. Die Steigerung zeigt pro Übung nur eine Zeile, ein Tipp klappt sie auf.']] },
   { v: 14, items: [['Übungsbibliothek', 'Über 100 Übungen mit Anleitung, Fehlern, leichter und schwerer. Suche sie nach Muskel und Schwierigkeit und wähle aus, welche Ausrüstung du zu Hause hast. Mit einem Tipp kommt eine Übung in deinen Plan. Du findest sie im Plan-Tab.']] },
   { v: 13, items: [['Heute anpassen', 'Wenig Zeit oder ein schlechter Tag? Tippe bei Heute auf „Heute anpassen“ und wähle 10, 20 oder 30 Minuten, leichter oder ohne eine Muskelgruppe. Dein Plan bleibt unverändert.'], ['8-Wochen-Programme', 'Unter Coach: Liegestütze, Sit-ups, Kniebeugen oder Plank. Du machst einen Test, die App plant 8 Wochen und am Ende testest du noch einmal. Fürs Schaffen gibt es 300 Punkte.']] },
   { v: 12, items: [['Updates kommen von selbst', 'Die App sucht beim Öffnen und alle 15 Minuten nach einer neuen Version und lädt sie selbst. Du musst nichts mehr tun.']] },
@@ -2109,11 +2110,11 @@ function vCoach() {
   const ord = { ready: 0, hard: 1, almost: 2, hold: 3, new: 4 };
   const rs = coachGroups().map(g => ({ g, a: analyze(g) })).sort((p, q) => ord[p.a.state] - ord[q.a.state]);
   const cons = consistency(), ins = insights();
-  const recs = rs.map(({ g, a }) => `<article class="card glass rec" style="${exStyle(g.x)}">
-    <div class="ex-head" style="margin:0"><div class="ex-name"><span class="glyph">${esc(a.ex.name.trim().charAt(0).toUpperCase())}</span><div><h3>${esc(a.ex.name)}</h3><span class="muted">${g.days.map(d => DAYS[d]).join(', ')} · ${planTxt(a.ex, g.sets, g.target)}</span></div></div><span class="st ${a.state}">${ST[a.state]}</span></div>
-    ${a.n ? `<div class="prog" role="img" aria-label="Erfüllung ${a.score} Prozent"><i style="width:${a.score}%"></i></div>` : ''}
-    <p>${esc(a.text)}</p>
-    ${a.change ? `<button class="btn ${a.state === 'ready' ? 'primary' : ''}" data-a="coachApply" data-k="${esc(g.k)}">Plan ändern auf ${planTxt(a.ex, a.change.sets, a.change.target)}</button>` : ''}</article>`).join('');
+  const recs = rs.map(({ g, a }) => { const open = ui.recOpen[g.k] != null ? ui.recOpen[g.k] : a.state === 'ready'; return `<article class="card glass rec" style="${exStyle(g.x)}">
+    <button class="ex-head" data-a="recT" data-k="${esc(g.k)}" aria-expanded="${open}" style="margin:0;width:100%;text-align:left"><div class="ex-name"><span class="glyph">${esc(a.ex.name.trim().charAt(0).toUpperCase())}</span><div><h3>${esc(a.ex.name)}</h3><span class="muted">${g.days.map(d => DAYS[d]).join(', ')} · ${planTxt(a.ex, g.sets, g.target)}</span></div></div><span class="st ${a.state}">${ST[a.state]}</span></button>
+    ${open ? `${a.n ? `<div class="prog" role="img" aria-label="Erfüllung ${a.score} Prozent"><i style="width:${a.score}%"></i></div>` : ''}
+    <p>${esc(a.text)}</p>` : ''}
+    ${open && a.change ? `<button class="btn ${a.state === 'ready' ? 'primary' : ''}" data-a="coachApply" data-k="${esc(g.k)}">Plan ändern auf ${planTxt(a.ex, a.change.sets, a.change.target)}</button>` : ''}</article>`; }).join('');
   const presets = ['Bin ich bereit für mehr Sätze?', 'Schreib mir einen Wochenrückblick', 'Was soll ich diese Woche ändern?'];
   const aiCard = ai ? `<article class="card glass rec"><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${presets.map(q => `<button data-a="ask" data-q="${esc(q)}" ${ui.aiBusy ? 'disabled' : ''}>${q}</button>`).join('')}<button data-a="askOwn" ${ui.aiBusy ? 'disabled' : ''}>Eigene Frage …</button></div>
     ${ui.aiQ ? `<p class="ai-q" style="color:var(--ink)">${esc(ui.aiQ)}</p>` : ''}${ui.aiBusy && !ui.aiA ? '<span class="think" aria-label="Der Coach denkt nach"><i></i><i></i><i></i></span>' : ''}<div id="ai-out" class="ai-out">${esc(ui.aiA)}</div>
@@ -2121,16 +2122,13 @@ function vCoach() {
     : `<article class="card glass"><p class="muted">Freie Fragen an den Coach gibt es nur in der Claude-Version der App. Die Empfehlungen oben funktionieren trotzdem.</p></article>`;
   return `<div class="wrap">${head('Coach', 'Dein Trainingsberater')}
   <article class="card glass w-ring" style="display:flex">${cons ? `<div><p class="label">Letzte 4 Wochen</p><div class="big">${cons.pct}<small>% der geplanten Trainings</small></div><p class="muted">${cons.pct >= 85 ? 'Sehr konstant. Das ist die Basis für jede Steigerung.' : cons.pct >= 60 ? 'Solide. Mit weniger Ausfällen geht es schneller voran.' : 'Regelmäßigkeit bringt gerade mehr als höhere Zahlen.'}</p></div>` : `<div><p class="label">Coach</p><p class="muted">Sobald du ein paar Trainings eingetragen hast, wertet der Coach sie aus und sagt dir, wann du steigern kannst.</p></div>`}</article>
+  <div class="seg glass" style="background:none">${[['heute', 'Heute'], ['koerper', 'Körper'], ['training', 'Training'], ['fragen', 'Fragen']].map(([k, l]) => `<button data-a="ctab" data-k="${k}" aria-pressed="${ui.ct === k}">${l}</button>`).join('')}</div>
+  ${ui.ct === 'heute' ? `${ins.length ? `<h2>Hinweise</h2>${ins.map(i => `<article class="card glass ins"><span class="st ${i.tone}">${i.tag}</span><div><b>${esc(i.title)}</b><span class="muted">${esc(i.text)}</span></div></article>`).join('')}` : ''}
   <h2>Steigerung</h2>
-  ${recs || `<article class="card glass"><p class="muted">Lege zuerst einen Plan an. Dann prüft der Coach für jede Übung, ob du bereit für mehr bist.</p></article>`}
-  ${muscleSection()}
-  ${progCard()}
-  ${testCard()}
-  ${deloadCard()}
-  ${planCard()}
-  ${profileCard()}
-  ${ins.length ? `<h2>Hinweise</h2>${ins.map(i => `<article class="card glass ins"><span class="st ${i.tone}">${i.tag}</span><div><b>${esc(i.title)}</b><span class="muted">${esc(i.text)}</span></div></article>`).join('')}` : ''}
-  <h2>Coach fragen</h2>${aiCard}</div>`;
+  ${recs || `<article class="card glass"><p class="muted">Lege zuerst einen Plan an. Dann prüft der Coach für jede Übung, ob du bereit für mehr bist.</p></article>`}` : ''}
+  ${ui.ct === 'koerper' ? `${muscleSection()}${deloadCard()}${profileCard()}` : ''}
+  ${ui.ct === 'training' ? `${progCard()}${testCard()}${planCard()}` : ''}
+  ${ui.ct === 'fragen' ? `<h2>Coach fragen</h2>${aiCard}` : ''}</div>`;
 }
 function aiContext() {
   const t = today(), { byDay } = cache(), L = ['Heute: ' + t + ' (' + DAYS_L[wd(t)] + ')', 'Wochenplan:'];
@@ -2580,6 +2578,8 @@ const A = {
     ui.chkPop = { k: d.k, v: d.v, xp: !(was.e && was.s && was.m) && c.e && c.s && c.m };
     touchCfg(); checkBadges();
   },
+  ctab(d) { ui.ct = d.k; render(); view.scrollTop = 0; },
+  recT(d) { const g = coachGroups().find(q => q.k === d.k), a = g && analyze(g), cur = ui.recOpen[d.k] != null ? ui.recOpen[d.k] : (a && a.state === 'ready'); ui.recOpen[d.k] = !cur; render(); },
   tab(d) { if (ui.tab === d.t) { view.scrollTo({ top: 0, behavior: 'smooth' }); return; } ui.tab = d.t; ui.sel = null; ui.enter = true; render(); view.scrollTop = 0; },
   close() { closeSheet(); },
   sample() {
