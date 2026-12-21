@@ -617,6 +617,19 @@ body[data-sec="more"] .hbtn svg{transform:rotate(60deg);stroke:var(--s2)}
 @media (prefers-reduced-motion:reduce){.motif,.wave,.anim .dring .seg,.anim .needle,.anim .garc,.anim .pbar,.anim .fbar .tr i,.anim .wfill,.anim .pspark path,.anim .motif *{animation:none!important}}
 .wkbars{display:flex;gap:6px;height:44px;margin-top:8px;align-items:flex-end}.wkbars span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;position:relative}.wkbars span::before{content:'';position:absolute;left:0;right:0;top:0;bottom:15px;border-radius:5px;background:var(--well)}.wkbars i{position:relative;width:100%;border-radius:5px;background:var(--s1);max-height:calc(100% - 15px);transform-origin:50% 100%}.wkbars em{font-style:normal;font-size:10px;color:var(--ink-2);line-height:12px}.anim .wkbars i{animation:htRise .9s var(--spring) both}
 .chip.sdot{width:30px;min-width:30px;height:30px;padding:0;justify-content:center;display:grid;place-items:center}.chip.sdot .dot{margin:0}
+#onb{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--base) 55%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);animation:onbIn .5s var(--spring) both}
+#onb.out{opacity:0;transition:opacity .35s}
+@keyframes onbIn{from{opacity:0}}
+.onbcard{position:relative;width:100%;max-width:420px;border-radius:32px;padding:28px 22px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;animation:onbCard .6s var(--spring) both}
+@keyframes onbCard{from{opacity:0;transform:translateY(30px) scale(.96)}}
+.onbcard h2{font-size:26px;letter-spacing:-.02em;line-height:1.15;margin-top:6px}.onbcard p{font-size:16px;line-height:1.45}
+.onbskip{position:absolute;top:14px;right:16px;font-size:14px;color:var(--ink-2);padding:6px}
+.onbart{min-height:190px;display:flex;align-items:center;justify-content:center;position:relative}
+.onbart>.dring{position:relative}.onbin{position:absolute;inset:0;display:grid;place-items:center}
+.onbart .dgauge{max-width:260px}
+.onbdots{display:flex;gap:7px;margin:4px 0 6px}.onbdots i{width:8px;height:8px;border-radius:99px;background:var(--well);transition:width .4s var(--spring)}.onbdots i.on{width:22px;background:var(--acc)}
+.invic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none;background:linear-gradient(150deg,var(--s1),var(--s2))}.invic svg{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.invite{background:linear-gradient(160deg,color-mix(in srgb,var(--s1) 18%,transparent),transparent 65%),var(--glass)}
 </style>
 </head>
 <body>
@@ -694,7 +707,7 @@ function normCfg(c) {
     ch: c.ch && typeof c.ch === 'object' && !Array.isArray(c.ch) ? c.ch : {},
     eq: Array.isArray(c.eq) ? c.eq.filter(k => ['stuhl', 'stange', 'rucksack', 'band', 'hantel', 'handtuch'].includes(k)) : [],
     adj: normAdj(c.adj), prog: normProg(c.prog), progDone: Array.isArray(c.progDone) ? c.progDone.filter(r => r && r.x).slice(-30) : [],
-    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '',
+    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', refUsed: c.refUsed || '', refN: +c.refN || 0,
     set: Object.assign(d.set, c.set || {}) };
 }
 function normAdj(a) {
@@ -1050,6 +1063,7 @@ function vMore() {
   <article class="card glass"><p class="label">Über Heimtraining</p><div class="list">
     <div><span>Version</span><span class="muted num">${APP_VER}.0</span></div>
     <button data-a="newsOpen"><span>Neuigkeiten</span><span class="muted">›</span></button>
+    <button data-a="onbAgain"><span>Einführung ansehen</span><span class="muted">›</span></button>
     <button data-a="info" data-k="priv"><span>Datenschutz</span><span class="muted">›</span></button>
     <button data-a="info" data-k="imp"><span>Impressum</span><span class="muted">›</span></button>
     <button data-a="info" data-k="agb"><span>AGB</span><span class="muted">›</span></button>
@@ -1631,8 +1645,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 17, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 18, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 18, items: [['Freunde einladen', 'Schick deinen Einladungslink. Für jeden Freund, der damit startet, bekommt ihr beide einen Monat Plus.'], ['Teilen', 'Rekorde und deine Woche als schönes Bild teilen, zum Beispiel im Status.'], ['Einführung', 'Neue Leute bekommen beim ersten Start eine kurze Tour.']] },
   { v: 17, items: [['Essen und Trinken', 'Trag ein, was du isst und trinkst: aus der Bibliothek, mit Barcode-Scanner oder per Foto. Die App rechnet aus, was du brauchst.'], ['Supplements', 'Wähl aus, was du nimmst und wie oft. Der Coach rechnet Eiweiß und Kreatin mit ein.'], ['Freunde', 'Rangliste mit Freunden über einen Freundescode.'], ['Rekorde und Sicherung', 'Alle Bestwerte auf einer Seite und Sicherung als Datei.'], ['Abos', 'Kostenlos, Plus und Pro.']] },
   { v: 16, items: [['Viel genauerer Coach', 'Der Coach rechnet jetzt mit deiner eigenen Stärke: 100 Liegestütze belasten dich anders als einen Starken. Dazu kommen Schlaf, Stress, Essen, Alter, Erfahrung, Satzpausen, neue Übungen, Joggen und der Verlauf deiner Belastung. Er lernt sogar, wie schnell du dich erholst.'], ['Neu im Tagescheck', 'Stress, Essen & Trinken und Krank.'], ['Bereitschaft', 'Im Coach-Tab siehst du eine Zahl für heute und wie sie entsteht, mit einem Knopf für ein leichteres Training.'], ['Bessere Prognose', 'Die Zielprognose zeigt jetzt einen Zeitraum statt eines Datums und berücksichtigt, dass Zuwächse langsamer werden.']] },
   { v: 15, items: [['Coach übersichtlicher', 'Der Coach-Tab hat jetzt vier Reiter: Heute, Körper, Training und Fragen. Die Steigerung zeigt pro Übung nur eine Zeile, ein Tipp klappt sie auf.']] },
@@ -3589,7 +3604,7 @@ const featTier = k => (APPC.c.feat && APPC.c.feat[k]) || (FEAT.find(f => f[0] ==
 function tier() {
   if (!window.HT_SITE) return 'pro';              // private Claude version: everything unlocked
   if (APPC.admin) return 'pro';                    // the owner always gets everything
-  const s = APPC.sub; if (s && s.tier && TIER_R[s.tier] && (!s.until || s.until > Date.now()) && (!s.test || APPC.c.test || s.gift)) return s.tier;
+  const s = APPC.sub; if (s && s.tier && TIER_R[s.tier] && (!s.until || s.until > Date.now()) && (!s.test || APPC.c.test || s.gift || s.ref)) return s.tier;
   return 'free';
 }
 const has = k => TIER_R[tier()] >= TIER_R[featTier(k)];
@@ -3611,6 +3626,7 @@ function appcLoad() {
   APPC.unsub = FB.db.collection(root + 'subs').doc(u.uid).onSnapshot(d => { APPC.sub = d.exists ? d.data() : null; render(); }, () => {});
   FB.db.collection(root + 'config').doc('admin').get().then(() => { APPC.admin = true; render(); }, () => {});
   try { FB.db.collection(root + 'meta').doc(u.uid).set({ last: Date.now(), ver: APP_VER, tier: tier() }, { merge: true }); } catch (e) {}
+  whenSynced(() => setTimeout(refRun, 1500));
 }
 const RTN = n => (IS_TEST ? 'test_' : '') + n;
 
@@ -3825,9 +3841,9 @@ function vRecs() {
     const rows = [['Bester Satz', r.best ? fmt(r.x, r.best.v) + ' am ' + dm(r.best.d) : '–']];
     if (all) { if (r.bd) rows.push([r.x.type === 'time' ? 'Längste Zeit an einem Tag' : 'Meiste Wiederholungen an einem Tag', fmt(r.x, r.bd.v) + ' am ' + dm(r.bd.d)]); if (r.bs) rows.push(['Meiste Sätze an einem Tag', r.bs.v + ' am ' + dm(r.bs.d)]); if (r.bw) rows.push(['Beste Woche', fmt(r.x, r.bw.v) + ' (ab ' + dm(r.bw.d) + ')']); if (r.bt) rows.push(['Bester Maxtest', fmt(r.x, r.bt.v) + ' am ' + dm(r.bt.d)]); if (r.cap) rows.push(['Geschätztes Maximum jetzt', 'etwa ' + fmt(r.x, r.cap)]); rows.push(['Insgesamt', fmt(r.x, r.tot) + ' in ' + de(r.n) + ' Sätzen']); rows.push(['Verbesserungen', r.steps.length + ' Mal']); }
     const sp = sparkSvg(r.steps.length ? [[0, r.steps[0].from]].concat(r.steps.map(st => [dayDiff(r.steps[0].d, st.d) + 1, st.v])) : [], 'var(--s1)'), gl = r.x.goal && r.best ? ringSvg(54, 7, [{ v: Math.min(1, r.best.v / r.x.goal), c: 'var(--s2)' }], 1, `<span class="num" style="font-size:12px;font-weight:700">${Math.min(100, Math.round(r.best.v / r.x.goal * 100))}%</span>`) : '';
-    return `<article class="card glass" style="${exStyle(r.x.id)}"><div class="prhead"><h3>${esc(r.x.name)}</h3>${sp}${gl}</div><div class="list">${rows.map(([k, v]) => `<div><span>${k}</span><b class="num" style="text-align:right">${v}</b></div>`).join('')}</div></article>`;
+    return `<article class="card glass" style="${exStyle(r.x.id)}"><div class="prhead"><h3>${esc(r.x.name)}</h3>${sp}${gl}</div>${r.best ? `<button class="btn small" style="margin:0 0 8px" data-a="shareRec" data-x="${r.x.id}">Rekord teilen</button>` : ''}<div class="list">${rows.map(([k, v]) => `<div><span>${k}</span><b class="num" style="text-align:right">${v}</b></div>`).join('')}</div></article>`;
   }).join('');
-  return `<div class="wrap">${head('Rekorde', 'Dein Fortschritt')}${pSeg('recs')}
+  return `<div class="wrap">${head('Rekorde', 'Dein Fortschritt')}${pSeg('recs')}<button class="btn block" style="margin-bottom:4px" data-a="shareWeek">Meine Woche als Bild teilen</button>
     ${R.fresh.length ? `<h2>Neu in den letzten 30 Tagen</h2><article class="card glass"><div class="list">${R.fresh.slice(0, 8).map(e => `<div><span>${tlTxt(e)}</span><span class="muted">${dm(e.d)}</span></div>`).join('')}</div></article>` : ''}
     <h2>Übungen</h2>${exCards || '<article class="card glass"><p class="muted">Noch keine Einträge.</p></article>'}
     ${all ? `<h2>Allgemein</h2><article class="card glass"><div class="list">${R.gen.map(([k, v]) => `<div><span>${k}</span><b style="text-align:right">${v}</b></div>`).join('')}</div></article>
@@ -4215,11 +4231,11 @@ function vFriends() {
   const back = pSeg('friends');
   if (!window.HT_SITE) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}<article class="card glass"><p class="muted">Freunde gibt es auf der Heimtraining-Website mit Konto. In deiner privaten Version bist du allein unterwegs.</p></article></div>`;
   if (!FB.user) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}<article class="card glass"><p class="muted">Melde dich an, um Freunde hinzuzufügen.</p><button class="btn small" style="margin-top:10px" data-a="fbLogin">Anmelden</button></article></div>`;
-  if (!frOn()) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}<article class="card glass"><h3>Mit Freunden trainieren</h3><p class="muted" style="margin:6px 0 12px">Du bekommst einen Freundescode. Wer ihn hat, sieht deinen Spitznamen, Rang, Wochenpunkte und Serie. Mehr nicht, keine Einträge, kein Gewicht.</p>
+  if (!frOn()) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}${inviteCard()}<article class="card glass"><h3>Mit Freunden trainieren</h3><p class="muted" style="margin:6px 0 12px">Du bekommst einen Freundescode. Wer ihn hat, sieht deinen Spitznamen, Rang, Wochenpunkte und Serie. Mehr nicht, keine Einträge, kein Gewicht.</p>
     <label class="field">Dein Spitzname<input class="inp" id="fr-name" maxlength="20" placeholder="Kein echter Name nötig"></label><button class="btn primary block" style="margin-top:12px" data-a="frStart">Freunde einschalten</button></article></div>`;
   frLoad(); const key = ui.frk || 'pts', units = { pts: 'P', lpts: 'P', streak: 'Tage', lvl: '' }, n = (S.cfg.fr || []).length, max = has('friends') ? 99 : 3;
   const lw = board('lpts')[0];
-  return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}
+  return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}${inviteCard()}
     ${lw && lw.lpts ? `<article class="card glass"><p class="label">Sieger letzte Woche</p><p><b>${esc(lw.name)}${lw.me ? ' (du)' : ''}</b> mit ${de(lw.lpts)} Punkten</p></article>` : ''}
     <div class="seg" style="margin-bottom:12px">${[['pts', 'Diese Woche'], ['lpts', 'Letzte'], ['streak', 'Serie'], ['lvl', 'Level']].map(([k, l]) => `<button data-a="frKey" data-k="${k}" aria-pressed="${key === k}">${l}</button>`).join('')}</div>
     ${n ? `<article class="card glass">${podium(board(key), key, units[key])}</article>` : ''}
@@ -4374,8 +4390,119 @@ function demoFill() {
 }
 Object.assign(A, { demoAsk() { openSheet({ kind: 'confirm', title: 'Beispieldaten laden?', msg: 'Plan, Profil, Essen, Supplements und Tagescheck werden durch Beispiele ersetzt. 8 Wochen Training kommen dazu.', yes: 'demoDo', yesLabel: 'Beispieldaten laden' }); }, demoDo() { closeSheet(); demoFill(); toast('Beispieldaten geladen.'); } });
 
+
+/* ================= v18: invite friends, first-run intro, share pictures ================= */
+const SITE_URL = 'https://jarvis-sketch-ui.github.io/Heimtraining/';
+const siteUrl = () => window.HT_SITE ? location.origin + location.pathname.replace(/index\.html$/, '') : SITE_URL;
+// a link with ?r=CODE remembers who invited you
+try { const q = new URLSearchParams(location.search), r = (q.get('r') || '').toUpperCase(); if (/^[A-Z0-9]{6}$/.test(r)) { localStorage.setItem('ht-ref', r); history.replaceState(null, '', location.pathname); } } catch (e) {}
+const inviteLink = () => siteUrl() + '?r=' + (S.cfg.soc && S.cfg.soc.code || '');
+const whenSynced = fn => { const go = () => syncState === 'ok' ? fn() : setTimeout(go, 1200); setTimeout(go, 800); };
+async function refRun() {
+  if (!window.HT_SITE || !FB.db || !FB.user) return; const me = FB.user.uid;
+  // 1. you were invited: both get a month of Plus
+  try {
+    const code = localStorage.getItem('ht-ref'), created = FB.user.metadata && Date.parse(FB.user.metadata.creationTime);
+    if (code && !S.cfg.refUsed && created && Date.now() - created < 14 * 864e5) {
+      const d = await FB.db.collection(RTN('fcodes')).doc(code).get();
+      if (d.exists && d.data().uid !== me) {
+        const by = d.data().uid;
+        await FB.db.collection(RTN('rewards')).doc(by).collection('items').doc(me).set({ from: me, name: (S.cfg.soc && S.cfg.soc.name) || '', at: Date.now() });
+        await refGrant('Willkommen! Du und dein Freund bekommt je einen Monat Plus geschenkt.');
+        const p = await FB.db.collection(RTN('pub')).doc(by).get(); const nm = p.exists ? p.data().name : 'Freund'; if (p.exists) FR.pubs[by] = p.data();
+        if (!(S.cfg.fr || []).some(f => f.uid === by)) S.cfg.fr = (S.cfg.fr || []).concat({ uid: by, name: nm, code });
+      }
+      S.cfg.refUsed = code; touchCfg();
+    }
+    if (code) localStorage.removeItem('ht-ref');
+  } catch (e) {}
+  // 2. someone followed your invitation
+  try {
+    const snap = await FB.db.collection(RTN('rewards')).doc(me).collection('items').get();
+    for (const d of snap.docs) { const it = d.data(); await d.ref.delete(); await refGrant((it.name || 'Ein Freund') + ' ist deiner Einladung gefolgt. Du bekommst einen Monat Plus.'); S.cfg.refN = (S.cfg.refN || 0) + 1; touchCfg(); }
+  } catch (e) {}
+}
+async function refGrant(msg) {
+  const s = APPC.sub || {}, now = Date.now(), act = s.tier && TIER_R[s.tier] && s.until > now;
+  const data = act ? { until: s.until + months(1) } : { tier: 'plus', since: now, until: now + months(1), renew: false, price: 0, per: 'm', trial: false };
+  await subWrite(Object.assign(data, { ref: true, test: true })); toast(msg);
+}
+function inviteCard() {
+  if (!window.HT_SITE) return '';
+  const n = S.cfg.refN || 0;
+  return `<article class="card glass invite"><div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap"><span class="invic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span>
+    <div style="min-width:0"><b>Freunde einladen</b><p class="muted" style="font-size:14px">Für jeden Freund, der mit deinem Link startet, bekommt ihr beide einen Monat Plus.${n ? ` Schon ${n} ${n === 1 ? 'Freund' : 'Freunde'} eingeladen.` : ''}</p></div></div>
+    ${frOn() ? `<button class="btn primary block" style="margin-top:12px" data-a="inviteShare">Einladung schicken</button>` : `<p class="muted" style="font-size:13px;margin-top:10px">Schalte dafür unten Freunde ein und wähl einen Spitznamen.</p>`}</article>`;
+}
+
+/* ---------- share pictures ---------- */
+function shareCanvas(o) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, o.c1 || '#1d1f4a'); g.addColorStop(1, o.c2 || '#06070f'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (const [cx, cy, r, col] of [[180, 200, 520, o.g1 || 'rgba(250,17,79,.45)'], [960, 520, 600, o.g2 || 'rgba(0,180,254,.4)'], [400, 1250, 560, o.g3 || 'rgba(90,215,0,.3)']]) { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H); }
+  const F = (w, s) => `${w} ${s}px -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif`;
+  x.fillStyle = 'rgba(255,255,255,.75)'; x.font = F(600, 40); x.fillText((o.kicker || '').toUpperCase(), 90, 170);
+  x.fillStyle = '#fff'; x.font = F(800, 84); wrapText(x, o.title || '', 90, 270, W - 180, 96);
+  // big ring with the main number
+  const cx = W / 2, cy = 720, R = 250; x.lineWidth = 46; x.lineCap = 'round'; x.strokeStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
+  const rg = x.createLinearGradient(cx - R, cy - R, cx + R, cy + R); rg.addColorStop(0, o.r1 || '#fa114f'); rg.addColorStop(1, o.r2 || '#ff9f0a'); x.strokeStyle = rg;
+  x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(.02, Math.min(1, o.frac == null ? 1 : o.frac))); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = F(800, o.big && String(o.big).length > 5 ? 120 : 170); x.fillText(String(o.big), cx, cy + 50);
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.font = F(600, 44); x.fillText(o.unit || '', cx, cy + 120);
+  // small stats
+  const st = (o.stats || []).slice(0, 3), sw = (W - 180) / Math.max(1, st.length);
+  st.forEach(([v, l], i) => { const sx = 90 + sw * i + sw / 2; x.fillStyle = '#fff'; x.font = F(800, 64); x.fillText(String(v), sx, 1105); x.fillStyle = 'rgba(255,255,255,.7)'; x.font = F(600, 32); x.fillText(l, sx, 1150); });
+  x.fillStyle = 'rgba(255,255,255,.9)'; x.font = F(700, 38); x.fillText('Heimtraining', cx, 1250); x.fillStyle = 'rgba(255,255,255,.6)'; x.font = F(500, 30); x.fillText(SITE_URL.replace('https://', ''), cx, 1294);
+  return c;
+}
+function wrapText(x, t, X, Y, maxW, lh) { const words = String(t).split(' '); let line = '', y = Y; for (const w of words) { const test = line ? line + ' ' + w : w; if (x.measureText(test).width > maxW && line) { x.fillText(line, X, y); line = w; y += lh; } else line = test; } x.fillText(line, X, y); }
+async function shareImage(o, name) {
+  const c = shareCanvas(o), blob = await new Promise(r => c.toBlob(r, 'image/png')); const file = name || 'Heimtraining.png';
+  try { const f = new File([blob], file, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: o.share || '' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename: file, data: blob }); return; } } catch (e) { if (e && e.code === 'declined') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function shareRecData(xid) {
+  const R = prData(), r = R.per.find(p => p.x.id === xid); if (!r || !r.best) return null; const st = streaks(), first = r.steps.length ? r.steps[0].from : r.best.v;
+  return { kicker: 'Neuer Rekord', title: r.x.name, big: r.x.type === 'time' ? fmt(r.x, r.best.v) : r.best.v, unit: r.x.type === 'time' ? 'gehalten' : 'Wiederholungen', frac: r.x.goal ? r.best.v / r.x.goal : 1,
+    stats: [[first !== r.best.v ? '+' + Math.round((r.best.v - first) / Math.max(1, first) * 100) + ' %' : '–', 'seit Beginn'], [st.max, 'Tage Serie (Rekord)'], [xpInfo().name, 'Rang']], share: `Mein Rekord: ${fmt(r.x, r.best.v)} ${r.x.name}. Trainierst du mit? ${frOn() && window.HT_SITE ? inviteLink() : SITE_URL}` };
+}
+function shareWeekData() {
+  const from = addDays(today(), -6), w = weekPts(from), st = streaks(), x = xpInfo();
+  return { kicker: 'Meine Woche', title: 'Die letzten 7 Tage', big: w.sets, unit: w.sets === 1 ? 'Satz' : 'Sätze', frac: Math.min(1, w.days / 5), r1: '#0a84ff', r2: '#5ad700', g1: 'rgba(10,132,255,.45)',
+    stats: [[w.days, 'Trainingstage'], [st.cur, 'Tage Serie'], ['Level ' + x.L, x.name]], share: `Meine letzten 7 Tage: ${w.sets} Sätze an ${w.days} Tagen. ${frOn() && window.HT_SITE ? inviteLink() : SITE_URL}` };
+}
+Object.assign(A, {
+  inviteShare() { const txt = `Trainier mit mir bei Heimtraining! Mit meinem Link bekommen wir beide einen Monat Plus geschenkt: ${inviteLink()}`; try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Einladung kopiert. Schick sie an deine Freunde.')); } catch (e) {} },
+  shareRec(d) { const o = shareRecData(d.x); if (o) shareImage(o, 'Rekord-' + d.x + '.png'); },
+  shareWeek() { shareImage(shareWeekData(), 'Meine-Woche.png'); }
+});
+
+/* ---------- intro on the very first start ---------- */
+const ONB = [
+  ['Training zu Hause, das mitdenkt', 'Trag deine Sätze ein, die App zeigt dir jeden Tag deine Ringe und Serien.', () => `<div class="onbart">${ringSvg(150, 16, [{ v: .82, c: '#fa114f' }], 1, '')}<div class="onbin">${ringSvg(110, 16, [{ v: .64, c: '#5ad700' }], 1, '')}<div class="onbin">${ringSvg(70, 16, [{ v: .9, c: '#00b4fe' }], 1, '')}</div></div></div>`],
+  ['Dein Coach sagt, wann du steigern kannst', 'Er rechnet mit deiner Stärke, Erholung, Schlaf und Essen. Und zeigt dir, wann du dein Ziel erreichst.', () => `<div class="onbart">${gaugeSvg(82)}</div>`],
+  ['Essen, Trinken und Supplements', 'Mit Barcode-Scanner und Bibliothek. Die App rechnet aus, was du brauchst.', () => `<div class="onbart row" style="justify-content:center;gap:18px">${ringSvg(130, 16, [{ v: 30, c: '#fa114f' }, { v: 45, c: '#5ad700' }, { v: 18, c: '#ffd60a' }], 100, '<b>1.840</b><small>kcal</small>')}${glassSvg(1500, 2500)}</div>`],
+  ['Zusammen trainiert es sich leichter', 'Sammle Wochenpunkte, schlag deine Freunde in der Rangliste und hol dir Ränge und Abzeichen.', () => `<div class="onbart" style="width:100%">${podium([{ name: 'Lea', pts: 640 }, { name: 'Du', pts: 820 }, { name: 'Tom', pts: 410 }].sort((a, b) => b.pts - a.pts), 'pts', 'P')}</div>`]
+];
+const ONB_KEY = 'ht-onb';
+function onbShow() {
+  let el = $('#onb'); if (!el) { el = document.createElement('div'); el.id = 'onb'; document.body.appendChild(el); }
+  const i = ui.onb || 0, s = ONB[i], last = i === ONB.length - 1;
+  el.innerHTML = `<div class="onbcard glass anim"><button class="onbskip" data-a="onbEnd">Überspringen</button>${s[2]()}<h2>${s[0]}</h2><p class="muted">${s[1]}</p>
+    <div class="onbdots">${ONB.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><button class="btn primary block" data-a="${last ? 'onbEnd' : 'onbNext'}">${last ? 'Los geht’s' : 'Weiter'}</button></div>`;
+  el.hidden = false; countUp(el);
+}
+Object.assign(A, {
+  onbAgain() { ui.onb = 0; onbShow(); },
+  onbNext() { ui.onb = (ui.onb || 0) + 1; onbShow(); },
+  onbEnd() { try { localStorage.setItem(ONB_KEY, '1'); } catch (e) {} const el = $('#onb'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 380); } }
+});
+const FIRST_RUN = (() => { try { return !localStorage.getItem(ONB_KEY) && !Object.keys(localStorage).some(k => k.startsWith(LS0)); } catch (e) { return false; } })();
+function onbMaybe() { if (FIRST_RUN) onbShow(); else try { localStorage.setItem(ONB_KEY, '1'); } catch (e) {} }
+
 Object.assign(views, { abo: vAbo, recs: vRecs, food: vFood, supp: vSupp, friends: vFriends }); Object.assign(TITLES, { abo: 'Abo', recs: 'Rekorde', food: 'Essen', supp: 'Supplements', friends: 'Freunde' });
-applyTheme(); try { checkBadges(true); } catch (e) {} render(); initSync(); setTimeout(() => { try { snapMaybe(); } catch (e) {} }, 4000);
+applyTheme(); try { checkBadges(true); } catch (e) {} render(); initSync(); setTimeout(() => { try { snapMaybe(); } catch (e) {} }, 4000); onbMaybe();
 if (window.HT_DEMO) setTimeout(function demoWait() { if (syncState === 'init') return setTimeout(demoWait, 800); if (!S.cfg.demo) demoFill(); }, 1500);
 try { if (window.claude && window.claude.use) window.claude.use('sample').then(s => { ai = s || null; if (ai && ui.tab === 'coach') render(); }, () => {}); } catch (e) {}
 // refresh "today" when the app comes back after midnight
