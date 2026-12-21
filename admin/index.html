@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HT Admin">
+<meta name="theme-color" content="#101114">
+<title>Heimtraining Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#101114;--card:#1b1d22;--well:#272a31;--ink:#f2f3f5;--ink2:#9aa0aa;--acc:#3d8bff;--good:#30d158;--bad:#ff453a;--warn:#ffd60a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4;padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:28px;letter-spacing:-.02em}h2{font-size:20px;margin:22px 0 10px}h3{font-size:16px}
+.muted{color:var(--ink2);font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.btn{min-height:40px;padding:0 16px;border-radius:12px;background:var(--well);font-weight:600}
+.btn.p{background:var(--acc);color:#fff}.btn.d{color:var(--bad)}.btn.s{min-height:32px;padding:0 12px;font-size:14px}
+input,select,textarea{width:100%;min-height:42px;border-radius:12px;background:var(--well);color:var(--ink);border:0;padding:0 12px;font:inherit}
+textarea{padding:10px 12px;min-height:80px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--ink2);flex:1;min-width:140px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat b{display:block;font-size:28px;font-weight:700}
+.seg{display:flex;background:var(--well);border-radius:11px;padding:3px;gap:2px}
+.seg button{flex:1;min-height:32px;border-radius:8px;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(16,17,20,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid #2c2f36;display:flex;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1 0 auto;padding:8px 10px;font-size:13px;font-weight:600;color:var(--ink2);border-radius:10px}
+.tabs button[aria-current]{color:var(--acc);background:var(--well)}
+.li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:.5px solid #2c2f36}.li:last-child{border:0}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--well)}
+.tag.plus{color:var(--acc)}.tag.pro{color:var(--warn)}.tag.off{color:var(--bad)}
+.env{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.env.t{background:#3a3000;color:var(--warn)}.env.l{background:#3a0d0b;color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2c2f36;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+code{font-size:13px;color:var(--ink2);word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav class="tabs" id="tabs" hidden></nav>
+<div id="toast"></div>
+<script>
+(() => {
+'use strict';
+const FB_CFG = { apiKey: 'AIzaSyAZ5xSx2ZcSBqvkRq9O9ZK9lT1W8QEl53Y', authDomain: 'heimtraining-d3218.firebaseapp.com', projectId: 'heimtraining-d3218', storageBucket: 'heimtraining-d3218.firebasestorage.app', messagingSenderId: '188469733897', appId: '1:188469733897:web:bda5a0c49713e8df2ce6d8' };
+const FEAT = [
+  ['plans', 'Mehrere Trainingspläne', 'plus'], ['progs', '8-Wochen-Programme', 'plus'], ['gps', 'Joggen mit GPS-Aufzeichnung', 'plus'],
+  ['coachFull', 'Coach: Bereitschaft, Erholung, Zielprognose', 'plus'], ['sleep', 'Schlafanalyse', 'plus'], ['recsAll', 'Alle Rekorde und Verlauf', 'plus'],
+  ['themes', 'Akzentfarben', 'plus'], ['barcode', 'Barcode-Scanner', 'plus'], ['offSearch', 'Online-Suche in Produkten', 'plus'],
+  ['supp', 'Supplements mit Coach-Auswertung', 'plus'], ['friends', 'Unbegrenzt Freunde', 'plus'],
+  ['photo', 'Essen per Foto erkennen', 'pro'], ['nutriCoach', 'Ernährung in Coach und Prognose', 'pro'],
+  ['aiCoach', 'Coach-Fragen mit KI', 'pro'], ['review', 'Wochenrückblick', 'pro'], ['macros', 'Kohlenhydrate und Fett im Detail', 'pro']
+];
+const DEF = { price: { plus: [2.99, 24.99], pro: [5.99, 49.99] }, trial: 7, feat: {}, imp: { name: '', street: '', city: '', mail: '', phone: '', resp: '', vat: '' }, ai: '', banner: '', test: true, photoMax: 20 };
+const TN = { free: 'Kostenlos', plus: 'Plus', pro: 'Pro' };
+const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const st = { user: null, ok: false, env: localStorage.getItem('ht-admin-env') || 't', tab: 'home', cfg: null, promo: [], subs: [], meta: [], busy: false, err: '' };
+const R = n => (st.env === 't' ? 'test_' : '') + n;
+firebase.initializeApp(FB_CFG); const auth = firebase.auth(), db = firebase.firestore();
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); }
+const fmtD = ms => ms ? new Date(ms).toLocaleDateString('de-DE') : '–', eur = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+async function load() {
+  st.busy = true; draw();
+  try {
+    await db.collection(R('config')).doc('admin').get();
+    st.ok = true;
+    const c = await db.collection(R('config')).doc('app').get(); st.cfg = Object.assign(JSON.parse(JSON.stringify(DEF)), c.exists ? c.data() : {});
+    st.cfg.imp = Object.assign({}, DEF.imp, st.cfg.imp || {}); st.cfg.price = Object.assign({}, DEF.price, st.cfg.price || {});
+    const [p, s, m] = await Promise.all([db.collection(R('promo')).get(), db.collection(R('subs')).get(), db.collection(R('meta')).get()]);
+    st.promo = p.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.c || 0) - (a.c || 0));
+    st.subs = s.docs.map(d => Object.assign({ id: d.id }, d.data())); st.meta = m.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    st.err = '';
+  } catch (e) { st.ok = false; st.err = 'Kein Admin-Zugriff. Prüfe, ob die Firebase-Regeln eingetragen sind und ob du mit deiner Admin-E-Mail angemeldet bist.'; }
+  st.busy = false; draw();
+}
+async function saveCfg(msg) { try { await db.collection(R('config')).doc('app').set(st.cfg); toast(msg || 'Gespeichert.'); } catch (e) { toast('Speichern fehlgeschlagen.'); } }
+const active = s => s.tier && s.tier !== 'free' && (!s.until || s.until > Date.now());
+function vHome() {
+  const now = Date.now(), act = st.subs.filter(active), paid = act.filter(s => !s.trial && !s.gift);
+  const mrr = paid.filter(s => s.renew !== false).reduce((a, s) => a + (s.per === 'y' ? (s.price || 0) / 12 : (s.price || 0)), 0);
+  const a7 = st.meta.filter(m => m.last > now - 7 * 864e5).length;
+  return `<h2>Übersicht</h2><div class="grid">
+    <div class="card stat"><span class="muted">Konten</span><b>${st.meta.length}</b></div>
+    <div class="card stat"><span class="muted">Aktiv (7 Tage)</span><b>${a7}</b></div>
+    <div class="card stat"><span class="muted">Plus</span><b>${act.filter(s => s.tier === 'plus').length}</b></div>
+    <div class="card stat"><span class="muted">Pro</span><b>${act.filter(s => s.tier === 'pro').length}</b></div>
+    <div class="card stat"><span class="muted">In Testphase</span><b>${act.filter(s => s.trial).length}</b></div>
+    <div class="card stat"><span class="muted">Umsatz pro Monat</span><b>${eur(mrr)}</b></div></div>
+    <p class="muted">${st.env === 't' ? 'Testseite: alle Zahlen sind Testdaten, es fließt kein Geld.' : st.cfg.test ? 'Echte Seite, aber Testmodus ist an: Abos kosten nichts.' : 'Echte Seite im Live-Betrieb.'}</p>
+    <h2>Rabattcodes</h2><div class="card">${st.promo.length ? st.promo.slice(0, 5).map(p => `<div class="li"><span><b>${esc(p.id)}</b> <span class="muted">${pTxt(p)}</span></span><span class="muted">${p.used || 0}${p.max ? ' / ' + p.max : ''} eingelöst</span></div>`).join('') : '<p class="muted">Noch keine.</p>'}</div>`;
+}
+const pTxt = p => p.months ? `${p.months} Monat${p.months > 1 ? 'e' : ''} ${TN[p.tier || 'plus']} gratis` : `${p.pct} %${p.tier ? ' auf ' + TN[p.tier] : ''}`;
+const genCode = () => { const C = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...Array(8)].map(() => C[Math.floor(Math.random() * C.length)]).join(''); };
+function vPromo() {
+  const f = st.pf || (st.pf = { code: genCode(), kind: 'pct', val: 20, tier: '', max: '', exp: '' });
+  return `<h2>Neuer Rabattcode</h2><div class="card"><div class="row"><label>Code<input id="pc" value="${esc(f.code)}" autocapitalize="characters"></label><button class="btn s" data-a="pGen" style="margin-top:18px">Neu würfeln</button></div>
+    <div class="seg" style="margin:12px 0"><button data-a="pKind" data-v="pct" aria-pressed="${f.kind === 'pct'}">Prozent Rabatt</button><button data-a="pKind" data-v="months" aria-pressed="${f.kind === 'months'}">Gratis-Monate</button></div>
+    <div class="row"><label>${f.kind === 'pct' ? 'Rabatt in %' : 'Anzahl Monate'}<input id="pv" type="number" inputmode="numeric" value="${esc(f.val)}"></label>
+    <label>Gilt für<select id="pt"><option value="" ${!f.tier ? 'selected' : ''}>${f.kind === 'pct' ? 'Plus und Pro' : 'Plus'}</option><option value="plus" ${f.tier === 'plus' ? 'selected' : ''}>nur Plus</option><option value="pro" ${f.tier === 'pro' ? 'selected' : ''}>nur Pro</option></select></label></div>
+    <div class="row" style="margin-top:10px"><label>Max. Einlösungen (leer = unbegrenzt)<input id="pm" type="number" inputmode="numeric" value="${esc(f.max)}"></label><label>Gültig bis (optional)<input id="pe" type="date" value="${esc(f.exp)}"></label></div>
+    <button class="btn p" data-a="pAdd" style="margin-top:14px;width:100%">Code anlegen</button></div>
+    <h2>Alle Codes</h2><div class="card">${st.promo.length ? st.promo.map(p => `<div class="li"><span style="min-width:0"><b>${esc(p.id)}</b> ${p.on === false ? '<span class="tag off">aus</span>' : ''}<br><span class="muted">${pTxt(p)} · ${p.used || 0}${p.max ? ' / ' + p.max : ''} eingelöst${p.exp ? ' · bis ' + new Date(p.exp).toLocaleDateString('de-DE') : ''}</span></span><span class="row" style="flex-wrap:nowrap"><button class="btn s" data-a="pTog" data-id="${esc(p.id)}">${p.on === false ? 'An' : 'Aus'}</button><button class="btn s" data-a="pCopy" data-id="${esc(p.id)}">Kopieren</button><button class="btn s d" data-a="pDel" data-id="${esc(p.id)}">Löschen</button></span></div>`).join('') : '<p class="muted">Noch keine Codes.</p>'}</div>`;
+}
+function vPrice() {
+  const c = st.cfg, P = c.price;
+  return `<h2>Preise</h2><div class="card"><div class="row"><label>Plus pro Monat (€)<input data-k="plus.0" type="number" step="0.01" value="${P.plus[0]}"></label><label>Plus pro Jahr (€)<input data-k="plus.1" type="number" step="0.01" value="${P.plus[1]}"></label></div>
+    <div class="row" style="margin-top:10px"><label>Pro pro Monat (€)<input data-k="pro.0" type="number" step="0.01" value="${P.pro[0]}"></label><label>Pro pro Jahr (€)<input data-k="pro.1" type="number" step="0.01" value="${P.pro[1]}"></label></div>
+    <div class="row" style="margin-top:10px"><label>Testphase in Tagen (0 = keine)<input id="trial" type="number" value="${c.trial}"></label><label>Fotos pro Tag (Pro)<input id="phmax" type="number" value="${c.photoMax || 20}"></label></div>
+    <button class="btn p" data-a="priceSave" style="margin-top:14px;width:100%">Speichern</button></div>
+    <h2>Testmodus</h2><div class="card"><p class="muted" style="margin-bottom:10px">Im Testmodus kann jeder Abos abschließen, ohne zu zahlen. Ausschalten erst, wenn Stripe eingerichtet ist.</p><div class="seg"><button data-a="testSet" data-v="1" aria-pressed="${!!c.test}">Testmodus an</button><button data-a="testSet" data-v="0" aria-pressed="${!c.test}">Echte Zahlungen</button></div></div>`;
+}
+function vFeat() {
+  const F = st.cfg.feat || {};
+  return `<h2>Was gehört zu welchem Abo?</h2><p class="muted" style="margin-bottom:12px">Gilt sofort für alle. Für dich als Admin ist immer alles frei.</p><div class="card">${FEAT.map(([k, n, d]) => { const v = F[k] || d; return `<div class="li" style="flex-wrap:wrap"><span style="flex:1;min-width:180px">${esc(n)}</span><div class="seg" style="min-width:230px">${['free', 'plus', 'pro'].map(t => `<button data-a="featSet" data-k="${k}" data-v="${t}" aria-pressed="${v === t}">${TN[t]}</button>`).join('')}</div></div>`; }).join('')}</div>`;
+}
+function vUsers() {
+  const M = Object.fromEntries(st.meta.map(m => [m.id, m]));
+  const L = st.subs.slice().sort((a, b) => (b.since || 0) - (a.since || 0));
+  return `<h2>Abo verschenken</h2><div class="card"><div class="row"><label>Freundescode oder Nutzer-ID<input id="gid" placeholder="z. B. K7M2QX"></label></div><div class="row" style="margin-top:10px"><label>Abo<select id="gt"><option value="plus">Plus</option><option value="pro">Pro</option><option value="free">Abo entfernen</option></select></label><label>Monate<input id="gm" type="number" value="1"></label></div><button class="btn p" data-a="gift" style="margin-top:14px;width:100%">Übernehmen</button></div>
+    <h2>Abos (${L.length})</h2><div class="card">${L.length ? L.map(s => `<div class="li"><span style="min-width:0"><span class="tag ${s.tier}">${TN[s.tier] || s.tier}</span> ${active(s) ? '' : '<span class="tag off">abgelaufen</span>'} ${s.trial ? '<span class="tag">Test</span>' : ''}${s.gift ? '<span class="tag">Geschenk</span>' : ''}<br><code>${esc(s.id)}</code><br><span class="muted">${s.price ? eur(s.price) + (s.per === 'y' ? '/Jahr' : '/Monat') + ' · ' : ''}bis ${fmtD(s.until)}${s.renew === false && !s.gift ? ' · gekündigt' : ''}${s.promo ? ' · Code ' + esc(s.promo) : ''}${M[s.id] ? ' · zuletzt ' + fmtD(M[s.id].last) : ''}</span></span><button class="btn s d" data-a="subEnd" data-id="${esc(s.id)}">Beenden</button></div>`).join('') : '<p class="muted">Noch keine Abos.</p>'}</div>`;
+}
+function vLegal() {
+  const I = st.cfg.imp, F = (k, l, ph) => `<label>${l}<input data-i="${k}" value="${esc(I[k] || '')}" placeholder="${ph || ''}"></label>`;
+  return `<h2>Impressum</h2><div class="card"><p class="muted" style="margin-bottom:10px">Pflicht, sobald Heimtraining Geld verdient. Unter 18: hier die Angaben deiner Eltern eintragen, die das Gewerbe anmelden.</p>
+    <div class="row">${F('name', 'Name', 'Vor- und Nachname')}</div><div class="row" style="margin-top:10px">${F('street', 'Straße und Hausnummer')}${F('city', 'PLZ und Ort')}</div>
+    <div class="row" style="margin-top:10px">${F('mail', 'E-Mail für Kunden')}${F('phone', 'Telefon (optional)')}</div><div class="row" style="margin-top:10px">${F('vat', 'USt-IdNr. oder Kleinunternehmer-Hinweis', 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.')}${F('resp', 'Verantwortlich für Inhalte (optional)')}</div>
+    <button class="btn p" data-a="impSave" style="margin-top:14px;width:100%">Speichern</button></div>`;
+}
+function vMore() {
+  const c = st.cfg;
+  return `<h2>Ankündigung in der App</h2><div class="card"><label>Text oben auf „Heute“ (leer = keine)<textarea id="ban">${esc(c.banner || '')}</textarea></label><button class="btn p" data-a="banSave" style="margin-top:12px;width:100%">Speichern</button></div>
+    <h2>Foto-Erkennung</h2><div class="card"><label>Adresse des KI-Servers<input id="ai" value="${esc(c.ai || '')}" placeholder="https://europe-west3-heimtraining-d3218.cloudfunctions.net/photo"></label><p class="muted" style="margin-top:8px">Leer lassen, solange der Server nicht läuft. Anleitung in server/README.md.</p><button class="btn p" data-a="aiSave" style="margin-top:12px;width:100%">Speichern</button></div>
+    <h2>Konto</h2><div class="card"><p class="muted">${esc(st.user ? st.user.email : '')}</p><button class="btn" data-a="out" style="margin-top:10px">Abmelden</button></div>`;
+}
+const TABS = [['home', 'Übersicht', vHome], ['promo', 'Codes', vPromo], ['price', 'Preise', vPrice], ['feat', 'Funktionen', vFeat], ['users', 'Nutzer', vUsers], ['legal', 'Impressum', vLegal], ['more', 'Mehr', vMore]];
+function draw() {
+  const app = $('#app'), tabs = $('#tabs');
+  if (!st.user) { tabs.hidden = true; app.innerHTML = `<h1 style="margin:30px 0 6px">Heimtraining Admin</h1><p class="muted" style="margin-bottom:18px">Nur für den Betreiber.</p><div class="card"><label>E-Mail<input id="m" type="email" autocomplete="username"></label><label style="margin-top:10px">Passwort<input id="pw" type="password" autocomplete="current-password"></label><button class="btn p" data-a="in" style="margin-top:14px;width:100%">Anmelden</button>${st.err ? `<p class="muted" style="color:var(--bad);margin-top:10px">${esc(st.err)}</p>` : ''}</div>`; return; }
+  const envBar = `<div class="row between" style="margin-bottom:6px"><h1>Admin</h1><span class="env ${st.env}">${st.env === 't' ? 'Testseite' : 'Echte Seite'}</span></div><div class="seg" style="margin-bottom:6px"><button data-a="env" data-v="t" aria-pressed="${st.env === 't'}">Testseite</button><button data-a="env" data-v="l" aria-pressed="${st.env === 'l'}">Echte Seite</button></div>`;
+  if (st.busy && !st.cfg) { app.innerHTML = envBar + '<p class="muted">Lädt…</p>'; return; }
+  if (!st.ok) { tabs.hidden = true; app.innerHTML = envBar + `<div class="card"><p>${esc(st.err)}</p><button class="btn" data-a="out" style="margin-top:12px">Abmelden</button></div>`; return; }
+  tabs.hidden = false; tabs.innerHTML = TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" ${st.tab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('');
+  app.innerHTML = envBar + TABS.find(t => t[0] === st.tab)[2]();
+}
+const A = {
+  async in() { const m = $('#m').value.trim(), p = $('#pw').value; st.err = ''; try { await auth.signInWithEmailAndPassword(m, p); } catch (e) { st.err = 'Anmeldung fehlgeschlagen.'; draw(); } },
+  async out() { await auth.signOut(); },
+  tab(d) { st.tab = d.v; draw(); scrollTo(0, 0); },
+  env(d) { st.env = d.v; localStorage.setItem('ht-admin-env', d.v); st.cfg = null; load(); },
+  pGen() { st.pf.code = genCode(); draw(); },
+  pKind(d) { st.pf.kind = d.v; st.pf.val = d.v === 'pct' ? 20 : 1; draw(); },
+  async pAdd() {
+    const code = $('#pc').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''), v = +$('#pv').value, tier = $('#pt').value, max = +$('#pm').value || 0, exp = $('#pe').value;
+    if (code.length < 4) return toast('Der Code braucht mindestens 4 Zeichen.'); if (!(v > 0)) return toast('Bitte einen Wert eingeben.'); if (st.pf.kind === 'pct' && v > 100) return toast('Höchstens 100 %.');
+    if (st.promo.some(p => p.id === code)) return toast('Diesen Code gibt es schon.');
+    const d = { on: true, used: 0, c: Date.now() }; if (st.pf.kind === 'pct') d.pct = v; else d.months = v; if (tier) d.tier = tier; else if (st.pf.kind === 'months') d.tier = 'plus'; if (max) d.max = max; if (exp) d.exp = exp;
+    try { await db.collection(R('promo')).doc(code).set(d); st.pf = null; toast('Code ' + code + ' angelegt.'); load(); } catch (e) { toast('Anlegen fehlgeschlagen.'); }
+  },
+  async pTog(d) { const p = st.promo.find(x => x.id === d.id); await db.collection(R('promo')).doc(d.id).update({ on: p.on === false }); load(); },
+  pCopy(d) { navigator.clipboard.writeText(d.id).then(() => toast('Kopiert.')); },
+  async pDel(d) { if (!confirm('Code ' + d.id + ' löschen?')) return; await db.collection(R('promo')).doc(d.id).delete(); load(); },
+  async priceSave() {
+    const P = JSON.parse(JSON.stringify(st.cfg.price)); document.querySelectorAll('[data-k]').forEach(i => { const [t, n] = i.dataset.k.split('.'); P[t][+n] = Math.round((+i.value || 0) * 100) / 100; });
+    st.cfg.price = P; st.cfg.trial = Math.max(0, Math.round(+$('#trial').value || 0)); st.cfg.photoMax = Math.max(1, Math.round(+$('#phmax').value || 20)); saveCfg(); draw();
+  },
+  testSet(d) { if (d.v === '0' && !confirm('Echte Zahlungen einschalten? Das geht erst, wenn Stripe eingerichtet ist.')) return; st.cfg.test = d.v === '1'; saveCfg(); draw(); },
+  featSet(d) { st.cfg.feat = Object.assign({}, st.cfg.feat || {}, { [d.k]: d.v }); saveCfg('Geändert.'); draw(); },
+  impSave() { document.querySelectorAll('[data-i]').forEach(i => st.cfg.imp[i.dataset.i] = i.value.trim()); saveCfg(); },
+  banSave() { st.cfg.banner = $('#ban').value.trim().slice(0, 300); saveCfg(); },
+  aiSave() { const v = $('#ai').value.trim(); if (v && !/^https:\/\//.test(v)) return toast('Die Adresse muss mit https:// beginnen.'); st.cfg.ai = v; saveCfg(); },
+  async gift() {
+    let id = $('#gid').value.trim(); const t = $('#gt').value, m = Math.max(1, +$('#gm').value || 1); if (!id) return toast('Bitte Code oder ID eingeben.');
+    if (/^[A-Za-z0-9]{6}$/.test(id)) { const c = await db.collection(R('fcodes')).doc(id.toUpperCase()).get(); if (c.exists) id = c.data().uid; }
+    try { if (t === 'free') await db.collection(R('subs')).doc(id).set({ tier: 'free', until: Date.now(), renew: false, u: Date.now() }, { merge: true });
+      else await db.collection(R('subs')).doc(id).set({ uid: id, tier: t, gift: true, trial: false, renew: false, since: Date.now(), until: Date.now() + m * 30.44 * 864e5, price: 0, u: Date.now() }, { merge: true });
+      toast('Erledigt.'); load(); } catch (e) { toast('Fehlgeschlagen. Stimmt die ID?'); }
+  },
+  async subEnd(d) { if (!confirm('Abo sofort beenden?')) return; await db.collection(R('subs')).doc(d.id).set({ until: Date.now(), renew: false, u: Date.now() }, { merge: true }); load(); }
+};
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
+auth.onAuthStateChanged(u => { st.user = u; st.ok = false; st.cfg = null; if (u) load(); else draw(); });
+draw();
+})();
+</script>
+</body>
+</html>
