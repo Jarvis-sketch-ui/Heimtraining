@@ -3942,6 +3942,7 @@ function suppSheet() {
     ${sh.freq === 'week' ? `<div class="field">Wie oft pro Woche<div class="seg">${[1, 2, 3, 4, 5].map(n => `<button data-a="suppSet" data-k="n" data-v="${n}" aria-pressed="${+sh.n === n}">${n}×</button>`).join('')}</div></div>` : ''}
     <div class="field">Wie oft am Tag<div class="seg">${[1, 2, 3].map(n => `<button data-a="suppSet" data-k="times" data-v="${n}" aria-pressed="${+sh.times === n}">${n}×</button>`).join('')}</div></div>
     ${b.p != null || sh.k === 'eigen' ? `<div class="row" style="gap:10px"><label class="field" style="flex:1">Eiweiß pro ${sh.u || b.u} (g)<input class="inp" type="number" inputmode="decimal" step="0.01" data-f="p" value="${sh.p != null ? sh.p : ''}"></label><label class="field" style="flex:1">kcal pro ${sh.u || b.u}<input class="inp" type="number" inputmode="decimal" step="0.1" data-f="kc" value="${sh.kc != null ? sh.kc : ''}"></label></div><p class="muted" style="font-size:13px">Werte stehen auf der Packung. Die Vorgaben sind ungefähre Werte.</p>` : ''}
+    <label class="field">Nimmst du es schon länger? Seit wann (optional)<input class="inp" type="date" data-f="since" max="${today()}" min="${addDays(today(), -119)}" value="${esc(sh.since || '')}"></label><p class="muted" style="font-size:13px;margin-top:-4px">Dann werden alle Tage bis gestern als genommen eingetragen, damit der Coach weiß, wie lange du es schon nimmst.</p>
     <button class="btn primary block" data-a="suppSave">Speichern</button>${sh.id ? `<button class="btn block" data-a="suppPause">${sh.on === 0 ? 'Wieder aktiv' : 'Pausieren'}</button><button class="btn danger block" data-a="suppDel">Löschen</button>` : ''}`;
 }
 Object.assign(A, {
@@ -3953,7 +3954,10 @@ Object.assign(A, {
   suppSave() {
     const b = suppOf(sh.k), o = { id: sh.id || newId(), k: sh.k, name: String(sh.name || '').trim().slice(0, 60), dose: +String(sh.dose).replace(',', '.') || 0, u: String(sh.u || b.u).slice(0, 12), freq: sh.freq || 'daily', times: +sh.times || 1, n: +sh.n || 3, on: sh.on === 0 ? 0 : 1 };
     if (sh.p !== '' && sh.p != null && !isNaN(+String(sh.p).replace(',', '.'))) o.p = +String(sh.p).replace(',', '.'); if (sh.kc !== '' && sh.kc != null && !isNaN(+String(sh.kc).replace(',', '.'))) o.kc = +String(sh.kc).replace(',', '.');
-    S.cfg.supp = (S.cfg.supp || []).filter(x => x.id !== o.id).concat(o); closeSheet(); touchCfg(); toast('Gespeichert.');
+    S.cfg.supp = (S.cfg.supp || []).filter(x => x.id !== o.id).concat(o);
+    let n = 0; const since = /^\d{4}-\d{2}-\d{2}$/.test(sh.since || '') ? (sh.since < addDays(today(), -119) ? addDays(today(), -119) : sh.since) : '';
+    if (since) { S.cfg.suppLog = S.cfg.suppLog || {}; for (let d = since; d < today(); d = addDays(d, 1)) { if (o.freq === 'week' ? false : !suppDue(o, d)) continue; if (sCnt(d, o.id)) continue; S.cfg.suppLog[d] = Object.assign({}, S.cfg.suppLog[d] || {}, { [o.id]: { c: o.times || 1, t: 0 } }); n++; } }
+    closeSheet(); touchCfg(); toast(n ? `Gespeichert. ${n} Tage nachgetragen.` : 'Gespeichert.');
   },
   suppPause() { const s = (S.cfg.supp || []).find(x => x.id === sh.id); if (s) s.on = s.on === 0 ? 1 : 0; closeSheet(); touchCfg(); },
   suppDel() { S.cfg.supp = (S.cfg.supp || []).filter(x => x.id !== sh.id); closeSheet(); touchCfg(); toast('Gelöscht.'); },
