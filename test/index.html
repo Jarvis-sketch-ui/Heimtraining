@@ -570,8 +570,8 @@ body[data-sec="stats"]{--s1:#0a84ff;--s2:#ffd60a}
 body[data-sec="more"]{--s1:#8e8e93;--s2:var(--acc)}
 .eyebrow{background:linear-gradient(90deg,var(--s1),var(--s2))!important;-webkit-background-clip:text!important;background-clip:text!important}
 .top{position:relative}
-.motif{position:absolute;left:-14px;top:6px;width:150px;height:150px;z-index:-1;fill:none;stroke:var(--s1);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.16;animation:mfloat 9s ease-in-out infinite;pointer-events:none}
-@keyframes mfloat{50%{transform:translate(6px,-6px) rotate(4deg)}}
+.eyebrow{display:flex;align-items:center;gap:7px}.motif{width:19px;height:19px;flex:none;fill:none;stroke:var(--s1);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;animation:mfloat 4s ease-in-out infinite}
+@keyframes mfloat{50%{transform:translateY(-2px) rotate(-6deg)}}
 .anim .motif path,.anim .motif circle,.anim .motif rect{stroke-dasharray:420;animation:mdraw 1.8s ease-out both}
 @keyframes mdraw{from{stroke-dashoffset:420}}
 .seg.glass button[aria-pressed="true"],.pseg button[aria-pressed="true"]{box-shadow:0 3px 10px rgba(0,0,0,.14),inset 0 -2px 0 var(--s1)}
@@ -852,7 +852,7 @@ const syncLabels = { init:['busy','Verbinde'], ok:['ok','Synchron'], saving:['bu
 let syncState = 'init';
 const syncChip = () => { const [c, l] = syncLabels[syncState]; return `<button class="chip glass" data-a="tab" data-t="more"><i class="dot ${c}"></i>${l}</button>`; };
 const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc-2)"/><stop offset="1" style="stop-color:var(--acc)"/></linearGradient></defs><rect width="64" height="64" rx="15" class="lt"/><path d="M-6 50L30 -6M6 70L48 4" class="ls"/><g transform="translate(32 32) rotate(-24) translate(-32 -32)" fill="url(#lg)"><rect x="17" y="28.5" width="30" height="7" rx="3.5"/><rect x="15" y="17" width="8" height="30" rx="4"/><rect x="41" y="17" width="8" height="30" rx="4"/><rect x="7.5" y="23" width="6" height="18" rx="3"/><rect x="50.5" y="23" width="6" height="18" rx="3"/></g></svg>';
-const head = (title, eyebrow) => `<header class="top" id="top"><svg class="motif" viewBox="0 0 120 120" aria-hidden="true">${MOTIF[areaOf()]}</svg><div style="min-width:0"><p class="eyebrow">${eyebrow}</p><h1 aria-label="${title}">${[...title].map((c, i) => `<span aria-hidden="true" style="animation-delay:${.12 + i * .055}s,${1.5 + i * .055}s">${c}</span>`).join('')}</h1></div><div class="row" style="gap:8px;flex-wrap:nowrap">${syncChip()}<button class="hbtn glass" data-a="tab" data-t="more" aria-label="Einstellungen und Abo">${GEAR}</button>${rankBtn()}</div></header>`;
+const head = (title, eyebrow) => `<header class="top" id="top"><div style="min-width:0"><p class="eyebrow"><svg class="motif" viewBox="0 0 120 120" aria-hidden="true">${MOTIF[areaOf()]}</svg>${eyebrow}</p><h1 aria-label="${title}">${[...title].map((c, i) => `<span aria-hidden="true" style="animation-delay:${.12 + i * .055}s,${1.5 + i * .055}s">${c}</span>`).join('')}</h1></div><div class="row" style="gap:8px;flex-wrap:nowrap">${syncChip()}<button class="hbtn glass" data-a="tab" data-t="more" aria-label="Einstellungen und Abo">${GEAR}</button>${rankBtn()}</div></header>`;
 const TITLES = { today: 'Heute', plan: 'Plan', coach: 'Coach', stats: 'Statistik', more: 'Einstellungen' };
 /* one colour pair per exercise, like the rings in Apple Fitness */
 const PAL = [['#fa114f', '#ff5f8c'], ['#5ad700', '#b8f55a'], ['#00b4fe', '#7df3ff'], ['#ff9f0a', '#ffd60a'], ['#8e5cff', '#c9a8ff'], ['#ff2d95', '#ff9ad0'], ['#00c7a5', '#66f0d0'], ['#ff6a3d', '#ffb38a']];
