@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Heimtraining">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" id="ati">
+<script>try{var hi=localStorage.getItem('ht-icon');if(hi&&/^[a-z]+$/.test(hi)&&hi!=='ringe')document.getElementById('ati').href='icons/icon-'+hi+'-180.png'}catch(e){}</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -630,6 +631,7 @@ body[data-sec="more"] .hbtn svg{transform:rotate(60deg);stroke:var(--s2)}
 .onbdots{display:flex;gap:7px;margin:4px 0 6px}.onbdots i{width:8px;height:8px;border-radius:99px;background:var(--well);transition:width .4s var(--spring)}.onbdots i.on{width:22px;background:var(--acc)}
 .invic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none;background:linear-gradient(150deg,var(--s1),var(--s2))}.invic svg{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .invite{background:linear-gradient(160deg,color-mix(in srgb,var(--s1) 18%,transparent),transparent 65%),var(--glass)}
+.icpick{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 2px;margin:0 -16px;scrollbar-width:none}.icpick::-webkit-scrollbar{display:none}.icpick button{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;line-height:1.2;color:var(--ink-2);text-align:center}.icpick img{width:60px;height:60px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.25)}.icpick button[aria-pressed="true"] img{box-shadow:0 0 0 3px var(--base),0 0 0 5.5px var(--acc)}.icpick button[aria-pressed="true"] span{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -1071,7 +1073,7 @@ function vMore() {
     <button data-a="info" data-k="med"><span>Hinweise zur Gesundheit</span><span class="muted">›</span></button>
     <button data-a="info" data-k="lic"><span>Dienste und Lizenzen</span><span class="muted">›</span></button></div></article>
   <article class="card glass"><p class="label">Synchronisation</p><div class="row" style="gap:8px;margin-bottom:6px"><i class="dot ${syncLabels[syncState][0]}"></i><b>${syncLabels[syncState][1]}</b></div><p class="muted">${syncTxt}</p></article>
-  ${window.HT_DEMO ? '<article class="card glass"><p class="label">Vorschau</p><p class="muted" style="margin-bottom:10px">Füllt die Vorschau neu mit Beispieldaten.</p><button class="btn" data-a="demoAsk">Beispieldaten neu laden</button></article>' : ''}${backupCard()}
+  ${window.HT_DEMO ? '<article class="card glass"><p class="label">Vorschau</p><p class="muted" style="margin-bottom:10px">Füllt die Vorschau neu mit Beispieldaten.</p><button class="btn" data-a="demoAsk">Beispieldaten neu laden</button></article>' : ''}${iconCard()}${backupCard()}
   <article class="card glass"><p class="label">Zurücksetzen</p><div class="row">${planEmpty() ? '<button class="btn" data-a="sample">Beispielplan laden</button>' : ''}<button class="btn danger" data-a="wipeAsk">Alle Daten löschen</button></div></article></div>`;
 }
 
@@ -3793,6 +3795,15 @@ Object.assign(A, {
   bkLoadDo() { if (ui.bkP) { restoreData(ui.bkP); ui.bkP = null; toast('Sicherung geladen.'); } },
   snapRes(d) { const s = snapList()[+d.i]; if (!s) return; ui.bkP = JSON.parse(s.data); openSheet({ kind: 'confirm', title: 'Stand vom ' + dm(s.d) + ' laden?', msg: 'Plan und Einstellungen werden auf diesen Stand gesetzt. Trainingseinträge von damals kommen zurück.', yes: 'bkLoadDo', yesLabel: 'Wiederherstellen' }); }
 });
+const ICONS = [['ringe', 'Ringe'], ['haus', 'Haus mit Hantel'], ['hantel', 'H als Hantel'], ['puls', 'Glas mit Puls'], ['klassisch', 'Klassisch']];
+const iconCur = () => { try { return localStorage.getItem('ht-icon') || 'ringe'; } catch (e) { return 'ringe'; } };
+function iconCard() {
+  if (!window.HT_SITE) return '';
+  const cur = iconCur();
+  return `<article class="card glass"><p class="label">App-Symbol</p><div class="icpick">${ICONS.map(([k, n]) => `<button data-a="iconSet" data-v="${k}" aria-pressed="${cur === k}" aria-label="${n}"><img src="icons/icon-${k}-180.png" alt="" width="60" height="60"><span>${n}</span></button>`).join('')}</div>
+    <p class="muted" style="font-size:13px;margin-top:10px">Das Symbol gilt, wenn du die App zum Home-Bildschirm hinzufügst. Ist sie schon drauf: halt das Symbol gedrückt, entferne es und füg die Seite in Safari über Teilen, „Zum Home-Bildschirm“ neu hinzu.</p></article>`;
+}
+Object.assign(A, { iconSet(d) { try { localStorage.setItem('ht-icon', d.v); } catch (e) {} const l = $('#ati'); if (l) l.href = d.v === 'ringe' ? 'apple-touch-icon.png' : 'icons/icon-' + d.v + '-180.png'; render(); toast('App-Symbol gewählt. Füg die App neu zum Home-Bildschirm hinzu, damit es erscheint.'); } });
 function backupCard() {
   const L = snapList(), bk = S.cfg.bk, ago = bk ? dayDiff(bk, today()) : null;
   return `<article class="card glass"><p class="label">Sicherung</p><p class="muted" style="margin-bottom:12px">${bk ? `Letzte Sicherung als Datei: ${ago === 0 ? 'heute' : ago === 1 ? 'gestern' : 'vor ' + ago + ' Tagen'}.${ago > 30 ? ' Zeit für eine neue.' : ''}` : 'Speichere ab und zu eine Sicherung als Datei, zum Beispiel in iCloud Drive.'}</p>
