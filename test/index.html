@@ -1935,7 +1935,7 @@ function checkBadges(quiet) {
 const CHK = [['e', 'Energie', '#ff9f0a', ['sehr müde', 'müde', 'okay', 'gut', 'top']], ['s', 'Schlaf', '#00b4fe', ['kaum', 'wenig', 'okay', 'gut', 'super']], ['m', 'Muskelkater', '#fa114f', ['keiner', 'leicht', 'mittel', 'stark', 'heftig']], ['st', 'Stress', '#bf5af2', ['keiner', 'wenig', 'mittel', 'viel', 'extrem']], ['n', 'Essen', '#30d158', ['schlecht', 'wenig', 'okay', 'gut', 'super']]];
 function chkCard() {
   const c = (S.cfg.chk || {})[today()] || {}, done = c.e && c.s && c.m;
-  return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div><p class="muted" style="margin:2px 0 6px">Der Coach berücksichtigt das bei seinen Tipps.</p>${CHK.map(([k, n, col, w]) => { const v = c[k] || 0;
+  return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div><p class="muted" style="margin:2px 0 6px">Der Coach berücksichtigt das bei seinen Tipps.</p>${CHK.filter(([k]) => !(k === 'n' && foodTracked())).map(([k, n, col, w]) => { const v = c[k] || 0;
     if (k === 's') return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="mini" style="justify-self:start"><button data-a="chkH" data-d="-1" aria-label="Weniger Schlaf">−</button><b class="hrs">${c.h != null ? nf(c.h) + ' h' : '–'}</b><button data-a="chkH" data-d="1" aria-label="Mehr Schlaf">+</button></span><em>${v ? w[v - 1] : 'offen'}</em></div>${sleepNote(c)}`;
     return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}<div class="crow" style="--cc:#ff453a"><span>Krank</span><span style="justify-self:start"><button class="btn small" data-a="chkSick" aria-pressed="${!!c.k}" style="${c.k ? 'background:#ff453a;color:#fff' : ''}">${c.k ? 'Ja' : 'Nein'}</button></span><em>${c.k ? 'Pause' : ''}</em></div></article>`;
 }
@@ -2452,6 +2452,8 @@ function aiContext() {
   const st = streaks(), c = consistency(); L.push('Serie: ' + st.cur + ' Tage, Rekord ' + st.max + (c ? '. Planerfüllung 4 Wochen: ' + c.pct + ' %' : ''));
   const rs = coachGroups().map(g => { const a = analyze(g); return a.ex.name + ' ' + g.sets + 'x' + g.target + ': ' + ST[a.state]; }); if (rs.length) L.push('Einschätzung der App: ' + rs.join('; '));
   const ml = muscleLoad(); const rcv = recovery(); L.push('Erholung der Muskeln in Prozent: ' + MUS.map(([id, n]) => n + ' ' + rcv[id]).join(', '));
+  try { const G = nutGoals(t), N7 = nutState(7); if (G && N7.n) L.push(`Ernährung letzte 7 Tage: im Schnitt ${Math.round(N7.e * 100)} % des Energiebedarfs (${G.kcal} kcal), ${Math.round(N7.p * 100)} % des Eiweißziels (${G.p} g)${N7.wn ? ', ' + Math.round(N7.w * 100) + ' % des Trinkziels' : ''}.`);
+    const sl = suppList(); if (sl.length) L.push('Supplements: ' + sl.map(x => (x.name || suppOf(x.k).n) + ' (' + (x.dose ? x.dose + ' ' + x.u + ', ' : '') + SFREQ[x.freq] + ')').join(', ') + '.'); } catch (e) {}
   L.push('Sätze pro Muskelgruppe (letzte 7 Tage / pro Woche im Plan): ' + MUS.map(([id, n]) => n + ' ' + nf(ml.done[id]) + '/' + nf(ml.plan[id])).join(', '));
   return L.join('\n');
 }
@@ -3673,7 +3675,7 @@ Object.assign(A, {
     try {
       await subWrite({ tier: t, per: yr ? 'y' : 'm', price, since: Date.now(), until, renew: !sh.gift, trial: !!trial, trialUsed: s.trialUsed || !!trial, promo: p ? p.code : '', minorOk: minor ? 1 : 0 });
       if (p) try { await FB.db.collection(RTN('promo')).doc(p.code).update({ used: firebase.firestore.FieldValue.increment(1) }); } catch (e) {}
-      ui.promo = null; closeSheet(); toast(sh && sh.gift ? 'Geschenk eingelöst. Viel Spaß mit ' + TIER_N[t] + '!' : trial ? 'Deine Testphase läuft. Viel Spaß mit ' + TIER_N[t] + '!' : 'Danke! ' + TIER_N[t] + ' ist jetzt aktiv.');
+      const gift = !!sh.gift; ui.promo = null; closeSheet(); toast(gift ? 'Geschenk eingelöst. Viel Spaß mit ' + TIER_N[t] + '!' : trial ? 'Deine Testphase läuft. Viel Spaß mit ' + TIER_N[t] + '!' : 'Danke! ' + TIER_N[t] + ' ist jetzt aktiv.');
     } catch (e) { sh.busy = false; drawSheet(); toast('Das hat nicht geklappt. Versuch es später noch einmal.'); }
   },
   aboCancel() { openSheet({ kind: 'cancel' }); },
@@ -3962,6 +3964,7 @@ function fPrune() {
   for (const k of Object.keys(S.cfg.suppLog || {})) if (k < lim) delete S.cfg.suppLog[k];
 }
 const bar = (lbl, v, g, col, unit) => { const pc = g ? Math.min(100, v / g * 100) : 0; return `<div class="nbar"><div class="row between"><span>${lbl}</span><span class="muted num">${de(Math.round(v))}${g ? ' / ' + de(g) : ''} ${unit}</span></div><div class="prog" style="--acc:${col}"><i style="width:${pc}%"></i></div></div>`; };
+const foodTracked = () => fDay(today()).length >= 1 || fDay(addDays(today(), -1)).length >= 2;
 function foodCard() {
   const t = today(), T = fTot(t), G = nutGoals(t), w = wDay(t);
   return `<article class="card glass tap" data-a="tab" data-t="food" role="button" tabindex="0"><div class="row between"><h3>Essen & Trinken</h3><span class="muted">›</span></div>
@@ -3972,7 +3975,7 @@ const mealNow = () => { const h = new Date().getHours(); return h < 10 ? 0 : h <
 function vFood() {
   const d = ui.fd || today(), T = fTot(d), G = nutGoals(d), w = wDay(d), items = fDay(d), isT = d === today();
   const meal = (m) => { const L = items.filter(it => (it.m || 0) === m), kc = L.reduce((x, it) => x + fq(it, 'k'), 0);
-    return `<article class="card glass"><div class="row between"><h3>${MEALS[m]}</h3><span class="muted num">${de(Math.round(kc))} kcal</span></div>${L.length ? `<div class="list">${L.map(it => `<button data-a="fEdit" data-id="${it.id}"><span style="min-width:0"><b style="display:block;font-weight:600">${esc(it.n)}</b><span class="muted" style="font-size:13px">${de(Math.round(it.g))} g · ${de(Math.round(fq(it, 'p')))} g Eiweiß${it.s === 'photo' ? ' · Foto' : ''}</span></span><span class="num">${de(Math.round(fq(it, 'k')))}</span></button>`).join('')}</div>` : ''}<button class="btn small" style="margin-top:10px" data-a="fAdd" data-m="${m}">+ Hinzufügen</button></article>`; };
+    return `<article class="card glass"><div class="row between"><h3>${MEALS[m]}</h3><span class="muted num">${de(Math.round(kc))} kcal</span></div>${L.length ? `<div class="list">${L.map(it => `<button data-a="fEdit" data-id="${it.id}"><span style="min-width:0"><b style="display:block;font-weight:600">${esc(it.n)}</b><span class="muted" style="font-size:13px">${de(Math.round(it.g))} g · ${de(Math.round(fq(it, 'p')))} g Eiweiß${it.s === 'photo' ? ' · Foto' : ''}</span></span><span class="num">${de(Math.round(fq(it, 'k')))}</span></button>`).join('')}</div>` : ''}<div class="row" style="gap:8px;margin-top:10px"><button class="btn small" data-a="fAdd" data-m="${m}">+ Hinzufügen</button>${!L.length && fDay(addDays(d, -1)).some(it => (it.m || 0) === m) ? `<button class="btn small" data-a="fCopy" data-m="${m}">Wie gestern</button>` : ''}</div></article>`; };
   const sp = T.sp ? `<p class="muted" style="font-size:13px;margin-top:6px">Davon ${de(Math.round(T.sp))} g Eiweiß aus Supplements.</p>` : '';
   return `<div class="wrap">${head('Essen', isT ? 'Heute' : longDate(d))}
     <div class="row between" style="margin:0 0 12px"><button class="btn small" data-a="fDay" data-v="-1">‹ Vortag</button><b>${isT ? 'Heute' : dm(d)}</b><button class="btn small" data-a="fDay" data-v="1" ${isT ? 'disabled' : ''}>Nächster ›</button></div>
@@ -4101,6 +4104,7 @@ Object.assign(A, {
   water(d) { const t = ui.tab === 'food' && ui.fd ? ui.fd : today(); S.cfg.water = S.cfg.water || {}; S.cfg.water[t] = Math.max(0, wDay(t) + (+d.v)); fPrune(); touchCfg(); if (+d.v > 0) toast(de(wDay(t)) + ' ml getrunken.'); },
   fDay(d) { const x = addDays(ui.fd || today(), +d.v); if (x > today()) return; ui.fd = x; render(); },
   fAdd(d) { ui.fm = +d.m || 0; openSheet({ kind: 'fadd', m: +d.m || 0, fq: '' }); setTimeout(() => { const i = $('#fq'); if (i && matchMedia('(pointer:fine)').matches) i.focus(); }, 50); },
+  fCopy(d) { const day = ui.fd || today(), m = +d.m, prev = fDay(addDays(day, -1)).filter(it => (it.m || 0) === m); if (!prev.length) return; S.cfg.food = S.cfg.food || {}; S.cfg.food[day] = fDay(day).concat(prev.map(it => Object.assign({}, it, { id: newId(), t: Date.now() }))); fPrune(); touchCfg(); toast(prev.length + (prev.length === 1 ? ' Eintrag' : ' Einträge') + ' von gestern übernommen.'); },
   fMeal(d) { sh.m = +d.v; ui.fm = sh.m; drawSheet(); },
   async fOnline() {
     if (sh.off) { sh.off = null; return drawSheet(); }
@@ -4118,7 +4122,7 @@ Object.assign(A, {
     if (sh.id) { const L = fDay(sh.d); const it = L.find(x => x.id === sh.id); if (it) { it.g = g; it.m = sh.m; } }
     else { fPush(sh.o, g, sh.m); if (isDrink(sh.o)) { const t = ui.fd || today(); S.cfg.water = S.cfg.water || {}; S.cfg.water[t] = wDay(t) + Math.round(g); }
       if (sh.save && sh.o.b) { S.cfg.myFood = (S.cfg.myFood || []).filter(o => o.b !== sh.o.b).concat({ n: sh.o.n, br: sh.o.br || '', k: sh.o.k, p: sh.o.p, c: sh.o.c, f: sh.o.f, pg: sh.o.pg || 0, pl: sh.o.pl || '', b: sh.o.b }).slice(-200); } }
-    fPrune(); closeSheet(); touchCfg(); toast(sh && sh.id ? 'Gespeichert.' : 'Eingetragen.');
+    const was = !!sh.id; fPrune(); closeSheet(); touchCfg(); toast(was ? 'Gespeichert.' : 'Eingetragen.');
   },
   fEdit(d) { const day = ui.fd || today(), it = fDay(day).find(x => x.id === d.id); if (!it) return; openSheet({ kind: 'fitem', id: it.id, d: day, o: { n: it.n, k: it.k, p: it.p, c: it.c, f: it.f }, g: it.g, m: it.m || 0 }); },
   fDel() { S.cfg.food[sh.d] = fDay(sh.d).filter(x => x.id !== sh.id); fPrune(); closeSheet(); touchCfg(); toast('Gelöscht.'); },
