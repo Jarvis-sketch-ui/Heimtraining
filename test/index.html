@@ -616,6 +616,7 @@ body[data-sec="more"] .hbtn svg{transform:rotate(60deg);stroke:var(--s2)}
 .sdots{display:inline-flex;gap:4px;margin-top:5px}.sdots i{width:9px;height:9px;border-radius:50%;background:var(--well)}.sdots i.on{background:var(--s1)}.sdots i.miss{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--s1) 50%,transparent)}
 @media (prefers-reduced-motion:reduce){.motif,.wave,.anim .dring .seg,.anim .needle,.anim .garc,.anim .pbar,.anim .fbar .tr i,.anim .wfill,.anim .pspark path,.anim .motif *{animation:none!important}}
 .wkbars{display:flex;gap:6px;height:44px;margin-top:8px;align-items:flex-end}.wkbars span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;position:relative}.wkbars span::before{content:'';position:absolute;left:0;right:0;top:0;bottom:15px;border-radius:5px;background:var(--well)}.wkbars i{position:relative;width:100%;border-radius:5px;background:var(--s1);max-height:calc(100% - 15px);transform-origin:50% 100%}.wkbars em{font-style:normal;font-size:10px;color:var(--ink-2);line-height:12px}.anim .wkbars i{animation:htRise .9s var(--spring) both}
+.chip.sdot{width:30px;min-width:30px;height:30px;padding:0;justify-content:center;display:grid;place-items:center}.chip.sdot .dot{margin:0}
 </style>
 </head>
 <body>
@@ -851,7 +852,7 @@ function forecast(ex) {
 const view = $('#view');
 const syncLabels = { init:['busy','Verbinde'], ok:['ok','Synchron'], saving:['busy','Speichert'], local:['','Lokal'], offline:['err','Nicht erreichbar'], error:['err','Sync-Fehler'] };
 let syncState = 'init';
-const syncChip = () => { const [c, l] = syncLabels[syncState]; return `<button class="chip glass" data-a="tab" data-t="more"><i class="dot ${c}"></i>${l}</button>`; };
+const syncChip = () => { const [c, l] = syncLabels[syncState]; return `<button class="chip glass sdot" data-a="tab" data-t="more" aria-label="${l}" title="${l}"><i class="dot ${c}"></i></button>`; };
 const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc-2)"/><stop offset="1" style="stop-color:var(--acc)"/></linearGradient></defs><rect width="64" height="64" rx="15" class="lt"/><path d="M-6 50L30 -6M6 70L48 4" class="ls"/><g transform="translate(32 32) rotate(-24) translate(-32 -32)" fill="url(#lg)"><rect x="17" y="28.5" width="30" height="7" rx="3.5"/><rect x="15" y="17" width="8" height="30" rx="4"/><rect x="41" y="17" width="8" height="30" rx="4"/><rect x="7.5" y="23" width="6" height="18" rx="3"/><rect x="50.5" y="23" width="6" height="18" rx="3"/></g></svg>';
 const head = (title, eyebrow) => `<header class="top" id="top"><div style="min-width:0"><p class="eyebrow"><svg class="motif" viewBox="0 0 120 120" aria-hidden="true">${MOTIF[areaOf()]}</svg>${eyebrow}</p><h1 aria-label="${title}">${[...title].map((c, i) => `<span aria-hidden="true" style="animation-delay:${.12 + i * .055}s,${1.5 + i * .055}s">${c}</span>`).join('')}</h1></div><div class="row" style="gap:8px;flex-wrap:nowrap">${syncChip()}<button class="hbtn glass" data-a="tab" data-t="more" aria-label="Einstellungen und Abo">${GEAR}</button>${rankBtn()}</div></header>`;
 const TITLES = { today: 'Heute', plan: 'Plan', coach: 'Coach', stats: 'Statistik', more: 'Einstellungen' };
@@ -1056,7 +1057,7 @@ function vMore() {
     <button data-a="info" data-k="med"><span>Hinweise zur Gesundheit</span><span class="muted">›</span></button>
     <button data-a="info" data-k="lic"><span>Dienste und Lizenzen</span><span class="muted">›</span></button></div></article>
   <article class="card glass"><p class="label">Synchronisation</p><div class="row" style="gap:8px;margin-bottom:6px"><i class="dot ${syncLabels[syncState][0]}"></i><b>${syncLabels[syncState][1]}</b></div><p class="muted">${syncTxt}</p></article>
-  ${backupCard()}
+  ${window.HT_DEMO ? '<article class="card glass"><p class="label">Vorschau</p><p class="muted" style="margin-bottom:10px">Füllt die Vorschau neu mit Beispieldaten.</p><button class="btn" data-a="demoAsk">Beispieldaten neu laden</button></article>' : ''}${backupCard()}
   <article class="card glass"><p class="label">Zurücksetzen</p><div class="row">${planEmpty() ? '<button class="btn" data-a="sample">Beispielplan laden</button>' : ''}<button class="btn danger" data-a="wipeAsk">Alle Daten löschen</button></div></article></div>`;
 }
 
@@ -4335,8 +4336,43 @@ function secFx(enter) {
   if (enter) { document.body.classList.add('anim'); clearTimeout(animT); animT = setTimeout(() => document.body.classList.remove('anim'), 2400); countUp(view); }
 }
 
+/* ---------- example data for the private preview ---------- */
+function demoFill() {
+  const t = today(), R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+  const addEx = (id, name, type, goal) => { if (!S.cfg.ex.some(x => x.id === id)) S.cfg.ex.push({ id, name, type, goal: 0 }); const x = S.cfg.ex.find(x => x.id === id); if (goal) x.goal = goal; };
+  addEx('pu', 'Liegestütze', 'reps', 40); addEx('su', 'Sit-ups', 'reps', 50); addEx('pl', 'Plank', 'time', 120); addEx('kb', 'Kniebeugen', 'reps', 0); addEx('rt', 'Rudern unter dem Tisch', 'reps', 0);
+  const mk = (x, sets, target) => ({ id: newId(), x, sets, target });
+  S.cfg.plan = { 0: [mk('pu', 3, 18), mk('su', 3, 25), mk('pl', 3, 60)], 1: [mk('kb', 4, 20), mk('rt', 3, 12)], 2: [mk('pu', 4, 16), mk('pl', 2, 75)], 3: [], 4: [mk('pu', 3, 18), mk('kb', 3, 20), mk('su', 3, 25)], 5: [mk('rt', 3, 12), mk('pl', 2, 60)], 6: [] };
+  S.cfg.prof = { age: 15, h: 182, sex: 'm' };
+  // 8 weeks of training that slowly gets stronger
+  const start = { pu: 12, su: 18, pl: 40, kb: 15, rt: 8 }, gain = { pu: .32, su: .35, pl: 1.3, kb: .3, rt: .14 }, months = new Set();
+  for (let i = 56; i >= 1; i--) {
+    const d = addDays(t, -i), its = S.cfg.plan[wd(d)] || []; if (!its.length || Math.random() < .14) continue; let ts = parse(d).getTime() + (16 + Math.floor(R(0, 3))) * 36e5;
+    for (const it of its) { const best = start[it.x] + gain[it.x] * (56 - i);
+      for (let k = 0; k < it.sets; k++) { const v = Math.max(3, Math.round(best * (k === 0 ? R(.92, 1.02) : R(.72, .9)))), m = d.slice(0, 7); S.m[m] = S.m[m] || normMonth(); S.m[m].e.push({ id: newId(), d, x: it.x, v, t: ts, p: it.id, f: k === it.sets - 1 ? pick([2, 3, 3]) : pick([1, 2, 2]) }); months.add(m); ts += R(70, 140) * 1000; } }
+  }
+  S.cfg.tests = [{ d: addDays(t, -42), x: 'pu', v: 17 }, { d: addDays(t, -14), x: 'pu', v: 28 }];
+  S.cfg.weight = [[-56, 66.4], [-42, 66.9], [-28, 67.3], [-14, 67.6], [-2, 68.1]].map(([o, kg]) => ({ d: addDays(t, o), kg }));
+  S.cfg.runs = [-50, -43, -36, -29, -22, -15, -8, -3].map((o, i) => { const km = Math.round(R(2.5, 5.5) * 10) / 10; return { id: newId(), d: addDays(t, o), km, s: Math.round(km * R(330, 390) - i * 4 * km), t: 0, g: 1 }; });
+  S.cfg.chk = {}; for (let i = 0; i < 21; i++) { const h = Math.round(R(6.5, 9.5) * 2) / 2; S.cfg.chk[addDays(t, -i)] = { e: pick([3, 4, 4, 5, 2]), h, s: sleepScore(h), m: pick([1, 2, 2, 3]), st: pick([1, 2, 2, 3, 4]), n: pick([3, 4, 4, 5]) }; }
+  // food and drinks of the last 10 days
+  const F = n => FOODS.find(f => f.n === n), meals = [[['Haferflocken', 70], ['Milch 1,5 %', 250], ['Banane', 120]], [['Vollkornbrot', 100], ['Gouda', 30], ['Apfel', 150]],
+    [['Nudeln gekocht', 250], ['Tomatensoße', 150], ['Hähnchenbrust gebraten', 120]], [['Reis gekocht', 220], ['Gemüsepfanne', 200], ['Lachsfilet gebraten', 125]], [['Pizza Margherita', 350]], [['Kartoffeln gekocht', 250], ['Schnitzel paniert', 180], ['Gurke', 100]],
+    [['Skyr', 150], ['Heidelbeeren', 100]], [['Müsliriegel', 25], ['Mandeln', 30]], [['Käsebrot', 90], ['Kakao (Milch)', 250]]];
+  S.cfg.food = {}; S.cfg.water = {};
+  for (let i = 0; i < 10; i++) { const d = addDays(t, -i), L = []; const plan = [[0, meals[pick([0, 0, 1])]], [1, meals[pick([2, 3, 5, 4])]], [2, meals[pick([8, 1, 3])]], [3, meals[pick([6, 7])]]];
+    for (const [m, items] of plan) { if (i === 0 && m >= 2) continue; for (const [n, g] of items) { const f = F(n); if (f) L.push({ id: newId(), t: 0, m, n: f.n, g: Math.round(g * R(.9, 1.1)), k: f.k, p: f.p, c: f.c, f: f.f, s: 'lib' }); } }
+    S.cfg.food[d] = L; S.cfg.water[d] = i === 0 ? 1250 : Math.round(R(1500, 2600) / 250) * 250; }
+  S.cfg.supp = [{ id: 'dw', k: 'whey', name: 'ESN Designer Whey', dose: 30, u: 'g', freq: 'train', times: 1, n: 3, p: .77, kc: 3.8, on: 1 }, { id: 'dk', k: 'kreatin', name: 'ESN Ultrapure Creatine', dose: 3, u: 'g', freq: 'daily', times: 1, n: 3, on: 1 }, { id: 'dm', k: 'mag', name: 'Magnesium', dose: 300, u: 'mg', freq: 'daily', times: 1, n: 3, on: 1 }];
+  S.cfg.suppLog = {}; for (let i = 1; i < 30; i++) { const d = addDays(t, -i), L = {}; if (Math.random() < .88) L.dk = { c: 1, t: 0 }; if (Math.random() < .6) L.dm = { c: 1, t: 0 }; if (trainDay(d) && Math.random() < .8) L.dw = { c: 1, t: 0 }; S.cfg.suppLog[d] = L; }
+  S.cfg.nut = { goal: 'aufbauen' }; S.cfg.demo = 1; S.cfg.u = Date.now();
+  C = null; fPrune(); for (const m of months) { S.m[m].u = Date.now(); markDirty('m-' + m); } persist(); markDirty('cfg'); try { checkBadges(true); } catch (e) {} render();
+}
+Object.assign(A, { demoAsk() { openSheet({ kind: 'confirm', title: 'Beispieldaten laden?', msg: 'Plan, Profil, Essen, Supplements und Tagescheck werden durch Beispiele ersetzt. 8 Wochen Training kommen dazu.', yes: 'demoDo', yesLabel: 'Beispieldaten laden' }); }, demoDo() { closeSheet(); demoFill(); toast('Beispieldaten geladen.'); } });
+
 Object.assign(views, { abo: vAbo, recs: vRecs, food: vFood, supp: vSupp, friends: vFriends }); Object.assign(TITLES, { abo: 'Abo', recs: 'Rekorde', food: 'Essen', supp: 'Supplements', friends: 'Freunde' });
 applyTheme(); try { checkBadges(true); } catch (e) {} render(); initSync(); setTimeout(() => { try { snapMaybe(); } catch (e) {} }, 4000);
+if (window.HT_DEMO) setTimeout(function demoWait() { if (syncState === 'init') return setTimeout(demoWait, 800); if (!S.cfg.demo) demoFill(); }, 1500);
 try { if (window.claude && window.claude.use) window.claude.use('sample').then(s => { ai = s || null; if (ai && ui.tab === 'coach') render(); }, () => {}); } catch (e) {}
 // refresh "today" when the app comes back after midnight
 let lastDay = today();
