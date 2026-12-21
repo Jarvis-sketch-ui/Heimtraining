@@ -10,12 +10,12 @@
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" id="ati">
-<script>try{var hi=localStorage.getItem('ht-icon');if(hi&&/^[a-z]+$/.test(hi)&&hi!=='ringe')document.getElementById('ati').href='icons/icon-'+hi+'-180.png'}catch(e){}</script>
+<script>try{var hi=localStorage.getItem('ht-icon'),ic=hi&&/^[a-z]+$/.test(hi)?hi:'ringe';if(/^https?:$/.test(location.protocol)){document.getElementById('ati').href='icons/icon-'+ic+'-180.png';addEventListener('DOMContentLoaded',function(){var f=document.getElementById('fav');if(f&&window.HT_SITE){f.type='image/png';f.href='icons/icon-'+ic+'-192.png'}})}}catch(e){}</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <title>Heimtraining</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22lg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%234cc2ff%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230a7aff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22%230b0b0d%22/%3E%3Cpath%20d=%22M-6%2050L30%20-6M6%2070L48%204%22%20stroke=%22%23fff%22%20stroke-opacity=%22.06%22%20stroke-width=%225%22/%3E%3Cg%20transform=%22translate(32%2032)%20rotate(-24)%20translate(-32%20-32)%22%20fill=%22url(%23lg)%22%3E%3Crect%20x=%2217%22%20y=%2228.5%22%20width=%2230%22%20height=%227%22%20rx=%223.5%22/%3E%3Crect%20x=%2215%22%20y=%2217%22%20width=%228%22%20height=%2230%22%20rx=%224%22/%3E%3Crect%20x=%2241%22%20y=%2217%22%20width=%228%22%20height=%2230%22%20rx=%224%22/%3E%3Crect%20x=%227.5%22%20y=%2223%22%20width=%226%22%20height=%2218%22%20rx=%223%22/%3E%3Crect%20x=%2250.5%22%20y=%2223%22%20width=%226%22%20height=%2218%22%20rx=%223%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" id="fav" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22lg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%234cc2ff%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230a7aff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22%230b0b0d%22/%3E%3Cpath%20d=%22M-6%2050L30%20-6M6%2070L48%204%22%20stroke=%22%23fff%22%20stroke-opacity=%22.06%22%20stroke-width=%225%22/%3E%3Cg%20transform=%22translate(32%2032)%20rotate(-24)%20translate(-32%20-32)%22%20fill=%22url(%23lg)%22%3E%3Crect%20x=%2217%22%20y=%2228.5%22%20width=%2230%22%20height=%227%22%20rx=%223.5%22/%3E%3Crect%20x=%2215%22%20y=%2217%22%20width=%228%22%20height=%2230%22%20rx=%224%22/%3E%3Crect%20x=%2241%22%20y=%2217%22%20width=%228%22%20height=%2230%22%20rx=%224%22/%3E%3Crect%20x=%227.5%22%20y=%2223%22%20width=%226%22%20height=%2218%22%20rx=%223%22/%3E%3Crect%20x=%2250.5%22%20y=%2223%22%20width=%226%22%20height=%2218%22%20rx=%223%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout idea: dark-first Apple Fitness feel. A flowing aurora and fine grain behind layered liquid glass; large titles, activity rings, rolling digits, light that follows the finger. */
 :root{
@@ -1646,8 +1646,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 19, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 20, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 20, items: [['Logo', 'Das Logo in der App passt jetzt zu deinem gewählten App-Symbol.']] },
   { v: 19, items: [['App-Symbol', 'Such dir in den Einstellungen dein Symbol für den Home-Bildschirm aus. Neu: die Ringe.']] },
   { v: 18, items: [['Freunde einladen', 'Schick deinen Einladungslink. Für jeden Freund, der damit startet, bekommt ihr beide einen Monat Plus.'], ['Teilen', 'Rekorde und deine Woche als schönes Bild teilen, zum Beispiel im Status.'], ['Einführung', 'Neue Leute bekommen beim ersten Start eine kurze Tour.']] },
   { v: 17, items: [['Essen und Trinken', 'Trag ein, was du isst und trinkst: aus der Bibliothek, mit Barcode-Scanner oder per Foto. Die App rechnet aus, was du brauchst.'], ['Supplements', 'Wähl aus, was du nimmst und wie oft. Der Coach rechnet Eiweiß und Kreatin mit ein.'], ['Freunde', 'Rangliste mit Freunden über einen Freundescode.'], ['Rekorde und Sicherung', 'Alle Bestwerte auf einer Seite und Sicherung als Datei.'], ['Abos', 'Kostenlos, Plus und Pro.']] },
@@ -3275,7 +3276,7 @@ const gate = () => $('#auth');
 function drawGate() {
   const g = gate(); if (!g) return;
   const u = FB.user, m = FB.mode;
-  const logo = `<span class="logo" style="width:72px;height:72px;border-radius:18px;margin:0 auto">${LOGO}</span>`;
+  const logo = `<span class="logo" style="width:72px;height:72px;border-radius:18px;margin:0 auto"><img src="icons/icon-${iconCur()}-180.png" alt="" style="width:100%;height:100%;display:block"></span>`;
   let body;
   if (m === 'wait') body = `<div class="center">${logo}<p class="muted" style="margin-top:16px">Einen Moment …</p></div>`;
   else if (u && !u.emailVerified) body = `${logo}<h1 class="center" style="font-size:30px">Bestätige deine E-Mail</h1>
@@ -3803,7 +3804,7 @@ function iconCard() {
   return `<article class="card glass"><p class="label">App-Symbol</p><div class="icpick">${ICONS.map(([k, n]) => `<button data-a="iconSet" data-v="${k}" aria-pressed="${cur === k}" aria-label="${n}"><img src="icons/icon-${k}-180.png" alt="" width="60" height="60"><span>${n}</span></button>`).join('')}</div>
     <p class="muted" style="font-size:13px;margin-top:10px">Das Symbol gilt, wenn du die App zum Home-Bildschirm hinzufügst. Ist sie schon drauf: halt das Symbol gedrückt, entferne es und füg die Seite in Safari über Teilen, „Zum Home-Bildschirm“ neu hinzu.</p></article>`;
 }
-Object.assign(A, { iconSet(d) { try { localStorage.setItem('ht-icon', d.v); } catch (e) {} const l = $('#ati'); if (l) l.href = d.v === 'ringe' ? 'apple-touch-icon.png' : 'icons/icon-' + d.v + '-180.png'; render(); toast('App-Symbol gewählt. Füg die App neu zum Home-Bildschirm hinzu, damit es erscheint.'); } });
+Object.assign(A, { iconSet(d) { try { localStorage.setItem('ht-icon', d.v); } catch (e) {} const l = $('#ati'); if (l) l.href = 'icons/icon-' + d.v + '-180.png'; const f = $('#fav'); if (f) { f.type = 'image/png'; f.href = 'icons/icon-' + d.v + '-192.png'; } render(); toast('App-Symbol gewählt. Füg die App neu zum Home-Bildschirm hinzu, damit es erscheint.'); } });
 function backupCard() {
   const L = snapList(), bk = S.cfg.bk, ago = bk ? dayDiff(bk, today()) : null;
   return `<article class="card glass"><p class="label">Sicherung</p><p class="muted" style="margin-bottom:12px">${bk ? `Letzte Sicherung als Datei: ${ago === 0 ? 'heute' : ago === 1 ? 'gestern' : 'vor ' + ago + ' Tagen'}.${ago > 30 ? ' Zeit für eine neue.' : ''}` : 'Speichere ab und zu eine Sicherung als Datei, zum Beispiel in iCloud Drive.'}</p>
