@@ -757,6 +757,12 @@ function fmt(ex, v) {
 const unit = ex => ex.type === 'time' ? 'Sekunden' : 'Wiederholungen';
 
 function changed(id) { persist(); markDirty(id); render(); }
+function cfgScore(c) {
+  if (!c) return 0; let n = 0; for (let d = 0; d < 7; d++) n += ((c.plan || {})[d] || []).length;
+  n += (c.plans || []).length + (c.weight || []).length * 2 + Object.keys(c.chk || {}).length + (c.runs || []).length + (c.tests || []).length + Object.keys(c.meas || {}).length;
+  const p = c.prof || {}; n += (p.age ? 3 : 0) + (p.h ? 3 : 0); n += (c.ex || []).filter(x => !['pu', 'su', 'pl'].includes(x.id)).length * 2; n += (c.supp || []).length + Object.keys(c.food || {}).length;
+  return n;
+}
 function touchCfg() { S.cfg.u = Date.now(); changed('cfg'); }
 function touchM(k) { S.m[k].u = Date.now(); C = null; changed('m-' + k); }
 function addEntry(d, x, v, p, f) {
@@ -1647,8 +1653,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 20, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 21, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 21, items: [['Wichtige Korrektur', 'Beim Anmelden auf einem neuen Gerät konnten Plan, Profil und Einstellungen überschrieben werden. Das ist behoben. Hat ein Gerät noch die alten Daten, holt die App sie automatisch zurück ins Konto.']] },
   { v: 20, items: [['Logo', 'Das Logo in der App passt jetzt zu deinem gewählten App-Symbol.']] },
   { v: 19, items: [['App-Symbol', 'Such dir in den Einstellungen dein Symbol für den Home-Bildschirm aus. Neu: die Ringe.']] },
   { v: 18, items: [['Freunde einladen', 'Schick deinen Einladungslink. Für jeden Freund, der damit startet, bekommt ihr beide einen Monat Plus.'], ['Teilen', 'Rekorde und deine Woche als schönes Bild teilen, zum Beispiel im Status.'], ['Einführung', 'Neue Leute bekommen beim ersten Start eine kurze Tour.']] },
@@ -1942,9 +1949,10 @@ function checkBadges(quiet) {
   const bs = badgeStats(), got = [];
   BCATS.forEach(c => { const k = tierOf(c, bs); for (let j = 0; j < k; j++) got.push(c[0] + ':' + j); });
   const seen = S.cfg.seenB || [], fresh = got.filter(id => !seen.includes(id));
-  if (!S.cfg.b2) { S.cfg.b2 = 1; quiet = true; if (!fresh.length) { S.cfg.u = Date.now(); persist(); markDirty('cfg'); return; } }
+  const real = cfgScore(S.cfg) > 0;   // an empty settings document must never be pushed over a real one
+  if (!S.cfg.b2) { S.cfg.b2 = 1; quiet = true; if (!fresh.length) { if (real) { S.cfg.u = Date.now(); markDirty('cfg'); } persist(); return; } }
   if (!fresh.length) return;
-  S.cfg.seenB = seen.concat(fresh); S.cfg.u = Date.now(); persist(); markDirty('cfg');
+  S.cfg.seenB = seen.concat(fresh); if (real) { S.cfg.u = Date.now(); markDirty('cfg'); } persist();
   if (quiet) return;
   const [id, j] = fresh[fresh.length - 1].split(':');
   setTimeout(() => showUnlock(BCATS.findIndex(c => c[0] === id), +j, fresh.length), 1300);
@@ -3218,6 +3226,7 @@ const idle = () => !Object.values(dirty).some(Boolean) && !Object.values(busy).s
 async function flush(id) {
   if (!col || busy[id] || !dirty[id]) return;
   const data = docData(id); if (!data) { dirty[id] = false; return; }
+  if (id === 'cfg' && cfgScore(data) === 0 && remoteCfgScore > 0) { dirty[id] = false; return; }
   busy[id] = true; dirty[id] = false;
   try { await col.doc(id).set(JSON.parse(JSON.stringify(data))); tries[id] = 0; }
   catch (e) {
@@ -3230,6 +3239,7 @@ async function flush(id) {
   busy[id] = false;
   if (dirty[id]) timers[id] = setTimeout(() => flush(id), 900); else if (idle()) setSync('ok');
 }
+let remoteCfgScore = 0;
 function onSnap(snap) {
   const def = !snap.metadata.fromCache, seen = new Set(); let ch = false;
   for (const d of snap.docs) {
@@ -3237,9 +3247,13 @@ function onSnap(snap) {
     const id = d.id, data = JSON.parse(JSON.stringify(d.data() || {})), pending = d.metadata && d.metadata.hasPendingWrites;
     seen.add(id);
     if (id === 'cfg') {
-      if (dirty.cfg || busy.cfg || pending) continue;
-      const ru = data.u || 0, lu = S.cfg.u || 0;
-      if (ru > lu) { S.cfg = normCfg(data); ch = true; } else if (lu > ru && def) markDirty('cfg');
+      if (!pending) remoteCfgScore = cfgScore(data);
+      if (pending) continue;
+      if (dirty.cfg || busy.cfg) { if (dirty.cfg && !busy.cfg && def && cfgScore(S.cfg) > 0) markDirty('cfg'); if (!(cfgScore(S.cfg) === 0 && cfgScore(data) > 0)) continue; }
+      const ru = data.u || 0, lu = S.cfg.u || 0, rs = cfgScore(data), ls = cfgScore(S.cfg);
+      if (rs === 0 && ls > 0) { if (def) { S.cfg.u = Math.max(lu, ru) + 1; markDirty('cfg'); persist(); } }
+      else if (ls === 0 && rs > 0) { S.cfg = normCfg(data); ch = true; }
+      else if (ru > lu) { S.cfg = normCfg(data); ch = true; } else if (lu > ru && def) markDirty('cfg');
     } else if (/^m-\d{4}-\d{2}$/.test(id)) {
       const k = id.slice(2), r = mergeMonth(S.m[k] || normMonth(), normMonth(data));
       if (r.localChanged || !S.m[k]) { S.m[k] = r.doc; C = null; ch = true; }
@@ -3308,7 +3322,7 @@ function useAccount(uid) {
   let owner = null; try { owner = localStorage.getItem(LS0 + ':owner'); } catch (e) {}
   if (!owner) { try { localStorage.setItem(LS0 + ':owner', uid); if (!localStorage.getItem(key) && localStorage.getItem(LS0)) localStorage.setItem(key, localStorage.getItem(LS0)); } catch (e) {} }
   try { localStorage.setItem(LS0 + ':last', uid); } catch (e) {}
-  LS = key; S = loadLocal(key); C = null;
+  LS = key; S = loadLocal(key); C = null; snapEarly();
   for (const k in dirty) dirty[k] = false;
   applyTheme(); try { checkBadges(true); } catch (e) {} ui.enter = true; render();
 }
@@ -3771,6 +3785,7 @@ INFO.priv = () => { const T = PRIV0(); if (!window.HT_SITE) return T; const i = 
 /* ---------- backup: file, text, automatic snapshots ---------- */
 const SNAP = () => LS + ':snap';
 function snapList() { try { return JSON.parse(localStorage.getItem(SNAP()) || '[]'); } catch (e) { return []; } }
+function snapEarly() { try { if (cfgScore(S.cfg) > 0 || cache().all.length) { const k = LS + ':pre', old = JSON.parse(localStorage.getItem(k) || 'null'), os = old ? cfgScore((JSON.parse(old.data) || {}).cfg) : -1; if (!old || cfgScore(S.cfg) >= os || dayDiff(old.d, today()) > 30) localStorage.setItem(k, JSON.stringify({ d: today(), t: Date.now(), data: backup() })); } } catch (e) {} }
 function snapMaybe() {
   if (!S.cfg || (!cache().all.length && planEmpty())) return; const t = today(), L = snapList(); if (L.length && L[0].d === t) return;
   const nx = [{ d: t, n: cache().all.length, data: backup() }].concat(L).slice(0, 3);
@@ -3795,6 +3810,7 @@ Object.assign(A, {
   },
   bkLoad() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json,text/plain'; i.onchange = () => { const f = i.files && i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { let p; try { p = JSON.parse(r.result); } catch (e) { return toast('Die Datei ist keine gültige Sicherung.'); } if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Die Datei ist keine gültige Sicherung.'); openSheet({ kind: 'confirm', title: 'Sicherung laden?', msg: 'Plan und Einstellungen werden durch die Sicherung ersetzt. Trainingseinträge aus der Sicherung kommen dazu, auch gelöschte.', yes: 'bkLoadDo', yesLabel: 'Sicherung laden' }); ui.bkP = p; }; r.readAsText(f); }; i.click(); },
   bkLoadDo() { if (ui.bkP) { restoreData(ui.bkP); ui.bkP = null; toast('Sicherung geladen.'); } },
+  snapPre() { try { const pr = JSON.parse(localStorage.getItem(LS + ':pre')); ui.bkP = JSON.parse(pr.data); const c = ui.bkP.cfg || {}, n = Object.values(ui.bkP.m || {}).reduce((a, m) => a + ((m && m.e) || []).length, 0); openSheet({ kind: 'confirm', title: 'Diesen Stand laden?', msg: `Darin: ${n} Sätze, ${(c.weight || []).length} Gewichtseinträge, ${Object.keys(c.chk || {}).length} Tageschecks, Plan mit ${[0, 1, 2, 3, 4, 5, 6].reduce((a, d) => a + ((c.plan || {})[d] || []).length, 0)} Übungen${(c.prof || {}).h ? ', Größe ' + c.prof.h + ' cm' : ''}. Plan und Einstellungen werden ersetzt, Einträge kommen dazu.`, yes: 'bkLoadDo', yesLabel: 'Wiederherstellen' }); } catch (e) { toast('Nicht lesbar.'); } },
   snapRes(d) { const s = snapList()[+d.i]; if (!s) return; ui.bkP = JSON.parse(s.data); openSheet({ kind: 'confirm', title: 'Stand vom ' + dm(s.d) + ' laden?', msg: 'Plan und Einstellungen werden auf diesen Stand gesetzt. Trainingseinträge von damals kommen zurück.', yes: 'bkLoadDo', yesLabel: 'Wiederherstellen' }); }
 });
 const ICONS = [['ringe', 'Ringe'], ['haus', 'Haus mit Hantel'], ['hantel', 'H als Hantel'], ['puls', 'Glas mit Puls'], ['klassisch', 'Klassisch']];
@@ -3811,6 +3827,7 @@ function backupCard() {
   return `<article class="card glass"><p class="label">Sicherung</p><p class="muted" style="margin-bottom:12px">${bk ? `Letzte Sicherung als Datei: ${ago === 0 ? 'heute' : ago === 1 ? 'gestern' : 'vor ' + ago + ' Tagen'}.${ago > 30 ? ' Zeit für eine neue.' : ''}` : 'Speichere ab und zu eine Sicherung als Datei, zum Beispiel in iCloud Drive.'}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="bkFile">Als Datei sichern</button><button class="btn" data-a="bkLoad">Datei laden</button></div>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn small" data-a="export">Als Text kopieren</button><button class="btn small" data-a="import">Text einfügen</button></div>
+    ${(() => { try { const pr = JSON.parse(localStorage.getItem(LS + ':pre') || 'null'); return pr ? `<p class="label" style="margin-top:16px">Stand beim letzten Öffnen</p><div class="list"><button data-a="snapPre"><span>${pr.d === today() ? 'Heute' : longDate(pr.d)}, ${new Date(pr.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span><span class="muted">ansehen ›</span></button></div>` : ''; } catch (e) { return ''; } })()}
     ${L.length ? `<p class="label" style="margin-top:16px">Automatisch auf diesem Gerät</p><div class="list">${L.map((s, i) => `<button data-a="snapRes" data-i="${i}"><span>${s.d === today() ? 'Heute' : longDate(s.d)}</span><span class="muted">${de(s.n)} Sätze ›</span></button>`).join('')}</div>` : ''}</article>`;
 }
 
@@ -4519,7 +4536,7 @@ const FIRST_RUN = (() => { try { return !localStorage.getItem(ONB_KEY) && !Objec
 function onbMaybe() { if (FIRST_RUN) onbShow(); else try { localStorage.setItem(ONB_KEY, '1'); } catch (e) {} }
 
 Object.assign(views, { abo: vAbo, recs: vRecs, food: vFood, supp: vSupp, friends: vFriends }); Object.assign(TITLES, { abo: 'Abo', recs: 'Rekorde', food: 'Essen', supp: 'Supplements', friends: 'Freunde' });
-applyTheme(); try { checkBadges(true); } catch (e) {} render(); initSync(); setTimeout(() => { try { snapMaybe(); } catch (e) {} }, 4000); onbMaybe();
+snapEarly(); applyTheme(); try { checkBadges(true); } catch (e) {} render(); initSync(); setTimeout(() => { try { snapMaybe(); } catch (e) {} }, 4000); onbMaybe();
 if (window.HT_DEMO) setTimeout(function demoWait() { if (syncState === 'init') return setTimeout(demoWait, 800); if (!S.cfg.demo) demoFill(); }, 1500);
 try { if (window.claude && window.claude.use) window.claude.use('sample').then(s => { ai = s || null; if (ai && ui.tab === 'coach') render(); }, () => {}); } catch (e) {}
 // refresh "today" when the app comes back after midnight
