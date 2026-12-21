@@ -570,7 +570,7 @@ body[data-sec="stats"]{--s1:#0a84ff;--s2:#ffd60a}
 body[data-sec="more"]{--s1:#8e8e93;--s2:var(--acc)}
 .eyebrow{background:linear-gradient(90deg,var(--s1),var(--s2))!important;-webkit-background-clip:text!important;background-clip:text!important}
 .top{position:relative}
-.eyebrow{display:flex;align-items:center;gap:7px}.motif{width:19px;height:19px;flex:none;fill:none;stroke:var(--s1);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;animation:mfloat 4s ease-in-out infinite}
+.eyebrow{display:flex;align-items:center;gap:6px;font-size:12px!important;letter-spacing:.03em!important}.motif{width:19px;height:19px;flex:none;fill:none;stroke:var(--s1);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;animation:mfloat 4s ease-in-out infinite}
 @keyframes mfloat{50%{transform:translateY(-2px) rotate(-6deg)}}
 .anim .motif path,.anim .motif circle,.anim .motif rect{stroke-dasharray:420;animation:mdraw 1.8s ease-out both}
 @keyframes mdraw{from{stroke-dashoffset:420}}
@@ -615,6 +615,7 @@ body[data-sec="more"] .hbtn svg{transform:rotate(60deg);stroke:var(--s2)}
 .anim .pbar{animation:htRise .9s var(--spring) both}@keyframes htRise{from{transform:scaleY(0)}}
 .sdots{display:inline-flex;gap:4px;margin-top:5px}.sdots i{width:9px;height:9px;border-radius:50%;background:var(--well)}.sdots i.on{background:var(--s1)}.sdots i.miss{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--s1) 50%,transparent)}
 @media (prefers-reduced-motion:reduce){.motif,.wave,.anim .dring .seg,.anim .needle,.anim .garc,.anim .pbar,.anim .fbar .tr i,.anim .wfill,.anim .pspark path,.anim .motif *{animation:none!important}}
+.wkbars{display:flex;gap:6px;height:44px;margin-top:8px;align-items:flex-end}.wkbars span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;position:relative}.wkbars span::before{content:'';position:absolute;left:0;right:0;top:0;bottom:15px;border-radius:5px;background:var(--well)}.wkbars i{position:relative;width:100%;border-radius:5px;background:var(--s1);max-height:calc(100% - 15px);transform-origin:50% 100%}.wkbars em{font-style:normal;font-size:10px;color:var(--ink-2);line-height:12px}.anim .wkbars i{animation:htRise .9s var(--spring) both}
 </style>
 </head>
 <body>
@@ -934,7 +935,7 @@ function vPlan() {
     <div class="pi-ctl"><label>Sätze<span class="mini"><button data-a="pInc" data-id="${it.id}" data-f="sets" data-d="-1" aria-label="Weniger Sätze">−</button><b>${it.sets}</b><button data-a="pInc" data-id="${it.id}" data-f="sets" data-d="1" aria-label="Mehr Sätze">+</button></span></label>
     <label>${ex.type === 'time' ? 'Sekunden pro Satz' : 'Wdh. pro Satz'}<span class="mini"><button data-a="pInc" data-id="${it.id}" data-f="target" data-d="-1" aria-label="Weniger">−</button><b>${it.target}</b><button data-a="pInc" data-id="${it.id}" data-f="target" data-d="1" aria-label="Mehr">+</button></span></label></div></article>`; }).join('');
   const exList = activeEx().map(x => `<button data-a="exEdit" data-x="${x.id}"><span>${esc(x.name)}</span><span class="muted">${x.type === 'time' ? 'Zeit' : 'Wiederholungen'}${x.goal ? ' · Ziel ' + fmt(x, x.goal) : ''} ›</span></button>`).join('');
-  return `<div class="wrap">${head('Plan', 'Dein Wochenplan')}
+  return `<div class="wrap">${head('Plan', 'Dein Wochenplan')}${planWeekCard()}
   ${planChips()}
   <div class="seg glass" style="background:none">${seg}</div>
   <h2>${DAYS_L[d]}</h2>
@@ -1699,7 +1700,7 @@ function chCheck() {
 }
 function chCard() {
   const m = today().slice(0, 7), L = chList(m), done = (S.cfg.ch || {})[m] || [], left = dayDiff(today(), monthRange(m)[1]);
-  return `<h2>Monatsziele</h2><article class="card glass"><div class="row between"><p class="label" style="margin:0">${MON_L[parse(m + '-01').getMonth()]}</p><span class="muted">noch ${left} ${left === 1 ? 'Tag' : 'Tage'} · +100 Punkte je Ziel</span></div>${L.map(c => { const ok = done.includes(c.k) || c.v >= c.t; return `<div class="row between" style="margin-top:12px"><b>${c.n}</b><span class="num" ${ok ? 'style="color:var(--ring2)"' : ''}>${ok ? '✓ ' : ''}${nf(c.v)} von ${c.t}${c.u}</span></div><div class="prog"><i style="width:${Math.min(100, c.v / c.t * 100).toFixed(0)}%"></i></div>`; }).join('')}<p class="muted" style="font-size:13px">Die Ziele richten sich nach deinem letzten Monat.</p></article>`;
+  return `<h2>Monatsziele</h2><article class="card glass"><div class="row between"><p class="label" style="margin:0">${MON_L[parse(m + '-01').getMonth()]}</p><span class="muted">noch ${left} ${left === 1 ? 'Tag' : 'Tage'} · +100 Punkte je Ziel</span></div><div class="mrings" style="margin:10px 0 6px;grid-template-columns:repeat(${Math.min(L.length, 3)},1fr)">${L.map((c, i) => { const ok = done.includes(c.k) || c.v >= c.t, pc = Math.min(1, c.v / c.t); return `<div class="mring">${ringSvg(78, 9, [{ v: pc, c: ok ? '#30d158' : ['#0a84ff', '#ffd60a', '#bf5af2', '#ff9f0a'][i % 4] }], 1, ok ? '<span style="font-size:22px;font-weight:800;color:#30d158">✓</span>' : `<span class="num">${Math.round(pc * 100)}<small>%</small></span>`)}<b>${c.n}</b><span class="muted">${nf(c.v)} von ${c.t}${c.u}</span></div>`; }).join('')}</div><p class="muted" style="font-size:13px">Die Ziele richten sich nach deinem letzten Monat.</p></article>`;
 }
 /* ---------- jogging, body measurements, weekly goal, reminders ---------- */
 var RBK = null, RBU = -1, RBV = null;
@@ -2429,8 +2430,8 @@ function vCoach() {
     ${ui.aiQ ? `<p class="ai-q" style="color:var(--ink)">${esc(ui.aiQ)}</p>` : ''}${ui.aiBusy && !ui.aiA ? '<span class="think" aria-label="Der Coach denkt nach"><i></i><i></i><i></i></span>' : ''}<div id="ai-out" class="ai-out">${esc(ui.aiA)}</div>
     <p class="muted" style="font-size:13px">Die Antwort schreibt Claude anhand deiner letzten 4 Wochen. Sie läuft über dein Claude-Konto und ersetzt keinen ärztlichen Rat.</p></article>`
     : `<article class="card glass"><p class="muted">Freie Fragen an den Coach gibt es nur in der Claude-Version der App. Die Empfehlungen oben funktionieren trotzdem.</p></article>`;
-  return `<div class="wrap">${head('Coach', 'Dein Trainingsberater')}
-  <article class="card glass w-ring" style="display:flex">${cons ? `<div><p class="label">Letzte 4 Wochen</p><div class="big">${cons.pct}<small>% der geplanten Trainings</small></div><p class="muted">${cons.pct >= 85 ? 'Sehr konstant. Das ist die Basis für jede Steigerung.' : cons.pct >= 60 ? 'Solide. Mit weniger Ausfällen geht es schneller voran.' : 'Regelmäßigkeit bringt gerade mehr als höhere Zahlen.'}</p></div>` : `<div><p class="label">Coach</p><p class="muted">Sobald du ein paar Trainings eingetragen hast, wertet der Coach sie aus und sagt dir, wann du steigern kannst.</p></div>`}</article>
+  return `<div class="wrap">${head('Coach', 'Dein Trainer')}
+  <article class="card glass w-ring" style="display:flex">${cons ? `${ringSvg(92, 11, [{ v: cons.pct / 100, c: 'var(--s1)' }], 1, `<span class="num" style="font-size:20px;font-weight:700">${cons.pct}<small>%</small></span>`)}<div><p class="label">Letzte 4 Wochen</p><p style="font-weight:600;margin:2px 0 4px">der geplanten Trainings geschafft</p><p class="muted">${cons.pct >= 85 ? 'Sehr konstant. Das ist die Basis für jede Steigerung.' : cons.pct >= 60 ? 'Solide. Mit weniger Ausfällen geht es schneller voran.' : 'Regelmäßigkeit bringt gerade mehr als höhere Zahlen.'}</p></div>` : `<div><p class="label">Coach</p><p class="muted">Sobald du ein paar Trainings eingetragen hast, wertet der Coach sie aus und sagt dir, wann du steigern kannst.</p></div>`}</article>
   <div class="seg glass" style="background:none">${[['heute', 'Heute'], ['koerper', 'Körper'], ['training', 'Training'], ['fragen', 'Fragen']].map(([k, l]) => `<button data-a="ctab" data-k="${k}" aria-pressed="${ui.ct === k}">${l}</button>`).join('')}</div>
   ${ui.ct === 'heute' ? `${has('coachFull') ? readyCard() : lockCard('coachFull', 'Bereitschaft', 'Wie fit du heute bist, aus 11 Faktoren berechnet. Gehört zu Plus.')}${ins.length ? `<h2>Hinweise</h2>${ins.map(i => `<article class="card glass ins"><span class="st ${i.tone}">${i.tag}</span><div><b>${esc(i.title)}</b><span class="muted">${esc(i.text)}</span></div></article>`).join('')}` : ''}
   <h2>Steigerung</h2>
@@ -3880,7 +3881,9 @@ function suppFoodCard(d) {
   if (!has('supp')) return lockCard('supp', 'Supplements', 'Trag ein, was du nimmst. Der Coach rechnet es in Erholung, Eiweiß und Prognose ein.');
   const L = suppList(); if (!L.length) return `<article class="card glass"><p class="muted">Kreatin, Whey und Co. eintragen. Der Coach rechnet es mit ein.</p><button class="btn small" style="margin-top:10px" data-a="suppNew">Supplement hinzufügen</button></article>`;
   const isT = d === today();
-  return `<article class="card glass"><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${L.map(s => { const c = sCnt(d, s.id), n = Math.max(suppDue(s, d), 1), due = suppDue(s, d) > 0; return `<button ${isT ? `data-a="suppTake" data-id="${s.id}"` : 'disabled'} aria-pressed="${c >= n}" style="${!due && !c ? 'opacity:.55' : ''}">${esc(s.name || suppOf(s.k).n)}${n > 1 ? ` ${c}/${n}` : c >= n ? ' ✓' : ''}</button>`; }).join('')}</div><p class="muted" style="font-size:13px;margin-top:8px">${isT ? 'Tippen zum Abhaken. Blasse sind heute nicht fällig.' : 'Abhaken geht nur für heute.'}</p><button class="btn small" style="margin-top:10px" data-a="tab" data-t="supp">Verwalten</button></article>`;
+  const due7 = [], tk7 = []; for (let i = 0; i < 7; i++) { const x = addDays(today(), -i); for (const s of L) { if (suppDue(s, x)) { due7.push(1); if (sCnt(x, s.id)) tk7.push(1); } } }
+  const adh = due7.length ? tk7.length / due7.length : 0;
+  return `<article class="card glass"><div class="row" style="gap:14px;align-items:center;margin-bottom:12px">${ringSvg(70, 9, [{ v: adh, c: 'var(--s1)' }], 1, `<span class="num" style="font-size:16px;font-weight:700">${Math.round(adh * 100)}<small>%</small></span>`)}<div><b>Regelmäßigkeit</b><p class="muted" style="font-size:13px">Letzte 7 Tage: ${tk7.length} von ${due7.length} Einnahmen</p></div></div><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${L.map(s => { const c = sCnt(d, s.id), n = Math.max(suppDue(s, d), 1), due = suppDue(s, d) > 0; return `<button ${isT ? `data-a="suppTake" data-id="${s.id}"` : 'disabled'} aria-pressed="${c >= n}" style="${!due && !c ? 'opacity:.55' : ''}">${esc(s.name || suppOf(s.k).n)}${n > 1 ? ` ${c}/${n}` : c >= n ? ' ✓' : ''}</button>`; }).join('')}</div><p class="muted" style="font-size:13px;margin-top:8px">${isT ? 'Tippen zum Abhaken. Blasse sind heute nicht fällig.' : 'Abhaken geht nur für heute.'}</p><button class="btn small" style="margin-top:10px" data-a="tab" data-t="supp">Verwalten</button></article>`;
 }
 function vSupp() {
   const L = S.cfg.supp || [], minor = prof().age && prof().age < 18, fx = suppFx();
@@ -3975,7 +3978,7 @@ function vFood() {
     <article class="card glass">${G ? `<div class="fhero">${ringSvg(150, 16, [{ v: T.p * 4, c: '#fa114f' }, { v: T.c * 4, c: '#5ad700' }, { v: T.f * 9, c: '#ffd60a' }], Math.max(G.kcal, T.k), `${cnt(T.k)}<small>von ${de(G.kcal)} kcal</small>`)}
       <div class="fside">${glassSvg(w, G.w)}</div></div>
       <div class="dleg" style="grid-template-columns:repeat(3,1fr);margin-top:12px"><div><i style="background:#fa114f"></i><span>Eiweiß</span></div><div><i style="background:#5ad700"></i><span>Kohlenh.</span></div><div><i style="background:#ffd60a"></i><span>Fett</span></div></div>
-      ${bar('Eiweiß', T.p, G.p, '#fa114f', 'g')}${has('macros') ? bar('Kohlenhydrate', T.c, G.c, '#5ad700', 'g') + bar('Fett', T.f, G.f, '#ffd60a', 'g') : ''}${sp}
+      <div class="mrings" style="margin-top:14px">${miniRing(T.p, G.p, '#fa114f', 'Eiweiß', 'g')}${has('macros') ? miniRing(T.c, G.c, '#5ad700', 'Kohlenh.', 'g') + miniRing(T.f, G.f, '#ffd60a', 'Fett', 'g') : miniRing(T.k, G.kcal, '#ff9f0a', 'Energie', 'kcal') + miniRing(w, G.w, '#00b4fe', 'Trinken', 'ml')}</div>${sp}
       <p class="muted" style="font-size:13px;margin-top:8px">${G.minor ? 'Ziele fürs Wachsen und Trainieren: genug Energie, genug Eiweiß, genug trinken. Diät-Ziele gibt es unter 18 nicht.' : 'Ziel: ' + ({ halten: 'Gewicht halten', aufbauen: 'Muskeln aufbauen', abnehmen: 'Abnehmen' })[G.mode] + '.'} ${G.train ? 'Training heute: etwa ' + de(G.train) + ' kcal extra.' : ''}</p>` : `<p class="muted">Trag dein Gewicht ein, dann rechnet die App aus, wie viel Energie, Eiweiß und Wasser du brauchst.</p><button class="btn small" style="margin-top:10px" data-a="weight">Gewicht eintragen</button>`}
       <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn small" data-a="water" data-v="250">+ 250 ml</button><button class="btn small" data-a="water" data-v="500">+ 500 ml</button><button class="btn small" data-a="water" data-v="-250">− 250 ml</button></div></article>
     ${[0, 1, 2, 3].map(meal).join('')}
@@ -4291,6 +4294,13 @@ function podium(rows, key, unit) {
   return `<div class="podium">${order.map(i => `<div class="pcol"><b class="pname">${esc(top[i].name || '?')}${top[i].me ? ' (du)' : ''}</b><span class="muted num" style="font-size:13px">${de(top[i][key] || 0)} ${unit}</span><div class="pbar" style="height:${hs[i]}px;--pc:${cols[i]};animation-delay:${.15 + (2 - i) * .12}s"><span>${i + 1}</span></div></div>`).join('')}</div>`;
 }
 const GRP4 = [['Drücken', ['brust', 'schultern', 'trizeps'], '#fa114f'], ['Ziehen', ['ruecken', 'bizeps', 'unterarm'], '#00b4fe'], ['Rumpf', ['bauch', 'unten'], '#ffd60a'], ['Beine', ['gesaess', 'vorn', 'hinten', 'waden'], '#5ad700']];
+function planWeekCard() {
+  const t = today(), mon = monOf(t), days = [...Array(7)].map((_, i) => addDays(mon, i));
+  let pl = 0, dn = 0; const col = days.map(d => { const its = effItems(d), p = its.reduce((a, it) => a + it.sets, 0), es = (cache().byDay[d] || []).length; pl += p; dn += Math.min(es, p || es); return { d, p, es }; });
+  if (!pl) return '';
+  return `<article class="card glass"><div class="row" style="gap:16px;align-items:center;flex-wrap:nowrap">${ringSvg(96, 12, [{ v: Math.min(1, dn / pl), c: 'var(--s1)' }], 1, `<span class="num" style="font-size:20px;font-weight:700">${Math.round(Math.min(1, dn / pl) * 100)}<small>%</small></span>`)}
+    <div style="flex:1;min-width:0"><b>Diese Woche</b><p class="muted" style="font-size:13px">${dn} von ${pl} geplanten Sätzen</p><div class="wkbars">${col.map((c, i) => `<span title="${DAYS[i]}"><i style="height:${c.p ? Math.max(8, Math.min(1, c.es / c.p) * 100) : 0}%;${c.d === t ? 'background:var(--s2)' : ''}"></i><em>${DAYS[i][0]}</em></span>`).join('')}</div></div></div></article>`;
+}
 function muscleDonut() {
   const t = today(), from = addDays(t, -27), g = GRP4.map(([n, ms, c]) => ({ n, ms, c, v: 0 }));
   for (const e of cache().all) { if (e.d < from) continue; const ex = exBy(e.x); if (!ex) continue; const mu = exMu(ex), l = setLoad(e) / 1.2; for (const m in mu) { const G = g.find(x => x.ms.includes(m)); if (G) G.v += mu[m] * l; } }
