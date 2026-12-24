@@ -1,0 +1,31 @@
+name: Kurzbefehl bauen und signieren
+on:
+  push:
+    branches: [kurzbefehl]
+permissions:
+  contents: write
+jobs:
+  bau:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bezeichnungen nachlesen
+        continue-on-error: true
+        run: |
+          mkdir -p kurzbefehl/out && cd kurzbefehl && sw_vers > out/system.txt; date >> out/system.txt
+          python3 schau.py out || true
+          clang -fobjc-arc -framework Foundation -o /tmp/schau schau.m && { /tmp/schau klassen > out/klassen.txt 2>&1; /tmp/schau felder > out/felder.txt 2>&1; /tmp/schau texte > /tmp/texte.txt 2>&1; }
+          wc -l /tmp/texte.txt >> out/system.txt
+          grep -n -i -E -C2 "heart rate|respirat|wrist|active cal|active energy|exercise|resting|sleep|WFHK|HKQuantityTypeIdentifier(Heart|Resting|Resp|Apple|Active|Step)" /tmp/texte.txt | head -700 > out/texte.txt || true
+          grep -n -E "First$|SortOrder|SortProperty|Aggrandizement|ISO8601|DateFormatStyle|PropertyUserInfo|WFJSON|WFHTTP|GroupBy|FillMissing" /tmp/texte.txt | head -200 > out/schluessel.txt || true
+      - name: Bauen und signieren
+        continue-on-error: true
+        run: |
+          cd kurzbefehl && python3 bau.py out
+          for n in uhr probe; do ( shortcuts sign --mode anyone --input out/$n.shortcut --output out/$n-signiert.shortcut 2>&1; echo "$n: Ende $?" ) >> out/signieren.txt & p=$!; for i in $(seq 1 60); do kill -0 $p 2>/dev/null || break; sleep 2; done; kill $p 2>/dev/null; done; ls -la out >> out/signieren.txt
+      - name: Ergebnis ablegen
+        if: always()
+        run: |
+          git config user.name "Kurzbefehl-Bau"; git config user.email "actions@users.noreply.github.com"
+          git add -A kurzbefehl/out && git commit -q -m "Ergebnis" && git push
