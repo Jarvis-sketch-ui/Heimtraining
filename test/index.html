@@ -839,6 +839,17 @@ body:is(.sheet-open,.wo-open,.zoom-open,.ul-open) #scr{border-radius:44px}
 h2{letter-spacing:-.022em}
 .wrap>h2,#view h2{padding-left:8px}
 .top{padding-left:4px}
+/* ---------- v30: ruhiger ---------- */
+#view .eyebrow{color:var(--ink-2)!important;text-transform:none;letter-spacing:0!important;font-size:15px!important;font-weight:500}#view .eyebrow .motif{display:none}
+.top h1 span{animation:none!important}
+.rk .l{color:var(--ink-2)!important}.rk>div{padding-left:14px;position:relative}.rk>div::before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:50%;background:var(--rc)}
+.wglas[data-mode="dark"] #view :is(.card,.seg,.top,h2),:root[data-mode="dark"] :is(.card,.seg,.btn){text-shadow:none}
+.rings3 .f,.dots .on i{filter:none!important}.dots .on i{box-shadow:none!important}
+.wd svg circle{stroke-width:5}
+.seg{--lin:var(--knopf)}
+.widgets{gap:12px}
+.mehr{width:100%;min-height:50px;font-weight:600;color:var(--ink-2);text-align:center}
+.chkzu{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;color:var(--ink)}.chkzu b{font-weight:600}.chkzu .muted{display:block;font-size:14px}
 /* ---------- Kamera zählt mit ---------- */
 #kam{--knopf:rgba(255,255,255,.17);--rim-s:inset 1px 1.2px .8px -.4px rgba(255,255,255,.5),inset -1px -1px .8px -.4px rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.1);position:fixed;inset:0;z-index:60;background:#000;color:#fff;overflow:hidden;--ink:#fff;--ink-2:rgba(255,255,255,.88)}
 .kv,.kv video,.kv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#kam.ganz .kv :is(video,canvas){object-fit:contain}
@@ -861,7 +872,7 @@ h2{letter-spacing:-.022em}
 .kst{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.kst div{padding:14px 8px;border-radius:24px;background:rgba(255,255,255,.12)}.kst b{display:block;font-size:20px}.kst span{font-size:14px}
 #kam.quer .khud{inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(var(--dreh,0deg));padding:16px calc(env(safe-area-inset-top,0px) + 16px)}#kam.quer .kzahl{width:min(42vw,190px)}#kam.quer .kzahl b{font-size:min(22vw,90px)}#kam.quer .kbot{flex-direction:row;justify-content:flex-end}#kam.quer .khin{flex:1}#kam.quer .kfertig{width:auto;flex:none;min-width:140px}#kam.quer.aus .khud{padding:14px}
 @media (orientation:landscape) and (max-height:520px){.khud{flex-direction:column}.kzahl{width:min(42vh,190px)}.kzahl b{font-size:min(22vh,90px)}.kbot{flex-direction:row;justify-content:flex-end}.khin{flex:1;margin:0}.kfertig{width:auto;flex:none;min-width:140px}.kende{padding:14px 22px;gap:9px;max-height:100%;overflow:auto}.kende .muted{display:none}.kez b{font-size:60px}}
-.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.looks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .looks button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:600;min-width:0}
 .dimr{display:flex;flex-direction:column;gap:8px;margin-top:18px}.dimr b{font-weight:600}
 .dimr input{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
@@ -1776,7 +1787,7 @@ function vToday() {
     const ps = its.reduce((a, it) => a + it.sets, 0), ds = its.reduce((a, it) => a + Math.min(it.sets, es2.filter(e => e.p === it.id).length), 0);
     const pr = its.reduce((a, it) => a + (exBy(it.x).type === 'time' ? 0 : it.sets * it.target), 0), dr = es2.reduce((a, e) => a + (exBy(e.x).type === 'time' ? 0 : e.v), 0);
     const f = [ps ? ds / ps : (es2.length ? 1 : 0), pr ? dr / pr : (es2.length ? 1 : 0), s2 === 'done' ? 1 : s2 === 'part' ? .5 : 0];
-    wk += `<div class="wd ${s2}${d === t ? ' now' : ''}"><svg viewBox="0 0 36 36" aria-hidden="true">${[15, 10.4, 5.8].map((r, k) => { const L = 2 * Math.PI * r, col = ['var(--ring1)', 'var(--ring2)', 'var(--ring3)'][k]; return `<circle class="t" cx="18" cy="18" r="${r}" stroke="${col}"/><circle class="f" cx="18" cy="18" r="${r}" stroke="${col}" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${(L * (1 - Math.min(1, f[k]))).toFixed(2)}"${f[k] > 0 ? '' : ' opacity="0"'} style="transition-delay:${(.35 + i * .06 + k * .05).toFixed(2)}s"/>`; }).join('')}</svg><span>${DAYS[i]}</span></div>`;
+    wk += `<div class="wd ${s2}${d === t ? ' now' : ''}"><svg viewBox="0 0 36 36" aria-hidden="true">${[14.5].map((r, k) => { const L = 2 * Math.PI * r, col = 'var(--ring1)'; return `<circle class="t" cx="18" cy="18" r="${r}" stroke="${col}"/><circle class="f" cx="18" cy="18" r="${r}" stroke="${col}" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${(L * (1 - Math.min(1, f[k]))).toFixed(2)}"${f[k] > 0 ? '' : ' opacity="0"'} style="transition-delay:${(.35 + i * .06 + k * .05).toFixed(2)}s"/>`; }).join('')}</svg><span>${DAYS[i]}</span></div>`;
   }
   const r2time = !pReps && pSecs, R3 = [
     { l: 'Sätze', c: 'var(--ring1)', n: done, of: planned || '–', f: planned ? done / planned : (day.length ? 1 : 0) },
@@ -1787,7 +1798,7 @@ function vToday() {
       <linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7ff6b"/><stop offset="1" stop-color="#5ad700"/></linearGradient>
       <linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7df3ff"/><stop offset="1" stop-color="#00b4fe"/></linearGradient></defs>
       ${[65, 48, 31].map((r, k) => { const L = 2 * Math.PI * r, g = ['#fa114f', '#5ad700', '#00b4fe'][k]; return `<circle class="t" cx="74" cy="74" r="${r}" stroke="${g}"/><circle class="f" data-ring="${k}" cx="74" cy="74" r="${r}" stroke="url(#rg${k + 1})" style="--g:${g}" stroke-dasharray="${L}" stroke-dashoffset="${(L * (1 - (ui.rp[k] || 0))).toFixed(2)}" data-f="${Math.min(1, R3[k].f)}"/>`; }).join('')}</svg></div>
-    <div class="rk">${R3.map(r => `<div><p class="l" style="color:color-mix(in srgb,${r.c} 58%,var(--ink))">${r.l}</p><p class="n">${r.n}<small>/${r.of}</small></p></div>`).join('')}</div></div>`;
+    <div class="rk">${R3.map(r => `<div style="--rc:${r.c}"><p class="l">${r.l}</p><p class="n">${r.n}<small>/${r.of}</small></p></div>`).join('')}</div></div>`;
   const last14 = Array.from({ length: 14 }, (_, i) => (cache().byDay[addDays(t, i - 13)] || []).length), mx = Math.max(1, ...last14);
   const spark = `<svg class="spark" viewBox="0 0 130 28" preserveAspectRatio="none" aria-hidden="true"><path stroke="var(--ring3)" d="${smooth(last14.map((v, i) => [2 + i * 9.7, 25 - v / mx * 22]))}"/></svg>`;
   const wk7 = last14.slice(7).reduce((a, v) => a + v, 0);
@@ -1800,17 +1811,15 @@ function vToday() {
     <div class="card glass tap" data-a="zoom" data-k="sets7" role="button" tabindex="0" aria-label="Details zu den Sätzen"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label">Sätze, 7 Tage</p><div class="big">${wk7}</div>${spark}</div>
     <div class="card glass w-week tap" data-a="zoom" data-k="week" role="button" tabindex="0" aria-label="Details zur Woche"><div class="row between" style="padding-right:18px"><p class="label" style="margin:0">Diese Woche</p><p class="muted num">${wkDone} von ${wkPlan} Trainings</p></div><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><div class="week">${wk}</div></div>
   </section>
-  ${APPC.c.banner && window.HT_SITE ? `<article class="card glass banner"><p>${esc(APPC.c.banner)}</p></article>` : ''}${chkCard()}${foodCard()}${suppCard()}${friendsTeaser()}
-  ${goalCard()}
+  ${APPC.c.banner && window.HT_SITE ? `<article class="card glass banner"><p>${esc(APPC.c.banner)}</p></article>` : ''}${chkCard()}
   ${planEmpty() && !calC() ? onboarding : ''}
   ${dl ? `<article class="card glass ins"><span class="st good">Deload</span><div><b>Leichte Woche bis ${longDate(dl.b)}</b><span class="muted">Ein Satz weniger und 80 % der Vorgabe. Dein Plan bleibt unverändert.</span></div></article>` : ''}
   ${(w === 6 && day.length) || (w === 0 && cache().all.some(e => e.d >= addDays(t, -7) && e.d < t)) ? `<button class="card glass teaser" data-a="review"><span class="glyph">★</span><span class="grow"><b>Dein Wochenrückblick</b><span class="muted">${w === 0 ? 'So lief die letzte Woche.' : 'So lief diese Woche.'}</span></span><span class="muted">›</span></button>` : ''}
   ${adjCard()}
   ${progToday()}${calToday()}
-  ${coachTeaser()}
-  ${moveCard()}
   ${items.length ? `<h2>Heutiges Training</h2>${planned > done ? `<button class="btn primary block go" data-a="woStart">${done ? 'Training fortsetzen' : 'Training starten'}</button>` : ''}<div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn small" data-a="rtStart" data-k="warm">Aufwärmen · 4 Min</button><button class="btn small" data-a="rtStart" data-k="stretch">Dehnen · 4 Min</button><button class="btn small" data-a="adjOpen">Heute anpassen</button>${moveBtn()}</div>${cards}` : `<div class="row" style="justify-content:center"><button class="btn small" data-a="rtStart" data-k="stretch">Dehnen · 4 Min</button></div>`}
-  ${runToday()}${freeCard}${runBtns()}</div>`;
+  ${runToday()}${freeCard}${runBtns()}${suppCard()}
+  ${ui.pOpen.mehr ? `${foodCard()}${goalCard()}${coachTeaser()}${moveCard()}${friendsTeaser()}` : ''}<button class="mehr" data-a="pTog" data-k="mehr" aria-expanded="${!!ui.pOpen.mehr}">${ui.pOpen.mehr ? 'Weniger anzeigen' : 'Mehr für heute: Essen, Ziele, Coach'}</button></div>`;
 }
 
 function vPlan() {
@@ -2660,8 +2669,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 29, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 30, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 30, items: [['Ruhigeres Design', 'Milchiges Glas mit feiner Kante, weniger Farben und ein ruhiger Hintergrund. Die alten Hintergründe findest du weiter in den Einstellungen.'], ['Heute aufgeräumt', 'Dein Training steht oben. Der Tagescheck klappt zu, sobald er fertig ist, und der Rest liegt hinter einem Knopf.']] },
   { v: 29, items: [['Coach, neu gebaut', 'Bereitschaft aus bis zu 21 Faktoren, die drei wichtigsten Tipps mit einem Tipp zum Übernehmen, Schlafenszeit für heute und Antworten auf deine Fragen.'], ['Analyse', 'Form-Kurve, Übungs-Check mit Gründen für Stillstand, dein Gleichgewicht und was bei dir einen Unterschied macht.'], ['Apple Watch', 'Schlaf, HRV, Ruhepuls, Atmung, Temperatur und andere Sportarten fließen in den Coach ein. Du findest es im Coach unter Körper.'], ['Foto erkennt ganze Teller', 'Liegen mehrere Sachen auf dem Teller, sucht die App in jedem Bereich einzeln.'], ['Getränke zählen mit', 'Kakao, Cappuccino, Shakes und Saft zählen mit ihrem Wasseranteil zum Trinkziel.']] },
   { v: 28, items: [['Calisthenics lernen', 'Handstand, Muscle-up, L-Sit und 9 weitere Skills: Die App prüft, was du kannst, baut dir einen Lernweg und plant deine Woche. Du findest es im Plan-Tab unter Skills.'], ['Übungen zum Anschauen', 'Bei jeder Stufe macht dir eine Person die Übung vor.'], ['Mit Quellen', 'Bei jeder Stufe siehst du, ob sie durch Studien belegt ist oder auf Trainer-Erfahrung beruht.'], ['Ruhiger Hintergrund', 'Beim Scrollen bleibt der Hintergrund stehen und die Glas-Karten gleiten darüber. In den Einstellungen unter Darstellung kannst du ihn dunkler machen.']] },
   { v: 27, items: [['Kamera zählt mit', 'Stell dein Handy hin und trainier: Die App zählt Liegestütze, Kniebeugen, Sit-ups, Klimmzüge und Hampelmänner, stoppt deine Plank und sagt dir, wenn du tiefer gehen sollst. Das Bild bleibt auf deinem Gerät.'], ['Vier Hintergründe', 'Ringe, Laufbahn, Puls oder Farblicht. Du findest sie in den Einstellungen unter Darstellung.']] },
@@ -2980,7 +2990,8 @@ function checkBadges(quiet) {
 const CHK = [['e', 'Energie', '#ff9f0a', ['sehr müde', 'müde', 'okay', 'gut', 'top']], ['s', 'Schlaf', '#00b4fe', ['kaum', 'wenig', 'okay', 'gut', 'super']], ['m', 'Muskelkater', '#fa114f', ['keiner', 'leicht', 'mittel', 'stark', 'heftig']], ['st', 'Stress', '#bf5af2', ['keiner', 'wenig', 'mittel', 'viel', 'extrem']], ['n', 'Essen', '#30d158', ['schlecht', 'wenig', 'okay', 'gut', 'super']]];
 function chkCard() {
   const c = chkOf(today()), done = c.e && c.s && c.m;
-  return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div><p class="muted" style="margin:2px 0 6px">Der Coach berücksichtigt das bei seinen Tipps.</p>${CHK.filter(([k]) => k !== 'n').map(([k, n, col, w]) => { const v = c[k] || 0;
+  if (done && !ui.pOpen.chk) return `<article class="card glass chk"><button class="chkzu" data-a="pTog" data-k="chk" aria-expanded="false"><span><b>Tagescheck erledigt</b><span class="muted">${c.h != null ? nf(c.h) + ' h Schlaf' : ''}</span></span><span class="muted">Ändern</span></button></article>`;
+  return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div>${CHK.filter(([k]) => k !== 'n').map(([k, n, col, w]) => { const v = c[k] || 0;
     if (k === 's') return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="mini" style="justify-self:start"><button data-a="chkH" data-d="-1" aria-label="Weniger Schlaf">−</button><b class="hrs">${c.h != null ? nf(c.h) + ' h' : '–'}</b><button data-a="chkH" data-d="1" aria-label="Mehr Schlaf">+</button></span><em>${v ? w[v - 1] : 'offen'}</em></div>${sleepNote(c)}${uhrHeute() && c.h == null ? `<a class="btn small" style="margin:0 0 8px" href="${kbStart()}" data-a="uhrHol">Von der Uhr holen</a>` : ''}`;
     return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}<div class="crow" style="--cc:#ff453a"><span>Krank</span><span style="justify-self:start"><button class="btn small" data-a="chkSick" aria-pressed="${!!c.k}" style="${c.k ? 'background:#ff453a;color:#fff' : ''}">${c.k ? 'Ja' : 'Nein'}</button></span><em>${c.k ? 'Pause' : ''}</em></div><div class="crow" style="--cc:#ff453a"><span>Schmerzen</span><span style="justify-self:start"><button class="btn small" data-a="${c.p ? 'chkP' : 'chkPA'}" aria-expanded="${!!ui.chkP}" style="${c.p ? 'background:#ff453a;color:#fff' : ''}">${c.p ? SCHM[c.p][0] : 'Nein'}</button></span><em>${c.p ? 'schonen' : ui.chkP ? 'wo?' : ''}</em></div>${ui.chkP && !c.p ? `<div class="chips frg" style="padding:2px 0 8px">${Object.keys(SCHM).map(k => `<button data-a="chkP" data-k="${k}">${SCHM[k][0]}</button>`).join('')}</div>` : ''}</article>`;
 }
@@ -3778,8 +3789,9 @@ function confetti() { const rc = $('#ringsCard .rings3'); if (rc && ui.tab === '
 /* ---------- Hintergrund und Widgets in einem Bild: weiches Farblicht, das sich in den Glaskarten wirklich bricht ---------- */
 // je Bereich vier weiche Farbflecken
 const WFARB = { today: ['#fa114f', '#00b4fe', '#5ad700', '#8e5cff'], plan: ['#00c7be', '#30d158', '#0a84ff', '#64d2ff'], food: ['#ff9f0a', '#ff375f', '#ffd60a', '#ff691e'], coach: ['#bf5af2', '#5e5ce6', '#ff37a0', '#6450ff'], stats: ['#0a84ff', '#ffd60a', '#00c7be', '#5e5ce6'], more: ['#787882', '#0a84ff', '#5a5a64', '#8e5cff'] };
-const LOOKS = [['ringe', 'Ringe', 1], ['bahn', 'Laufbahn', 2], ['puls', 'Puls', 3], ['licht', 'Farblicht', 0]];
-const lookNr = () => (LOOKS.find(l => l[0] === S.cfg.set.look) || LOOKS[0])[2];
+const WRUHIG = { today: ['#3a6df0', '#5a5ce0', '#2f86d8', '#4a55c8'], plan: ['#1f9f9a', '#2f86c8', '#2a8f8a', '#3a78c0'], food: ['#c8803a', '#b8604a', '#c08a3a', '#a86a4a'], coach: ['#7a58d8', '#5a5ce0', '#8a5cc0', '#5a5cc8'], stats: ['#3a7fe0', '#4a6ad8', '#2f8fc8', '#5a62d0'], more: ['#5a6480', '#4a5a88', '#5a6078', '#505a80'] };
+const LOOKS = [['ruhig', 'Ruhig', 4], ['ringe', 'Ringe', 1], ['bahn', 'Laufbahn', 2], ['puls', 'Puls', 3], ['licht', 'Farblicht', 0]];
+const lookNr = () => (LOOKS.find(l => l[0] === S.cfg.set.look2) || LOOKS[0])[2];
 const dimW = () => Math.max(0, Math.min(1, (+S.cfg.set.dim || 0) / 100));
 const WELLE = (() => {
   const cv = $('#aurora'), fest = $('#grund'), RAND = 70; let gl = null; try { gl = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) {} let g2 = null; try { g2 = gl && fest.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) {} if (!gl || !g2) return null;
@@ -3828,8 +3840,11 @@ vec3 puls(vec2 q){vec2 u=q/uW;vec3 c=licht(q,.55);float P=.86,n0=floor(u.y/P);
   float unten=smoothstep(0.,.003,u.y-w0)*exp(-max(u.y-w0,0.)*3.6);c=mix(c,ton(f)*(uDark>.5?.50:1.),unten*(uDark>.5?.70:.45));
   c+=ton(f)*(exp(-d*16.)*.42+exp(-d*60.)*.35)*(uDark>.5?1.:-.10);c=mix(c,ton(mix(f,vec3(1),uDark>.5?.62:.0)),(1.-smoothstep(.0085,.0125,d)));}
  return c;}
+// 4: ruhig, ein weicher Farbton pro Bereich, ohne Muster
+vec3 ruhig(vec2 q){vec2 u=vec2(q.x/uW,q.y/uVh);float a=smoothstep(1.25,0.,distance(u*vec2(.8,1.),vec2(.12+.03*sin(uT*.2),-.05))),b=smoothstep(1.1,0.,distance(u*vec2(.8,1.),vec2(.85,1.02+.03*cos(uT*.17))));
+ return uDark>.5?vec3(.055,.06,.085)+uC[0]*a*.40+uC[1]*b*.26:mix(mix(vec3(.945,.95,.965),mix(vec3(1),uC[0],.42),a*.62),mix(vec3(1),uC[1],.40),b*.5);}
 void main(){
- vec2 q=vec2(p.x,p.y+uOben);vec3 c=uLook==1?ringe(q):uLook==2?bahn(q):uLook==3?puls(q):licht(q,1.);
+ vec2 q=vec2(p.x,p.y+uOben);vec3 c=uLook==4?ruhig(q):uLook==1?ringe(q):uLook==2?bahn(q):uLook==3?puls(q):licht(q,1.);
  c=max(c,0.);c=uDark>.5?grenze(c,uLook==0?.15:.20,0.):grenze(min(c,1.),1.,.52);
  // etwas zurücknehmen, damit das Muster nicht von den Karten ablenkt
  c=uDark>.5?c*.74:mix(c,vec3(.83,.835,.86),.30);
@@ -3842,24 +3857,24 @@ float box(vec2 q){q=abs(q-uK.xy)-uK.zw+uR;vec2 m=max(q,0.);float n=uR>=min(uK.z,
 vec3 bild(vec2 q){return textureLod(uS,clamp(vec2(q.x/uRes.x,1.-(q.y-uVer)/uBH),.001,.999),uMatt).rgb;}
 void main(){
  float d=box(p),cov=clamp(.5-d*uPx,0.,1.);
- float ds=box(p-vec2(0,9)),sh=(uDark>.5?.30:.13)*pow(clamp(1.-max(ds,0.)/30.,0.,1.),3.);
+ float ds=box(p-vec2(0,9)),sh=(uDark>.5?.20:.09)*pow(clamp(1.-max(ds,0.)/30.,0.,1.),3.);
  if(cov<=0.){o=vec4(0,0,0,sh*uA);return;}
  vec2 e=vec2(.75,0),n=vec2(box(p+e.xy)-box(p-e.xy),box(p+e.yx)-box(p-e.yx));n/=max(length(n),1e-4);
  float in_=max(-d,0.),bez=min(38.,min(uK.z,uK.w)*.8),x=1.-clamp(in_/bez,0.,1.),kl=min(1.,min(uK.z,uK.w)/40.);
  // dicke Linse: innen leicht vergrößert, am Rand stark gebogen; Rot, Grün und Blau brechen verschieden
- float biege=(pow(x,2.6)*74.+pow(x,9.)*46.)*kl;vec2 q=uK.xy+(p-uK.xy)*.88;float f=.16*x;
+ float biege=(pow(x,3.)*52.+pow(x,9.)*30.)*kl;vec2 q=uK.xy+(p-uK.xy)*.94;float f=.05*x;
  vec3 c=vec3(bild(q-n*biege*(1.-f)).r,bild(q-n*biege).g,bild(q-n*biege*(1.+f)).b);
- float L=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(L),c,1.28),0.);
- vec3 roh=c;c=mix(c,uTon,uDark>.5?.05+uMatt*.035:.20+uMatt*.10);
+ float L=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(L),c,1.12),0.);
+ vec3 roh=c;c=mix(c,uTon,uDark>.5?.05:.30+uMatt*.07);if(uDark>.5)c=c*.92+vec3(.075,.08,.095)+vec3(.02)*(1.-clamp((p.y-uK.y)/uK.w*.5+.5,0.,1.));
  float k=dot(n,normalize(vec2(-.6,-.8)));
  // Farbsaum wie bei echtem Glas: türkis bis violett, nur am Rand
  vec3 iris=.5+.5*cos(6.2832*(vec3(.52,.22,.02)+k*.32+in_/46.+uT*.02));
- c+=(iris-.38)*(uDark>.5?.34:.16)*(pow(x,4.)+.25*pow(x,2.))*(.45+.55*abs(k))*(1.-uSchwarz*.45);
+ c+=(iris-.38)*(uDark>.5?.045:.03)*(pow(x,4.)+.25*pow(x,2.))*(.45+.55*abs(k))*(1.-uSchwarz*.45);
  if(uSchwarz>.5)c+=vec3(.085,.09,.10)*(.45+.55*smoothstep(1.2,-1.,(p.x-uK.x)/uK.z*.6+(p.y-uK.y)/uK.w))+vec3(.10)*pow(x,3.);
  c=uDark>.5?grenze(c,.15,0.):grenze(c,1.,.62);
  // feine helle Kante, oben links und unten rechts am stärksten
- float rim=smoothstep(1.7,.25,in_),lit=.22+.95*pow(max(k,0.),1.5)+.72*pow(max(-k,0.),2.);
- c+=mix(vec3(1),roh*1.5+.35,.35)*rim*lit*(uDark>.5?.85:1.);
+ float rim=smoothstep(1.35,.2,in_),lit=.22+.95*pow(max(k,0.),1.5)+.72*pow(max(-k,0.),2.);
+ c+=mix(vec3(1),roh+.5,.15)*rim*lit*(uDark>.5?.42:.9);
  c+=vec3(1)*exp(-in_/7.)*(pow(max(k,0.),2.)*.17+pow(max(-k,0.),3.)*.10)*(uDark>.5?1.:1.6);
  c*=1.-(uDark>.5?.22:.05)*exp(-in_/4.)*(1.-rim)*(1.-abs(k));
  c=clamp(c,0.,1.);o=vec4(c*cov,cov+sh*(1.-cov))*uA;}`;
@@ -3884,9 +3899,9 @@ void main(){
   // ein Fehler hier darf nie die App anhalten: dann gilt wieder das einfache Glas aus dem CSS
   function mal(alles) { if (!tot) try { malen(alles); } catch (e) { console.warn('Glas:', e); tot = true; document.documentElement.classList.remove('wglas'); } }
   function malen(alles) {
-    if (tot || !page.offsetWidth) return; const y0 = oben, h0 = HH; maße(); if (oben !== y0 || HH !== h0) alles = true; const pal = (WFARB[document.body.dataset.sec] || WFARB.today).map(rgb);
+    if (tot || !page.offsetWidth) return; const y0 = oben, h0 = HH; maße(); if (oben !== y0 || HH !== h0) alles = true; const PF = lookNr() === 4 ? WRUHIG : WFARB, pal = (PF[document.body.dataset.sec] || PF.today).map(rgb);
     farbt = false; if (!C) C = pal; else if (C.some((c, i) => c.some((v, j) => Math.abs(v - pal[i][j]) > .004))) { C = C.map((c, i) => c.map((v, j) => v + (pal[i][j] - v) * (REDUCE ? 1 : .22))); neuBg = true; farbt = true; }
-    const vh = scr.clientHeight, s0 = scr.scrollTop - oben - 80, s1 = s0 + vh + 160, matt = glasSt() === 'Matt', teil = (f, h) => { if (alles) gl.disable(gl.SCISSOR_TEST); else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor((HH - s1 - (f ? 90 : 0)) * h), 8192, Math.ceil((s1 - s0 + (f ? 180 : 0)) * h)); } };
+    const vh = scr.clientHeight, s0 = scr.scrollTop - oben - 80, s1 = s0 + vh + 160, matt = glasSt() !== 'Klar', teil = (f, h) => { if (alles) gl.disable(gl.SCISSOR_TEST); else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor((HH - s1 - (f ? 90 : 0)) * h), 8192, Math.ceil((s1 - s0 + (f ? 180 : 0)) * h)); } };
     if (neuBg) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, tw, th); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); malBg(gl, P.bg, vh); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, matt ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (matt) gl.generateMipmap(gl.TEXTURE_2D); neuBg = false; alt = !alles;
       // derselbe Hintergrund noch einmal groß auf dem festen Canvas hinter der Seite
       if (P2) { const k = Math.min(D, 1.5), bw = Math.round(W * k), bh = Math.round(vh * k); if (fest.width !== bw || fest.height !== bh) { fest.width = bw; fest.height = bh; } g2.viewport(0, Math.round(-RAND * k), bw, Math.round(BH * k)); malBg(g2, P2, vh); } }
@@ -3894,7 +3909,7 @@ void main(){
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
     if (such) { L = [...view.querySelectorAll('.glass')].filter(x => !x.parentElement.closest('.glass')); such = false; }
     if (!L.length) return; const pr = page.getBoundingClientRect(), k = page.offsetWidth / (pr.width || 1), wr = view.firstElementChild, a = wr && wr.classList.contains('enter') && performance.now() < lauf ? +getComputedStyle(wr).opacity : 1, u = P.glas.u, st = glasSt(), dk = document.documentElement.dataset.mode === 'dark';
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); nimm(P.glas, [0, 0, 1, 1]); gl.uniform1i(u.uS, 0); gl.uniform1f(u.uPx, D); gl.uniform1f(u.uA, a); gl.uniform1f(u.uMatt, st === 'Matt' ? 4 : 0); gl.uniform1f(u.uT, T); gl.uniform1f(u.uVer, scr.scrollTop - oben - RAND); gl.uniform1f(u.uBH, BH); gl.uniform3fv(u.uTon, dk ? [.03, .04, .09] : [1, 1, 1]);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); nimm(P.glas, [0, 0, 1, 1]); gl.uniform1i(u.uS, 0); gl.uniform1f(u.uPx, D); gl.uniform1f(u.uA, a); gl.uniform1f(u.uMatt, st === 'Matt' ? 5.2 : st === 'Normal' ? 3.6 : 0); gl.uniform1f(u.uT, T); gl.uniform1f(u.uVer, scr.scrollTop - oben - RAND); gl.uniform1f(u.uBH, BH); gl.uniform3fv(u.uTon, dk ? [.03, .04, .09] : [1, 1, 1]);
     for (const el of L) {
       const r = el.getBoundingClientRect(); if (!r.width) continue; const x = (r.left - pr.left) * k, y = (r.top - pr.top) * k - oben, w = r.width * k, h = r.height * k; if (y > HH + 40 || y + h < -40 || (!alles && (y > s1 || y + h < s0))) continue;
       let rad = RAD.get(el); if (rad == null) RAD.set(el, rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0); const m = 42;
@@ -3906,7 +3921,7 @@ void main(){
     const R = document.documentElement.dataset, dk = R.mode === 'dark', key = nr + (dk ? 'd' : 'h'); if (VOR[key]) return VOR[key]; if (tot) return ''; const w = 132, h = 176, vw = 390, vhh = 520;
     try {
       const t2 = gl.createTexture(), f2 = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t2, 0); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
-      const x = P.bg, u = x.u; gl.useProgram(x.p); gl.uniform4f(u.uQ, 0, 0, vw, vhh); gl.uniform2f(u.uRes, vw, vhh); gl.uniform1f(u.uDark, dk ? 1 : 0); gl.uniform1f(u.uSchwarz, 0); gl.uniform1f(u.uT, 20); gl.uniform1f(u.uOben, 0); gl.uniform1f(u.uW, vw); gl.uniform1f(u.uVh, vhh); gl.uniform1i(u.uLook, nr); gl.uniform3fv(u.uC, WFARB.today.map(rgb).flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const x = P.bg, u = x.u; gl.useProgram(x.p); gl.uniform4f(u.uQ, 0, 0, vw, vhh); gl.uniform2f(u.uRes, vw, vhh); gl.uniform1f(u.uDark, dk ? 1 : 0); gl.uniform1f(u.uSchwarz, 0); gl.uniform1f(u.uT, 20); gl.uniform1f(u.uOben, 0); gl.uniform1f(u.uW, vw); gl.uniform1f(u.uVh, vhh); gl.uniform1i(u.uLook, nr); gl.uniform3fv(u.uC, (nr === 4 ? WRUHIG : WFARB).today.map(rgb).flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       const d = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.deleteTexture(t2); gl.deleteFramebuffer(f2); gl.bindTexture(gl.TEXTURE_2D, tx);
       const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(d.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); g.putImageData(im, 0, 0); return VOR[key] = c.toDataURL('image/jpeg', .86);
     } catch (e) { return ''; }
@@ -4371,7 +4386,7 @@ const A = {
   },
   glas(d) { glasSet(d.v); render(); },
   theme(d) { S.cfg.set.theme = d.v; if (d.v !== 'dark' && S.cfg.set.accent === 'black') { S.cfg.set.accent = 'blue'; toast('Akzent wieder Blau, Schwarz geht nur mit Dunkel'); } applyTheme(); touchCfg(); },
-  look(d) { S.cfg.set.look = d.v; if (S.cfg.set.accent === 'black') S.cfg.set.accent = 'blue'; applyTheme(); touchCfg(); },
+  look(d) { S.cfg.set.look2 = d.v; if (S.cfg.set.accent === 'black') S.cfg.set.accent = 'blue'; applyTheme(); touchCfg(); },
   accent(d) { if (!need('themes', 'Akzentfarben')) return; S.cfg.set.accent = d.v; if (d.v === 'black') S.cfg.set.theme = 'dark'; applyTheme(); touchCfg(); },
   circuit(d) { S.cfg.set.circuit = d.v === '1'; touchCfg(); },
   restInc(d) { S.cfg.set.rest = Math.min(300, Math.max(0, (S.cfg.set.rest || 0) + +d.d)); touchCfg(); },
