@@ -1527,7 +1527,7 @@ function hkText(txt) {
     const t = (HKT.find(x => x[0].test(s.n)) || [])[1]; if (!t) continue; const [v, a, b] = [s.b[0] || [], s.b[1] || [], s.b[2] || []];
     if (t === 'zeit') { out.zeit = hkDatum(v[0]) || 0; continue; } let c = 0;
     if (t === 'schlaf') { for (let i = 0; i < Math.min(a.length, b.length); i++) { const x = hkDatum(a[i]), y = hkDatum(b[i]); if (x && y > x) { S0.schlaf(hkArt(v[i] || ''), x, y); c++; } } }
-    else for (let i = 0; i < Math.min(v.length, a.length); i++) { const x = hkDatum(a[i]), w = hkZahl(v[i], t); if (!x || w == null) continue; c++; if (t === 'hv') S0.hrv(w, x); else if (t === 'rp' || t === 'vo') S0.letzt(t, w, x); else if (t === 'at' || t === 'te' || t === 'sa') S0.mittel(t, w, x, t !== 'sa'); else S0.summe(t, w, x); }
+    else for (let i = 0; i < Math.min(v.length, a.length); i++) { const x = hkDatum(a[i]), w = hkZahl(v[i], t); if (!x || w == null) continue; c++; if (t === 'hv') S0.hrv(w, x); else if (t === 'rp' || t === 'vo') S0.letzt(t, w, x); else if (t === 'at' || t === 'te' || t === 'sa') S0.mittel(t, w, x, t !== 'sa'); else S0.summe(t, w, x, b[i]); }
     out.teile[t] = c;
   }
   out.n = S0.anzahl(); Object.assign(out, S0.fertig()); return out;
@@ -3485,7 +3485,7 @@ const VTXT = { sl: 'Dauer der letzten Nacht. Am wichtigsten für die Erholung.',
 function vitalCard() {
   if (!has('watch')) return `<h2>Vitalwerte</h2>` + lockCard('watch', 'Apple Watch', 'Schlaf, HRV und Ruhepuls fließen in den Coach ein. Gehört zu Pro.');
   if (!hkHat()) return `<h2>Vitalwerte</h2><button class="card glass teaser" data-a="uhrAuf"><span class="glyph">${UHRI}</span><span class="grow"><b>Apple Watch verbinden</b><span class="muted">Schlaf, HRV, Ruhepuls und andere Sportarten fließen dann in den Coach ein.</span></span><span class="muted">›</span></button>`;
-  const t = today(), d = hkDay(t) ? t : Object.keys(S.hk.d).sort().pop(), L = Object.keys(VT).map(k => vital(k, d)).filter(o => o.v != null || o.n >= 3), W = warnzeichen(), aus = L.filter(o => vSchlecht(o) > 1.28);
+  const t = today(), hatV = x => Object.keys(VT).some(k => (hkDay(x) || {})[k] != null), d = Object.keys(S.hk.d).sort().reverse().find(hatV) || t, L = Object.keys(VT).map(k => vital(k, d)).filter(o => o.v != null || o.n >= 3), W = warnzeichen(), aus = L.filter(o => vSchlecht(o) > 1.28);
   return `<div class="row between h2r"><h2>Vitalwerte</h2><button class="btn small" data-a="uhrAuf">Uhr</button></div><article class="card glass"><p class="muted" style="margin-bottom:6px">${d === t ? 'Letzte Nacht' : 'Stand ' + dm(d)}: ${W ? 'mehrere Werte sind anders als sonst.' : aus.length ? VT[aus[0].k][0] + (aus.length > 1 ? ' und ' + (aus.length - 1) + ' weitere' : '') + ' außerhalb deines üblichen Bereichs.' : L.some(o => o.ok) ? 'alles in deinem üblichen Bereich.' : 'dein üblicher Bereich steht nach 10 Nächten fest.'}</p>
     ${L.map(o => { const A = VT[o.k], op = ui.pOpen['v' + o.k]; return `<button class="vrow" data-a="pTog" data-k="v${o.k}" aria-expanded="${!!op}"><span>${A[0]}</span>${o.ok ? vBand(o) : `<span class="muted" style="font-size:13px">lernt noch, ${o.n} von 10</span>`}<span class="num">${o.v != null ? nf(+o.v.toFixed(A[2])) : '–'}<small>${A[1]}</small></span></button>${op ? `<div class="vdet">${vVerlauf(o.k)}<p class="muted">${VTXT[o.k]}${o.ok ? ` Bei dir üblich: ${nf(+o.lo.toFixed(A[2]))} bis ${nf(+o.hi.toFixed(A[2]))} ${A[1]}.` : ''}</p></div>` : ''}`; }).join('')}</article>`;
 }
@@ -5023,7 +5023,7 @@ async function uhrZu() { const c = S.cfg.uhr; if (UHR.unsub) { UHR.unsub(); UHR.
 const uhrTeile = T => Object.entries({ schlaf: 'Schlaf', hv: 'HRV', rp: 'Ruhepuls', at: 'Atmung', te: 'Temperatur', sa: 'Sauerstoff', st: 'Schritte', ka: 'Energie', tm: 'Minuten', vo: 'VO2max' }).filter(([k]) => T[k] != null).map(([k, n]) => [n, T[k]]);
 function uhrText(txt, vonFern) {
   let r = null; try { r = hkText(txt); } catch (e) {} UHR.warte = 0; UHR.roh = r ? uhrTeile(r.teile) : null;
-  if (r && r.n) { const x = hkRein(r); UHR.err = ''; UHR.msg = 'Angekommen: ' + UHR.roh.filter(q => q[1]).map(q => q[0] + ' ' + q[1]).join(', ') + '.'; if (x && x.neu && (!vonFern || ui.tab === 'uhr')) toast('Werte von der Uhr übernommen.'); }
+  if (r && r.n) { const x = hkRein(r); UHR.err = ''; UHR.msg = 'Angekommen: ' + UHR.roh.filter(q => q[1]).map(q => q[0] + ' ' + q[1]).join(', ') + '.'; if (vonFern && S.cfg.uhr && !S.cfg.uhr.an) { S.cfg.uhr.an = Date.now(); S.cfg.u = Date.now(); persist(); markDirty('cfg'); } if (x && x.neu && (!vonFern || ui.tab === 'uhr')) toast('Werte von der Uhr übernommen.'); }
   else { UHR.msg = ''; UHR.err = r && UHR.roh.length ? 'Es kam etwas an, aber ohne Werte. Prüfe im Kurzbefehl, ob in den Text-Blöcken Wert und Startdatum als Variable stehen.' : 'Der Text passt nicht. Er muss mit Zeilen wie #schlaf oder #hrv anfangen.'; }
   if (vonFern) try { uhrDoc().update({ t: '' }).catch(() => {}); } catch (e) {} render(); return r;
 }
