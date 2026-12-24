@@ -2150,9 +2150,10 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 25, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 26, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
-  { v: 25, items: [['Widgets aus echtem Glas', 'Die Karten sind jetzt klares Glas. Der Hintergrund biegt sich an den Rändern und bekommt feine Farbsäume. Dazu sind alle Formen runder.'], ['Neuer Hintergrund', 'Farbige Wellen, in jedem Bereich mit eigenen Farben.']] },
+  { v: 26, items: [['Hintergrund', 'Statt der Wellen gibt es wieder das weiche Farblicht. Die Widgets bleiben aus echtem Glas.']] },
+  { v: 25, items: [['Widgets aus echtem Glas', 'Die Karten sind jetzt klares Glas. Der Hintergrund biegt sich an den Rändern und bekommt feine Farbsäume. Dazu sind alle Formen runder.']] },
   { v: 24, items: [['Essen eintragen geht schneller', 'Such ein Essen und tippe gleich die passende Portion an, zum Beispiel 2 Eier oder ein großer Teller. Du kannst auch „200 g Reis“ schreiben.'], ['Foto-Erkennung', 'Mach ein Foto und die App erkennt das Essen und schlägt Portionen vor.'], ['Über 60 neue Gerichte', 'Zum Beispiel Ramen, Carbonara, Bowls, Tacos und Kuchen.']] },
   { v: 23, items: [['Echtes Glas', 'Tab-Leiste, Zahnrad und Pausen-Timer sind jetzt aus Glas, das den Inhalt darunter wirklich bricht. Halt die Tab-Leiste gedrückt und zieh die Linse.'], ['Schnellmenü', 'Das Zahnrad ist immer da und öffnet ein kleines Menü: hell oder dunkel, Glas klar, normal oder matt.'], ['Alles aus Glas', 'Karten, Knöpfe und Fenster lassen das farbige Licht ihres Bereichs durchscheinen.'], ['Glas zum Anfassen', 'Karten und Knöpfe dehnen sich leicht unter dem Finger. In jeder Auswahl kannst du die Linse schieben.'], ['Akzentfarbe Schwarz', 'Macht den Hintergrund schwarz. Du findest sie in den Einstellungen unter Darstellung.']] },
   { v: 22, items: [['Neu anfangen', '„Alle Daten löschen“ funktioniert wieder zuverlässig auf allen Geräten.'], ['Kniebeugen', 'Kniebeugen sind jetzt von Anfang an dabei. In der Bibliothek findest du Übungen auch mit englischen Namen wie Squats oder Lunges.'], ['Tagescheck', 'Die Frage nach dem Essen ist weg, weil du dein Essen im Essen-Tab einträgst.']] },
@@ -3161,9 +3162,9 @@ function burst(x, y, color, n) {
 function burstAt(el, color, n) { if (!el) return; const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, color, n); }
 function confetti() { const rc = $('#ringsCard .rings3'); if (rc && ui.tab === 'today' && !W) burstAt(rc, null, 110); else burst(innerWidth / 2, innerHeight * .35, null, 110); }
 
-/* ---------- Hintergrund und Widgets in einem Bild: farbige Wellen, die sich in den Glaskarten wirklich brechen ---------- */
-// je Bereich vier Töne von tief bis hell, dazu ein fünfter statt des hellen im dunklen Modus
-const WFARB = { today: ['#0a12b4', '#1f5ff2', '#62b8ff', '#ffd6ac', '#8a6cff'], plan: ['#003f86', '#0090b0', '#2fd8b2', '#e2f7c4', '#3aa0ff'], food: ['#a80f45', '#ff4a3f', '#ff9c3e', '#ffe6ae', '#ff5f8a'], coach: ['#2a0ea6', '#6b3df6', '#c37dff', '#ffd2ee', '#ff6cc4'], stats: ['#0036a4', '#0a86e4', '#43d3e2', '#fff0ba', '#7d74ff'], more: ['#1b2a58', '#4a68ac', '#95b6da', '#ece4d8', '#8f7fe0'] };
+/* ---------- Hintergrund und Widgets in einem Bild: weiches Farblicht, das sich in den Glaskarten wirklich bricht ---------- */
+// je Bereich vier weiche Farbflecken
+const WFARB = { today: ['#fa114f', '#00b4fe', '#5ad700', '#8e5cff'], plan: ['#00c7be', '#30d158', '#0a84ff', '#64d2ff'], food: ['#ff9f0a', '#ff375f', '#ffd60a', '#ff691e'], coach: ['#bf5af2', '#5e5ce6', '#ff37a0', '#6450ff'], stats: ['#0a84ff', '#ffd60a', '#00c7be', '#5e5ce6'], more: ['#787882', '#0a84ff', '#5a5a64', '#8e5cff'] };
 const WELLE = (() => {
   const cv = $('#aurora'); let gl = null; try { gl = cv.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) {} if (!gl) return null;
   const VS = `#version 300 es
@@ -3172,22 +3173,16 @@ precision highp float;in vec2 p;out vec4 o;uniform vec2 uRes;uniform float uDark
 float lum(vec3 c){return dot(pow(max(c,0.),vec3(2.2)),vec3(.2126,.7152,.0722));}
 // Helligkeit begrenzen, damit weiße bzw. dunkle Schrift überall lesbar bleibt
 vec3 grenze(vec3 c,float mx,float mn){float L=lum(c);if(uDark>.5){float z=mx*(1.-exp(-L/mx));return c*pow(z/max(L,1e-4),1./2.2);}float f=clamp((mn-L)/max(1.-L,.01),0.,1.);return mix(c,vec3(1),pow(f,.75));}`;
-  const F_BG = H + `uniform float uT,uOben,uW;uniform vec3 uC[4];
-float fluss(vec2 q,float s,out float faden){float t=uT;q+=vec2(s*1.7,s*.9);
- q+=.34*vec2(sin(q.y*1.5+t*.5+s),cos(q.x*1.25-t*.4));q+=.16*vec2(sin(q.y*3.3-t*.35+s*2.),cos(q.x*2.9+t*.3));
- float a=q.x*1.25+q.y*1.95;faden=q.x*2.-q.y*1.2;return .5+.5*sin(a*1.9+.7*sin(a*.8+s));}
-vec3 farbe(float v){vec3 c=mix(uC[0],uC[1],smoothstep(.06,.42,v));c=mix(c,uC[2],smoothstep(.45,.76,v));return mix(c,uC[3],smoothstep(.80,1.02,v)*.85);}
+  const F_BG = H + `uniform float uT,uOben,uW,uVh;uniform vec3 uC[4];
+const vec2 O[4]=vec2[4](vec2(.15,.08),vec2(.9,.3),vec2(.25,.78),vec2(.85,.9));
 void main(){
- vec2 u=vec2(p.x,p.y+uOben)/uW;float t=uT;
- // große Bögen teilen das Bild, jeder Streifen fließt anders
- float f=u.y*.60+.34*sin(u.x*1.55+.5+t*.10)-.30*u.x+.06*sin(u.y*1.4+t*.12),n=floor(f),z=fract(f);
- float r=.5+.5*sin(n*2.3+1.),fd;float v=fluss(u*vec2(1.,.82),n*1.31,fd);
- v=clamp(v+.05*sin(v*20.+fd*1.5)*smoothstep(.25,.8,r)*smoothstep(.0,.3,z),0.,1.);
- v=mix(v,v*.55,exp(-z*3.6)*.55);           // unter der Kante liegt Schatten
- v=mix(v,min(1.,v*.7+.38),smoothstep(.72,1.,z)*.8); // vor der nächsten Kante wird es hell
- vec3 c=farbe(v);
- float w=fwidth(f)*1.2;c+=exp(-z/max(w,1e-4)*.55)*(.25+.75*smoothstep(.1,.8,.5+.5*sin(u.x*4.+n*2.)))*(uDark>.5?.42:.6);
- if(uDark>.5)c=grenze(c*.92,.19,0.);else c=grenze(mix(vec3(1),c,.50),1.,.50);
+ vec2 q=vec2(p.x,p.y+uOben);vec3 c=uDark>.5?vec3(.012,.012,.024):vec3(.955,.955,.975);
+ float rad=max(uW,uVh)*.62,n0=floor(q.y/uVh);
+ for(int m=-1;m<=1;m++){float n=n0+float(m);if(n<0.)continue;
+  for(int i=0;i<4;i++){float ph=float(i)*1.9+n;vec2 z=vec2((O[i].x+sin(uT*.42+ph)*.07)*uW,(n+O[i].y+cos(uT*.35+ph)*.05)*uVh);
+   float d=1.-clamp(distance(q,z)/rad,0.,1.);d=d*d*(3.-2.*d);vec3 f=uC[int(mod(float(i)+n,4.))];c=mix(c,f,d*(uDark>.5?.50:.40));}}
+ c=uDark>.5?grenze(c,.15,0.):grenze(c,1.,.55);
+ c+=(fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)-.5)/200.; // gegen Streifen im Verlauf
  if(uSchwarz>.5)c=vec3(.004,.004,.008);
  o=vec4(c,1);}`;
   const F_BILD = H + `uniform sampler2D uS;void main(){o=vec4(texture(uS,vec2(p.x/uRes.x,1.-p.y/uRes.y)).rgb,1);}`;
@@ -3235,10 +3230,10 @@ void main(){
   // ein Fehler hier darf nie die App anhalten: dann gilt wieder das einfache Glas aus dem CSS
   function mal(alles) { if (!tot) try { malen(alles); } catch (e) { console.warn('Glas:', e); tot = true; document.documentElement.classList.remove('wglas'); } }
   function malen(alles) {
-    if (tot || !page.offsetWidth) return; const y0 = oben, h0 = HH; maße(); if (oben !== y0 || HH !== h0) alles = true; const pal = (q => (document.documentElement.dataset.mode === 'dark' ? [q[0], q[1], q[2], q[4]] : q.slice(0, 4)).map(rgb))(WFARB[document.body.dataset.sec] || WFARB.today);
+    if (tot || !page.offsetWidth) return; const y0 = oben, h0 = HH; maße(); if (oben !== y0 || HH !== h0) alles = true; const pal = (WFARB[document.body.dataset.sec] || WFARB.today).map(rgb);
     farbt = false; if (!C) C = pal; else if (C.some((c, i) => c.some((v, j) => Math.abs(v - pal[i][j]) > .004))) { C = C.map((c, i) => c.map((v, j) => v + (pal[i][j] - v) * (REDUCE ? 1 : .22))); neuBg = true; farbt = true; }
     const vh = scr.clientHeight, s0 = scr.scrollTop - oben - 80, s1 = s0 + vh + 160, matt = glasSt() === 'Matt', teil = (f, h) => { if (alles) gl.disable(gl.SCISSOR_TEST); else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor((HH - s1 - (f ? 90 : 0)) * h), 8192, Math.ceil((s1 - s0 + (f ? 180 : 0)) * h)); } };
-    if (neuBg) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, tw, th); gl.disable(gl.BLEND); teil(1, th / HH); nimm(P.bg, [0, 0, W, HH]); gl.uniform1f(P.bg.u.uT, T); gl.uniform1f(P.bg.u.uOben, oben); gl.uniform1f(P.bg.u.uW, Math.min(W, 520)); gl.uniform3fv(P.bg.u.uC, C.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, matt ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (matt) gl.generateMipmap(gl.TEXTURE_2D); neuBg = false; alt = !alles; }
+    if (neuBg) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, tw, th); gl.disable(gl.BLEND); teil(1, th / HH); nimm(P.bg, [0, 0, W, HH]); gl.uniform1f(P.bg.u.uT, T); gl.uniform1f(P.bg.u.uOben, oben); gl.uniform1f(P.bg.u.uW, W); gl.uniform1f(P.bg.u.uVh, vh); gl.uniform3fv(P.bg.u.uC, C.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, matt ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (matt) gl.generateMipmap(gl.TEXTURE_2D); neuBg = false; alt = !alles; }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); teil(0, D);
     gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); nimm(P.bild, [0, 0, W, HH]); gl.uniform1i(P.bild.u.uS, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (such) { L = [...view.querySelectorAll('.glass')].filter(x => !x.parentElement.closest('.glass')); such = false; }
