@@ -1,5 +1,5 @@
 // offline cache. Pages are network-first (so updates show at once), the rest comes from the cache and refreshes in the background
-const C = 'htest-v31', FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+const C = 'htest-v32', FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k.startsWith(C.replace(/\d+$/, '')) && /^\d+$/.test(k.slice(C.replace(/\d+$/, '').length))).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

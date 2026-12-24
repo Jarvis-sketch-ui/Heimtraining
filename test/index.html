@@ -834,6 +834,32 @@ body:is(.sheet-open,.wo-open,.zoom-open,.ul-open) #scr{border-radius:44px}
 h2{letter-spacing:-.022em}
 .wrap>h2,#view h2{padding-left:8px}
 .top{padding-left:4px}
+/* ---------- Kamera zählt mit ---------- */
+#kam{--knopf:rgba(255,255,255,.17);--rim-s:inset 1px 1.2px .8px -.4px rgba(255,255,255,.5),inset -1px -1px .8px -.4px rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.1);position:fixed;inset:0;z-index:60;background:#000;color:#fff;overflow:hidden;--ink:#fff;--ink-2:rgba(255,255,255,.88)}
+.kv,.kv video,.kv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#kam.ganz .kv :is(video,canvas){object-fit:contain}
+#kam.spiegel .kv{transform:scaleX(-1)}#kam.aus .kv{filter:blur(24px) brightness(.45);transform:scale(1.1)}
+.khud{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 18px) calc(env(safe-area-inset-left,0px) + 16px);background:linear-gradient(rgba(0,0,0,.45),transparent 22%,transparent 62%,rgba(0,0,0,.55))}
+.ktop{display:flex;align-items:center;justify-content:space-between;text-shadow:0 1px 6px #000}
+.kb{width:48px;height:48px;border-radius:50%;font-size:20px;font-weight:600;color:#fff;background:rgba(40,40,56,.45);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 1px 1.2px .8px -.4px rgba(255,255,255,.6),inset -1px -1px .8px -.4px rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.18)}
+.kmid{display:flex;justify-content:flex-start;pointer-events:none;margin:14px 0 auto}
+.kzahl{position:relative;width:min(38vw,170px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:rgba(14,14,24,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.kzahl svg{position:absolute;inset:0;transform:rotate(-90deg)}.kzahl circle{fill:none;stroke-width:12;stroke-linecap:round}.kzahl .tr{stroke:rgba(255,255,255,.18)}
+.kzahl .fg{stroke:#78f0ff;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .1s linear}
+.kzahl.ziel{box-shadow:0 0 0 4px #4be07a}.kzahl.ziel .fg{stroke:#4be07a}
+.kzahl b{font:700 min(20vw,88px)/1 var(--round);font-variant-numeric:tabular-nums}.kzahl small{position:absolute;bottom:17%;font-size:15px;font-weight:600;opacity:.9}
+.kbot{display:flex;flex-direction:column;gap:14px;align-items:center}
+.khin{align-self:center;max-width:560px;padding:12px 20px;border-radius:26px;font-size:19px;font-weight:650;line-height:1.3;text-align:center;background:rgba(14,14,24,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .2s}
+.khin:empty{visibility:hidden}.khin.gut{background:rgba(20,110,60,.82)}.khin.warn{background:rgba(170,95,0,.88)}.khin.rot{background:rgba(160,25,50,.9)}
+.kfertig{max-width:420px}
+.kende{margin:auto;width:min(400px,100%);display:flex;flex-direction:column;gap:16px;text-align:center;padding:28px 24px;border-radius:44px;background:rgba(30,30,46,.55);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 1.2px 1.4px 1px -.5px rgba(255,255,255,.62),inset -1px -1px 1px -.4px rgba(255,255,255,.34),inset 0 0 0 .5px rgba(255,255,255,.12)}
+.kez{display:flex;align-items:center;justify-content:space-between}.kez b{font:700 92px/1 var(--round);font-variant-numeric:tabular-nums}
+.kst{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.kst div{padding:14px 8px;border-radius:24px;background:rgba(255,255,255,.12)}.kst b{display:block;font-size:20px}.kst span{font-size:14px}
+#kam.quer .khud{inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(var(--dreh,0deg));padding:16px calc(env(safe-area-inset-top,0px) + 16px)}#kam.quer .kzahl{width:min(42vw,190px)}#kam.quer .kzahl b{font-size:min(22vw,90px)}#kam.quer .kbot{flex-direction:row;justify-content:flex-end}#kam.quer .khin{flex:1}#kam.quer .kfertig{width:auto;flex:none;min-width:140px}#kam.quer.aus .khud{padding:14px}
+@media (orientation:landscape) and (max-height:520px){.khud{flex-direction:column}.kzahl{width:min(42vh,190px)}.kzahl b{font-size:min(22vh,90px)}.kbot{flex-direction:row;justify-content:flex-end}.khin{flex:1;margin:0}.kfertig{width:auto;flex:none;min-width:140px}.kende{padding:14px 22px;gap:9px;max-height:100%;overflow:auto}.kende .muted{display:none}.kez b{font-size:60px}}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.looks button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:600;min-width:0}
+.looks i{display:block;width:100%;aspect-ratio:3/4;border-radius:22px;background-size:cover;background-position:center;box-shadow:var(--rim-s)}
+.looks button[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--ink),var(--rim-s)}
 </style>
 </head>
 <body>
@@ -1561,6 +1587,7 @@ function vMore() {
   ${window.HT_SITE && !FB.user && window.firebase ? `<article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Konto</p><p class="muted">Nicht angemeldet. Mit Konto sind deine Daten auf allen Geräten.</p></div><button class="btn small primary" data-a="fbLogin">Anmelden</button></div></article>` : ''}
   ${window.HT_SITE && FB.user ? `<article class="card glass"><div class="row between"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Konto</p><p class="muted" style="overflow-wrap:anywhere">${esc(FB.user.email)}</p></div><button class="btn small" data-a="logout">Abmelden</button></div><button class="btn small danger" style="margin-top:12px" data-a="delAccAsk">Konto und Daten löschen</button></article>` : ''}
   <article class="card glass"><p class="label">Darstellung</p><div class="seg">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v, l]) => `<button data-a="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div><p class="label" style="margin-top:14px">Glas</p><div class="seg">${GLAS_ST.map(v => `<button data-a="glas" data-v="${v}" aria-pressed="${glasSt() === v}">${v}</button>`).join('')}</div>
+    ${WELLE ? `<p class="label" style="margin-top:16px">Hintergrund</p><div class="looks">${LOOKS.map(l => `<button data-a="look" data-v="${l[0]}" aria-pressed="${lookNr() === l[2]}"><i style="background-image:url(${WELLE.vorschau(l[2])})"></i>${l[1]}</button>`).join('')}</div>${s.accent === 'black' ? '<p class="muted" style="margin-top:8px">Mit der Akzentfarbe Schwarz bleibt der Hintergrund schwarz. Wähl einen Look, dann wird er wieder farbig.</p>' : ''}` : ''}
     <p class="label" style="margin-top:16px">Akzentfarbe</p><div class="swatches">${Object.keys(ACCENTS).map(k => `<button data-a="accent" data-v="${k}" style="background:${ACCENTS[k]}" aria-pressed="${s.accent === k}" aria-label="${ACC_N[k]}"></button>`).join('')}</div></article>
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Pausen-Timer</p><p class="muted">${s.rest ? 'Startet nach jedem eingetragenen Satz.' : 'Ausgeschaltet.'}</p></div><span class="mini"><button data-a="restInc" data-d="-15" aria-label="Kürzer">−</button><b>${s.rest ? s.rest + ' s' : 'Aus'}</b><button data-a="restInc" data-d="15" aria-label="Länger">+</button></span></div></article>
   <article class="card glass"><p class="label">Reihenfolge im Trainingsmodus</p><div class="seg"><button data-a="circuit" data-v="0" aria-pressed="${!s.circuit}">Übung für Übung</button><button data-a="circuit" data-v="1" aria-pressed="${!!s.circuit}">Zirkel</button></div><p class="muted" style="margin-top:10px">${s.circuit ? 'Zirkel: von jeder Übung ein Satz, dann die nächste Runde. Die Pause läuft nur zwischen den Runden.' : 'Erst alle Sätze einer Übung mit Pause dazwischen, dann die nächste Übung.'}</p></article>
@@ -2150,8 +2177,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 26, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 27, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 27, items: [['Kamera zählt mit', 'Stell dein Handy hin und trainier: Die App zählt Liegestütze, Kniebeugen, Sit-ups, Klimmzüge und Hampelmänner, stoppt deine Plank und sagt dir, wenn du tiefer gehen sollst. Das Bild bleibt auf deinem Gerät.'], ['Vier Hintergründe', 'Ringe, Laufbahn, Puls oder Farblicht. Du findest sie in den Einstellungen unter Darstellung.']] },
   { v: 26, items: [['Hintergrund', 'Statt der Wellen gibt es wieder das weiche Farblicht. Die Widgets bleiben aus echtem Glas.']] },
   { v: 25, items: [['Widgets aus echtem Glas', 'Die Karten sind jetzt klares Glas. Der Hintergrund biegt sich an den Rändern und bekommt feine Farbsäume. Dazu sind alle Formen runder.']] },
   { v: 24, items: [['Essen eintragen geht schneller', 'Such ein Essen und tippe gleich die passende Portion an, zum Beispiel 2 Eier oder ein großer Teller. Du kannst auch „200 g Reis“ schreiben.'], ['Foto-Erkennung', 'Mach ein Foto und die App erkennt das Essen und schlägt Portionen vor.'], ['Über 60 neue Gerichte', 'Zum Beispiel Ramen, Carbonara, Bowls, Tacos und Kuchen.']] },
@@ -3165,6 +3193,8 @@ function confetti() { const rc = $('#ringsCard .rings3'); if (rc && ui.tab === '
 /* ---------- Hintergrund und Widgets in einem Bild: weiches Farblicht, das sich in den Glaskarten wirklich bricht ---------- */
 // je Bereich vier weiche Farbflecken
 const WFARB = { today: ['#fa114f', '#00b4fe', '#5ad700', '#8e5cff'], plan: ['#00c7be', '#30d158', '#0a84ff', '#64d2ff'], food: ['#ff9f0a', '#ff375f', '#ffd60a', '#ff691e'], coach: ['#bf5af2', '#5e5ce6', '#ff37a0', '#6450ff'], stats: ['#0a84ff', '#ffd60a', '#00c7be', '#5e5ce6'], more: ['#787882', '#0a84ff', '#5a5a64', '#8e5cff'] };
+const LOOKS = [['ringe', 'Ringe', 1], ['bahn', 'Laufbahn', 2], ['puls', 'Puls', 3], ['licht', 'Farblicht', 0]];
+const lookNr = () => (LOOKS.find(l => l[0] === S.cfg.set.look) || LOOKS[0])[2];
 const WELLE = (() => {
   const cv = $('#aurora'); let gl = null; try { gl = cv.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) {} if (!gl) return null;
   const VS = `#version 300 es
@@ -3173,16 +3203,49 @@ precision highp float;in vec2 p;out vec4 o;uniform vec2 uRes;uniform float uDark
 float lum(vec3 c){return dot(pow(max(c,0.),vec3(2.2)),vec3(.2126,.7152,.0722));}
 // Helligkeit begrenzen, damit weiße bzw. dunkle Schrift überall lesbar bleibt
 vec3 grenze(vec3 c,float mx,float mn){float L=lum(c);if(uDark>.5){float z=mx*(1.-exp(-L/mx));return c*pow(z/max(L,1e-4),1./2.2);}float f=clamp((mn-L)/max(1.-L,.01),0.,1.);return mix(c,vec3(1),pow(f,.75));}`;
-  const F_BG = H + `uniform float uT,uOben,uW,uVh;uniform vec3 uC[4];
+  const F_BG = H + `uniform float uT,uOben,uW,uVh;uniform int uLook;uniform vec3 uC[4];
 const vec2 O[4]=vec2[4](vec2(.15,.08),vec2(.9,.3),vec2(.25,.78),vec2(.85,.9));
+vec3 grund(){return uDark>.5?vec3(.012,.012,.026):vec3(.955,.955,.975);}
+vec3 ton(vec3 f){return uDark>.5?f:mix(vec3(1),f,.62);}
+// 0: weiches Farblicht
+vec3 licht(vec2 q,float st){vec3 c=grund();float rad=max(uW,uVh)*.62,n0=floor(q.y/uVh);
+ for(int m=-1;m<=1;m++){float n=n0+float(m);if(n<0.)continue;for(int i=0;i<4;i++){float ph=float(i)*1.9+n;vec2 z=vec2((O[i].x+sin(uT*.42+ph)*.07)*uW,(n+O[i].y+cos(uT*.35+ph)*.05)*uVh);
+  float d=1.-clamp(distance(q,z)/rad,0.,1.);d=d*d*(3.-2.*d);c=mix(c,uC[int(mod(float(i)+n,4.))],d*(uDark>.5?.50:.40)*st);}}return c;}
+// 1: große leuchtende Ringe, wie die Ringe der App, als runde Röhren
+vec3 ringe(vec2 q){vec2 u=q/uW;vec3 c=licht(q,.45);float P=1.75,n0=floor(u.y/P);
+ for(int m=-1;m<=1;m++){float n=n0+float(m);if(n<0.)continue;float s=mod(n,2.)<.5?1.:-1.;vec2 z=vec2(.5+s*.40,(n+.40)*P),v=u-z;float r=length(v),a=atan(v.y,v.x);
+  for(int i=0;i<3;i++){float fi=float(i),R=.80-fi*.215,B=.088,x=(r-R)/B;if(abs(x)>2.4)continue;
+   float g=fract((a/6.28318)*s+uT*(.012+.004*fi)+fi*.21+n*.37),lauf=smoothstep(0.,.10,g)*(1.-smoothstep(.86,.90,g)*.0),kopf=1.;
+   float ende=.80,len=smoothstep(ende+.004,ende-.004,g);vec2 kp=vec2((g-ende)*6.28318*R/B,x);float cap=g>ende?length(kp):abs(x);
+   float k=1.-smoothstep(.94,1.06,g>ende?cap:abs(x));if(g>ende&&cap>1.06)k=0.;
+   float rohr=sqrt(max(0.,1.-min(cap*cap,1.)));vec3 f=uC[int(mod(fi+n,4.))],f2=uC[int(mod(fi+n+1.,4.))];f=mix(f,f2,smoothstep(.2,.8,g)*.45);
+   float hell=mix(.30,1.,smoothstep(0.,.75,g));vec3 b=ton(f)*(.42+.72*rohr)*mix(.75,1.,hell);b+=vec3(1)*pow(max(0.,1.-abs(x+.38)/.42),3.)*.20*rohr;
+   c+=ton(f)*exp(-max(cap-1.,0.)*2.2)*.10*(uDark>.5?1.:-.3)*step(cap,3.);
+   float spur=(1.-smoothstep(.94,1.06,abs(x)))*(1.-len);c=mix(c,c*.72+ton(f)*.10,spur*(uDark>.5?.9:.35));
+   c=mix(c,b,k*hell*smoothstep(0.,.18,g)*(uDark>.5?.96:.72));}}
+ return c;}
+// 2: Laufbahn mit Lichtspuren
+vec3 bahn(vec2 q){vec2 u=q/uW;float v=u.x*.86+.34*sin(u.y*.80+.5)-u.y*.42,B=.40,l=v/B+.2,n=floor(l),x=fract(l),w=fwidth(l);
+ float lang=u.y*.95+u.x*.40;vec3 a=uC[1],b=uC[3];float e=.5+.5*sin(lang*1.15+n*1.3);vec3 f=mix(a,b,clamp(e*.75+.18*sin(n*2.1),0.,1.));float rund=.5+.5*sin(x*3.14159);
+ vec3 c=uDark>.5?f*(.16+.26*e)*(.45+.55*rund)+grund()*.6:mix(vec3(1),f,(.16+.20*e)*(.65+.35*rund));
+ for(int i=0;i<2;i++){float fi=float(i),p0=.30+.42*fi,g=fract(lang*.26-uT*(.030+.010*mod(n+fi,3.))+n*.391+fi*.53),sch=smoothstep(.15,.80,g)*(1.-smoothstep(.95,1.,g)),d=(x-p0)/.030;vec3 s=fi<.5?uC[int(mod(n+400.,4.))]:b;
+  c+=ton(s)*exp(-abs(x-p0)*8.)*sch*(uDark>.5?.42:-.05);c=mix(c,ton(mix(s,vec3(1),.45)),exp(-d*d)*sch*(uDark>.5?.95:.8));}
+ float li=min(x,1.-x);c=mix(c,vec3(1),(1.-smoothstep(.0065,.0065+w*1.3,li))*(uDark>.5?.38:.9));return c;}
+// 3: Puls, leuchtende Herzschlag-Linien über sanften Hügeln
+float herz(float x){x=fract(x);float s=0.;s+=.10*exp(-pow((x-.28)/.028,2.));s-=.16*exp(-pow((x-.385)/.012,2.));s+=1.*exp(-pow((x-.42)/.0165,2.));s-=.34*exp(-pow((x-.458)/.014,2.));s+=.20*exp(-pow((x-.60)/.042,2.));return s;}
+vec3 puls(vec2 q){vec2 u=q/uW;vec3 c=licht(q,.55);float P=.86,n0=floor(u.y/P);
+ for(int m=-1;m<=2;m++){float n=n0+float(m);if(n<0.)continue;float xx=u.x*.62+n*.41+.12-uT*.016*(1.+.3*mod(n,2.)),w0=(n+.70)*P+.045*sin(u.x*3.2+n*2.+uT*.25);
+  float y=w0-.40*herz(xx),y2=w0-.40*herz(xx+.0015),st=(y2-y)/.00242,d=abs(u.y-y)/sqrt(1.+st*st);
+  // Abstand zur steilen Zacke genauer suchen
+  for(int i=-6;i<=6;i++){float o=float(i)*.0045;vec2 z=vec2(o/.62,(w0-.40*herz(xx+o))-u.y);d=min(d,length(z));}
+  vec3 f=uC[int(mod(n,4.))],f2=uC[int(mod(n+1.,4.))];f=mix(f,f2,.5+.5*sin(u.x*2.6+n));
+  float unten=smoothstep(0.,.003,u.y-w0)*exp(-max(u.y-w0,0.)*3.6);c=mix(c,ton(f)*(uDark>.5?.50:1.),unten*(uDark>.5?.70:.45));
+  c+=ton(f)*(exp(-d*16.)*.42+exp(-d*60.)*.35)*(uDark>.5?1.:-.10);c=mix(c,ton(mix(f,vec3(1),uDark>.5?.62:.0)),(1.-smoothstep(.0085,.0125,d)));}
+ return c;}
 void main(){
- vec2 q=vec2(p.x,p.y+uOben);vec3 c=uDark>.5?vec3(.012,.012,.024):vec3(.955,.955,.975);
- float rad=max(uW,uVh)*.62,n0=floor(q.y/uVh);
- for(int m=-1;m<=1;m++){float n=n0+float(m);if(n<0.)continue;
-  for(int i=0;i<4;i++){float ph=float(i)*1.9+n;vec2 z=vec2((O[i].x+sin(uT*.42+ph)*.07)*uW,(n+O[i].y+cos(uT*.35+ph)*.05)*uVh);
-   float d=1.-clamp(distance(q,z)/rad,0.,1.);d=d*d*(3.-2.*d);vec3 f=uC[int(mod(float(i)+n,4.))];c=mix(c,f,d*(uDark>.5?.50:.40));}}
- c=uDark>.5?grenze(c,.15,0.):grenze(c,1.,.55);
- c+=(fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)-.5)/200.; // gegen Streifen im Verlauf
+ vec2 q=vec2(p.x,p.y+uOben);vec3 c=uLook==1?ringe(q):uLook==2?bahn(q):uLook==3?puls(q):licht(q,1.);
+ c=max(c,0.);c=uDark>.5?grenze(c,uLook==0?.15:.20,0.):grenze(min(c,1.),1.,.52);
+ c+=(fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;
  if(uSchwarz>.5)c=vec3(.004,.004,.008);
  o=vec4(c,1);}`;
   const F_BILD = H + `uniform sampler2D uS;void main(){o=vec4(texture(uS,vec2(p.x/uRes.x,1.-p.y/uRes.y)).rgb,1);}`;
@@ -3233,7 +3296,7 @@ void main(){
     if (tot || !page.offsetWidth) return; const y0 = oben, h0 = HH; maße(); if (oben !== y0 || HH !== h0) alles = true; const pal = (WFARB[document.body.dataset.sec] || WFARB.today).map(rgb);
     farbt = false; if (!C) C = pal; else if (C.some((c, i) => c.some((v, j) => Math.abs(v - pal[i][j]) > .004))) { C = C.map((c, i) => c.map((v, j) => v + (pal[i][j] - v) * (REDUCE ? 1 : .22))); neuBg = true; farbt = true; }
     const vh = scr.clientHeight, s0 = scr.scrollTop - oben - 80, s1 = s0 + vh + 160, matt = glasSt() === 'Matt', teil = (f, h) => { if (alles) gl.disable(gl.SCISSOR_TEST); else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor((HH - s1 - (f ? 90 : 0)) * h), 8192, Math.ceil((s1 - s0 + (f ? 180 : 0)) * h)); } };
-    if (neuBg) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, tw, th); gl.disable(gl.BLEND); teil(1, th / HH); nimm(P.bg, [0, 0, W, HH]); gl.uniform1f(P.bg.u.uT, T); gl.uniform1f(P.bg.u.uOben, oben); gl.uniform1f(P.bg.u.uW, W); gl.uniform1f(P.bg.u.uVh, vh); gl.uniform3fv(P.bg.u.uC, C.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, matt ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (matt) gl.generateMipmap(gl.TEXTURE_2D); neuBg = false; alt = !alles; }
+    if (neuBg) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, tw, th); gl.disable(gl.BLEND); teil(1, th / HH); nimm(P.bg, [0, 0, W, HH]); gl.uniform1f(P.bg.u.uT, T); gl.uniform1f(P.bg.u.uOben, oben); gl.uniform1f(P.bg.u.uW, W); gl.uniform1f(P.bg.u.uVh, vh); gl.uniform1i(P.bg.u.uLook, lookNr()); gl.uniform3fv(P.bg.u.uC, C.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, matt ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (matt) gl.generateMipmap(gl.TEXTURE_2D); neuBg = false; alt = !alles; }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); teil(0, D);
     gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); nimm(P.bild, [0, 0, W, HH]); gl.uniform1i(P.bild.u.uS, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (such) { L = [...view.querySelectorAll('.glass')].filter(x => !x.parentElement.closest('.glass')); such = false; }
@@ -3244,6 +3307,16 @@ void main(){
       let rad = RAD.get(el); if (rad == null) RAD.set(el, rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0); const m = 42;
       gl.uniform4f(u.uQ, x - m, y - m, x + w + m, y + h + m); gl.uniform4f(u.uK, x + w / 2, y + h / 2, w / 2, h / 2); gl.uniform1f(u.uR, Math.min(rad, w / 2, h / 2)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+  }
+  const VOR = {};
+  function vorschau(nr) {
+    const R = document.documentElement.dataset, dk = R.mode === 'dark', key = nr + (dk ? 'd' : 'h'); if (VOR[key]) return VOR[key]; if (tot) return ''; const w = 132, h = 176, vw = 390, vhh = 520;
+    try {
+      const t2 = gl.createTexture(), f2 = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t2, 0); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+      const x = P.bg, u = x.u; gl.useProgram(x.p); gl.uniform4f(u.uQ, 0, 0, vw, vhh); gl.uniform2f(u.uRes, vw, vhh); gl.uniform1f(u.uDark, dk ? 1 : 0); gl.uniform1f(u.uSchwarz, 0); gl.uniform1f(u.uT, 20); gl.uniform1f(u.uOben, 0); gl.uniform1f(u.uW, vw); gl.uniform1f(u.uVh, vhh); gl.uniform1i(u.uLook, nr); gl.uniform3fv(u.uC, WFARB.today.map(rgb).flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const d = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.deleteTexture(t2); gl.deleteFramebuffer(f2); gl.bindTexture(gl.TEXTURE_2D, tx);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(d.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); g.putImageData(im, 0, 0); return VOR[key] = c.toDataURL('image/jpeg', .86);
+    } catch (e) { return ''; }
   }
   function tick(t) {
     raf = 0; if (document.hidden) return; const fest = t < lauf, zu = /sheet-open|wo-open|zoom-open|ul-open/.test(document.body.className);
@@ -3260,7 +3333,7 @@ void main(){
   document.addEventListener('visibilitychange', () => { letzt = performance.now(); los(); });
   document.documentElement.classList.add('wglas'); los();
   // ms: so lange bewegt sich gerade etwas, darum jedes Bild neu messen
-  return { an(ms) { lauf = Math.max(lauf, performance.now() + ms); such = true; mal(true); los(); }, zieh() { mal(false); }, neu() { neuBg = true; mal(true); los(); } };
+  return { an(ms) { lauf = Math.max(lauf, performance.now() + ms); such = true; mal(true); los(); }, zieh() { mal(false); }, neu() { neuBg = true; mal(true); los(); }, vorschau };
 })();
 /* Ersatz ohne WebGL: weiche Farbflecken */
 (function aurora() {
@@ -3324,7 +3397,7 @@ function drawSheet() {
     const ex = exBy(sh.x);
     const pick = sh.free && !sh.id ? `<div class="chips">${activeEx().map(x => `<button data-a="shEx" data-x="${x.id}" aria-pressed="${x.id === sh.x}">${esc(x.name)}</button>`).join('')}</div>` : '';
     const sw = ex.type === 'time' ? `<button class="btn block" data-a="shSw">${sh.swStart ? 'Stoppuhr anhalten' : 'Stoppuhr starten'}</button>` : '';
-    h = `<div><h2>${esc(ex.name)}</h2><p class="muted">${sh.sub || ''}${sh.d !== today() ? ' · ' + longDate(sh.d) : ''}</p></div>${pick}${stepper(sh.v, unit(ex))}${sw}
+    h = `<div><h2>${esc(ex.name)}</h2><p class="muted">${sh.sub || ''}${sh.d !== today() ? ' · ' + longDate(sh.d) : ''}</p></div>${pick}${stepper(sh.v, unit(ex))}${!sh.id && kamGeht(ex) ? KAMKNOPF('kamLog', 'btn block') : ''}${sw}
       <div class="field">Wie war der Satz?<div class="seg">${[1, 2, 3].map(f => `<button data-a="shEff" data-v="${f}" aria-pressed="${sh.f === f}">${EFF[f][0].toUpperCase() + EFF[f].slice(1)}</button>`).join('')}</div></div>
       <button class="btn primary block" data-a="logSave">${sh.id ? 'Speichern' : 'Satz eintragen'}</button>${sh.id ? '<button class="btn danger block" data-a="logDel">Satz löschen</button>' : ''}`;
   } else if (sh.kind === 'pick') {
@@ -3553,10 +3626,10 @@ function drawWo() {
     mid = `<p class="eyebrow">${setNo}</p><h1>${esc(ex.name)}</h1>${ring(mmss(c.target))}<p class="muted">Halten bis null</p>`;
     bot = `<button class="btn" data-a="woEarly">Früher beenden</button>`;
   } else if (time) {
-    mid = `<p class="eyebrow">${setNo}</p><h1>${esc(ex.name)}</h1>${ring(mmss(c.target))}<p class="muted">${c.target} Sekunden halten</p><button class="btn small" data-a="guide" data-x="${c.x}">Anleitung</button>`;
+    mid = `<p class="eyebrow">${setNo}</p><h1>${esc(ex.name)}</h1>${ring(mmss(c.target))}<p class="muted">${c.target} Sekunden halten</p><div class="row" style="justify-content:center">${kamGeht(ex) ? KAMKNOPF('kamWo', 'btn small') : ''}<button class="btn small" data-a="guide" data-x="${c.x}">Anleitung</button></div>`;
     bot = `<button class="btn primary" data-a="woTimer">Start</button>`;
   } else {
-    mid = `<p class="eyebrow">${setNo}</p><h1>${esc(ex.name)}</h1><div class="wo-ring"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle id="wo-c" class="fg" cx="100" cy="100" r="88" stroke-dasharray="${WCIRC}" stroke-dashoffset="${WCIRC * (1 - Math.min(1, W.v / c.target))}" style="transition:stroke-dashoffset .6s cubic-bezier(.3,1.4,.45,1)"/></svg><b id="wo-v">${W.v}</b></div><div class="row" style="justify-content:center;gap:18px"><button class="icon" style="width:62px;height:62px;font-size:28px" data-a="woStep" data-d="-1" aria-label="Weniger">−</button><button class="btn small" data-a="guide" data-x="${c.x}">Anleitung</button><button class="icon" style="width:62px;height:62px;font-size:28px" data-a="woStep" data-d="1" aria-label="Mehr">+</button></div><p class="muted">Wiederholungen · Ziel ${c.target} · Tippe, wie schwer es war</p>`;
+    mid = `<p class="eyebrow">${setNo}</p><h1>${esc(ex.name)}</h1><div class="wo-ring"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle id="wo-c" class="fg" cx="100" cy="100" r="88" stroke-dasharray="${WCIRC}" stroke-dashoffset="${WCIRC * (1 - Math.min(1, W.v / c.target))}" style="transition:stroke-dashoffset .6s cubic-bezier(.3,1.4,.45,1)"/></svg><b id="wo-v">${W.v}</b></div><div class="row" style="justify-content:center;gap:18px"><button class="icon" style="width:62px;height:62px;font-size:28px" data-a="woStep" data-d="-1" aria-label="Weniger">−</button><span style="display:flex;flex-direction:column;gap:8px;align-items:center">${kamGeht(ex) ? KAMKNOPF('kamWo', 'btn small') : ''}<button class="btn small" data-a="guide" data-x="${c.x}">Anleitung</button></span><button class="icon" style="width:62px;height:62px;font-size:28px" data-a="woStep" data-d="1" aria-label="Mehr">+</button></div><p class="muted">Wiederholungen · Ziel ${c.target} · Tippe, wie schwer es war</p>`;
     bot = `<div class="effort">${[1, 2, 3].map(f => `<button data-a="woDone" data-v="${f}"><b>${['', '·', '··', '···'][f]}</b>${EFF[f][0].toUpperCase() + EFF[f].slice(1)}</button>`).join('')}</div>`;
   }
   wo.innerHTML = top + `<div class="wo-mid">${mid}</div><div class="wo-bot">${bot}</div>`;
@@ -3705,6 +3778,7 @@ const A = {
   },
   glas(d) { glasSet(d.v); render(); },
   theme(d) { S.cfg.set.theme = d.v; if (d.v !== 'dark' && S.cfg.set.accent === 'black') { S.cfg.set.accent = 'blue'; toast('Akzent wieder Blau, Schwarz geht nur mit Dunkel'); } applyTheme(); touchCfg(); },
+  look(d) { S.cfg.set.look = d.v; if (S.cfg.set.accent === 'black') S.cfg.set.accent = 'blue'; applyTheme(); touchCfg(); },
   accent(d) { if (!need('themes', 'Akzentfarben')) return; S.cfg.set.accent = d.v; if (d.v === 'black') S.cfg.set.theme = 'dark'; applyTheme(); touchCfg(); },
   circuit(d) { S.cfg.set.circuit = d.v === '1'; touchCfg(); },
   restInc(d) { S.cfg.set.rest = Math.min(300, Math.max(0, (S.cfg.set.rest || 0) + +d.d)); touchCfg(); },
@@ -4334,7 +4408,7 @@ const FEAT = [
   ['coachFull', 'Coach: Bereitschaft, Erholung, Zielprognose', 'plus'], ['sleep', 'Schlafanalyse', 'plus'], ['recsAll', 'Alle Rekorde und Verlauf', 'plus'],
   ['themes', 'Akzentfarben', 'plus'], ['barcode', 'Barcode-Scanner', 'plus'], ['offSearch', 'Online-Suche in über 3 Mio. Produkten', 'plus'],
   ['supp', 'Supplements mit Coach-Auswertung', 'plus'], ['friends', 'Unbegrenzt Freunde (kostenlos: 3)', 'plus'],
-  ['photo', 'Essen per Foto erkennen', 'pro'], ['nutriCoach', 'Ernährung fließt in Coach und Prognose ein', 'pro'],
+  ['kamera', 'Kamera zählt Wiederholungen mit', 'pro'], ['photo', 'Essen per Foto erkennen', 'pro'], ['nutriCoach', 'Ernährung fließt in Coach und Prognose ein', 'pro'],
   ['aiCoach', 'Coach-Fragen mit KI', 'pro'], ['review', 'Wochenrückblick', 'pro'], ['macros', 'Kohlenhydrate und Fett im Detail', 'pro']
 ];
 const FREE_LIST = ['Training eintragen und Trainingsmodus', 'Ein Trainingsplan', 'Statistik, Ränge und Abzeichen', 'Übungsbibliothek mit 102 Übungen', 'Tagescheck', 'Essen aus der Bibliothek und Trinken', 'Bestwerte je Übung', 'Bis zu 3 Freunde', 'Sicherung als Datei'];
@@ -4499,6 +4573,7 @@ INFO.priv = () => { const T = PRIV0(); if (!window.HT_SITE) return T; const i = 
     ['Gesundheitsdaten', 'Essen, Trinken, Supplements, Schlaf, Gewicht und Tagescheck sind Gesundheitsdaten (Art. 9 DSGVO). Wir verarbeiten sie nur, weil du sie selbst einträgst und einwilligst, und nur für deine Auswertungen. Die Einwilligung kannst du jederzeit widerrufen, indem du die Einträge löschst.'],
     ['Abos und Zahlung', 'Für Abos speichern wir Stufe, Laufzeit und Preis. Die Zahlung wickelt Stripe Payments Europe ab. Kartendaten sehen wir nie.'],
     ['Lebensmittel-Datenbank', 'Bei der Online-Suche und beim Barcode-Scan wird nur der Suchbegriff oder Barcode an Open Food Facts gesendet, nicht wer du bist.'],
+    ['Kamera-Zählung', 'Beim Mitzählen wertet dein Gerät das Kamerabild selbst aus. Es wird nichts aufgenommen, gespeichert oder hochgeladen. Die Körpererkennung (MoveNet, Apache-Lizenz 2.0) wird dafür einmalig von dieser Website geladen.'],
     ['Foto-Erkennung', 'Wenn du ein Foto vom Essen machst, erkennt dein Gerät das Essen selbst. Das Foto wird nicht hochgeladen und nicht gespeichert. Die Bilderkennung (SigLIP 2, Apache-Lizenz 2.0) wird dafür einmalig von dieser Website geladen.'],
     ['Freunde', 'Nur wenn du Freunde einschaltest: Spitzname, Rang, Wochenpunkte und Serie sind für Leute sichtbar, die deinen Freundescode haben.'],
     ['Deine Rechte', 'Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Du kannst alles als Datei sichern (Mehr, Sicherung) und dein Konto samt Daten selbst löschen (Mehr, Konto). Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren.'],
@@ -4903,6 +4978,157 @@ async function scanGot(code) {
   } catch (e) { SCAN.busy = false; if (st) st.textContent = 'Keine Verbindung zur Produktdatenbank. Versuch es noch einmal.'; }
 }
 // photo: Claude looks at the picture (private version) or the KI server from the admin app (website)
+/* ---------- Zählen: aus 17 Körperpunkten wird eine Bewegung von 0 (Start) bis 1 (ganz ausgeführt) ---------- */
+const KAMX = {
+  liegestuetz: { n: 'Liegestütze', min: .42, voll: .8, dauer: .45, hin: 'Stell das Handy seitlich auf den Boden, etwa 2 Meter weg, sodass dein ganzer Körper im Bild ist.', tief: 'Geh etwas tiefer' },
+  kniebeuge: { n: 'Kniebeugen', min: .38, voll: .82, dauer: .5, hin: 'Stell das Handy etwa auf Kniehöhe, 2 bis 3 Meter weg. Kopf und Füße müssen zu sehen sein.', tief: 'Geh etwas tiefer' },
+  situp: { n: 'Sit-ups', min: .38, voll: .8, dauer: .5, hin: 'Stell das Handy seitlich auf den Boden, etwa 2 Meter weg, sodass du im Liegen und Sitzen ganz zu sehen bist.', tief: 'Komm weiter hoch' },
+  klimmzug: { n: 'Klimmzüge', min: .4, voll: .82, dauer: .6, hin: 'Stell das Handy 2 bis 3 Meter vor dich. Hände, Kopf und Hüfte müssen zu sehen sein.', tief: 'Zieh das Kinn über die Stange' },
+  plank: { n: 'Plank', zeit: 1, hin: 'Stell das Handy seitlich auf den Boden, etwa 2 Meter weg, sodass du von Kopf bis Fuß im Bild bist.' },
+  hampelmann: { n: 'Hampelmann', min: .45, voll: .75, dauer: .3, hin: 'Stell das Handy 2 bis 3 Meter vor dich, sodass du mit gestreckten Armen ganz zu sehen bist.', tief: 'Arme ganz nach oben' }
+};
+const kWinkel = (a, b, c) => { const x = Math.atan2(a.y - b.y, a.x - b.x) - Math.atan2(c.y - b.y, c.x - b.x); let g = Math.abs(x * 180 / Math.PI); return g > 180 ? 360 - g : g; };
+const kDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// P: 17 Punkte {x, y, c}, alles in Bildhöhen. Ergebnis: s (0 bis 1), ok (sichtbar), form (Haltung), haltung (passt die Lage?)
+function kSignal(typ, P) {
+  const seite = (a, b, c) => { const l = [P[a], P[b], P[c]], r = [P[a + 1], P[b + 1], P[c + 1]], q = t => Math.min(t[0].c, t[1].c, t[2].c), ql = q(l), qr = q(r); return ql < .1 && qr < .1 ? null : { l, r, ql, qr, best: ql >= qr ? l : r, c: Math.max(ql, qr) }; };
+  const mit = (s, f) => { if (!s) return null; const a = f(s.l), b = f(s.r); return s.ql > .3 && s.qr > .3 ? (a * s.ql + b * s.qr) / (s.ql + s.qr) : s.ql >= s.qr ? a : b; };
+  const rumpf = seite(5, 11, 13), kr = rumpf ? rumpf.best : null, L = kr ? kDist(kr[0], kr[1]) : 0;
+  if (typ === 'liegestuetz') {
+    const a = seite(5, 7, 9); if (!a) return { ok: false }; const w = mit(a, t => kWinkel(t[0], t[1], t[2])), hoch = mit(a, t => (t[2].y - t[0].y) / (kDist(t[0], t[1]) + kDist(t[1], t[2]) + 1e-6));
+    let lage = true, form = ''; if (kr && rumpf.c > .3) { const nei = Math.abs(kr[0].y - kr[1].y) / (L + 1e-6), breit = Math.abs(P[5].x - P[6].x); lage = nei < .8 || breit > L * .7; const b = kr[2]; if (breit < L * .5 && b.c > .3) { const g = kWinkel(kr[0], kr[1], b); if (g < 148) form = kr[1].y > (kr[0].y + b.y) / 2 ? 'Hüfte höher, Bauch anspannen' : 'Hüfte tiefer, Körper gerade'; } }
+    return { s: Math.max((160 - w) / 75, (.93 - hoch) / .5), ok: a.c > .14, lage, form };
+  }
+  if (typ === 'plank') {
+    const b = seite(5, 11, 15); if (!b) return { ok: false }; const [a, h, f] = b.best, l = kDist(a, h) + kDist(h, f), nei = Math.abs(a.y - f.y) / (l + 1e-6), g = kWinkel(a, h, f), arm = seite(5, 7, 9), lage = nei < .5 && (!arm || arm.c < .2 || (arm.best[1].y - arm.best[0].y) / (kDist(arm.best[0], arm.best[1]) + 1e-6) > .45), gut = g > 152;
+    return { s: lage && gut ? 0 : 1, ok: b.c > .16, lage, form: !lage || gut ? '' : h.y > (a.y + f.y) / 2 ? 'Hüfte höher, Bauch anspannen' : 'Hüfte tiefer, Körper gerade' };
+  }
+  if (typ === 'kniebeuge') {
+    const b = seite(11, 13, 15); if (!b) return { ok: false }; const v = mit(b, t => (t[1].y - t[0].y) / (Math.max(kDist(t[1], t[2]), kDist(t[0], t[1]) * .8) + 1e-6)), w = mit(b, t => kWinkel(t[0], t[1], t[2]));
+    const lage = b.best[2].y > b.best[1].y - .02; let form = ''; return { s: Math.max((.88 - v) / .75, (165 - w) / 85 * .95), ok: b.c > .25, lage, form };
+  }
+  if (typ === 'situp') {
+    if (!rumpf || !L) return { ok: false }; const kn = kr[2], fu = kr === rumpf.l ? P[15] : P[16], unten = kn.y - kr[1].y < L * .45 && (fu.c < .2 || fu.y - kr[1].y > -L * .8); const auf = mit(rumpf, t => (t[1].y - t[0].y) / (kDist(t[0], t[1]) + 1e-6)), h = mit(rumpf, t => kWinkel(t[0], t[1], t[2]));
+    return { s: Math.max(0, Math.min(1.2, (Math.asin(Math.max(-1, Math.min(1, auf))) * 180 / Math.PI - 12) / 48)) * .6 + (125 - h) / 65 * .4, ok: rumpf.c > .16, lage: unten, form: '' };
+  }
+  if (typ === 'klimmzug') {
+    const a = seite(5, 7, 9); if (!a) return { ok: false }; const w = mit(a, t => kWinkel(t[0], t[1], t[2])), arm = mit(a, t => (t[0].y - t[2].y) / (kDist(t[0], t[1]) + kDist(t[1], t[2]) + 1e-6));
+    return { s: ((155 - w) / 90 + (.9 - arm) / .75) / 2, ok: a.c > .22, lage: arm > -.35, form: '' };
+  }
+  const a = seite(5, 7, 9); if (!a || !rumpf) return { ok: false }; const g = mit(a, t => (t[0].y - t[2].y) / (L + 1e-6)); return { s: (g + .75) / 1.6, ok: a.c > .2, lage: true, form: '' };
+}
+// Umkehrpunkte suchen; die Schwelle passt sich an, wie groß die Bewegungen dieser Person sind
+class Zaehler {
+  constructor(typ) { this.typ = typ; this.x = KAMX[typ]; this.n = 0; this.tief = 0; this.reps = []; this.s = null; this.tal = 1; this.gipfel = -1; this.hoch = false; this.amp = 0; this.letzt = -9; this.weg = 0; this.t = 0; this.puf = []; this.start = 0; }
+  nimm(P, t) {
+    const r = kSignal(this.typ, P), dt = Math.max(.001, Math.min(.3, t - this.t)); this.t = t; const e = { ok: r.ok, lage: r.lage !== false, form: r.form || '', neu: false, s: this.s || 0 };
+    if (!r.ok || !isFinite(r.s) || r.lage === false) { this.weg += dt; if (this.weg > .7) { this.hoch = false; this.tal = 1; this.gipfel = -1; this.puf = []; } return e; }
+    this.weg = 0; this.puf.push(Math.max(-.2, Math.min(1.3, r.s))); if (this.puf.length > 3) this.puf.shift(); const m = this.puf.slice().sort((a, b) => a - b)[this.puf.length >> 1];
+    this.s = this.s === null ? m : this.s + (m - this.s) * (1 - Math.exp(-dt / .06)); const s = e.s = this.s, H = Math.max(this.x.min * .62, this.amp * .45);
+    if (!this.hoch) { if (s < this.tal) this.tal = s; if (s - this.tal > H && s > .25) { this.hoch = true; this.gipfel = s; this.start = t; } }
+    else { if (s > this.gipfel) this.gipfel = s;
+      if (this.gipfel - s > Math.max(H, (this.gipfel - this.tal) * .55)) { const a = this.gipfel - this.tal; this.hoch = false; const g = this.gipfel; this.tal = s; this.gipfel = -1;
+        if (a >= this.x.min && t - this.letzt > this.x.dauer) { this.n++; this.letzt = t; e.neu = true; e.voll = g >= this.x.voll; if (e.voll) this.tief++; e.gipfel = g; this.reps.push({ t, g }); this.amp = this.amp ? this.amp * .7 + a * .3 : a * .8; } } }
+    return e;
+  }
+}
+/* ---------- Kamera zählt mit: Bild bleibt auf dem Gerät, die Punkte rechnet ein Hintergrund-Arbeiter aus ---------- */
+const kamTyp = ex => { const n = (ex && ex.name) || ''; if (!ex) return null; if (ex.type === 'time') return /plank|unterarmst/i.test(n) && !/seit|side|jack/i.test(n) ? 'plank' : null; if (/pike|handstand|wand|halten|negativ|einbein|bulgar|kosak|plank|crunch/i.test(n)) return null; return /liegest|push.?up/i.test(n) ? 'liegestuetz' : /kniebeug|squat/i.test(n) ? 'kniebeuge' : /sit.?up/i.test(n) ? 'situp' : /klimmz|pull.?up|chin.?up/i.test(n) ? 'klimmzug' : /hampelm|jumping/i.test(n) ? 'hampelmann' : null; };
+const KAMKNOPF = (a, k) => `<button class="${k}" data-a="${a}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:7px"><path d="M4 8a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M17 11l4-2.6v7.2L17 13"/></svg>Kamera zählt</button>`;
+const kamGeht = ex => !!kamTyp(ex) && (!window.HT_SITE || !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+const KNOCHEN = [[5, 7], [7, 9], [6, 8], [8, 10], [5, 6], [5, 11], [6, 12], [11, 12], [11, 13], [13, 15], [12, 14], [14, 16]];
+let KAM = null; const KW = { w: null, da: false, p: 0 };
+function kamArbeiter() {
+  if (KW.w) return; const w = KW.w = new Worker(new URL(IS_TEST ? '../ki/koerper.js' : 'ki/koerper.js', location.href).href);
+  w.onmessage = e => { const d = e.data; if (d.t === 'laden') { KW.p = d.p; kamHin(`Die Körpererkennung wird einmalig geladen: ${d.p} %`); } else if (d.t === 'bereit') { KW.da = true; if (KAM) KAM.frei = true; } else if (d.t === 'da') { if (KAM && d.id === KAM.id) { KAM.frei = true; try { kamPunkte(d.r); } catch (x) { console.warn(x); } } } else { if (!KW.da) { KW.w.terminate(); KW.w = null; } if (KAM) kamFehler(/laden|fetch|network/i.test(d.m) ? 'Die Körpererkennung konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.' : 'Dein Gerät schafft die Kamera-Zählung gerade nicht.'); } };
+  w.onerror = () => { KW.w = null; KW.da = false; if (KAM) kamFehler('Die Kamera-Zählung läuft auf diesem Gerät nicht.'); };
+}
+const kTon = (f, d, w) => { try { const a = KAM && KAM.ac; if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + (w || 0); o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(.3, n + .015); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.start(n); o.stop(n + d + .02); } catch (e) {} };
+const kamHin = (t, art) => { const el = $('#kam .khin'); if (el && el.textContent !== t) { el.textContent = t; } if (el) el.className = 'khin' + (art ? ' ' + art : ''); };
+function kamFehler(t) { kamHin(t, 'rot'); if (KAM) { KAM.phase = 'fehler'; const b = $('#kam .kfertig'); if (b) b.textContent = 'Schließen'; } }
+function kamAuf(ex, ziel, fertig) {
+  if (!window.HT_SITE) return toast('Die Kamera zählt nur in der Website-Version von Heimtraining mit.');
+  if (!need('kamera', 'Die Kamera-Zählung')) return false; const typ = kamTyp(ex); if (!typ) return;
+  kamZu(); const el = document.createElement('div'); el.id = 'kam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Kamera zählt mit');
+  el.innerHTML = `<div class="kv"><video playsinline muted autoplay></video><canvas></canvas></div><div class="khud"><div class="ktop"><button class="kb" data-a="kamZu" aria-label="Schließen">✕</button><b>${esc(ex.name)}</b><button class="kb" data-a="kamDreh" aria-label="Andere Kamera">⟲</button></div>
+    <div class="kmid"><div class="kzahl"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="90"/><circle class="fg" cx="100" cy="100" r="90" pathLength="100"/></svg><b>0</b><small>${ziel ? 'Ziel ' + (KAMX[typ].zeit ? mmss(ziel) : ziel) : ''}</small></div></div>
+    <div class="kbot"><p class="khin" role="status" aria-live="polite">Kamera wird gestartet…</p><button class="btn primary block kfertig" data-a="kamFertig">Fertig</button></div></div>`;
+  document.body.appendChild(el); document.body.classList.add('kam-open');
+  KAM = { typ, ex, ziel: +ziel || 0, fertig, z: new Zaehler(typ), phase: 'stell', frei: KW.da, id: 0, box: null, dr: 0, leer: 0, gut: 0, weg: 0, sek: 0, vorn: true, t0: performance.now(), zuletzt: 0, hinT: 0, formT: 0, gr: 0, v: $('#kam video'), c: $('#kam canvas'), p: document.createElement('canvas') };
+  KAM.p.width = KAM.p.height = 192; KAM.g = KAM.p.getContext('2d', { willReadFrequently: true });
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { KAM.ac = new AC(); KAM.ac.resume && KAM.ac.resume(); } } catch (e) {}
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (KAM) KAM.lock = l; else l.release(); }, () => {}); } catch (e) {}
+  kamArbeiter(); kamStrom(); return true;
+}
+async function kamStrom() {
+  const K = KAM; if (!K) return; if (K.strom) K.strom.getTracks().forEach(t => t.stop());
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: K.vorn ? 'user' : 'environment', width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30 } } });
+    if (KAM !== K) return s.getTracks().forEach(t => t.stop()); K.strom = s; K.v.srcObject = s; await K.v.play(); $('#kam').classList.toggle('spiegel', K.vorn); K.box = null; K.dr = 0; kamDrehung(); if (K.phase === 'stell') kamHin(KAMX[K.typ].hin); cancelAnimationFrame(K.raf); kamBild();
+  } catch (e) { if (KAM === K) kamFehler(e && e.name === 'NotAllowedError' ? 'Kein Zugriff auf die Kamera. Erlaube ihn in den Einstellungen deines Browsers und öffne die Zählung neu.' : 'Ich finde keine Kamera auf diesem Gerät.'); }
+}
+const kamDrehung = () => { const el = $('#kam'); if (el) el.classList.toggle('quer', KAM.dr !== 0), el.style.setProperty('--dreh', (KAM.vorn ? KAM.dr === 270 ? -90 : KAM.dr : KAM.dr === 270 ? 90 : -KAM.dr) + 'deg'); };
+// Bild (oder nur den Bereich um die Person) aufrecht in 192 × 192 Punkte zeichnen und losschicken
+function kamBild() {
+  const K = KAM; if (!K) return; K.raf = requestAnimationFrame(kamBild); const v = K.v, W2 = v.videoWidth, H2 = v.videoHeight; if (!K.frei || !KW.da || !W2 || v.readyState < 2 || v.currentTime === K.vt || K.phase === 'ende' || K.phase === 'fehler') return;
+  K.vt = v.currentTime; const q = K.dr % 180 !== 0, uw = q ? H2 : W2, uh = q ? W2 : H2, m = Math.max(uw, uh), b = K.box || [(uw - m) / 2, (uh - m) / 2, m], g = K.g, k = 192 / b[2];
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, 192, 192); g.setTransform(k, 0, 0, k, -b[0] * k, -b[1] * k); if (K.dr === 90) { g.translate(uw, 0); g.rotate(Math.PI / 2); } else if (K.dr === 270) { g.translate(0, uh); g.rotate(-Math.PI / 2); } g.drawImage(v, 0, 0, W2, H2);
+  const d = g.getImageData(0, 0, 192, 192).data; K.frei = false; K.b = b; K.uw = uw; K.uh = uh; K.bt = performance.now() / 1000; KW.w.postMessage({ id: K.id, px: d.buffer }, [d.buffer]);
+}
+function kamPunkte(r) {
+  const K = KAM, b = K.b, P = []; for (let i = 0; i < 17; i++) P.push({ x: (b[0] + r[i * 3 + 1] * b[2]) / K.uh, y: (b[1] + r[i * 3] * b[2]) / K.uh, c: r[i * 3 + 2] });
+  const G = P.filter(p => p.c > .25), m = Math.max(K.uw, K.uh); K.n = (K.n || 0) + 1;
+  if (G.length >= 7) { const X = G.map(p => p.x * K.uh), Y = G.map(p => p.y * K.uh), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), w = Math.min(m * 1.1, Math.max(m * .25, Math.max(x1 - x0, y1 - y0) * 1.45 + m * .04)), n = [(x0 + x1 - w) / 2, (y0 + y1 - w) / 2, w]; K.box = K.box ? K.box.map((v, i) => v * .4 + n[i] * .6) : n; } else K.box = null;
+  const t = K.bt, dt = Math.min(.3, t - (K.at || t)); K.at = t; kamMalen(P, G.length);
+  const s = kSignal(K.typ, P), X2 = KAMX[K.typ], L = Math.max(kDist(P[5], P[11]), kDist(P[6], P[12])), fr = K.phase === 'los' && t - K.los < 8 && G.length >= 7 ? (K.gr = Math.max(K.gr, L * .85)) : 0, nah = K.phase === 'los' && !fr && K.gr && L > K.gr * 1.75, drin = s.ok && s.lage !== false && G.length >= 7 && !nah;
+  if (K.phase === 'stell') {
+    if (G.length < 7) { K.leer += dt; if (K.leer > 1.6) { K.leer = 0; K.dr = K.dr === 0 ? 90 : K.dr === 90 ? 270 : 0; K.box = null; kamDrehung(); } K.gut = 0; if (t - (K.seh || 0) > 2) kamHin(X2.hin); return; }
+    K.leer = 0; K.seh = t;
+    // liegt das Handy quer und der Bildschirm dreht nicht mit? Dann passt die Haltung nur im gedrehten Bild
+    if (!(drin && s.s < .36)) for (const d of [90, 270]) { const ziel = (K.dr + d) % 360; if (ziel === 180) continue; const Q = P.map(p => d === 90 ? { x: -p.y, y: p.x, c: p.c } : { x: p.y, y: -p.x, c: p.c }), z = kSignal(K.typ, Q), knie = K.typ !== 'situp' || (Math.min(kWinkel(Q[11], Q[13], Q[15]), kWinkel(Q[12], Q[14], Q[16])) < 150 && Q[13].y + Q[14].y < Math.min(Q[11].y + Q[12].y, Q[15].y + Q[16].y)); const w = 'q' + d; K[w] = z.ok && z.lage !== false && z.s < .36 && knie ? (K[w] || 0) + dt : Math.max(0, (K[w] || 0) - dt); if (K[w] > 1.3) { K.dr = ziel; K.box = null; K.q90 = K.q270 = 0; kamDrehung(); return; } } else K.q90 = K.q270 = 0;
+    if (drin && s.s < .36) K.gut += dt; else K.gut = Math.max(0, K.gut - dt * 2);
+    kamHin(drin ? s.s < .36 ? 'Gut so, gleich geht es los' : 'Geh in die Startposition' : 'Ich sehe dich noch nicht ganz. Geh etwas weiter weg.', drin && s.s < .36 ? 'gut' : '');
+    if (K.gut > 1.1) { K.phase = 'los'; K.gr = L; K.z = new Zaehler(K.typ); K.los = t; K.weg = 0; kTon(660, .12); kTon(990, .25, .14); kamHin('Los!', 'gut'); K.hinT = t + 1.2; }
+    return;
+  }
+  if (K.phase !== 'los') return;
+  if (drin) { K.weg = 0; K.gr = K.gr * .985 + L * .015; } else K.weg += dt;
+  if (X2.zeit) { if (drin && !s.form) K.sek += dt; const n = Math.floor(K.sek); if (n !== K.zahl) { K.zahl = n; kamZahl(mmss(n), n); if (n && K.ziel && n === K.ziel) kamZiel(); else if (n && n % 10 === 0) kTon(700, .1); } if (drin && s.form && t > K.hinT) { kamHin(s.form, 'warn'); K.hinT = t + .6; } else if (t > K.hinT) kamHin(drin ? 'Halten' : 'Ich zähle weiter, sobald du in Position bist', drin ? 'gut' : ''); }
+  else {
+    const e = nah ? { neu: false, s: 0 } : K.z.nimm(P, t); const f = $('#kam .fg'); if (f) f.style.strokeDashoffset = 100 - Math.max(0, Math.min(1, e.s)) * 100;
+    if (e.neu) { kamZahl(K.z.n, K.z.n); kTon(e.voll ? 880 : 440, .12); if (K.ziel && K.z.n === K.ziel) kamZiel(); else if (!e.voll) { kamHin(X2.tief, 'warn'); K.hinT = t + 1.8; } else { kamHin(['Sauber', 'Gut', 'Weiter so', 'Stark'][K.z.n % 4], 'gut'); K.hinT = t + 1; } }
+    else if (drin && s.form) { K.formT += dt; if (K.formT > .9 && t > K.hinT) { kamHin(s.form, 'warn'); K.hinT = t + 1.5; } } else { K.formT = 0; if (t > K.hinT) kamHin(drin ? '' : 'Ich sehe dich nicht ganz'); }
+  }
+  if (K.weg > 6 && (K.z.n > 0 || K.sek > 3)) kamEnde();
+}
+const kamZiel = () => { kTon(880, .12); kTon(1100, .12, .13); kTon(1320, .3, .26); kamHin('Ziel geschafft!', 'gut'); KAM.hinT = KAM.at + 2.5; const z = $('#kam .kzahl'); if (z) z.classList.add('ziel'); };
+function kamZahl(t) { const b = $('#kam .kzahl b'); if (!b) return; b.textContent = t; if (b.animate && !REDUCE && !KAMX[KAM.typ].zeit) b.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.3,1.5,.45,1)' }); }
+function kamMalen(P, n) {
+  const K = KAM, c = K.c, v = K.v; if (c.width !== v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; } $('#kam').classList.toggle('ganz', (v.videoWidth > v.videoHeight) !== (innerWidth > innerHeight)); const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); if (n < 7) return;
+  const o = p => { const x = p.x * K.uh, y = p.y * K.uh; return K.dr === 90 ? [y, c.height - x] : K.dr === 270 ? [c.width - y, x] : [x, y]; }, d = Math.max(3, c.height / 110), warn = $('#kam .khin').classList.contains('warn');
+  g.lineCap = 'round'; for (const [w, a] of [[d * 3.2, .25], [d, 1]]) { g.lineWidth = w; g.strokeStyle = warn ? `rgba(255,190,60,${a})` : `rgba(120,240,255,${a})`; g.beginPath(); for (const [i, j] of KNOCHEN) if (P[i].c > .2 && P[j].c > .2) { g.moveTo(...o(P[i])); g.lineTo(...o(P[j])); } g.stroke(); }
+  g.fillStyle = '#fff'; for (let i = 5; i < 17; i++) if (P[i].c > .2) { g.beginPath(); g.arc(...o(P[i]), d * 1.15, 0, 7); g.fill(); }
+}
+function kamEnde() {
+  const K = KAM; if (!K) return; const zeit = KAMX[K.typ].zeit, n = zeit ? Math.round(K.sek) : K.z.n; if (!n) return kamZu(true); K.phase = 'ende'; if (K.strom) K.strom.getTracks().forEach(t => t.stop()); kTon(990, .12); kTon(660, .25, .14);
+  const R = K.z.reps, tempo = R.length > 1 ? (R[R.length - 1].t - R[0].t) / (R.length - 1) : 0, tf = K.z.tief; K.erg = n;
+  $('#kam').classList.add('aus'); $('#kam .khud').innerHTML = `<div class="kende"><p class="label">${esc(K.ex.name)}</p><div class="kez"><button class="kb" data-a="kamMehr" data-d="-1" aria-label="Eins weniger">−</button><b id="kam-n">${zeit ? mmss(n) : n}</b><button class="kb" data-a="kamMehr" data-d="1" aria-label="Eins mehr">+</button></div>
+    ${zeit ? '<p>In sauberer Haltung gehalten.</p>' : `<div class="kst"><div><b>${tf} von ${n}</b><span>${K.typ === 'situp' || K.typ === 'klimmzug' || K.typ === 'hampelmann' ? 'ganz ausgeführt' : 'tief genug'}</span></div>${tempo ? `<div><b>${nf(tempo)} s</b><span>pro Wiederholung</span></div>` : ''}</div>`}
+    <p class="muted">Hat sich die Kamera verzählt? Korrigier die Zahl mit − und +.</p><button class="btn primary block" data-a="kamNimm">Übernehmen</button><button class="btn block" data-a="kamZu">Verwerfen</button></div>`;
+}
+function kamZu(zurueck) {
+  const K = KAM; if (K) { KAM = null; cancelAnimationFrame(K.raf); if (K.strom) K.strom.getTracks().forEach(t => t.stop()); try { if (K.lock) K.lock.release(); } catch (e) {} try { if (K.ac) setTimeout(() => K.ac.close(), 600); } catch (e) {} if (zurueck && K.fertig) K.fertig(null); }
+  const el = $('#kam'); if (el) el.remove(); document.body.classList.remove('kam-open');
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && KAM && KAM.phase !== 'ende') { KAM.z.n || KAM.sek > 3 ? kamEnde() : kamZu(true); } });
+Object.assign(A, {
+  kamZu() { kamZu(true); }, kamFertig() { if (KAM && KAM.phase === 'los') kamEnde(); else kamZu(true); },
+  kamDreh() { if (!KAM) return; KAM.vorn = !KAM.vorn; KAM.id++; KAM.frei = KW.da; kamStrom(); },
+  kamMehr(d) { if (!KAM) return; const z = KAMX[KAM.typ].zeit; KAM.erg = Math.max(1, KAM.erg + d.d * (z ? 5 : 1)); $('#kam-n').textContent = z ? mmss(KAM.erg) : KAM.erg; bump($('#kam-n')); },
+  kamNimm() { const K = KAM; if (!K) return; const f = K.fertig, n = K.erg; K.fertig = null; kamZu(); if (f) f(n); },
+  kamLog() { const s = sh, ex = exBy(s.x); if (sh.swStart) A.shSw(); const auf = kamAuf(ex, s.p ? s.v : 0, n => openSheet(Object.assign({}, s, n ? { v: n, sub: (s.sub ? s.sub + ' · ' : '') + 'von der Kamera gezählt' } : {}))); if (auf) closeSheet(); else if (auf === false) closeSheet(); },
+  kamWo() { const c = W.q[W.i], ex = exBy(c.x), zeit = ex.type === 'time'; kamAuf(ex, c.target, n => { if (!n || !W) return; if (zeit) { W.held = n; W.phase = 'rate'; } else W.v = n; drawWo(); }); }
+});
 /* ---------- Foto: Bilderkennung direkt auf dem Gerät (Website) oder über Claude (private Version) ---------- */
 const KI = { w: null, id: 0, warte: {}, p: 0, da: false };
 const KIPFAD = () => new URL(IS_TEST ? '../ki/arbeiter.js' : 'ki/arbeiter.js', location.href).href;

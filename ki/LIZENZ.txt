@@ -4,3 +4,4 @@ modell-*   SigLIP 2 (google/siglip2-base-patch16-224), Bildteil, ONNX q4 aus onn
            Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0 (Datei unverändert, nur in Teile zerlegt)
 worte.bin  Textvektoren für die Lebensmittelnamen, mit demselben Modell berechnet
 ort*       ONNX Runtime Web 1.22.0, MIT License, Copyright (c) Microsoft Corporation, https://github.com/microsoft/onnxruntime
+koerper.onnx  MoveNet SinglePose Lightning (Google), ONNX aus Xenova/movenet-singlepose-lightning, Apache License 2.0
