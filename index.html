@@ -1459,6 +1459,17 @@ function hkRein(neu) {
   const vor = hkKey(S.hk); n.w0 = S.hk.w0; const m = hkMerge(S.hk, n); m.u = Date.now(); S.hk = normHk(m); if (hkKey(S.hk) !== vor) { C = null; persist(); markDirty('hk'); } else persist();
   return { tage, tr, neu: hkKey(S.hk) !== vor };
 }
+// Der Kurzbefehl schickt nur die neuesten Werte, weil Apple höchstens 100 je Lauf erlaubt. Ein angeschnittener Tag darf keinen vollständigen ersetzen.
+function hkSchonen(r) {
+  const T = Object.keys(r.d).sort(), N = T.filter(d => r.d[d].sl != null), neu = T[T.length - 1];
+  for (const d of T) {
+    const x = r.d[d], a = S.hk.d[d] || {}, weg = L => L.forEach(k => delete x[k]);
+    if (x.sl != null && (a.sl >= x.sl || (N.length > 1 && d === N[0] && a.sl == null))) weg(['sl', 'sb', 'sw', 'wa', 're', 'ti', 'ke']);
+    weg(['st', 'ka', 'tm'].filter(k => a[k] > x[k])); if (d !== neu) weg(['hv', 'at', 'te', 'sa'].filter(k => a[k] != null));
+    if (!Object.keys(x).length) delete r.d[d];
+  }
+  return r;
+}
 /* ---------- sammelt einzelne Messungen und rechnet daraus Tageswerte ---------- */
 const hkVerein = iv => { const a = iv.slice().sort((p, q) => p[0] - q[0]), o = []; for (const x of a) { const l = o[o.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else o.push([x[0], x[1]]); } return o; };
 const hkSumme = iv => iv.reduce((s, x) => s + x[1] - x[0], 0);
@@ -1526,7 +1537,7 @@ function hkText(txt) {
     const t = (HKT.find(x => x[0].test(s.n)) || [])[1]; if (!t) continue; const [v, a, b] = [s.b[0] || [], s.b[1] || [], s.b[2] || []];
     if (t === 'zeit') { out.zeit = hkDatum(v[0]) || 0; continue; } let c = 0;
     if (t === 'schlaf') { for (let i = 0; i < Math.min(a.length, b.length); i++) { const x = hkDatum(a[i]), y = hkDatum(b[i]); if (x && y > x) { S0.schlaf(hkArt(v[i] || ''), x, y); c++; } } }
-    else for (let i = 0; i < Math.min(v.length, a.length); i++) { const x = hkDatum(a[i]), w = hkZahl(v[i], t); if (!x || w == null) continue; c++; if (t === 'hv') S0.hrv(w, x); else if (t === 'rp' || t === 'vo') S0.letzt(t, w, x); else if (t === 'at' || t === 'te' || t === 'sa') S0.mittel(t, w, x, t !== 'sa'); else S0.summe(t, w, x, b[i]); }
+    else for (let i = 0; i < Math.min(v.length, a.length); i++) { const x = hkDatum(a[i]), w = hkZahl(v[i], t); if (!x || w == null) continue; c++; if (t === 'hv') S0.hrv(w, x); else if (t === 'rp' || t === 'vo') S0.letzt(t, w, x); else if (t === 'at' || t === 'te' || t === 'sa') S0.mittel(t, w, x, t !== 'sa'); else { const u = new Date(x); if (u.getHours() || u.getMinutes()) { c--; continue; } S0.summe(t, w, x, b[i]); } }
     out.teile[t] = c;
   }
   out.n = S0.anzahl(); Object.assign(out, S0.fertig()); return out;
@@ -5023,7 +5034,7 @@ async function uhrZu() { const c = S.cfg.uhr; if (UHR.unsub) { UHR.unsub(); UHR.
 const uhrTeile = T => Object.entries({ schlaf: 'Schlaf', hv: 'HRV', rp: 'Ruhepuls', at: 'Atmung', te: 'Temperatur', sa: 'Sauerstoff', st: 'Schritte', ka: 'Energie', tm: 'Minuten', vo: 'VO2max' }).filter(([k]) => T[k] != null).map(([k, n]) => [n, T[k]]);
 function uhrText(txt, vonFern) {
   let r = null; try { r = hkText(txt); } catch (e) {} UHR.warte = 0; UHR.roh = r ? uhrTeile(r.teile) : null;
-  if (r && r.n) { const x = hkRein(r); UHR.err = ''; UHR.msg = 'Angekommen: ' + UHR.roh.filter(q => q[1]).map(q => q[0] + ' ' + q[1]).join(', ') + '.'; if (vonFern && S.cfg.uhr && !S.cfg.uhr.an) { S.cfg.uhr.an = Date.now(); S.cfg.u = Date.now(); persist(); markDirty('cfg'); } if (x && x.neu && (!vonFern || ui.tab === 'uhr')) toast('Werte von der Uhr übernommen.'); }
+  if (r && r.n) { const x = hkRein(hkSchonen(r)); UHR.err = ''; UHR.msg = 'Angekommen: ' + UHR.roh.filter(q => q[1]).map(q => q[0] + ' ' + q[1]).join(', ') + '.'; if (vonFern && S.cfg.uhr && !S.cfg.uhr.an) { S.cfg.uhr.an = Date.now(); S.cfg.u = Date.now(); persist(); markDirty('cfg'); } if (x && x.neu && (!vonFern || ui.tab === 'uhr')) toast('Werte von der Uhr übernommen.'); }
   else { UHR.msg = ''; UHR.err = r && UHR.roh.length ? 'Es kam etwas an, aber ohne Werte. Prüfe im Kurzbefehl, ob in den Text-Blöcken Wert und Startdatum als Variable stehen.' : 'Der Text passt nicht. Er muss mit Zeilen wie #schlaf oder #hrv anfangen.'; }
   if (vonFern) try { uhrDoc().update({ t: '' }).catch(() => {}); } catch (e) {} render(); return r;
 }
@@ -5036,8 +5047,8 @@ async function uhrLies(f) {
   } catch (e) { UHR.err = e.message === 'alt' ? 'Dein Browser kann die Datei nicht lesen. Dafür brauchst du mindestens iOS 16.4.' : /zip|export|leer/.test(e.message || '') ? 'Das ist kein Export aus der Health-App. Wähle die Datei Export.zip.' : 'Die Datei konnte nicht gelesen werden. Exportiere sie noch einmal und versuch es dann wieder.'; }
   try { lock && lock.release(); } catch (e) {} UHR.lauf = null; render();
 }
-const KBT = [ // Name in Kurzbefehle, Kürzel, mit Enddatum, nach Tag gruppieren
-  ['Schlaf', 'schlaf', 1, 0], ['Herzfrequenzvariabilität', 'hrv', 0, 0], ['Ruheherzfrequenz', 'puls', 0, 0], ['Atemfrequenz', 'atem', 0, 1], ['Handgelenktemperatur', 'temperatur', 0, 0], ['Schritte', 'schritte', 0, 1], ['Aktivitätsenergie', 'energie', 0, 1], ['Trainingsminuten', 'minuten', 0, 1]
+const KBT = [ // Name in Kurzbefehle, Kürzel, mit Enddatum, nach Tag gruppieren, höchstens so viele Werte (zusammen unter 100)
+  ['Schlaf', 'schlaf', 1, 0, 65], ['Herzfrequenzvariabilität', 'hrv', 0, 0, 12], ['Ruheherzfrequenz', 'puls', 0, 0, 2], ['Atemfrequenz', 'atem', 0, 0, 10], ['Temperatur am Handgelenk', 'temperatur', 0, 0, 2], ['Schritte', 'schritte', 0, 1, 2], ['Trainingsminuten', 'minuten', 0, 1, 2]
 ];
 const kbText = k => { const x = KBT.find(q => q[1] === k); return `#${x[1]}\n(Wert)\n|\n(Startdatum)${x[2] ? '\n|\n(Enddatum)' : ''}`; };
 function vUhr() {
@@ -5052,16 +5063,17 @@ function vUhr() {
     ${UHR.lauf ? `<div><div class="prog"><i id="uhr-b" style="width:${Math.max(3, UHR.lauf.p * 100).toFixed(1)}%"></i></div><p class="muted" id="uhr-n" style="font-size:14px;margin-top:8px">${Math.round(UHR.lauf.p * 100)} %, ${de(UHR.lauf.n)} passende Messungen</p></div>` : '<button class="btn primary" data-a="uhrDatei">Datei wählen</button>'}
     <p class="muted" style="font-size:13px">Die Datei bleibt auf deinem Gerät. Gespeichert werden nur die Tageswerte.</p></article>`;
   const cp = (k, l) => `<button class="btn small" data-a="uhrKopie" data-k="${k}">${l}</button>`;
-  const bau = `<p>Öffne die App <b>Kurzbefehle</b>, tippe auf <b>+</b> und nenn den Kurzbefehl genau so: ${cp('name', KB_NAME)}</p>
-    <p><b>1. Block Schlaf.</b> Füge die Aktion <b>Health-Messungen suchen</b> hinzu. Typ: Schlaf. Startdatum: in den letzten 7 Tagen.</p>
+  const bau = `<p>Deine geheime Adresse für den Kurzbefehl: ${cp('url', 'Adresse kopieren')}</p>
+    <p>Öffne die App <b>Kurzbefehle</b>, tippe auf <b>+</b> und nenn den Kurzbefehl genau so: ${cp('name', KB_NAME)}</p>
+    <p><b>1. Block Schlaf.</b> Füge die Aktion <b>Health-Messungen suchen</b> hinzu. Typ: Schlaf. Startdatum: ist innerhalb der letzten 2 Tage. Sortieren nach Startdatum, neueste zuerst, und auf 65 begrenzen.</p>
     <p>Darunter die Aktion <b>Text</b>. Füge ${cp('t:schlaf', 'diesen Text')} ein. Ersetze dann (Wert), (Startdatum) und (Enddatum) durch die Variable <b>Health-Messungen</b>: Tippe die Variable danach an und wähl, welcher Teil gemeint ist.</p>
-    <p><b>2. Weitere Blöcke.</b> Halte beide Aktionen gedrückt, dupliziere sie und ändere Typ und Text. HRV und Puls reichen für den Anfang.</p>
-    <div class="kbt">${KBT.slice(1).map(x => `<div><span>${x[0]}${x[3] ? '<small>Gruppieren nach: Tag</small>' : ''}</span>${cp('t:' + x[1], 'Text kopieren')}</div>`).join('')}</div>
-    <p><b>3. Senden.</b> Füge ganz unten <b>Inhalte von URL abrufen</b> hinzu. Als Adresse ${cp('url', 'diese Adresse')} einfügen. Dann aufklappen: Methode <b>PATCH</b>, Haupttext <b>JSON</b>. Feld vom Typ Wörterbuch mit dem Namen <b>fields</b>, darin ein Wörterbuch <b>t</b>, darin ein Text <b>stringValue</b>. In den Text kommen alle deine Text-Variablen untereinander.</p>
-    <p class="muted" style="font-size:13px">Je nach iOS-Version heißen manche Punkte etwas anders. Die Adresse ist dein geheimer Schlüssel, gib sie nicht weiter.</p>`;
+    <p><b>2. Weitere Blöcke.</b> Halte beide Aktionen gedrückt, dupliziere sie und ändere Typ, Grenze und Text. HRV und Puls reichen für den Anfang.</p>
+    <div class="kbt">${KBT.slice(1).map(x => `<div><span>${x[0]}<small>höchstens ${x[4]}${x[3] ? ', gruppieren nach: Tag' : ''}</small></span>${cp('t:' + x[1], 'Text kopieren')}</div>`).join('')}</div>
+    <p><b>3. Senden.</b> Füge ganz unten <b>Inhalte von URL abrufen</b> hinzu. Als Adresse ${cp('url', 'diese Adresse')} einfügen. Dann aufklappen: Methode <b>PATCH</b>, Haupttext anfordern <b>JSON</b>. Neues Feld vom Typ Wörterbuch mit dem Namen <b>fields</b>, darin ein Wörterbuch <b>t</b>, darin ein Text <b>stringValue</b>. In den Text kommen alle deine Text-Variablen untereinander.</p>
+    <p class="muted" style="font-size:13px">Halte die Grenzen ein: Ab 100 Health-Werten sperrt dein iPhone das Senden. Die Adresse ist dein geheimer Schlüssel, gib sie nicht weiter.</p>`;
   const weg2 = `<h2>Jeden Tag automatisch</h2>${!window.HT_SITE ? '<article class="card glass"><p class="muted">Das geht nur auf der Website mit Konto. Hier kannst du den Verlauf einlesen oder Werte einfügen.</p></article>' : !kn ? '<article class="card glass"><p class="muted">Dafür brauchst du ein Konto, damit das iPhone weiß, wohin es die Werte schicken soll.</p><button class="btn small" style="margin-top:10px" data-a="fbLogin">Anmelden</button></article>' : !(c && c.tok) ? `<article class="card glass rec"><p>Ein Kurzbefehl am iPhone schickt die Werte der letzten Nacht an deine App. Einmal einrichten, danach läuft es von selbst.</p><button class="btn primary" data-a="uhrTok" ${UHR.regel ? 'disabled' : ''}>Einrichten</button>${UHR.regel === 'nein' ? '<p class="uerr">Der Server lässt das noch nicht zu. In Firebase fehlen die neuen Regeln für die Uhr.</p>' : ''}</article>` : `<article class="card glass">
-    ${UHR_DATEI ? zeile('us1', '1. Kurzbefehl laden', `<p>Tippe zuerst auf ${cp('url', 'Adresse kopieren')}, dann auf den Knopf. Beim Hinzufügen fragt dein iPhone nach der Adresse, füge sie dort ein.</p><a class="btn primary" href="${UHR_DATEI}">Kurzbefehl laden</a>`) + zeile('us1b', 'Oder selbst bauen', bau) : zeile('us1', '1. Kurzbefehl bauen', bau)}
-    ${zeile('us2', '2. Testen', `<p>Der Knopf startet den Kurzbefehl. Erlaube beim ersten Mal den Zugriff auf Health und auf die Adresse.</p><a class="btn primary" href="${kbStart()}" data-a="uhrHol">Jetzt von der Uhr holen</a>${UHR.warte ? '<p class="muted" style="margin-top:10px"><span class="think"><i></i><i></i><i></i></span> Warte auf die Werte. Komm nach dem Kurzbefehl hierher zurück.</p>' : ''}${meld}`)}
+    ${UHR_DATEI ? zeile('us1', '1. Kurzbefehl laden', `<p>Tippe zuerst auf ${cp('url', 'Adresse kopieren')}, dann auf den Knopf. Beim Hinzufügen fragt dein iPhone nach der Adresse, füge sie dort ein.</p><a class="btn primary" href="${UHR_DATEI}" target="_blank" rel="noopener">Kurzbefehl laden</a>`) + zeile('us1b', 'Oder selbst bauen', bau) : zeile('us1', '1. Kurzbefehl bauen', bau)}
+    ${zeile('us2', '2. Testen', `<p>Der Knopf startet den Kurzbefehl. Erlaube beim ersten Mal alle Health-Werte und wähle bei der Frage nach <b>firestore.googleapis.com</b> die Antwort <b>Immer erlauben</b>.</p><a class="btn primary" href="${kbStart()}" data-a="uhrHol">Jetzt von der Uhr holen</a>${UHR.warte ? '<p class="muted" style="margin-top:10px"><span class="think"><i></i><i></i><i></i></span> Warte auf die Werte. Komm nach dem Kurzbefehl hierher zurück.</p>' : ''}${meld}`)}
     ${zeile('us3', '3. Jeden Morgen von selbst', `<p>In Kurzbefehle unten auf <b>Automation</b>, dann <b>+</b>. Gut geeignet: <b>Ladegerät</b>, wird getrennt. Oder <b>Wecker</b>, wird gestoppt. Wähle <b>Sofort ausführen</b> und den Kurzbefehl ${KB_NAME}.</p><p class="muted" style="font-size:14px">Solange das iPhone gesperrt ist, gibt Apple keine Health-Daten heraus. Kommt morgens nichts an, tippe im Tagescheck auf „Von der Uhr holen“.</p>`)}</article>`}`;
   const weg3 = `<article class="card glass"><div class="list"><button data-a="pTog" data-k="uein" aria-expanded="${!!O.uein}"><span>Werte von Hand einfügen</span><span class="chev">${O.uein ? '−' : '+'}</span></button></div>${O.uein ? `<p class="muted" style="font-size:14px;margin-bottom:10px">Du kannst den Text aus dem Kurzbefehl auch kopieren und hier einfügen.</p><label class="field">Text<textarea id="uhr-t" rows="4" placeholder="#schlaf …"></textarea></label><button class="btn small" style="margin-top:10px" data-a="uhrEin">Übernehmen</button>` : ''}</article>`;
   const sport = W.length ? `<h2>Sport von der Uhr</h2><article class="card glass"><div class="list">${W.slice(0, 5).map(w => `<div><span>${esc(spoOf(w.k)[0])}<small class="muted" style="display:block">${dm(w.d)}</small></span><span class="muted">${Math.round(w.m)} Min${w.km ? ' · ' + nf(w.km) + ' km' : ''}${w.hr ? ' · Puls ' + w.hr : ''}</span></div>`).join('')}</div><p class="muted" style="font-size:13px;margin-top:8px">Zählt bei Belastung und Muskel-Erholung mit. Was du schon selbst eingetragen hast, wird nicht doppelt gerechnet.</p></article>` : '';
