@@ -1,0 +1,70 @@
+### /System/Library/PrivateFrameworks/WorkflowKit.framework/Versions/A/Resources/Localizable.loctable
+Get Details of Health Sample (Action Name) = Details von Health-Messung abrufen
+Oldest First (Content Property Possible Value) = Älteste zuerst
+Start Date (Parameter Label) = Startdatum
+Get Contents of URL (Action Name) = Inhalte von URL abrufen
+Oldest First (WFPodcastPlaybackOrder) = Älteste zuerst
+Request Body (WFHTTPBodyType) = Haupttext anfordern
+Log Health Sample (Action Name) = Health-Messung protokollieren
+Sleep trigger name = Schlaf
+Get Contents of Draft (Action Name) = Inhalte von Draft abrufen
+Get Contents of Web Page (Action Name) = Inhalt von Webseite abrufen
+Adds a workout into the Health app. You can log all kinds of activities, from running and cycling to playing a sport. = Fügt in der App „Health“ ein Training hinzu. Du kannst alle Arten von Aktivitäten protokollieren, z. B. Laufen, Fahrrad fahren oder Sportspiele.
+Payment Method (PaymentMethod) = Zahlungsmethode
+End Date (WFSampleEndDate) = Enddatum
+End Date = Enddatum
+Get Contents of Bear Note (Action Name) = Inhalte einer Bear-Notiz abrufen
+Start Date = Startdatum
+Find Health Samples (Action Name) = Health-Messungen suchen
+Health Sample (Default Output Name) = Health-Messung
+If you only see some but not all of your data in the results, make sure that “Allow Shortcuts to read data” is set to on in the Health app. = Wenn du nur einige, aber nicht alle deine Daten in den Ergebnissen siehst, vergewissere dich, dass „‚Kurzbefehle‘ darf Daten lesen“ in der App „Health“ aktiviert ist.
+Method (WFHTTPMethod) = Methode
+Get Contents of Folder (Action Name) = Ordnerinhalt laden
+### /System/Library/PrivateFrameworks/WorkflowKit.framework/XPCServices/BackgroundShortcutRunner.xpc/Contents/Resources/InfoPlist.loctable
+NSHealthShareUsageDescription = „Kurzbefehle“ benötigt Zugriff auf deine Gesundheitsdaten, um Aktionen ausführen zu können, die sich auf Gesundheit beziehen.
+NSHealthUpdateUsageDescription = „Kurzbefehle“ benötigt Zugriff zum Aktualisieren deiner Gesundheitsdaten, um Aktionen ausführen zu können, die sich auf Gesundheit beziehen.
+### /System/Library/PrivateFrameworks/ContentKit.framework/Versions/A/Resources/Localizable.loctable
+is in the last = ist innerhalb der letzten
+End Date (Content Property Name) = Enddatum
+Start Date (Content Property Name) = Startdatum
+Payment Method = Zahlungsmethode
+Reminder Start Date = Startdatum für Erinnerung
+### /System/Library/PrivateFrameworks/ActionKit.framework/Versions/A/Resources/Localizable.loctable
+your Health data = deine Gesundheitsdaten
+Health = Gesundheit
+This shortcut requires the Health app, which this device does not have. = Für diesen Kurzbefehl wird die App „Health“ benötigt, die das Gerät nicht hat.
+Start Date = Startdatum
+Start Date (WFCalendarItemStartDate) = Startdatum
+There are either no %@ samples logged or you need to give Shortcuts access to the samples in the Health app. = Entweder sind keine %@-Messungen aufgezeichnet oder du musst „Kurzbefehle“ den Zugriff auf die Messungen in der App „Health“ erlauben.
+Health samples = Health-Messungen
+End Date (Content Property Name) = Enddatum
+Please select a type for this Health sample. = Wähle einen Typ für diese Health-Messung aus.
+Put Display to Sleep (Action Name) = Ruhezustand für Display
+Health Sample = Health-Messung
+Start Date (Content Property Name) = Startdatum
+Sleep (Action Name) = Ruhezustand
+This device does not have the Health app. = Dieses Gerät hat keine App „Health“.
+Make sure to pass a valid URL to the Get Contents of URL action. = Stelle sicher, dass du eine gültige URL an die Aktion „Inhalte von URL abrufen“ übergibst.
+Please select a unit of measurement for this Health sample. = Wähle eine Maßeinheit für diese Health-Messung aus.
+Blood Pressure End Date = Blutdruck - Enddatum
+End Date (WFCalendarItemEndDate) = Enddatum
+Allow “%1$@” to use %2$@ in a new Health sample? = Darf „%1$@“ %2$@ für eine neue Health-Messung verwenden?
+Health access to %@ is off. You can turn on health data categories in the Health app. = Der Health-Zugriff auf %@ ist deaktiviert. Du kannst Kategorien für Gesundheitsdaten in der App „Health“ aktivieren.
+Blood Pressure Start Date = Blutdruck - Startdatum
+Health Samples = Health-Messungen
+Health sample = Health-Messung
+Open Health = „Health“ öffnen
+### /System/Library/PrivateFrameworks/WorkflowUI.framework/Versions/A/Resources/Localizable.loctable
+ADD_SHORTCUT_BUTTON = Kurzbefehl hinzufügen
+You can set up a sleep schedule in the Health app. = Du kannst einen Zeitplan zum Schlafen in der Health-App einrichten.
+Run Immediately = Sofort ausführen
+ImportQuestionsPage = Importfragen
+Show in Sleep Focus = Im Fokus „Schlafen“ anzeigen
+ADD_SHORTCUT_BUTTON_WITH_IMPORT = Kurzbefehl hinzufügen …
+Add Shortcut = Kurzbefehl hinzufügen
+This shortcut has no actions. Please add some actions to your shortcut before setting up Import Questions. = Dieser Kurzbefehl hat keine Aktionen. Füge Aktionen zu deinem Kurzbefehl hinzu, bevor du „Importfragen“ konfigurierst.
+Appears in Sleep Focus = Wird im Fokus „Schlafen“ angezeigt
+Open Health… = „Health“ öffnen …
+### /System/Applications/Shortcuts.app/Contents/Resources/InfoPlist.loctable
+NSHealthUpdateUsageDescription = „Kurzbefehle“ benötigt Zugriff zum Aktualisieren deiner Gesundheitsdaten, um Aktionen ausführen zu können, die sich auf Gesundheit beziehen.
+NSHealthShareUsageDescription = „Kurzbefehle“ benötigt Zugriff auf deine Gesundheitsdaten, um Aktionen ausführen zu können, die sich auf Gesundheit beziehen.

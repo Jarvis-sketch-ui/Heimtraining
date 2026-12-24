@@ -1,0 +1,3 @@
+### /System/Library/PrivateFrameworks/WorkflowKit.framework/Versions/A/Resources/Gallery.bundle/Contents/Resources/SummarizePDF.wflow (1487)
+### /System/Library/PrivateFrameworks/WorkflowKit.framework/Versions/A/Resources/Gallery.bundle/Contents/Resources/DocumentReview.wflow (2714)
+### /System/Applications/Shortcuts.app/Contents/MacOS/Shortcuts (3055440)
