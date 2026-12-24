@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-eM68eGwFaSVJQqxywVH4AZAocbC/1vMAY6pQl4zBWlg=' 'sha256-zNdyV6iQsSFvhVZlr8PzJWPxxATHZNlsi9pQSztvGzs=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,9 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" id="ati">
 <script>try{var hi=localStorage.getItem('ht-icon'),ic=hi&&/^[a-z]+$/.test(hi)?hi:'ringe';if(/^https?:$/.test(location.protocol)){document.getElementById('ati').href='icons/icon-'+ic+'-180.png';addEventListener('DOMContentLoaded',function(){var f=document.getElementById('fav');if(f&&window.HT_SITE){f.type='image/png';f.href='icons/icon-'+ic+'-192.png'}})}}catch(e){}</script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
 <title>Heimtraining</title>
 <link rel="icon" id="fav" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22lg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%234cc2ff%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230a7aff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22%230b0b0d%22/%3E%3Cpath%20d=%22M-6%2050L30%20-6M6%2070L48%204%22%20stroke=%22%23fff%22%20stroke-opacity=%22.06%22%20stroke-width=%225%22/%3E%3Cg%20transform=%22translate(32%2032)%20rotate(-24)%20translate(-32%20-32)%22%20fill=%22url(%23lg)%22%3E%3Crect%20x=%2217%22%20y=%2228.5%22%20width=%2230%22%20height=%227%22%20rx=%223.5%22/%3E%3Crect%20x=%2215%22%20y=%2217%22%20width=%228%22%20height=%2230%22%20rx=%224%22/%3E%3Crect%20x=%2241%22%20y=%2217%22%20width=%228%22%20height=%2230%22%20rx=%224%22/%3E%3Crect%20x=%227.5%22%20y=%2223%22%20width=%226%22%20height=%2218%22%20rx=%223%22/%3E%3Crect%20x=%2250.5%22%20y=%2223%22%20width=%226%22%20height=%2218%22%20rx=%223%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -856,6 +857,24 @@ h2{letter-spacing:-.022em}
 #unlock small{color:#8a6420}:root[data-mode="dark"] #unlock small{color:#e0bd78}
 #wo{background:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--c,var(--acc)) 20%,transparent),transparent 70%),color-mix(in srgb,var(--base) 90%,transparent)}
 #wo.resting{background:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--good) 18%,transparent),transparent 70%),color-mix(in srgb,var(--base) 90%,transparent)}
+/* ---------- v31: Aufstehzeiten, mehrere Lebensmittel, Chat mit dem Coach ---------- */
+.weck{display:flex;flex-direction:column;gap:10px;margin-top:12px;font-weight:500}.weck select{min-width:0;max-width:190px;height:44px;border:0;border-radius:16px;padding:0 12px;background:var(--knopf);color:var(--ink);font:600 16px var(--font)}.weck select option{color:#111;background:#fff}
+.fviele{display:flex;flex-direction:column;gap:10px}.fviele .row{flex-wrap:nowrap;padding-bottom:9px;border-bottom:.5px solid var(--sep)}.fviele small{display:block;font-size:14px}.fviele b{white-space:nowrap}#sheet:has(.fviele) [data-a=fOnline]{display:none}
+.kich{display:flex;flex-direction:column;gap:14px}
+.kil{display:flex;flex-direction:column;gap:10px}
+.kim{max-width:88%;padding:11px 15px;border-radius:22px;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.kim.co{align-self:flex-start;background:var(--knopf);border-bottom-left-radius:8px}
+.kim.ich{align-self:flex-end;background:#0a63cf;color:#fff;border-bottom-right-radius:8px}
+.kim.fehl{background:color-mix(in srgb,var(--warn) 20%,var(--knopf))}
+.kim .think{height:22px}
+.kiv{flex-wrap:wrap;margin:0!important;padding:0!important;gap:8px}
+.kif{display:flex;align-items:flex-end;gap:8px;padding:5px;border-radius:27px;background:var(--knopf);box-shadow:var(--rim-s)}
+.kif:focus-within{box-shadow:0 0 0 2.5px color-mix(in srgb,var(--acc) 60%,transparent),var(--rim-s)}
+.kif textarea{flex:1;min-width:0;min-height:44px;height:44px;max-height:150px;resize:none;border:0;background:none;color:var(--ink);font:500 16px/1.35 var(--font);padding:11px 4px 11px 14px;outline:none}
+.kis{flex:none;width:44px;height:44px;border-radius:50%;background:#0a63cf;color:#fff;display:grid;place-items:center}.kis svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kin{flex-wrap:nowrap;gap:12px}.kin .muted{font-size:13px;line-height:1.35}.kin .btn{flex:none}
+.kiw{display:flex;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:14px}.kiw .muted{display:block;font-size:14px}
+.schalt{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:99px;background:var(--well);position:relative;transition:background .2s;cursor:pointer}.schalt::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.28);transition:transform .25s var(--soft)}.schalt:checked{background:#2fae52}.schalt:checked::after{transform:translateX(20px)}
 /* ---------- Kamera zählt mit ---------- */
 #kam{--knopf:rgba(255,255,255,.17);--rim-s:inset 1px 1.2px .8px -.4px rgba(255,255,255,.5),inset -1px -1px .8px -.4px rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.1);position:fixed;inset:0;z-index:60;background:#000;color:#fff;overflow:hidden;--ink:#fff;--ink-2:rgba(255,255,255,.88)}
 .kv,.kv video,.kv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#kam.ganz .kv :is(video,canvas){object-fit:contain}
@@ -1435,7 +1454,7 @@ function normCfg(c) {
     ch: c.ch && typeof c.ch === 'object' && !Array.isArray(c.ch) ? c.ch : {},
     eq: Array.isArray(c.eq) ? c.eq.filter(k => ['stuhl', 'stange', 'rucksack', 'band', 'hantel', 'handtuch'].includes(k)) : [],
     adj: normAdj(c.adj), prog: normProg(c.prog), progDone: Array.isArray(c.progDone) ? c.progDone.filter(r => r && r.x).slice(-30) : [],
-    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, refUsed: c.refUsed || '', refN: +c.refN || 0,
+    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), ki: c.ki && +c.ki.ok ? { ok: +c.ki.ok, w: c.ki.w ? 1 : 0 } : null, demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, refUsed: c.refUsed || '', refN: +c.refN || 0,
     set: Object.assign(d.set, c.set || {}) };
 }
 const normUhr = u => u && typeof u === 'object' && +u.ok ? { ok: +u.ok, tok: /^[a-z0-9]{32,64}$/.test(u.tok || '') ? u.tok : '', an: +u.an || 0 } : null;
@@ -2306,13 +2325,25 @@ function uebungsCheck(x) {
   return { x, ex, st, rel, wk, cur, n: ds.length, U, pts, hz: t4 };
 }
 const uebungsChecks = () => { const c = cache(), key = (S.cfg.u || 0) + '|' + (S.hk.u || 0) + today(); if (c.uc && c.uc.key === key) return c.uc.L; const L = activeEx().map(x => uebungsCheck(x.id)).filter(Boolean).sort((a, b) => ({ ab: 0, steht: 1, auf: 2 }[a.st] - { ab: 0, steht: 1, auf: 2 }[b.st]) || b.n - a.n); c.uc = { key, L }; return L; };
+/* ---------- Ferien und Feiertage: Tage ab 1.12.2026, Quelle OpenHolidays (ODbL), reicht bis Sommer 2030 ---------- */
+const LAND = { BW: 'Baden-Württemberg', BY: 'Bayern', BE: 'Berlin', BB: 'Brandenburg', HB: 'Bremen', HH: 'Hamburg', HE: 'Hessen', MV: 'Mecklenburg-Vorpommern', NI: 'Niedersachsen', NW: 'Nordrhein-Westfalen', RP: 'Rheinland-Pfalz', SL: 'Saarland', SN: 'Sachsen', ST: 'Sachsen-Anhalt', SH: 'Schleswig-Holstein', TH: 'Thüringen' };
+const FERIEN = {"BB":"m-w 1q-1v 33-3f 4d 4o 5w-74 8q-92 ar-az bu-bz ds-e4 f2 g0-h8 in-iz jf kw-l7 ly-m3 ni-nt oh os p3 q4-rc sr-t2 v0-ve w9-we y7-yi zh 10f-11n","BE":"m-w 1q-1v 33-3e 4d 4o-4p 5w-74 8q-92 aq-az bu-bz ds-e4 f2 f8-f9 g2-h8 in-iz kw-l7 ly-m3 n1 ni-nt oh os p3-p6 q7-rc sr-t2 v0-ve w9-we y7-yi zh zo 10f-11n","BW":"m-13 36 3b-3f 4o-4z 6o-7w 9c-9g ar-b7 dv e0-e4 fd-fo gs-i0 jf-jj kx-la ni-nu p3-pd qw-s4 tj-tn v1-vf y7-yi zs-102 110-128","BY":"n-12 1x-21 33-3e 4o-4y 6s-7y 9c-9f 9r as-b6 cm-cq ds-e3 fd-fn gw-i2 jf-jj k2 kx-la mc-mg ni-nt p3-pd r0-s6 tj-tn u6 v3-ve x1-x5 y7-yi zs-102 114-12a 14a","HB":"m-13 1q-1r 33-3f 4d 4o 63-78 8x-99 ar-b7 bu-bv ds-e4 f2 fd gl-hq in j8-jk l1-lb m1-m2 nb-nq oh os p3 qp-ru su-sv tc-tn v0-vf w5-w6 y0-yf zh zs 10m-11r","HE":"m-16 33-3e 5t-6w 8j-8v ar-ba dl-dw g4-h7 iu-j5 l1-lh nl-o0 qm-rp t5-tg v3-vl y0-ye 10x-120","HH":"k-v 1n 2i-2t 4d-4k 5w-71 8q-91 ao-az br ct-d4 ey-f2 g4-h7 in-iy jf ks-l3 m2 mx-n8 os-oz q8-rb sr-t2 v0-ve w6 x1-xc z6-za zh 10f-11k","MV":"k-w 1x-28 35-3e 4d 4k-4o 60-74 8t-92 aq-b3 bz-cc f9-fd fx-h1 in kw-l7 m5-mg oz-p3 pu-qy w9-wk zo-zs 10c-11g","NI":"m-13 1q-1r 33-3f 4d 4o 63-78 8v-99 ar-b7 bu-bv ds-e4 f2 fd gl-hq in j8-jk l1-lb m1-m2 nb-nq oh os p3 qp-ru su-sv tc-tn v0-vf w5-w6 y0-yf zh zs 10m-11r","NW":"m-10 33-3f 4o 6e-7l 92-9g as-b7 ds-e4 gb-hi j8-jk kv-la ni-nu p3 q8-rf t5-th uz-ve y7-yj 105-11c","RP":"m-12 33-3e 5t-6w 8j-8u ar-b6 ds-e3 g4-h7 iu-j5 kv-ld ni-nt qm-rp tc-tn v3-vj y7-ym 10x-120","SH":"k-10 3b-3m 4d 5y-74 8j-92 ar-b7 dl-dx f2 fv-h0 iu-jf kv-la nf-nt os pz-r4 so-t9 v0-vi y0-yc zh 10j-11n 132-13k 154-15l 17u-187 19e","SL":"k-u 1x-21 3b-3l 5t-6w 8j-8u ao-az cf-cn du-e3 g4-h7 iu-j5 ku-l7 mc-mg ni-nt p3-p6 qm-rp tc-tn v0-ve wu-x2 y7-yi 10x-120","SN":"m-w 1x-28 37-3e 4d 4l-4o 65-7a 8q-92 ar-b0 c8-ck dw-e4 f2 gn-hs j8-jj kx-l8 m5-mg nl-nt os p0-p3 qr-rw tc-tn v1-ve wn-wy yb-yi zh zp-zs 10o-11t","ST":"k-w 1q-1v 33-38 4l-4s 65-7a 8x-92 ao-az c1-c6 ds-e4 fa-fh gn-hs in jf-jj kv-l7 m5-ma ni-nn oh os-p6 qr-rw tj-tn v0-vf w9-wd y0-yc zh zk-zp 10o-11t","TH":"m-w 1q-1v 33-3f 4d 65-7a 8o-92 ar-az c1-c6 dl-dx f2 gn-hs j8-jj kx-la mc-mh ni-nu os qr-rw tc-to v1-ve wg-wl y0-yc zh 10o-11t"};
+const FEIER = {"":"o p v 37 3a 47 4c 4n 8i at au b0 dw dz ed f1 fc io kz l0 l6 nm np oi or p2 st v4 v5 vb yb ye yn zg zr 12y 159 15a","BW,BY,ST":"10 b5 lb vg","BE,MV":"2p cv n0 x5","BB":"39 4m dy fb no p1 yd zq","BW,BY,HE,NW,RP,SL":"4x fm pc 101","BY,SL":"75 hb rg 11l","TH":"85 ib sg 12l","BB,HB,HH,MV,NI,SN,ST,SH,TH":"9a jg tl 13q","BW,BY,NW,RP,SL":"9b jh tm 13r","SN":"9r k2 u6 14a","BE":"fo"};
+const tagNr = d => dayDiff('2026-12-01', d), inTag = (z, nr) => z.split(' ').some(x => { const [a, b] = x.split('-').map(q => parseInt(q, 36)); return nr >= a && nr <= (b == null ? a : b); });
+const landOf = () => { const l = (S.cfg.set || {}).land; return LAND[l] ? l : 'BW'; }; // voreingestellt, im Schlafplan änderbar
+// Warum ist der Tag frei?
+function freiTag(d) {
+  const nr = tagNr(d), l = landOf(), a = prof().age; if (nr >= 0) { if (Object.keys(FEIER).some(k => (!k || k.split(',').includes(l)) && inTag(FEIER[k], nr))) return 'Feiertag'; if (!(a >= 20) && inTag(FERIEN[l], nr)) return 'Ferien'; }
+  return wd(d) >= 5 ? 'Wochenende' : '';
+}
 /* ---------- Schlafplan für heute Abend ---------- */
 function weckZeit(d) { // übliche Aufwachzeit für diesen Wochentag, von der Uhr oder selbst eingestellt
-  const we = wd(d) >= 5, e = (S.cfg.set || {}).wake; const L = naechte(35, 'sw').filter(x => (wd(x[0]) >= 5) === we).map(x => x[1]); if (L.length >= 3) return { m: Math.round(median(L) / 5) * 5, uhr: 1 }; return e ? { m: we ? Math.max(e, 510) : e } : null;
+  const st = S.cfg.set || {}, frei = freiTag(d), L = naechte(42, 'sw').filter(x => !!freiTag(x[0]) === !!frei).map(x => x[1]); if (L.length >= 3) return { m: Math.round(median(L) / 5) * 5, uhr: 1, frei };
+  const m = frei ? st.wakeF || (st.wake ? Math.max(st.wake, 510) : 0) : st.wake; return m ? { m, frei } : null;
 }
 function schlafPlan() {
   const t = today(), mo = addDays(t, 1), W = weckZeit(mo); if (!W) return null; const [lo, hi] = sleepRec(), a7 = sleepAvg(7), schuld = a7.n >= 3 ? clamp(lo - a7.avg, 0, 2) : 0, soll = clamp(lo + .5 + schuld * .5, lo, hi), bett = Math.round((W.m - soll * 60 - 15) / 5) * 5, b = naechte(14, 'sb').map(x => x[1]);
-  return { wach: W.m, uhr: W.uhr, soll, schuld, bett, ueblich: b.length >= 4 ? median(b) : null, streu: b.length >= 5 ? sdOf(b) : null };
+  return { wach: W.m, uhr: W.uhr, frei: W.frei, soll, schuld, bett, ueblich: b.length >= 4 ? median(b) : null, streu: b.length >= 5 ? sdOf(b) : null };
 }
 /* ---------- Gleichgewicht ---------- */
 function balance() {
@@ -2675,8 +2706,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 30, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 31, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 31, items: [['Frag den Coach', 'Schreib dem Coach frei, was du wissen willst. Er kennt auf Wunsch deine Werte und antwortet in Sekunden. Du findest es im Coach unter Fragen.'], ['Ferien und Wochenende', 'Der Schlafplan kennt jetzt deine Schulferien, Feiertage und Wochenenden und hat dafür eine eigene Aufstehzeit.'], ['Mehreres auf einmal eintragen', 'Schreib beim Essen alles mit Komma hintereinander, zum Beispiel 200 g Kartoffeln, 2 Eier, 1 Paprika.'], ['Sicherer', 'Deine Daten sind besser gegen Hacker geschützt, auch bei Freunden, Sicherungen und in der Admin-App.']] },
   { v: 30, items: [['Ruhigeres Design', 'Milchiges Glas mit feiner Kante, weniger Farben und ein ruhiger Hintergrund. Die alten Hintergründe findest du weiter in den Einstellungen.'], ['Heute aufgeräumt', 'Dein Training steht oben. Der Tagescheck klappt zu, sobald er fertig ist, und der Rest liegt hinter einem Knopf.'], ['Abzeichen im Training', 'Das Fenster für neue Abzeichen ist jetzt gut lesbar, auch während der Pause.']] },
   { v: 29, items: [['Coach, neu gebaut', 'Bereitschaft aus bis zu 21 Faktoren, die drei wichtigsten Tipps mit einem Tipp zum Übernehmen, Schlafenszeit für heute und Antworten auf deine Fragen.'], ['Analyse', 'Form-Kurve, Übungs-Check mit Gründen für Stillstand, dein Gleichgewicht und was bei dir einen Unterschied macht.'], ['Apple Watch', 'Schlaf, HRV, Ruhepuls, Atmung, Temperatur und andere Sportarten fließen in den Coach ein. Du findest es im Coach unter Körper.'], ['Foto erkennt ganze Teller', 'Liegen mehrere Sachen auf dem Teller, sucht die App in jedem Bereich einzeln.'], ['Getränke zählen mit', 'Kakao, Cappuccino, Shakes und Saft zählen mit ihrem Wasseranteil zum Trinkziel.']] },
   { v: 28, items: [['Calisthenics lernen', 'Handstand, Muscle-up, L-Sit und 9 weitere Skills: Die App prüft, was du kannst, baut dir einen Lernweg und plant deine Woche. Du findest es im Plan-Tab unter Skills.'], ['Übungen zum Anschauen', 'Bei jeder Stufe macht dir eine Person die Übung vor.'], ['Mit Quellen', 'Bei jeder Stufe siehst du, ob sie durch Studien belegt ist oder auf Trainer-Erfahrung beruht.'], ['Ruhiger Hintergrund', 'Beim Scrollen bleibt der Hintergrund stehen und die Glas-Karten gleiten darüber. In den Einstellungen unter Darstellung kannst du ihn dunkler machen.']] },
@@ -2714,7 +2746,7 @@ function newsMaybe() {
 const UPD = {
   busy: false, reg: null,
   // nichts unterbrechen: offene Fenster, Training, Pause, Lauf, Kamera, Einlesen der Uhr, KI-Antwort oder Tippen
-  stoert: () => !!(sh || rest || LV.on || UHR.lauf || UHR.warte || ui.cs || ui.aiBusy || ui.guideBusy || ui.propBusy || /-open/.test(document.body.className) || document.querySelector('.glas-panel.offen') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')),
+  stoert: () => !!(sh || rest || LV.on || UHR.lauf || UHR.warte || ui.cs || KC.busy || ui.kiT || ui.guideBusy || ui.propBusy || /-open/.test(document.body.className) || document.querySelector('.glas-panel.offen') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')),
   async check() {
     if (UPD.busy || !window.HT_SITE) return; UPD.busy = true;
     try {
@@ -2774,6 +2806,7 @@ const INFO = {
     ['Was gespeichert wird', 'Deine E-Mail-Adresse und dein Passwort für die Anmeldung. Außerdem deine Trainingsdaten: Einträge, Plan, Läufe, Gewicht, Körpermaße, Tagescheck, Wochenziel sowie Alter und Größe aus deinem Profil.'],
     ['Wo es liegt', 'Die Daten liegen bei Google Firebase (Anmeldung und Datenbank, Server in Frankfurt). Auf deinem Gerät liegt eine Kopie im Browser, damit die App auch offline läuft. Die Seite selbst wird über GitHub Pages ausgeliefert, dabei kann GitHub technisch deine IP-Adresse verarbeiten.'],
     ['Apple Watch', 'Nur wenn du sie selbst verbindest und zustimmst. Dann speichert die App Tageswerte zu Schlaf, HRV, Ruhepuls, Atmung, Temperatur, Sauerstoff, Schritten, Energie und Trainings. Das sind Gesundheitsdaten. Sie liegen in deinem Konto, werden nur für deinen Coach benutzt und nicht mit Freunden geteilt. Der Kurzbefehl legt die Werte kurz unter einer geheimen Adresse ab, die App leert sie nach dem Lesen. Löschen kannst du alles auf der Seite Apple Watch.'],
+    ['KI-Coach', 'Nur wenn du zustimmst. Deine Frage, die letzten Nachrichten im Chat und, wenn du es erlaubst, deine Trainings-, Schlaf-, Essens- und Uhr-Werte gehen verschlüsselt an Cloudflare (USA, Server weltweit). Dort schreibt ein Sprachmodell die Antwort. Das Modell bekommt weder Namen noch E-Mail-Adresse. Der Dienst prüft nur deine Anmeldung und zählt, wie oft du am Tag fragst. Fragen und Antworten speichert er nicht, und laut Cloudflare wird damit keine KI trainiert. Der Chat liegt nur auf deinem Gerät. Im Chat unter Mehr kannst du alles ausschalten und löschen.'],
     ['Wozu', 'Für die Anmeldung, für deinen Coach und damit du auf mehreren Geräten denselben Stand siehst.'],
     ['Standort', 'Nur wenn du einen Lauf aufzeichnest. Die Positionen bleiben auf deinem Gerät. Gespeichert werden nur Strecke und Zeit.'],
     ['Deine Rechte', 'Du kannst deine Daten jederzeit kopieren (Mehr, Sicherung) und dein Konto samt allen Daten selbst löschen (Mehr, Konto). Fragen dazu beantwortet die Person, von der du den Link hast.'],
@@ -3492,10 +3525,11 @@ function readyCard() {
 const MOND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
 function abendCard() {
   if (!has('sleep')) return ''; const p = schlafPlan(), w = (S.cfg.set || {}).wake;
-  const stell = `<span class="mini"><button data-a="coWake" data-d="-15" aria-label="Früher">−</button><b>${w ? uhrz(w) : '–'}</b><button data-a="coWake" data-d="15" aria-label="Später">+</button></span>`;
-  if (!p) return `<article class="card glass"><div class="row between" style="gap:12px;flex-wrap:nowrap"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Heute Abend</p><p class="muted" style="font-size:14px">Wann musst du an Schultagen aufstehen? Dann rechnet der Coach deine Schlafenszeit aus.</p></div>${stell}</div></article>`;
-  const spaet = p.ueblich != null ? Math.round((p.ueblich - p.bett - 15) / 5) * 5 : 0;
-  return `<article class="card glass abend"><span class="mond">${MOND}</span><div style="flex:1;min-width:0"><b>Heute Licht aus um ${uhrz(p.bett)}</b><p class="muted">Dann kommst du bis ${uhrz(p.wach)} auf ${nf(p.soll)} Stunden Schlaf${p.schuld >= .3 ? ', ein bisschen mehr als sonst, weil dir zuletzt Schlaf fehlte' : ''}.${spaet >= 20 ? ` Sonst schläfst du etwa ${spaet} Minuten später ein. Geh Schritt für Schritt früher ins Bett.` : ''}</p>${p.uhr ? '' : `<div class="row" style="margin-top:8px;gap:10px"><span class="muted" style="font-size:14px">Aufstehen um</span>${stell}</div>`}</div></article>`;
+  const st = S.cfg.set || {}, stell = (k, v, l) => `<div class="row between" style="gap:12px;flex-wrap:nowrap"><span>${l}</span><span class="mini"><button data-a="coWake" data-k="${k}" data-d="-15" aria-label="${l} früher">−</button><b>${v ? uhrz(v) : '–'}</b><button data-a="coWake" data-k="${k}" data-d="15" aria-label="${l} später">+</button></span></div>`;
+  const zeiten = `<div class="weck">${stell('wake', st.wake, prof().age >= 20 ? 'Arbeitstage' : 'Schultage')}${stell('wakeF', st.wakeF || (st.wake ? Math.max(st.wake, 510) : 0), prof().age >= 20 ? 'Freie Tage' : 'Wochenende und Ferien')}<label class="row between" style="gap:12px;flex-wrap:nowrap"><span>Bundesland</span><select id="ht-land">${Object.keys(LAND).map(k => `<option value="${k}" ${landOf() === k ? 'selected' : ''}>${LAND[k]}</option>`).join('')}</select></label><p class="muted" style="font-size:13px">Damit erkennt der Coach deine Ferien und Feiertage. Feriendaten: OpenHolidays (ODbL).</p></div>`;
+  if (!p) return `<article class="card glass"><p class="label" style="margin-bottom:2px">Heute Abend</p><p class="muted" style="font-size:14px;margin-bottom:10px">Wann stehst du auf? Dann rechnet der Coach deine Schlafenszeit aus.</p>${zeiten}</article>`;
+  const spaet = p.ueblich != null ? Math.round((p.ueblich - p.bett - 15) / 5) * 5 : 0, wo = p.frei === 'Ferien' ? 'Morgen sind Ferien.' : p.frei === 'Feiertag' ? 'Morgen ist Feiertag.' : p.frei ? 'Morgen ist Wochenende.' : 'Morgen ist ein Schul- oder Arbeitstag.';
+  return `<article class="card glass abend"><span class="mond">${MOND}</span><div style="flex:1;min-width:0"><b>Heute Licht aus um ${uhrz(p.bett)}</b><p class="muted">${wo} Du kommst bis ${uhrz(p.wach)} auf ${nf(p.soll)} Stunden Schlaf${p.schuld >= .3 ? ', ein bisschen mehr als sonst, weil dir zuletzt Schlaf fehlte' : ''}.${spaet >= 20 ? ` Sonst schläfst du etwa ${spaet} Minuten später ein. Geh Schritt für Schritt früher ins Bett.` : ''}</p><button class="btn small" style="margin-top:10px" data-a="pTog" data-k="weck" aria-expanded="${!!ui.pOpen.weck}">${ui.pOpen.weck ? 'Fertig' : 'Aufstehzeiten'}</button>${ui.pOpen.weck ? zeiten + (p.uhr ? '<p class="muted" style="font-size:13px;margin-top:6px">Für diesen Tag nimmt der Coach gerade deine üblichen Zeiten von der Uhr.</p>' : '') : ''}</div></article>`;
 }
 const hinw = i => `<div class="hw"><span class="st ${i.tone === 'info' ? 'almost' : i.tone}">${i.tag}</span><div><b>${esc(i.title)}</b><span class="muted">${esc(i.text)}</span>${i.act ? `<div class="row" style="margin-top:8px">${i.act}</div>` : ''}</div></div>`;
 function steigerCard() {
@@ -3571,14 +3605,10 @@ const COQ = [
   ['Trinken', 'Saft, Cola, Tee und Kaffee hielten den Körper in einem Versuch 4 Stunden lang ähnlich gut mit Flüssigkeit versorgt wie Wasser, Milch sogar besser.', 'Darum zählen alle Getränke ohne Alkohol mit ihrem Wasseranteil.', [['Maughan und Kollegen, 2016', 'https://www.stir.ac.uk/research/hub/publication/577765']]]
 ];
 const quellCard = () => `<article class="card glass"><div class="list"><button data-a="pTog" data-k="coq" aria-expanded="${!!ui.pOpen.coq}"><span>Worauf sich der Coach stützt</span><span class="chev">${ui.pOpen.coq ? '−' : '+'}</span></button></div>${ui.pOpen.coq ? COQ.map(q => `<div class="coq"><b>${q[0]}</b><p>${q[1]}</p><p class="muted">In der App: ${q[2]}</p><p>${q[3].map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('<br>')}</p></div>`).join('') + '<p class="muted" style="font-size:13px;margin-top:10px">Die Gewichte im Coach und die Erholungszeiten hat die App festgelegt. Sie sind an diesen Studien ausgerichtet, aber selbst nicht in einer Studie geprüft. Der Coach ersetzt keinen ärztlichen Rat.</p>' : ''}</article>`;
-let ai = null, aiAbort = null;
+let ai = null;
 function vCoach() {
   const cons = consistency(), ins = insights(), voll = has('coachFull'), ct = ui.ct, top = ins.filter(i => i.s >= 20).slice(0, 3), rest = ins.filter(i => !top.includes(i));
-  const presets = ['Schreib mir einen Wochenrückblick', 'Was soll ich diese Woche ändern?'];
-  const fragen = `<h2>Coach fragen</h2><article class="card glass">${COF.map(([k, q]) => { const o = ui.coF === k; return `<div class="stp"><button data-a="coFrage" data-k="${k}" aria-expanded="${o}"><b>${q}</b><span class="chev">${o ? '−' : '+'}</span></button>${o ? `<p class="ant" role="status">${esc(coAntwort(k))}</p>` : ''}</div>`; }).join('')}<p class="muted" style="font-size:13px;margin-top:10px">Die Antworten rechnet die App aus deinen Daten.</p></article>`;
-  const aiCard = !ai ? '' : !has('aiCoach') ? lockCard('aiCoach', 'Coach-Fragen mit KI') : `<h2>Eigene Frage</h2><article class="card glass rec"><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${presets.map(q => `<button data-a="ask" data-q="${esc(q)}" ${ui.aiBusy ? 'disabled' : ''}>${q}</button>`).join('')}<button data-a="askOwn" ${ui.aiBusy ? 'disabled' : ''}>Eigene Frage …</button></div>
-    ${ui.aiQ ? `<p class="ai-q" style="color:var(--ink)">${esc(ui.aiQ)}</p>` : ''}${ui.aiBusy && !ui.aiA ? '<span class="think" aria-label="Der Coach denkt nach"><i></i><i></i><i></i></span>' : ''}<div id="ai-out" class="ai-out">${esc(ui.aiA)}</div>
-    <p class="muted" style="font-size:13px">Die Antwort schreibt Claude anhand deiner Daten. Sie läuft über dein Claude-Konto und ersetzt keinen ärztlichen Rat.</p></article>`;
+  const fragen = `<h2>Schnelle Antworten</h2><article class="card glass">${COF.map(([k, q]) => { const o = ui.coF === k; return `<div class="stp"><button data-a="coFrage" data-k="${k}" aria-expanded="${o}"><b>${q}</b><span class="chev">${o ? '−' : '+'}</span></button>${o ? `<p class="ant" role="status">${esc(coAntwort(k))}</p>` : ''}</div>`; }).join('')}<p class="muted" style="font-size:13px;margin-top:10px">Die Antworten rechnet die App aus deinen Daten.</p></article>`;
   const kopf = `<div class="seg glass c5" style="background:none">${[['heute', 'Heute'], ['koerper', 'Körper'], ['analyse', 'Analyse'], ['training', 'Training'], ['fragen', 'Fragen']].map(([k, l]) => `<button data-a="ctab" data-k="${k}" aria-pressed="${ct === k}">${l}</button>`).join('')}</div>`;
   const heute = () => `${voll ? readyCard() : lockCard('coachFull', 'Bereitschaft', 'Wie fit du heute bist, aus bis zu 21 Faktoren berechnet. Gehört zu Plus.')}
     ${top.length ? `<h2>Das bringt dir gerade am meisten</h2><article class="card glass hws">${top.map(hinw).join('')}</article>` : !cache().all.length ? '<article class="card glass"><p class="muted">Sobald du ein paar Trainings eingetragen hast, sagt dir der Coach hier, was dir am meisten bringt.</p></article>' : ''}
@@ -3587,7 +3617,7 @@ function vCoach() {
     ${steigerCard()}`;
   const analyse = () => voll ? `${cons ? `<article class="card glass w-ring" style="display:flex">${ringSvg(92, 11, [{ v: cons.pct / 100, c: 'var(--s1)' }], 1, `<span class="num" style="font-size:20px;font-weight:700">${cons.pct}<small>%</small></span>`)}<div><p class="label">Letzte 4 Wochen</p><p style="font-weight:600;margin:2px 0 4px">der geplanten Trainings geschafft</p><p class="muted">${cons.pct >= 85 ? 'Sehr konstant. Das ist die Basis für jede Steigerung.' : cons.pct >= 60 ? 'Solide. Mit weniger Ausfällen geht es schneller voran.' : 'Regelmäßigkeit bringt gerade mehr als höhere Zahlen.'}</p></div></article>` : ''}${formCard()}${checkCard()}${wirkCard()}${balCard()}` : lockCard('coachFull', 'Analyse', 'Form, Übungs-Check und was bei dir wirkt. Gehört zu Plus.');
   return `<div class="wrap">${head('Coach', 'Dein Trainer')}${kopf}
-  ${ct === 'heute' ? heute() : ct === 'koerper' ? `${vitalCard()}${voll ? muscleSection() : lockCard('coachFull', 'Muskeln und Erholung', 'Wie erholt jeder Muskel ist und wann er wieder bereit ist. Gehört zu Plus.')}${deloadCard()}${prof().age || prof().h ? `<article class="card glass"><div class="list"><button data-a="pTog" data-k="prf" aria-expanded="${!!ui.pOpen.prf}"><span>Dein Profil<small class="muted" style="display:block">${[prof().age ? prof().age + ' Jahre' : '', prof().h ? prof().h + ' cm' : '', lastWeight() ? nf(lastWeight()) + ' kg' : ''].filter(Boolean).join(' · ')}</small></span><span class="chev">${ui.pOpen.prf ? '−' : '+'}</span></button></div></article>${ui.pOpen.prf ? profileCard() : ''}` : profileCard()}` : ct === 'analyse' ? analyse() : ct === 'training' ? `${has('progs') ? progCard() : lockCard('progs', '8-Wochen-Programme')}${testCard()}${planCard()}` : `${fragen}${aiCard}${quellCard()}`}</div>`;
+  ${ct === 'heute' ? heute() : ct === 'koerper' ? `${vitalCard()}${voll ? muscleSection() : lockCard('coachFull', 'Muskeln und Erholung', 'Wie erholt jeder Muskel ist und wann er wieder bereit ist. Gehört zu Plus.')}${deloadCard()}${prof().age || prof().h ? `<article class="card glass"><div class="list"><button data-a="pTog" data-k="prf" aria-expanded="${!!ui.pOpen.prf}"><span>Dein Profil<small class="muted" style="display:block">${[prof().age ? prof().age + ' Jahre' : '', prof().h ? prof().h + ' cm' : '', lastWeight() ? nf(lastWeight()) + ' kg' : ''].filter(Boolean).join(' · ')}</small></span><span class="chev">${ui.pOpen.prf ? '−' : '+'}</span></button></div></article>${ui.pOpen.prf ? profileCard() : ''}` : profileCard()}` : ct === 'analyse' ? analyse() : ct === 'training' ? `${has('progs') ? progCard() : lockCard('progs', '8-Wochen-Programme')}${testCard()}${planCard()}` : `${kiCard()}${fragen}${quellCard()}`}</div>`;
 }
 function coachTeaser() {
   const rs = coachGroups().map(g => ({ g, a: analyze(g) })), r = rs.find(r => r.a.state === 'ready') || rs.find(r => r.a.state === 'hard');
@@ -3596,7 +3626,7 @@ function coachTeaser() {
   return `<button class="card glass teaser" data-a="tab" data-t="coach"><span class="glyph">✦</span><span class="grow"><b>${r.a.state === 'ready' ? 'Bereit für mehr' : 'Coach rät zu einem Schritt zurück'}</b><span class="muted">${esc(r.a.ex.name)}${n > 1 ? ' und ' + (n - 1) + ' weitere' : ''}: ${planTxt(r.a.ex, r.g.sets, r.g.target)} → ${planTxt(r.a.ex, r.a.change.sets, r.a.change.target)}</span></span><span class="muted">›</span></button>`;
 }
 function aiContext() {
-  const t = today(), { byDay } = cache(), L = ['Heute: ' + t + ' (' + DAYS_L[wd(t)] + ')', 'Wochenplan:'];
+  const t = today(), { byDay } = cache(), L = ['Heute: ' + t + ' (' + DAYS_L[wd(t)] + ')' + (freiTag(t) ? ', ' + freiTag(t) : '') + '. Morgen: ' + (freiTag(addDays(t, 1)) || 'Schul- oder Arbeitstag'), 'Wochenplan:'];
   const u = x => exBy(x).type === 'time' ? ' s' : '';
   for (let d = 0; d < 7; d++) L.push(DAYS[d] + ': ' + ((S.cfg.plan[d] || []).map(it => exBy(it.x).name + ' ' + it.sets + 'x' + it.target + u(it.x)).join(', ') || 'Ruhetag'));
   const pf = prof(), lw = lastWeight(); if (pf.age || pf.h || lw) L.push('Profil: ' + [pf.age ? pf.age + ' Jahre' : '', pf.sex === 'm' ? 'männlich' : pf.sex === 'w' ? 'weiblich' : '', pf.h ? pf.h + ' cm' : '', lw ? lw + ' kg' : ''].filter(Boolean).join(', ') + (pf.age && pf.age < 18 ? ' (minderjährig: altersgerecht beraten, Technik vor Leistung, keine Diät- oder Gewichtsziele)' : ''));
@@ -3620,26 +3650,55 @@ function aiContext() {
   L.push('Sätze pro Muskelgruppe (letzte 7 Tage / pro Woche im Plan): ' + MUS.map(([id, n]) => n + ' ' + nf(ml.done[id]) + '/' + nf(ml.plan[id])).join(', '));
   return L.join('\n');
 }
-async function askCoach(q) {
-  if (!ai || ui.aiBusy) return;
-  ui.aiBusy = true; ui.aiQ = q; ui.aiA = ''; render();
-  const prompt = 'Du bist ein sachlicher, motivierender Coach für Heimtraining mit dem eigenen Körpergewicht. Antworte auf Deutsch in höchstens 120 Wörtern, konkret und mit Zahlen aus den Daten. Schreibe reinen Text ohne Markdown, Sternchen oder Überschriften. Stelle keine medizinischen Diagnosen. Wenn Daten fehlen, sag das kurz.\n\nDaten des Nutzers:\n' + aiContext() + '\n\nFrage: ' + q;
-  try {
-    aiAbort = new AbortController();
-    const r = await ai(prompt, { cache: false, signal: aiAbort.signal, onText: ({ text }) => { ui.aiA = text; const o = $('#ai-out'); if (o) o.textContent = text; else if (ui.tab === 'coach') render(); } });
-    if (r && r.text) ui.aiA = r.text;
-  } catch (e) {
-    const c = e && e.code;
-    ui.aiA = c === 'not_granted' ? 'Die Coach-Antworten wurden nicht freigegeben. Tippe erneut auf eine Frage und erlaube den Zugriff.' : c === 'rate_limited' ? 'Gerade sind zu viele Anfragen unterwegs. Versuch es in ein paar Minuten noch einmal.' : (e && e.text) || 'Der Coach ist gerade nicht erreichbar. Versuch es später noch einmal.';
-  }
-  ui.aiBusy = false; render();
+/* ---------- KI-Coach: freie Fragen. Website: eigener Dienst bei Cloudflare, Claude-Version: Claude ---------- */
+const KC = { fuer: null, L: [], busy: false, txt: '', ab: null, err: '', rest: null };
+const kiUrl = () => { const u = String(APPC.c.ki || '').trim().replace(/\/+$/, ''); return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev$/i.test(u) || (location.hostname === 'localhost' && /^http:\/\/127\.0\.0\.1:\d+$/.test(u)) ? u : ''; };
+const kiKey = () => LS + ':ki';
+// Der Chat liegt nur auf diesem Gerät
+function kiListe() { if (KC.fuer !== LS) { KC.fuer = LS; KC.err = ''; KC.rest = null; try { KC.L = JSON.parse(localStorage.getItem(kiKey()) || '[]').filter(m => m && typeof m.t === 'string').slice(-30); } catch (e) { KC.L = []; } } return KC.L; }
+function kiMerk() { try { localStorage.setItem(kiKey(), JSON.stringify(KC.L.slice(-30))); } catch (e) {} }
+const kcText = t => esc(String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '').replace(/^[ \t]*[*•-]\s+/gm, '• ').replace(/^\s+/, '').replace(/\n{3,}/g, '\n\n'));
+const kiWerte = () => { try { return aiContext().slice(0, 8800); } catch (e) { return ''; } };
+const KISEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>', KISTOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>';
+function kiCard() {
+  const site = !!window.HT_SITE, T = '<h2>Frag den Coach</h2>'; if (!site && !ai) return ''; if (site && !FB.user) return '';
+  if (site && !kiUrl()) return !APPC.admin ? '' : `${T}<article class="card glass"><b>KI-Dienst verbinden</b><p class="muted" style="margin:4px 0 12px">Das siehst nur du als Admin. Füge hier die Adresse aus Cloudflare ein. Sie endet auf workers.dev.</p><label class="field">Adresse<input id="ki-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev" value="${esc(ui.kiU || '')}"></label><button class="btn primary" style="margin-top:12px" data-a="kiUrl" ${ui.kiUb ? 'disabled' : ''}>${ui.kiUb ? 'Prüfe …' : 'Verbinden'}</button>${ui.kiUe ? `<p class="uerr" role="alert" style="margin-top:10px">${esc(ui.kiUe)}</p>` : ''}</article>`;
+  if (!has('aiCoach')) return T + lockCard('aiCoach', 'Coach-Fragen mit KI');
+  if (site && !S.cfg.ki) return `${T}<article class="card glass rec"><p class="label" style="margin:0">Zuerst dein Okay</p><p>Deine Frage beantwortet eine KI bei Cloudflare. Damit sie zu dir passt, kann die App deine Trainings-, Schlaf-, Essens- und Uhr-Werte mitschicken. Das sind Gesundheitsdaten. Name und E-Mail bekommt die KI nicht, und gespeichert wird dort nichts.</p><label class="row between kiw"><span><b>Meine Werte mitschicken</b><span class="muted">Ohne sie antwortet der Coach allgemein.</span></span><input type="checkbox" class="schalt" id="ki-w" checked></label><p class="muted" style="font-size:14px">Bist du unter 16, brauchst du dafür das Okay deiner Eltern. Du kannst es jederzeit ausschalten.</p><button class="btn primary" data-a="kiOk">Einverstanden</button></article>`;
+  const L = kiListe(), leer = !L.length && !KC.busy, vor = readiness() ? ['Soll ich heute trainieren?', 'Wie war meine Woche?', 'Wie werde ich bei Liegestützen besser?'] : ['Wie fange ich mit Training an?', 'Wie oft soll ich trainieren?', 'Wie werde ich bei Liegestützen besser?'];
+  return `${T}<article class="card glass kich"><div class="kil" id="ki-l" aria-live="polite">${leer ? '<p class="kim co">Frag mich, was du willst: zu Training, Übungen, Schlaf, Essen oder der App.</p>' : L.map(m => `<p class="kim ${m.v === 'ich' ? 'ich' : 'co'}">${m.v === 'ich' ? esc(m.t) : kcText(m.t)}</p>`).join('')}${KC.busy ? `<p class="kim co" id="ki-live">${KC.txt ? kcText(KC.txt) : '<span class="think" aria-label="Der Coach denkt nach"><i></i><i></i><i></i></span>'}</p>` : ''}${KC.err ? `<p class="kim co fehl" role="alert">${esc(KC.err)}</p>` : ''}</div>
+    ${leer ? `<div class="chips kiv">${vor.map(q => `<button data-a="ask" data-q="${esc(q)}">${q}</button>`).join('')}</div>` : ''}
+    <div class="kif"><textarea id="ki-t" rows="1" maxlength="600" enterkeyhint="send" placeholder="Deine Frage" aria-label="Deine Frage">${esc(ui.kiT || '')}</textarea><button class="kis" data-a="${KC.busy ? 'kiStop' : 'kiSend'}" aria-label="${KC.busy ? 'Antwort stoppen' : 'Frage senden'}">${KC.busy ? KISTOP : KISEND}</button></div>
+    <div class="row between kin"><span class="muted">${KC.rest != null && KC.rest <= 5 ? `Noch ${KC.rest} ${KC.rest === 1 ? 'Frage' : 'Fragen'} heute. ` : ''}Die KI kann sich irren und ersetzt keinen Arzt.</span><button class="btn small" data-a="pTog" data-k="kie" aria-expanded="${!!ui.pOpen.kie}">Mehr</button></div>
+    ${ui.pOpen.kie ? `<div class="list">${site ? `<label class="kiw"><span>Meine Werte mitschicken</span><input type="checkbox" class="schalt" id="ki-w2" ${S.cfg.ki.w ? 'checked' : ''}></label>` : ''}${L.length ? '<button data-a="kiNeu"><span>Chat löschen</span></button>' : ''}${site ? '<button data-a="kiAus"><span>KI-Coach ausschalten</span></button>' : ''}${site && APPC.admin ? '<button data-a="kiUrlWeg"><span>Adresse ändern<small class="muted" style="display:block">Nur für dich als Admin</small></span></button>' : ''}</div>` : ''}</article>`;
+}
+const KIF = { pro: 'Der KI-Coach gehört zu Heimtraining Pro.', tag: 'Für heute hast du alle Fragen verbraucht. Morgen geht es weiter. Die schnellen Antworten unten gehen immer.', leer: 'Der KI-Coach hat für heute sein Kontingent verbraucht. Morgen geht es weiter. Die schnellen Antworten unten gehen immer.', schnell: 'Das waren viele Fragen auf einmal. Warte eine Minute.', anmelden: 'Deine Anmeldung ist abgelaufen. Melde dich einmal ab und wieder an.', netz: 'Keine Verbindung. Prüf dein Internet und versuch es noch einmal.', ki: 'Die KI antwortet gerade nicht. Versuch es in ein paar Minuten noch einmal.', abbruch: 'Die Antwort ist abgebrochen. Frag bitte noch einmal.' };
+async function kiSite(q, alt, zeig) {
+  const tok = await FB.user.getIdToken(); let r; try { r = await fetch(kiUrl(), { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ frage: q, alt, test: IS_TEST ? 1 : 0, werte: S.cfg.ki && S.cfg.ki.w ? kiWerte() : '' }), signal: KC.ab.signal }); } catch (e) { throw e.name === 'AbortError' ? e : { ki: 'netz' }; }
+  if (!r.ok) { let f = 'ki'; try { f = (await r.json()).fehler; } catch (e) {} throw { ki: f }; }
+  const rest = r.headers.get('x-rest'); if (rest != null) KC.rest = +rest; const rd = r.body.getReader(), dec = new TextDecoder(); let t = '';
+  try { for (;;) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); zeig(t); } } catch (e) { if (e.name === 'AbortError') throw e; if (!t) throw { ki: 'abbruch' }; }
+  if (!t.trim()) throw { ki: 'ki' }; return t;
+}
+async function kiClaude(q, alt, zeig) {
+  const p = 'Du bist der Coach in der App Heimtraining (Training mit dem eigenen Körpergewicht). Antworte auf Deutsch, per Du, meist in 40 bis 130 Wörtern, zuerst die Antwort, dann kurz warum. Reiner Text ohne Markdown. Nutze Zahlen aus den Daten, wenn sie passen, erfinde keine. Stelle keine Diagnosen, bei Schmerzen oder Krankheit rate zu Eltern und Arzt. Gib unter 18 keine Tipps zum Abnehmen. Fragen ohne Sportbezug beantwortest du kurz.\n\nDaten des Nutzers:\n' + aiContext() + (alt.length ? '\n\nBisheriger Chat:\n' + alt.map(m => (m.v === 'ich' ? 'Nutzer: ' : 'Coach: ') + m.t).join('\n') : '') + '\n\nFrage: ' + q;
+  try { const r = await ai(p, { cache: false, signal: KC.ab.signal, onText: ({ text }) => zeig(text) }); return (r && r.text) || KC.txt; }
+  catch (e) { if (KC.ab.signal.aborted) throw { name: 'AbortError' }; throw { txt: e && e.code === 'not_granted' ? 'Du hast die Antworten nicht freigegeben. Frag noch einmal und erlaube den Zugriff.' : e && e.code === 'rate_limited' ? KIF.schnell : (e && e.text) || KIF.ki }; }
+}
+function kiEnde() { const f = document.querySelector('.kif'); if (!f) return; const b = f.getBoundingClientRect().bottom + 70, u = $('#nav') ? $('#nav').getBoundingClientRect().top : innerHeight; if (b > u) scr.scrollTop += b - u; }
+async function kiFrage(q) {
+  q = String(q || '').trim().slice(0, 600); if (!q || KC.busy) return; const L = kiListe(), fuer = LS, alt = L.slice(-6).map(m => ({ v: m.v, t: m.t.slice(0, 900) }));
+  L.push({ v: 'ich', t: q }); KC.busy = true; KC.txt = KC.err = ''; KC.ab = new AbortController(); ui.kiT = ''; kiMerk(); bleib(); kiEnde();
+  let da = false; const zeig = t => { KC.txt = t; const o = $('#ki-live'); if (o) { o.innerHTML = kcText(t); if (WELLE) WELLE.an(200); if (!da) { da = true; kiEnde(); } } };
+  let t = ''; try { t = await (window.HT_SITE ? kiSite : kiClaude)(q, alt, zeig); } catch (e) { if (e && e.name === 'AbortError') t = KC.txt; else KC.err = (e && e.txt) || KIF[e && e.ki] || KIF.ki; }
+  KC.busy = false; if (LS !== fuer) return; if (t.trim()) L.push({ v: 'co', t: t.trim() }); else if (L.length && L[L.length - 1].v === 'ich') { L.pop(); if (!ui.kiT) ui.kiT = q; } KC.txt = ''; kiMerk(); if (ui.tab === 'coach') { const y = scr.scrollTop; bleib(); scr.scrollTop = y; }
 }
 
 const views = { today: vToday, plan: vPlan, coach: vCoach, stats: vStats, more: vMore, uhr: vUhr };
 const TABS = ['today', 'plan', 'food', 'coach', 'stats'], TAB_OF = { cal: 'plan', recs: 'stats', friends: 'stats', supp: 'food', uhr: 'coach' }, tabIx = t => TABS.indexOf(TAB_OF[t] || t);
 function render() {
-  const enter = ui.enter; ui.enter = false;
-  view.innerHTML = views[ui.tab]();
+  const enter = ui.enter, tipp = document.activeElement && document.activeElement.id === 'ki-t' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null; ui.enter = false;
+  view.innerHTML = views[ui.tab](); const kt = $('#ki-t'); if (kt) { if (kt.value) kiHoch(kt); if (tipp) { kt.focus({ preventScroll: true }); try { kt.setSelectionRange(tipp[0], tipp[1]); } catch (e) {} } }
   const wrap = view.firstElementChild;
   if (enter && wrap) wrap.classList.add('enter');
   document.querySelectorAll('.tabbar button').forEach(b => b.dataset.t === (TAB_OF[ui.tab] || ui.tab) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
@@ -4076,8 +4135,6 @@ function drawSheet() {
       <div class="field">Ziel${seg('goal', [['all', 'Allround'], ['kraft', 'Kraft'], ['ausdauer', 'Ausdauer']])}</div>
       <div class="field">Klimmzugstange vorhanden?${seg('bar', [['0', 'Nein'], ['1', 'Ja']])}</div>
       <button class="btn primary block" data-a="planGen">Vorschlag erstellen</button>`;
-  } else if (sh.kind === 'ask') {
-    h = `<h2>Coach fragen</h2><label class="field">Deine Frage<textarea id="sh-txt" data-f="txt" style="min-height:110px;font:600 16px/1.4 var(--font)" placeholder="z. B. Soll ich einen vierten Trainingstag einbauen?" maxlength="300"></textarea></label><button class="btn primary block" data-a="askSend">Fragen</button>`;
   } else if (sh.kind === 'run') {
     h = `<div><h2>${sh.id ? 'Lauf bearbeiten' : 'Lauf eintragen'}</h2>${sh.gps ? '<p class="muted">Mit GPS aufgezeichnet.</p>' : ''}</div>
       <label class="field">Strecke in km<input id="sh-km" type="text" inputmode="decimal" autocomplete="off" data-f="km" value="${esc(sh.km)}" placeholder="z. B. 5,2"></label>
@@ -4148,6 +4205,10 @@ function drawSheet() {
     const T = INFO[sh.k](), blk = T[1].map(([t, d]) => `<div>${t ? `<p class="label">${t}</p>` : ''}<p style="line-height:1.5">${d}</p></div>`).join('');
     h = `<h2>${T[0]}</h2>${blk}`;
   } else if (SHX[sh.kind]) { h = SHX[sh.kind]();
+  } else if (sh.kind === 'delacc') {
+    h = `<h2>Konto und Daten löschen</h2><p class="muted">Gelöscht werden dein Konto, alle Trainings-, Essens- und Uhrdaten, dein Freunde-Profil und dein Abo-Eintrag. Das lässt sich nicht rückgängig machen. Wenn du etwas behalten willst, speichere vorher eine Sicherung.</p>
+      <label class="field">Zur Sicherheit dein Passwort<input class="inp" id="del-pw" type="password" autocomplete="current-password"></label>${sh.err ? `<p class="uerr" role="alert">${esc(sh.err)}</p>` : ''}
+      <button class="btn danger block" data-a="delAccDo" ${sh.busy ? 'disabled' : ''}>${sh.busy ? 'Wird gelöscht …' : 'Endgültig löschen'}</button>`;
   } else if (sh.kind === 'confirm') {
     h = `<h2>${sh.title}</h2><p class="muted">${sh.msg}</p><button class="btn danger block" data-a="${sh.yes}">${sh.yesLabel}</button>`;
   }
@@ -4401,7 +4462,7 @@ const A = {
   importDo() {
     let p; try { p = JSON.parse(sh.txt); } catch (e) { return toast('Der Text ist keine gültige Sicherung.'); }
     if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Der Text ist keine gültige Sicherung.');
-    S.cfg = normCfg(p.cfg); S.cfg.u = Date.now();
+    p = rein(p); S.cfg = normCfg(p.cfg); S.cfg.u = Date.now();
     const ids = [];
     for (const k in (p.m || {})) { if (!/^\d{4}-\d{2}$/.test(k)) continue; const r = mergeMonth(S.m[k] || normMonth(), normMonth(p.m[k])); S.m[k] = r.doc; S.m[k].u = Date.now(); ids.push('m-' + k); }
     C = null; closeSheet(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); render(); toast('Sicherung importiert.');
@@ -4526,11 +4587,17 @@ const A = {
     for (const it of g.items) { it.sets = a.change.sets; it.target = a.change.target; it.ch = Date.now(); }
     touchCfg(); toast(`Plan geändert: ${a.ex.name} ${planTxt(a.ex, a.change.sets, a.change.target)}`); if (a.state === 'ready') confetti();
   },
-  ask(d) { askCoach(d.q); },
-  askOwn() { openSheet({ kind: 'ask', txt: '' }); },
-  askSend() { const q = String(sh.txt || '').trim(); if (!q) return toast('Bitte eine Frage eingeben.'); closeSheet(); askCoach(q.slice(0, 300)); },
+  ask(d) { kiFrage(d.q); }, kiSend() { const q = (($('#ki-t') || {}).value || '').trim(); if (!q) return ($('#ki-t') || { focus() {} }).focus(); kiFrage(q); }, kiStop() { if (KC.ab) KC.ab.abort(); },
+  kiNeu() { KC.L = []; KC.err = ''; ui.pOpen.kie = false; kiMerk(); bleib(); toast('Chat gelöscht.'); }, kiOk() { S.cfg.ki = { ok: Date.now(), w: $('#ki-w') && $('#ki-w').checked ? 1 : 0 }; touchCfg(); }, kiAus() { S.cfg.ki = null; KC.L = []; KC.err = ''; ui.pOpen.kie = false; kiMerk(); touchCfg(); toast('KI-Coach ausgeschaltet.'); },
+  async kiUrl() {
+    const u = (($('#ki-url') || {}).value || '').trim().replace(/\/+$/, ''), vor = APPC.c.ki; ui.kiU = u; ui.kiUe = ''; APPC.c.ki = u; const gut = kiUrl(); APPC.c.ki = vor; if (!gut) { ui.kiUe = 'Die Adresse muss mit https:// anfangen und auf workers.dev enden, ohne etwas dahinter.'; return bleib(); }
+    ui.kiUb = true; bleib(); let ok = false; try { const r = await fetch(gut); ok = r.ok && /KI-Coach von Heimtraining/.test(await r.text()); } catch (e) {}
+    if (!ok) ui.kiUe = 'Unter dieser Adresse antwortet der KI-Dienst nicht. Prüf, ob du sie ganz kopiert hast.'; else try { await FB.db.collection(RTN('config')).doc('app').set({ ki: gut }, { merge: true }); APPC.c.ki = gut; toast('KI-Coach verbunden.'); } catch (e) { ui.kiUe = 'Speichern hat nicht geklappt. Versuch es noch einmal.'; }
+    ui.kiUb = false; bleib();
+  },
+  kiUrlWeg() { ui.kiU = APPC.c.ki; APPC.c.ki = ''; ui.pOpen.kie = false; bleib(); },
   wipeAsk() { openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge und Einstellungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
-  wipeDo() {
+  wipeDo() { KC.L = []; kiMerk();
     const ids = [];
     for (const k in S.m) { const m = S.m[k]; m.del.push(...m.e.map(e => e.id)); m.e = []; m.u = Date.now(); ids.push('m-' + k); }
     uhrZu(); S.hk = normHk(); S.hk.u = S.hk.w0 = Date.now(); ids.push('hk'); S.cfg = defCfg(); S.cfg.u = Date.now(); S.cfg.wipe = Date.now(); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
@@ -4639,7 +4706,7 @@ async function initSync() {
 /* ---------- website: accounts with Firebase (e-mail, password, confirmation link) ---------- */
 const FB = { user: null, auth: null, db: null, unsub: null, mode: 'login', busy: false, msg: '', err: '' };
 const FB_CFG = { apiKey: 'AIzaSyAZ5xSx2ZcSBqvkRq9O9ZK9lT1W8QEl53Y', authDomain: 'heimtraining-d3218.firebaseapp.com', projectId: 'heimtraining-d3218', storageBucket: 'heimtraining-d3218.firebasestorage.app', messagingSenderId: '188469733897', appId: '1:188469733897:web:bda5a0c49713e8df2ce6d8' };
-const AUTH_ERR = { 'auth/invalid-email': 'Diese E-Mail-Adresse ist ungültig.', 'auth/email-already-in-use': 'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.', 'auth/weak-password': 'Das Passwort braucht mindestens 6 Zeichen.', 'auth/invalid-credential': 'E-Mail oder Passwort stimmt nicht.', 'auth/wrong-password': 'E-Mail oder Passwort stimmt nicht.', 'auth/user-not-found': 'Mit dieser E-Mail gibt es kein Konto.', 'auth/too-many-requests': 'Zu viele Versuche. Warte kurz und versuche es dann noch einmal.', 'auth/network-request-failed': 'Keine Internetverbindung. Prüfe dein Netz und versuche es erneut.', 'auth/requires-recent-login': 'Aus Sicherheitsgründen: Melde dich ab und wieder an, dann noch einmal löschen.', 'auth/missing-password': 'Bitte gib ein Passwort ein.', 'auth/operation-not-allowed': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.', 'auth/configuration-not-found': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.' };
+const AUTH_ERR = { 'auth/invalid-email': 'Diese E-Mail-Adresse ist ungültig.', 'auth/email-already-in-use': 'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.', 'auth/weak-password': 'Das Passwort braucht mindestens 8 Zeichen.', 'auth/invalid-credential': 'E-Mail oder Passwort stimmt nicht.', 'auth/wrong-password': 'E-Mail oder Passwort stimmt nicht.', 'auth/user-not-found': 'Mit dieser E-Mail gibt es kein Konto.', 'auth/too-many-requests': 'Zu viele Versuche. Warte kurz und versuche es dann noch einmal.', 'auth/network-request-failed': 'Keine Internetverbindung. Prüfe dein Netz und versuche es erneut.', 'auth/requires-recent-login': 'Aus Sicherheitsgründen: Melde dich ab und wieder an, dann noch einmal löschen.', 'auth/missing-password': 'Bitte gib ein Passwort ein.', 'auth/operation-not-allowed': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.', 'auth/configuration-not-found': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.' };
 const authErr = e => AUTH_ERR[e && e.code] || 'Das hat nicht geklappt. Versuche es noch einmal.';
 const gate = () => $('#auth');
 function drawGate() {
@@ -4710,7 +4777,7 @@ Object.assign(A, {
     if (FB.mode === 'signup' && pass !== ($('#fb-pass2').value || '')) { FB.err = 'Die Passwörter sind nicht gleich.'; return drawGate(); }
     FB.busy = true; drawGate();
     try {
-      if (FB.mode === 'signup') { const r = await FB.auth.createUserWithEmailAndPassword(mail, pass); await r.user.sendEmailVerification(); FB.user = r.user; FB.msg = ''; }
+      if (FB.mode === 'signup' && pass.length < 8) throw { code: 'auth/weak-password' }; if (FB.mode === 'signup') { const r = await FB.auth.createUserWithEmailAndPassword(mail, pass); await r.user.sendEmailVerification(); FB.user = r.user; FB.msg = ''; }
       else await FB.auth.signInWithEmailAndPassword(mail, pass);
     } catch (e) { FB.err = authErr(e); }
     FB.busy = false; drawGate();
@@ -4723,11 +4790,22 @@ Object.assign(A, {
   async fbResend() { FB.busy = true; FB.err = FB.msg = ''; drawGate(); try { await FB.user.sendEmailVerification(); FB.msg = 'E-Mail ist unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
   async fbReset() { const mail = ($('#fb-mail').value || '').trim(); FB.mail = mail; FB.err = FB.msg = ''; if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); } FB.busy = true; drawGate(); try { await FB.auth.sendPasswordResetEmail(mail); FB.msg = 'Falls es ein Konto mit dieser E-Mail gibt, ist der Link unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
   async logout() { closeSheet(); stopRest(); FB.mode = 'login'; FB.err = FB.msg = ''; try { await FB.auth.signOut(); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); drawGate(); },
-  delAccAsk() { openSheet({ kind: 'confirm', title: 'Konto und Daten löschen?', msg: 'Dein Konto und alle Trainingsdaten darin werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'delAccDo', yesLabel: 'Endgültig löschen' }); },
+  delAccAsk() { if (!FB.user) return; openSheet({ kind: 'delacc', err: '', busy: false }); },
+  // Reihenfolge ist wichtig: erst Passwort prüfen, dann Daten löschen, dann das Konto. So geht nie nur die Hälfte weg.
   async delAccDo() {
-    closeSheet(); const u = FB.user; if (!u) return;
-    try { await uhrZu(); const snap = await col.get(); for (const d of snap.docs) await d.ref.delete(); if (FB.unsub) { FB.unsub(); FB.unsub = null; } col = null; await u.delete(); try { localStorage.removeItem(LS); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); toast('Konto gelöscht.'); }
-    catch (e) { toast(authErr(e)); }
+    const u = FB.user, S0 = sh, pw = ($('#del-pw') || {}).value || ''; if (!u || !S0 || S0.busy) return; if (!pw) { S0.err = 'Bitte gib dein Passwort ein.'; return drawSheet(); }
+    S0.busy = true; S0.err = ''; drawSheet();
+    try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw)); } catch (e) { S0.busy = false; S0.err = authErr(e); return sh === S0 && drawSheet(); }
+    const uid = u.uid, db = FB.db, weg = async f => { try { await f(); } catch (e) {} };
+    try {
+      await uhrZu(); if (FB.unsub) { FB.unsub(); FB.unsub = null; } if (APPC.unsub) { APPC.unsub(); APPC.unsub = null; } clearTimeout(FR.pushT);
+      const quelle = col; col = null; const code = S.cfg.soc && S.cfg.soc.code; if (code) await weg(() => db.collection(RTN('fcodes')).doc(code).delete());
+      for (const n of ['pub', 'subs', 'meta']) await weg(() => db.collection(RTN(n)).doc(uid).delete());
+      await weg(async () => { const L = await db.collection(RTN('rewards')).doc(uid).collection('items').get(); for (const d of L.docs) await d.ref.delete(); });
+      const snap = await quelle.get(); for (const d of snap.docs) await d.ref.delete(); await u.delete();
+      try { for (const k of Object.keys(localStorage)) if (k === LS || k.startsWith(LS + ':') || k.includes(uid) || localStorage.getItem(k) === uid) localStorage.removeItem(k); } catch (e) {}
+      closeSheet(); LS = LS0; S = loadLocal('__none__'); C = null; FB.user = null; APPC.sub = null; FB.mode = 'login'; render(); drawGate(); toast('Dein Konto und alle Daten sind gelöscht.');
+    } catch (e) { S0.busy = false; S0.err = authErr(e) + ' Deine Daten in der Cloud sind vielleicht schon gelöscht. Versuch es gleich noch einmal, damit auch das Konto weg ist.'; if (sh === S0) drawSheet(); }
   }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && gate() && !gate().hidden && ev.target.closest && ev.target.closest('#auth')) { const b = $('#auth .btn.primary'); if (b) b.click(); } });
@@ -4851,7 +4929,10 @@ Speisequark 20 %|110|12|3.5|5|125|1 Portion
 Hüttenkäse|98|12|2.5|4.5|200|1 Becher
 Proteinpudding|75|10|5|1.5|200|1 Becher
 Pudding Schoko|105|3|17|2.5|125|1 Becher
+Rote Grütze|105|0.7|24|0.2|125|1 Schälchen
 Gouda|360|25|0|28|30|1 Scheibe
+Raclettekäse|350|24|0.5|28|28|1 Scheibe
+Raclette mit Beilagen|140|9|9|7.5|500|1 Teller
 Emmentaler|380|28|0|29|30|1 Scheibe
 Mozzarella|255|18|1|20|125|1 Kugel
 Feta|265|17|0.5|21|50|1 Portion
@@ -5118,7 +5199,7 @@ Object.assign(A, {
   uhrWeg() { closeSheet(); uhrZu(); S.cfg.uhr = null; S.hk = normHk(); S.hk.u = S.hk.w0 = Date.now(); C = null; UHR.err = UHR.msg = ''; markDirty('hk'); touchCfg(); toast('Uhr-Daten gelöscht.'); },
   // Coach
   coFrage(d) { ui.coF = ui.coF === d.k ? '' : d.k; bleib(); },
-  coWake(d) { const s = S.cfg.set; s.wake = s.wake ? clamp(s.wake + +d.d, 240, 660) : 405; touchCfg(); },
+  coWake(d) { const s = S.cfg.set; if (d.k === 'wakeF') s.wakeF = clamp((s.wakeF || Math.max(s.wake || 0, 510)) + +d.d, 300, 780); else s.wake = s.wake ? clamp(s.wake + +d.d, 240, 660) : 405; touchCfg(); },
   coAlle() { const L = coachGroups().map(g => ({ g, a: analyze(g) })).filter(x => x.a.state === 'ready' && x.a.change); if (!L.length) return; for (const { g, a } of L) for (const it of g.items) { it.sets = a.change.sets; it.target = a.change.target; it.ch = Date.now(); } touchCfg(); toast(L.length === 1 ? `Plan geändert: ${L[0].a.ex.name} ${planTxt(L[0].a.ex, L[0].a.change.sets, L[0].a.change.target)}` : `${L.length} Übungen gesteigert.`); confetti(); },
   coTag(d) {
     const P = S.cfg.plan, hat = [0, 1, 2, 3, 4, 5, 6].filter(i => (P[i] || []).some(it => it.x === d.x)); if (!hat.length) return; const src = P[hat[0]].find(it => it.x === d.x), ab = i => Math.min(...hat.map(h => Math.min((i - h + 7) % 7, (h - i + 7) % 7)));
@@ -5142,7 +5223,7 @@ const FEAT = [
   ['aiCoach', 'Coach-Fragen mit KI', 'pro'], ['review', 'Wochenrückblick', 'pro'], ['macros', 'Kohlenhydrate und Fett im Detail', 'pro']
 ];
 const FREE_LIST = ['Training eintragen und Trainingsmodus', 'Ein Trainingsplan', 'Statistik, Ränge und Abzeichen', 'Übungsbibliothek mit 102 Übungen', 'Lernplan für einen Calisthenics-Skill', 'Tagescheck', 'Essen aus der Bibliothek und Trinken', 'Bestwerte je Übung', 'Bis zu 3 Freunde', 'Sicherung als Datei'];
-const APPDEF = { price: { plus: [2.99, 24.99], pro: [5.99, 49.99] }, trial: 7, feat: {}, imp: { name: '', street: '', city: '', mail: '', phone: '', resp: '', vat: '' }, ai: '', banner: '', test: true, photoMax: 20 };
+const APPDEF = { price: { plus: [2.99, 24.99], pro: [5.99, 49.99] }, trial: 7, feat: {}, imp: { name: '', street: '', city: '', mail: '', phone: '', resp: '', vat: '' }, ai: '', ki: '', banner: '', test: true, photoMax: 20 };
 const APPC = { c: JSON.parse(JSON.stringify(APPDEF)), sub: null, admin: false, loaded: false, unsub: null };
 const featTier = k => (APPC.c.feat && APPC.c.feat[k]) || (FEAT.find(f => f[0] === k) || [0, 0, 'free'])[2];
 function tier() {
@@ -5318,7 +5399,14 @@ function snapMaybe() {
   const nx = [{ d: t, n: cache().all.length, data: backup() }].concat(L).slice(0, 3);
   try { localStorage.setItem(SNAP(), JSON.stringify(nx)); } catch (e) { try { localStorage.setItem(SNAP(), JSON.stringify(nx.slice(0, 1))); } catch (e2) {} }
 }
+// Sicherung aus einer Datei: Text, der wie Programmcode aussieht, wird entschärft, gefährliche Schlüssel fallen weg
+const BOES = /<\s*[a-z\/!?]|["'`]\s*[\w-]+\s*=|javascript:/i;
+function rein(v) {
+  if (typeof v === 'string') return BOES.test(v) ? v.replace(/[<>"'`]/g, ' ') : v; if (Array.isArray(v)) return v.map(rein); if (!v || typeof v !== 'object') return v;
+  const o = {}; for (const k of Object.keys(v)) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && !/[<>"'`]/.test(k)) o[k] = rein(v[k]); return o;
+}
 function restoreData(p) {
+  p = rein(p);
   S.cfg = normCfg(p.cfg); S.cfg.u = Date.now(); const ids = [];
   for (const k in (p.m || {})) {
     if (!/^\d{4}-\d{2}$/.test(k)) continue; const cur = S.m[k] || normMonth(), dels = new Set(cur.del || []), inc = normMonth(p.m[k]);
@@ -5336,7 +5424,7 @@ Object.assign(A, {
     if (!ok) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = bkName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); ok = true; } catch (e) {} }
     if (ok) { S.cfg.bk = today(); touchCfg(); toast('Sicherung gespeichert.'); } else A.export();
   },
-  bkLoad() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json,text/plain'; i.onchange = () => { const f = i.files && i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { let p; try { p = JSON.parse(r.result); } catch (e) { return toast('Die Datei ist keine gültige Sicherung.'); } if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Die Datei ist keine gültige Sicherung.'); openSheet({ kind: 'confirm', title: 'Sicherung laden?', msg: 'Plan und Einstellungen werden durch die Sicherung ersetzt. Trainingseinträge aus der Sicherung kommen dazu, auch gelöschte.', yes: 'bkLoadDo', yesLabel: 'Sicherung laden' }); ui.bkP = p; }; r.readAsText(f); }; i.click(); },
+  bkLoad() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json,text/plain'; i.onchange = () => { const f = i.files && i.files[0]; if (!f) return; if (f.size > 3e7) return toast('Die Datei ist zu groß für eine Sicherung.'); const r = new FileReader(); r.onload = () => { let p; try { p = JSON.parse(r.result); } catch (e) { return toast('Die Datei ist keine gültige Sicherung.'); } if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Die Datei ist keine gültige Sicherung.'); openSheet({ kind: 'confirm', title: 'Sicherung laden?', msg: 'Plan und Einstellungen werden durch die Sicherung ersetzt. Trainingseinträge aus der Sicherung kommen dazu, auch gelöschte.', yes: 'bkLoadDo', yesLabel: 'Sicherung laden' }); ui.bkP = p; }; r.readAsText(f); }; i.click(); },
   bkLoadDo() { if (ui.bkP) { restoreData(ui.bkP); ui.bkP = null; toast('Sicherung geladen.'); } },
   snapPre() { try { const pr = JSON.parse(localStorage.getItem(LS + ':pre')); ui.bkP = JSON.parse(pr.data); const c = ui.bkP.cfg || {}, n = Object.values(ui.bkP.m || {}).reduce((a, m) => a + ((m && m.e) || []).length, 0); openSheet({ kind: 'confirm', title: 'Diesen Stand laden?', msg: `Darin: ${n} Sätze, ${(c.weight || []).length} Gewichtseinträge, ${Object.keys(c.chk || {}).length} Tageschecks, Plan mit ${[0, 1, 2, 3, 4, 5, 6].reduce((a, d) => a + ((c.plan || {})[d] || []).length, 0)} Übungen${(c.prof || {}).h ? ', Größe ' + c.prof.h + ' cm' : ''}. Plan und Einstellungen werden ersetzt, Einträge kommen dazu.`, yes: 'bkLoadDo', yesLabel: 'Wiederherstellen' }); } catch (e) { toast('Nicht lesbar.'); } },
   snapRes(d) { const s = snapList()[+d.i]; if (!s) return; ui.bkP = JSON.parse(s.data); openSheet({ kind: 'confirm', title: 'Stand vom ' + dm(s.d) + ' laden?', msg: 'Plan und Einstellungen werden auf diesen Stand gesetzt. Trainingseinträge von damals kommen zurück.', yes: 'bkLoadDo', yesLabel: 'Wiederherstellen' }); }
@@ -5466,7 +5554,7 @@ function vSupp() {
   const L = S.cfg.supp || [], minor = prof().age && prof().age < 18, fx = suppFx();
   if (!has('supp')) return `<div class="wrap">${head('Supplements', 'Was du nimmst')}<button class="btn small back" data-a="tab" data-t="food">‹ Essen</button>${lockCard('supp', 'Supplements', 'Trag ein, was du nimmst. Der Coach rechnet es in Erholung, Eiweiß und Prognose ein.')}</div>`;
   const rows = L.map(s => { const b = suppOf(s.k), n7 = [...Array(7)].filter((_, i) => sCnt(addDays(today(), -i), s.id) > 0).length;
-    return `<button data-a="suppEdit" data-id="${s.id}"><span><b style="display:block">${esc(s.name || b.n)}</b><span class="muted" style="font-size:13px">${s.dose ? nf(s.dose) + ' ' + s.u + ', ' : ''}${s.times > 1 ? s.times + '× ' : ''}${s.freq === 'week' ? (s.n || 3) + '× ' : ''}${SFREQ[s.freq]}${s.on === 0 ? ', pausiert' : ''} · letzte 7 Tage: ${n7}×</span>${suppDots(s)}</span><span class="muted">›</span></button>`; }).join('');
+    return `<button data-a="suppEdit" data-id="${s.id}"><span><b style="display:block">${esc(s.name || b.n)}</b><span class="muted" style="font-size:13px">${s.dose ? nf(s.dose) + ' ' + esc(s.u || 'g') + ', ' : ''}${s.times > 1 ? s.times + '× ' : ''}${s.freq === 'week' ? (s.n || 3) + '× ' : ''}${SFREQ[s.freq]}${s.on === 0 ? ', pausiert' : ''} · letzte 7 Tage: ${n7}×</span>${suppDots(s)}</span><span class="muted">›</span></button>`; }).join('');
   const notes = [];
   if (fx.creatDays) notes.push(fx.creat === 2 ? `Kreatin wirkt voll: ${fx.creatDays} von 28 Tagen genommen. Der Coach rechnet mit etwas mehr Fortschritt.` : `Kreatin baut sich auf: ${fx.creatDays} von 28 Tagen. Ab etwa 21 Tagen wirkt es voll.`);
   if (fx.creatStart && dayDiff(fx.creatStart, today()) < 35) notes.push('Seit dem Kreatin-Start kann dein Gewicht um 1 bis 2 kg steigen. Das ist Wasser im Muskel, kein Fett.');
@@ -5486,7 +5574,7 @@ function suppSheet() {
     <div class="field">Wann<div class="seg">${Object.keys(SFREQ).map(f => `<button data-a="suppSet" data-k="freq" data-v="${f}" aria-pressed="${sh.freq === f}">${f === 'daily' ? 'Täglich' : f === 'train' ? 'Trainingstage' : 'Pro Woche'}</button>`).join('')}</div></div>
     ${sh.freq === 'week' ? `<div class="field">Wie oft pro Woche<div class="seg">${[1, 2, 3, 4, 5].map(n => `<button data-a="suppSet" data-k="n" data-v="${n}" aria-pressed="${+sh.n === n}">${n}×</button>`).join('')}</div></div>` : ''}
     <div class="field">Wie oft am Tag<div class="seg">${[1, 2, 3].map(n => `<button data-a="suppSet" data-k="times" data-v="${n}" aria-pressed="${+sh.times === n}">${n}×</button>`).join('')}</div></div>
-    ${b.p != null || sh.k === 'eigen' ? `<div class="row" style="gap:10px"><label class="field" style="flex:1">Eiweiß pro ${sh.u || b.u} (g)<input class="inp" type="number" inputmode="decimal" step="0.01" data-f="p" value="${sh.p != null ? sh.p : ''}"></label><label class="field" style="flex:1">kcal pro ${sh.u || b.u}<input class="inp" type="number" inputmode="decimal" step="0.1" data-f="kc" value="${sh.kc != null ? sh.kc : ''}"></label></div><p class="muted" style="font-size:13px">Werte stehen auf der Packung. Die Vorgaben sind ungefähre Werte.</p>` : ''}
+    ${b.p != null || sh.k === 'eigen' ? `<div class="row" style="gap:10px"><label class="field" style="flex:1">Eiweiß pro ${esc(sh.u || b.u)} (g)<input class="inp" type="number" inputmode="decimal" step="0.01" data-f="p" value="${sh.p != null ? sh.p : ''}"></label><label class="field" style="flex:1">kcal pro ${sh.u || b.u}<input class="inp" type="number" inputmode="decimal" step="0.1" data-f="kc" value="${sh.kc != null ? sh.kc : ''}"></label></div><p class="muted" style="font-size:13px">Werte stehen auf der Packung. Die Vorgaben sind ungefähre Werte.</p>` : ''}
     <label class="field">Nimmst du es schon länger? Seit wann (optional)<input class="inp" type="date" data-f="since" max="${today()}" min="${addDays(today(), -119)}" value="${esc(sh.since || '')}"></label><p class="muted" style="font-size:13px;margin-top:-4px">Dann werden alle Tage bis gestern als genommen eingetragen, damit der Coach weiß, wie lange du es schon nimmst.</p>
     <button class="btn primary block" data-a="suppSave">Speichern</button>${sh.id ? `<button class="btn block" data-a="suppPause">${sh.on === 0 ? 'Wieder aktiv' : 'Pausieren'}</button><button class="btn danger block" data-a="suppDel">Löschen</button>` : ''}`;
 }
@@ -5616,17 +5704,17 @@ function portionen(o, wunsch) {
   else [50, 100, 150, 200].forEach(g => add(g + ' g', g, g === 100));
   const e = fl ? ' ml' : ' g', vorn = (l, g) => { P = P.filter(p => p.g !== g); P.unshift({ l, g }); std = 0; };
   if (o.last && P.every(p => Math.abs(p.g - o.last) > 1)) { P.push({ l: 'Wie zuletzt', g: o.last }); std = P.length - 1; } else if (o.last) std = P.findIndex(p => Math.abs(p.g - o.last) <= 1);
-  if (wunsch && wunsch.g) vorn(de(wunsch.g) + e, wunsch.g); else if (wunsch && wunsch.n && je) { const g = Math.round((PLUR[wort] ? je : pg) * wunsch.n * 10) / 10; vorn(PLUR[wort] ? stTxt(wunsch.n, wort) : nf(wunsch.n) + ' × Portion', g); }
+  if (wunsch && wunsch.g) vorn(de(wunsch.g) + e, wunsch.g); else if (wunsch && wunsch.n && je) { const g = Math.round((PLUR[wort] ? je * (wunsch.f || 1) : pg) * wunsch.n * 10) / 10; vorn(PLUR[wort] ? stTxt(wunsch.n, wort) : nf(wunsch.n) + ' × Portion', g); }
   if (wunsch && wunsch.f && !wunsch.g && pg && (!wunsch.n || wunsch.n === 1)) { P = P.filter(p => p.l !== '1 × Portion'); const z = pg * wunsch.f; std = P.reduce((b, p, i) => Math.abs(p.g - z) < Math.abs(P[b].g - z) ? i : b, 0); }
   P.forEach((p, i) => { p.std = i === std; p.e = e; }); return P;
 }
 const pKnopf = (P, o, a, i, an) => `<div class="pgrid">${P.map(p => `<button data-a="${a}" data-i="${i}" data-g="${p.g}" class="${(an != null ? Math.abs(an - p.g) < .6 : p.std) ? 'an' : ''}"><b>${esc(p.l)}</b><span>${/^[\d.,]+ (g|ml)$/.test(p.l) ? '' : de(Math.round(p.g)) + p.e + ' · '}${de(Math.round(o.k * p.g / 100))} kcal</span></button>`).join('')}</div>`;
 
 /* Suche: versteht „2 Eier“, „200 g Reis“, Mehrzahl, andere Namen und kleine Tippfehler */
-const FSYN = [['aepfel', 'apfel'], ['eier', 'ei'], ['pasta', 'nudeln'], ['spagetti', 'spaghetti'], ['semmel', 'broetchen'], ['weckle', 'broetchen'], ['schrippe', 'broetchen'], ['kebap', 'kebab'], ['pueree', 'brei'], ['pommes', 'pommes'], ['huhn', 'haehnchen'], ['huehnchen', 'haehnchen'], ['haenchen', 'haehnchen'], ['chicken', 'chicken'], ['yoghurt', 'joghurt'], ['jogurt', 'joghurt'], ['yogurt', 'joghurt'], ['eierkuchen', 'pfannkuchen'], ['moehre', 'karotte'], ['moehren', 'karotte'], ['karotten', 'karotte'], ['hackfleisch', 'hack'], ['hackbaellchen', 'frikadelle'], ['bulette', 'frikadelle'], ['wuerstchen', 'wuerst'], ['sprudel', 'mineralwasser'], ['tee', 'tee'], ['kakao', 'kakao'], ['schoki', 'schokolade'], ['kartoffelpueree', 'kartoffelbrei'], ['haferflocke', 'haferflocken'], ['proteinshake', 'shake'], ['eiweissshake', 'shake'], ['cheeseburger', 'cheeseburger'], ['wassermelone', 'wassermelone'], ['speck', 'speck'], ['croissants', 'croissant']];
-const FZUS = { Gouda: 'kaese', Emmentaler: 'kaese', Mozzarella: 'kaese', Feta: 'kaese schafskaese', Salami: 'wurst aufschnitt', 'Schinken gekocht': 'wurst aufschnitt', Fleischwurst: 'aufschnitt lyoner', Lachs: 'fisch', 'Lachsfilet gebraten': 'fisch', Forelle: 'fisch', Kabeljau: 'fisch', Rindersteak: 'fleisch', Rinderhack: 'fleisch hackfleisch', Schweinefilet: 'fleisch', Mandeln: 'nuesse', Cashews: 'nuesse', 'Erdnüsse geröstet': 'nuesse', Walnüsse: 'nuesse', 'Spaghetti Bolognese': 'nudeln', 'Spaghetti Carbonara': 'nudeln', 'Nudeln gekocht': 'spaghetti penne fusilli', Studentenfutter: 'nuesse', Brötchen: 'semmel', 'Whey-Pulver': 'eiweisspulver proteinpulver', Hotdog: 'hot dog', 'Döner Kebab': 'doener doner', 'Schokolade Vollmilch': 'milka schoki', 'Asia-Nudelsuppe': 'pho', 'Gefüllte Teigtaschen': 'gyoza dumplings dim sum', Kartoffelpuffer: 'reibekuchen roesti', Berliner: 'krapfen pfannkuchen', Lahmacun: 'tuerkische pizza', Rindersteak: 'fleisch', 'Bowl mit Reis und Gemüse': 'poke bowl buddha' };
-const FSTD = { hafer: 'Haferflocken', toast: 'Toastbrot', brot: 'Mischbrot', kaese: 'Gouda', wurst: 'Salami', milch: 'Milch 1,5 %', haehnchen: 'Hähnchenbrust gebraten', fleisch: 'Rindersteak', fisch: 'Lachsfilet gebraten', joghurt: 'Naturjoghurt 3,5 %', schokolade: 'Schokolade Vollmilch', steak: 'Rindersteak', kuchen: 'Kuchen (Rührkuchen)', suppe: 'Gemüsesuppe', salat: 'Gemischter Salat' };
-const fTeile = q0 => { let f = 0, q = String(q0 || ''); if (/\s\S/.test(q)) { if (/\bgro(ß|ss)e?[rsn]?\b/i.test(q)) f = 1.4; else if (/\bkleine?[rsn]?\b/i.test(q)) f = .65; const o = q.replace(/(^|\s)(gro(ß|ss)e?[rsn]?|kleine?[rsn]?|normale?[rsn]?|teller|portion(en)?|schale|schüssel|glas|gläser|tasse|becher|stück|scheiben?|mit|und|etwas|bisschen)(?=\s|$)/gi, ' ').trim(); if (/[a-zäöü]{2}/i.test(o.replace(/^\s*(ein(e[nrs]?)?|zwei|drei|vier|halbe[rs]?)\s*$/i, ''))) q = o; } const r = fMenge(q); if (f) r.f = f; return r; };
+const FSYN = [['aepfel', 'apfel'], ['eier', 'ei'], ['pasta', 'nudeln'], ['spagetti', 'spaghetti'], ['semmel', 'broetchen'], ['weckle', 'broetchen'], ['schrippe', 'broetchen'], ['kebap', 'kebab'], ['pueree', 'brei'], ['pommes', 'pommes'], ['huhn', 'haehnchen'], ['huehnchen', 'haehnchen'], ['haenchen', 'haehnchen'], ['chicken', 'chicken'], ['yoghurt', 'joghurt'], ['jogurt', 'joghurt'], ['yogurt', 'joghurt'], ['eierkuchen', 'pfannkuchen'], ['moehre', 'karotte'], ['moehren', 'karotte'], ['karotten', 'karotte'], ['hackfleisch', 'hack'], ['hackbaellchen', 'frikadelle'], ['bulette', 'frikadelle'], ['wuerstchen', 'wuerst'], ['sprudel', 'mineralwasser'], ['tee', 'tee'], ['kakao', 'kakao'], ['schoki', 'schokolade'], ['kartoffelpueree', 'kartoffelbrei'], ['haferflocke', 'haferflocken'], ['proteinshake', 'shake'], ['eiweissshake', 'shake'], ['cheeseburger', 'cheeseburger'], ['wassermelone', 'wassermelone'], ['pilze', 'champignons'], ['pilz', 'champignons'], ['croissants', 'croissant']];
+const FZUS = { Gouda: 'kaese', Emmentaler: 'kaese', Mozzarella: 'kaese', Feta: 'kaese schafskaese', Salami: 'wurst aufschnitt', 'Schinken gekocht': 'wurst aufschnitt', Fleischwurst: 'aufschnitt lyoner', Lachs: 'fisch', 'Lachsfilet gebraten': 'fisch', Forelle: 'fisch', Kabeljau: 'fisch', Rindersteak: 'fleisch', Rinderhack: 'fleisch hackfleisch', Schweinefilet: 'fleisch', Mandeln: 'nuesse', Cashews: 'nuesse', 'Erdnüsse geröstet': 'nuesse', Walnüsse: 'nuesse', 'Spaghetti Bolognese': 'nudeln', 'Spaghetti Carbonara': 'nudeln', 'Nudeln gekocht': 'spaghetti penne fusilli', Studentenfutter: 'nuesse', Brötchen: 'semmel', 'Whey-Pulver': 'eiweisspulver proteinpulver', Hotdog: 'hot dog', 'Döner Kebab': 'doener doner', 'Schokolade Vollmilch': 'milka schoki', 'Asia-Nudelsuppe': 'pho', 'Gefüllte Teigtaschen': 'gyoza dumplings dim sum', Kartoffelpuffer: 'reibekuchen roesti', Berliner: 'krapfen pfannkuchen', Lahmacun: 'tuerkische pizza', Rindersteak: 'fleisch rindfleisch', Bacon: 'speck', 'Pudding Schoko': 'schokopudding schokoladenpudding', 'Bowl mit Reis und Gemüse': 'poke bowl buddha' };
+const FSTD = { hafer: 'Haferflocken', toast: 'Toastbrot', brot: 'Mischbrot', kaese: 'Gouda', wurst: 'Salami', milch: 'Milch 1,5 %', haehnchen: 'Hähnchenbrust gebraten', fleisch: 'Rindersteak', rind: 'Rindersteak', rindfleisch: 'Rindersteak', speck: 'Bacon', raclette: 'Raclette mit Beilagen', fisch: 'Lachsfilet gebraten', joghurt: 'Naturjoghurt 3,5 %', schokolade: 'Schokolade Vollmilch', steak: 'Rindersteak', kuchen: 'Kuchen (Rührkuchen)', suppe: 'Gemüsesuppe', salat: 'Gemischter Salat' };
+const fTeile = q0 => { let f = 0, q = String(q0 || '').replace(/^\s*(\d+)\s*(?:-|–|bis)\s*(\d+)(?=\s)/i, (_, a, b) => (+a + +b) / 2); if (/\s\S/.test(q)) { if (/\bgro(ß|ss)e?[rsn]?\b/i.test(q)) f = 1.4; else if (/\bkleine?[rsn]?\b/i.test(q)) f = .65; const o = q.replace(/(^|\s)(gro(ß|ss)e?[rsn]?|kleine?[rsn]?|normale?[rsn]?|teller|portion(en)?|schale|schüssel|glas|gläser|tasse|becher|stück|scheiben?|mit|und|etwas|wenig|ganz|paar|bisschen)(?=\s|$)/gi, ' ').trim(); if (/[a-zäöü]{2}/i.test(o.replace(/^\s*(ein(e[nrs]?)?|zwei|drei|vier|halbe[rs]?)\s*$/i, ''))) q = o; } const r = fMenge(q); if (f) r.f = f; return r; };
 const fMenge = q => { const m = /^\s*(\d+(?:[.,]\d+)?|ein(?:e|en)?|zwei|drei|vier|halbe[rs]?)\s*(g|gr|gramm|ml|milliliter|x|stück|scheiben?|l)?\b\.?\s*(.*)$/i.exec(q || ''); if (!m || !m[3]) return { q: q || '' };
   const Z = { ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4 }, n = /^halbe/i.test(m[1]) ? .5 : Z[m[1].toLowerCase()] || +m[1].replace(',', '.'); if (!n) return { q }; const u = (m[2] || '').toLowerCase();
   return /^(g|gr|gramm|ml|milliliter)$/.test(u) ? { q: m[3], g: Math.min(3000, n) } : u === 'l' ? { q: m[3], g: Math.min(3000, n * 1000) } : n > 40 ? { q: m[3], g: Math.min(3000, n) } : { q: m[3], n }; };
@@ -5652,15 +5740,21 @@ function fSearch(q) {
 }
 const fRow = (o, i) => { const P = portionen(o, o.w), s = P.find(p => p.std) || P[0], auf = sh && sh.auf === i;
   return `<div class="frow${auf ? ' auf' : ''}"><div class="fkopf"><button data-a="fRow" data-i="${i}" aria-expanded="${auf}"><b>${esc(o.n)}</b><span class="muted">${esc(s.l)}${/^[\d.,]+ (g|ml)$/.test(s.l) ? '' : ' · ' + de(Math.round(s.g)) + s.e} · ${de(Math.round(o.k * s.g / 100))} kcal${o.src === 'my' ? ' · Meine' : o.br ? ' · ' + esc(o.br) : ''}</span></button><button class="fplus" data-a="fGib" data-i="${i}" data-g="${s.g}" aria-label="${esc(o.n)}, ${esc(s.l)} eintragen">+</button></div>${auf ? pKnopf(P, o, 'fGib', i) + `<button class="btn small" data-a="fPick" data-i="${i}">Andere Menge</button>` : ''}</div>`; };
-const fListe = () => { const L = sh.res || [], n1 = sh.lok || 0; return (L.slice(0, n1).map(fRow).join('') || (sh.fq && L.length <= n1 ? `<p class="muted" style="padding:10px 0">${sh.offBusy ? 'Ich suche online weiter…' : 'Nichts gefunden. Such online oder trag es selbst ein.'}</p>` : '')) + (L.length > n1 ? `<p class="label" style="margin:14px 0 2px">Aus der Produktdatenbank</p>` + L.slice(n1).map((o, i) => fRow(o, i + n1)).join('') : ''); };
+// „200 g Kartoffeln, 2 Eier, 100 g Mais“: jedes Teil einzeln suchen, dann alles zusammen eintragen
+function fViele(q) {
+  const T = String(q || '').split(/[;\n+]|,(?!\d)(?![^(]*\))/).flatMap(x => x.split(/\s+und\s+/i)).map(x => x.trim()).filter(Boolean); if (T.length < 2 || !/[;\n+]|,(?!\d)/.test(q)) return null;
+  const L = [], weg = []; for (const t of T.slice(0, 25)) { const o = fTeile(t).q.trim().length > 1 ? fSearch(t)[0] : null; if (!o) { weg.push(t); continue; } const P = portionen(o, o.w), p = P.find(x => x.std) || P[0], bi = !(o.w && (o.w.g || o.w.n > 1)) && o.pg && /(^|\s)(wenig|etwas|bisschen)\s/i.test(t); L.push({ o, g: bi ? Math.max(3, Math.round(o.pg * .35)) : p.g, e: p.e }); } return L.length > 1 ? { L, weg } : null;
+}
+const fVieleHtml = v => { const S1 = k => v.L.reduce((a, x) => a + x.o[k] * x.g / 100, 0); return `<div class="fviele"><p class="label" style="margin:0">${v.L.length} Sachen erkannt</p><button class="btn primary block" data-a="fAlle">Alle eintragen · ${de(Math.round(S1('k')))} kcal, ${Math.round(S1('p'))} g Eiweiß</button>${v.L.map(x => `<div class="row between"><span>${esc(x.o.n)}<small class="muted">${de(Math.round(x.g))}${x.e}</small></span><b class="num">${de(Math.round(x.o.k * x.g / 100))} kcal</b></div>`).join('')}${v.weg.length ? `<p class="muted" style="font-size:14px">Nicht gefunden: ${esc(v.weg.join(', '))}. Such das einzeln.</p>` : ''}</div>`; };
+const fListe = () => { if (sh.vi) return fVieleHtml(sh.vi); const L = sh.res || [], n1 = sh.lok || 0; return (L.slice(0, n1).map(fRow).join('') || (sh.fq && L.length <= n1 ? `<p class="muted" style="padding:10px 0">${sh.offBusy ? 'Ich suche online weiter…' : 'Nichts gefunden. Such online oder trag es selbst ein.'}</p>` : '')) + (L.length > n1 ? `<p class="label" style="margin:14px 0 2px">Aus der Produktdatenbank</p>` + L.slice(n1).map((o, i) => fRow(o, i + n1)).join('') : ''); };
 const fTrink = () => { const M = new Map(); for (const d of Object.keys(S.cfg.food || {}).sort().reverse()) for (const it of fDay(d)) if (isDrink(it)) M.set(it.n, (M.get(it.n) || 0) + 1); return FOODS.filter(isDrink).sort((a, b) => (M.get(b.n) || 0) - (M.get(a.n) || 0)).map(o => Object.assign({}, o, { src: 'lib' })); };
-function fNeu() { const l = sh.tr && !(sh.fq || '').trim() ? fTrink() : fSearch(sh.fq || ''); sh.lok = l.length; sh.res = l.concat(sh.off || []); }
+function fNeu() { sh.vi = fViele(sh.fq); if (sh.vi) { sh.res = []; sh.lok = 9; return; } const l = sh.tr && !(sh.fq || '').trim() ? fTrink() : fSearch(sh.fq || ''); sh.lok = l.length; sh.res = l.concat(sh.off || []); }
 function fMalen() { const li = $('#fq-list'); if (li) li.innerHTML = fListe(); const n = $('#fq-n'); if (n) n.textContent = sh.fq ? '' : sh.tr ? 'Getränke' : 'Zuletzt gegessen'; }
 function faddSheet() {
   fNeu();
   return `<h2>${sh.tr ? 'Getränk' : MEALS[sh.m]}</h2><div class="seg">${MEALS.map((n, i) => `<button data-a="fMeal" data-v="${i}" aria-pressed="${sh.m === i}">${n.replace('essen', '')}</button>`).join('')}</div>
     ${sh.zul ? `<div class="fzul" role="status"><span>✓ ${esc(sh.zul.txt)}</span><button class="btn small" data-a="fUndo">Rückgängig</button></div>` : ''}
-    <input class="inp" id="fq" data-f="fq" type="search" enterkeyhint="search" placeholder="${sh.tr ? 'Was hast du getrunken? z. B. 300 ml Kakao' : 'Was hast du gegessen? z. B. 2 Eier'}" value="${esc(sh.fq || '')}" autocomplete="off" autocorrect="off">
+    <input class="inp" id="fq" data-f="fq" type="search" enterkeyhint="search" placeholder="${sh.tr ? 'Was hast du getrunken? z. B. 300 ml Kakao' : 'z. B. 2 Eier, 1 Banane'}" value="${esc(sh.fq || '')}" autocomplete="off" autocorrect="off">
     <div class="row" style="gap:8px"><button class="btn" style="flex:1" data-a="photoOpen">Foto</button><button class="btn" style="flex:1" data-a="scanOpen">Barcode</button><button class="btn" style="flex:1" data-a="fOwn">Eigenes</button></div>
     <div><p class="label" id="fq-n" style="margin:0">${sh.fq ? '' : sh.tr ? 'Getränke' : 'Zuletzt gegessen'}</p><div id="fq-list">${fListe()}</div></div>
     <button class="btn small" style="align-self:center" data-a="fOnline">Online nach Produkten suchen</button>
@@ -5688,7 +5782,7 @@ function scanSheet() {
 }
 const SCAN = { stream: null, timer: 0, reader: null, busy: false };
 function scanStop() { try { clearInterval(SCAN.timer); if (SCAN.reader && SCAN.reader.reset) SCAN.reader.reset(); if (SCAN.stream) SCAN.stream.getTracks().forEach(t => t.stop()); } catch (e) {} SCAN.stream = null; SCAN.reader = null; }
-const loadScript = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const loadScript = (src, pruef) => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; if (pruef) { s.integrity = pruef; s.crossOrigin = 'anonymous'; } s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 async function scanStart() {
   const v = $('#scan-v'), st = $('#scan-st'); if (!v) return; const say = t => { if (st) st.textContent = t; };
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return say('Die Kamera ist hier nicht verfügbar. Tipp die Nummer unten ein.');
@@ -5698,7 +5792,7 @@ async function scanStart() {
       const det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }); say('Halte den Barcode in den Rahmen.');
       SCAN.timer = setInterval(async () => { if (SCAN.busy || !sh || sh.kind !== 'scan') return; try { const r = await det.detect(v); if (r && r[0]) { SCAN.busy = true; scanGot(r[0].rawValue); } } catch (e) {} }, 350);
     } else {
-      say('Scanner wird geladen…'); await loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');
+      say('Scanner wird geladen…'); await loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB');
       if (!sh || sh.kind !== 'scan') return; const Z = window.ZXing; SCAN.reader = new Z.BrowserMultiFormatReader(); say('Halte den Barcode in den Rahmen.');
       await SCAN.reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, v, (res) => { if (res && !SCAN.busy) { SCAN.busy = true; scanGot(res.getText()); } });
     }
@@ -6027,7 +6121,8 @@ Object.assign(A, {
     const o = sh.res[+d.i], g = +d.g; if (!o || !g) return; clearTimeout(offT); const p = portionen(o, o.w).find(x => x.g === g), u = fEintrag(o, g, sh.m);
     sh.zul = Object.assign(u, { txt: o.n + ', ' + (p ? p.l : de(g) + ' g') + ' · ' + de(Math.round(o.k * g / 100)) + ' kcal' }); sh.fq = ''; sh.off = null; sh.auf = -1; touchCfg(); drawSheet(); $('#sheet').scrollTop = 0;
   },
-  fUndo() { const z = sh.zul; if (!z) return; S.cfg.food[z.d] = fDay(z.d).filter(x => x.id !== z.id); sh.zul = null; fPrune(); touchCfg(); drawSheet(); },
+  fAlle() { const v = sh.vi; if (!v) return; const d = ui.fd || today(), ids = v.L.map(x => fPush(x.o, x.g, sh.m)); sh.zul = { d, id: ids[0], ids, txt: `${ids.length} Sachen eingetragen` }; sh.fq = ''; sh.vi = null; sh.off = null; sh.auf = -1; touchCfg(); drawSheet(); $('#sheet').scrollTop = 0; },
+  fUndo() { const z = sh.zul; if (!z) return; const weg = z.ids || [z.id]; S.cfg.food[z.d] = fDay(z.d).filter(x => !weg.includes(x.id)); sh.zul = null; fPrune(); touchCfg(); drawSheet(); },
   async fOnline(d) {
     const S0 = sh; if (!d || !d.auto) { if (!need('offSearch', 'Die Online-Suche')) return; } const q = fTeile(sh.fq || '').q.trim(); if (q.length < 2) { if (!d || !d.auto) toast('Gib zuerst oben ein, was du suchst.'); return; }
     S0.offBusy = 1; if (!S0.lok) fMalen();
@@ -6041,10 +6136,10 @@ Object.assign(A, {
   phPick() {
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.cssText = 'position:fixed;left:-99px;opacity:0'; document.body.appendChild(i); // iOS braucht das Feld im Dokument
     i.onchange = async () => {
-      const f = i.files && i.files[0]; i.remove(); if (!f) return; if (!sh || sh.kind !== 'photo') openSheet({ kind: 'photo' }); const S0 = sh;
+      const f = i.files && i.files[0]; i.remove(); if (!f) return; if (!sh || sh.kind !== 'photo') openSheet({ kind: 'photo' }); const S0 = sh; if ((f.type && !/^image\/(?!svg)/i.test(f.type)) || f.size > 4e7) { S0.err = 'Das ist kein Foto. Nimm bitte ein Bild aus deiner Mediathek.'; return drawSheet(); }
       Object.assign(S0, { rat: null, res: null, auch: null, note: '', frage: '', err: '', busy: true, hand: 0, alt: null, auf: null, mehr: 0, ar: 0 }); let blob, url;
       try { ({ blob, url } = await fileToData(f, 1280)); } catch (e) { S0.busy = false; S0.err = 'Dieses Bild kann ich nicht öffnen. Nimm bitte ein anderes.'; return sh === S0 && drawSheet(); }
-      if (sh !== S0) return; S0.img = url; drawSheet();
+      if (sh !== S0) return; S0.img = url; drawSheet(); // url ist neu gemalt (JPEG), die Originaldatei wird nirgends hochgeladen
       try { if (window.HT_SITE) await photoLokal(url, S0); else { const im = new Image(); im.onload = () => { S0.ar = im.naturalWidth / im.naturalHeight; }; im.src = url; await photoClaude(blob, S0); } }
       catch (e) { if (sh !== S0) return; S0.busy = false; const c = e && e.code; S0.err = c === 'not_granted' ? 'Ohne deine Erlaubnis kann Claude das Foto nicht ansehen. Tippe noch einmal und wähle Erlauben.' : c === 'rate_limited' ? 'Gerade waren es zu viele Anfragen. Warte kurz und versuch es noch einmal.' : c ? 'Das hat nicht geklappt. Versuch es noch einmal.' : (e && e.message) || 'Das hat nicht geklappt.'; drawSheet(); }
     }; i.click(); setTimeout(() => { if (i.isConnected && !(i.files && i.files[0])) window.addEventListener('focus', () => setTimeout(() => { if (i.isConnected && !(i.files && i.files.length)) i.remove(); }, 4000), { once: true }); }, 500);
@@ -6086,8 +6181,14 @@ function nutFactor() {
 /* ================= v17: friends and leaderboard (website with account) ================= */
 const FR = { pubs: {}, loading: false, at: 0, pushT: 0 };
 const frOn = () => !!(S.cfg.soc && S.cfg.soc.on && S.cfg.soc.code);
+// Daten anderer Leute nie ungeprüft übernehmen: Zahlen sind Zahlen, Namen sind kurzer Text
+const frNam = n => (typeof n === 'string' ? n : '').replace(/[<>\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 20) || 'Freund';
+function frRein(p) {
+  p = p && typeof p === 'object' ? p : {}; const z = (k, m) => { const v = Math.round(+p[k]); return isFinite(v) ? clamp(v, 0, m) : 0; }, d = k => HKD.test(String(p[k] || '')) ? String(p[k]) : '';
+  return { name: frNam(p.name), wk: d('wk'), lwk: d('lwk'), pts: z('pts', 99999), lpts: z('lpts', 99999), sets: z('sets', 9999), days: z('days', 7), lvl: z('lvl', 999), ri: z('ri', 99), streak: z('streak', 9999), rank: typeof p.rank === 'string' ? p.rank.slice(0, 30) : '', u: z('u', 9e15) };
+}
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const mkCode = () => [...Array(6)].map(() => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join('');
+const mkCode = () => { let c = ''; const a = new Uint8Array(1); while (c.length < 6) { crypto.getRandomValues(a); if (a[0] < 248) c += CODE_CH[a[0] % 31]; } return c; };
 // points of one week: same weights as the rank points
 function weekPts(mon) {
   const end = addDays(mon, 6), c = cache(); let sets = 0, days = 0; for (const d in c.byDay) if (d >= mon && d <= end) { sets += c.byDay[d].length; days++; }
@@ -6105,7 +6206,7 @@ function frPush() {
 async function frLoad(force) {
   if (!frOn() || !FB.db || !FB.user || FR.loading) return; if (!force && Date.now() - FR.at < 60000) return; FR.loading = true;
   const ids = (S.cfg.fr || []).map(f => f.uid);
-  await Promise.all(ids.map(id => FB.db.collection(RTN('pub')).doc(id).get().then(d => { if (d.exists) FR.pubs[id] = d.data(); }, () => {})));
+  await Promise.all(ids.map(id => FB.db.collection(RTN('pub')).doc(id).get().then(d => { if (d.exists) FR.pubs[id] = frRein(d.data()); }, () => {})));
   FR.loading = false; FR.at = Date.now(); if (ui.tab === 'friends' || ui.tab === 'today') render();
 }
 function board(key) {
@@ -6115,7 +6216,7 @@ function board(key) {
 }
 const MEDAL = ['#ffd60a', '#c7c7cc', '#d6955b'];
 function boardRows(key, unit) {
-  return board(key).map((r, i) => `<div class="brow${r.me ? ' me' : ''}"><span class="bpos" style="${i < 3 && r[key] ? `background:${MEDAL[i]};color:#000` : ''}">${i + 1}</span><span style="min-width:0;flex:1"><b style="display:block">${esc(r.name || '?')}${r.me ? ' (du)' : ''}</b><span class="muted" style="font-size:13px">${r.rank ? esc(r.rank) + ' · ' : ''}${r.streak ? r.streak + ' Tage Serie' : 'keine Serie'}</span></span><b class="num">${de(r[key] || 0)} ${unit}</b>${r.me ? '' : `<button class="btn small" data-a="frDel" data-id="${r.uid}" aria-label="${esc(r.name || '')} entfernen" style="margin-left:8px">×</button>`}</div>`).join('');
+  return board(key).map((r, i) => `<div class="brow${r.me ? ' me' : ''}"><span class="bpos" style="${i < 3 && r[key] ? `background:${MEDAL[i]};color:#000` : ''}">${i + 1}</span><span style="min-width:0;flex:1"><b style="display:block">${esc(r.name || '?')}${r.me ? ' (du)' : ''}</b><span class="muted" style="font-size:13px">${r.rank ? esc(r.rank) + ' · ' : ''}${r.streak ? r.streak + ' Tage Serie' : 'keine Serie'}</span></span><b class="num">${de(r[key] || 0)} ${unit}</b>${r.me ? '' : `<button class="btn small" data-a="frDel" data-id="${esc(r.uid)}" aria-label="${esc(r.name || '')} entfernen" style="margin-left:8px">×</button>`}</div>`).join('');
 }
 function friendsTeaser() {
   if (!window.HT_SITE || !frOn() || !(S.cfg.fr || []).length) return ''; frLoad();
@@ -6155,7 +6256,7 @@ Object.assign(A, {
     if ((S.cfg.fr || []).length >= (has('friends') ? 99 : 3)) return toast('Kostenlos sind bis zu 3 Freunde möglich.');
     try { const d = await FB.db.collection(RTN('fcodes')).doc(code).get(); if (!d.exists) return toast('Diesen Code gibt es nicht.'); const uid = d.data().uid;
       if ((S.cfg.fr || []).some(f => f.uid === uid)) return toast('Ist schon in deiner Liste.');
-      const p = await FB.db.collection(RTN('pub')).doc(uid).get(); const nm = p.exists ? p.data().name : 'Freund'; if (p.exists) FR.pubs[uid] = p.data();
+      const p = await FB.db.collection(RTN('pub')).doc(uid).get(); const nm = p.exists ? frNam(p.data().name) : 'Freund'; if (p.exists) FR.pubs[uid] = frRein(p.data());
       S.cfg.fr = (S.cfg.fr || []).concat({ uid, name: nm, code }); touchCfg(); toast(nm + ' ist jetzt in deiner Rangliste.');
     } catch (e) { toast('Der Code konnte nicht geprüft werden.'); }
   },
@@ -6310,7 +6411,7 @@ async function refRun() {
         const by = d.data().uid;
         await FB.db.collection(RTN('rewards')).doc(by).collection('items').doc(me).set({ from: me, name: (S.cfg.soc && S.cfg.soc.name) || '', at: Date.now() });
         await refGrant('Willkommen! Du und dein Freund bekommt je einen Monat Plus geschenkt.');
-        const p = await FB.db.collection(RTN('pub')).doc(by).get(); const nm = p.exists ? p.data().name : 'Freund'; if (p.exists) FR.pubs[by] = p.data();
+        const p = await FB.db.collection(RTN('pub')).doc(by).get(); const nm = p.exists ? frNam(p.data().name) : 'Freund'; if (p.exists) FR.pubs[by] = frRein(p.data());
         if (!(S.cfg.fr || []).some(f => f.uid === by)) S.cfg.fr = (S.cfg.fr || []).concat({ uid: by, name: nm, code });
       }
       S.cfg.refUsed = code; touchCfg();
@@ -6320,7 +6421,7 @@ async function refRun() {
   // 2. someone followed your invitation
   try {
     const snap = await FB.db.collection(RTN('rewards')).doc(me).collection('items').get();
-    for (const d of snap.docs) { const it = d.data(); await d.ref.delete(); await refGrant((it.name || 'Ein Freund') + ' ist deiner Einladung gefolgt. Du bekommst einen Monat Plus.'); S.cfg.refN = (S.cfg.refN || 0) + 1; touchCfg(); }
+    for (const d of snap.docs) { const it = d.data(); await d.ref.delete(); await refGrant((it.name ? frNam(it.name) : 'Ein Freund') + ' ist deiner Einladung gefolgt. Du bekommst einen Monat Plus.'); S.cfg.refN = (S.cfg.refN || 0) + 1; touchCfg(); }
   } catch (e) {}
 }
 async function refGrant(msg) {
@@ -6619,6 +6720,12 @@ Object.assign(A, {
   shClose() { closeSheet(); },
   calOffDo() { S.cfg.cal.off = 1; closeSheet(); touchCfg(); toast('Skill-Plan beendet.'); }
 });
+// KI-Coach: Text bleibt beim Neuzeichnen erhalten, das Feld wächst mit, Enter sendet
+const kiHoch = e => { e.style.height = 'auto'; e.style.height = Math.min(150, e.scrollHeight) + 'px'; };
+document.addEventListener('input', ev => { if (ev.target.id === 'ki-t') { ui.kiT = ev.target.value; kiHoch(ev.target); if (WELLE) WELLE.an(120); } else if (ev.target.id === 'ki-url') ui.kiU = ev.target.value; });
+document.addEventListener('change', ev => { if (ev.target.id === 'ht-land') { S.cfg.set.land = LAND[ev.target.value] ? ev.target.value : 'BW'; touchCfg(); } });
+document.addEventListener('change', ev => { if (ev.target.id === 'ki-w2' && S.cfg.ki) { S.cfg.ki.w = ev.target.checked ? 1 : 0; S.cfg.u = Date.now(); persist(); markDirty('cfg'); } });
+document.addEventListener('keydown', ev => { if (ev.target.id === 'ki-t' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); A.kiSend(); } });
 // Regler: beim Ziehen gleich sichtbar, gespeichert wird beim Loslassen
 document.addEventListener('input', ev => { if (ev.target.id !== 'dim') return; const v = +ev.target.value; S.cfg.set.dim = v; ev.target.style.setProperty('--p', v + '%'); const o = $('#dimv'); if (o) o.textContent = v + ' %'; if (WELLE) WELLE.neu(); });
 document.addEventListener('change', ev => { if (ev.target.id === 'dim') { S.cfg.set.dim = +ev.target.value; S.cfg.u = Date.now(); persist(); markDirty('cfg'); window.Glas && window.Glas.neu(); } });
