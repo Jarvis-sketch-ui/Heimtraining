@@ -6,36 +6,45 @@ permissions:
   contents: write
 jobs:
   nachlesen:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Bezeichnungen nachlesen
         continue-on-error: true
         run: |
-          cd kurzbefehl && rm -rf out sig-* && mkdir -p out && sw_vers > out/system.txt
+          cd kurzbefehl && O=out-${{ matrix.os }} && rm -rf out out-macos-15-intel $O && mkdir -p $O && sw_vers > $O/system.txt
           AK=/System/Library/PrivateFrameworks/ActionKit.framework
-          plutil -convert json -r -o out/health.json $AK/Versions/A/Resources/WFHealthKitConstants.plist || plutil -p $AK/Versions/A/Resources/WFHealthKitConstants.plist > out/health.txt
-          dyld_info -section __TEXT __cstring $AK/ActionKit > /tmp/ak.txt 2>&1; wc -l /tmp/ak.txt >> out/system.txt; head -5 /tmp/ak.txt >> out/system.txt
-          grep -n -i -E "WFHK|health|heart rate|respirat|wrist|active cal|active energy|exercise|resting|sleep|asleep|in bed|awake|WFSample|GroupBy|FillMissing" /tmp/ak.txt | head -500 > out/ak-texte.txt || true
-          grep -n -E "WFJSON|WFHTTP|WFFormValues|ShowHeaders|Advanced|WFTextActionText|WFDateActionMode" /tmp/ak.txt | head -80 > out/ak-schluessel.txt || true
-          dyld_info -objc $AK/ActionKit > /tmp/akobjc.txt 2>&1; wc -l /tmp/akobjc.txt >> out/system.txt
-          grep -o -E "WF[A-Za-z]*(Health|HK)[A-Za-z]*" /tmp/akobjc.txt | sort -u | head -200 > out/ak-klassen.txt || true
-          clang -fobjc-arc -framework Foundation -o /tmp/schau schau.m && { /tmp/schau klassen > out/klassen.txt 2>&1; /tmp/schau felder > out/felder.txt 2>&1; /tmp/schau texte > /tmp/texte.txt 2>&1; }
-          wc -l /tmp/texte.txt >> out/system.txt
-          grep -n -i -E -C2 "heart rate|respirat|wrist|active cal|active energy|resting|WFHK|Health Sample|Default Output" /tmp/texte.txt | head -400 > out/texte.txt || true
-          grep -n -E "First$|SortOrder|SortProperty|Aggrandizement|ISO8601|DateFormatStyle|PropertyUserInfo|PropertyName|WFJSON|WFHTTP|GroupBy|FillMissing|SerializationType|FieldValueItems|WFItemType" /tmp/texte.txt | head -200 > out/schluessel.txt || true
+          dyld_info -section __TEXT __cstring $AK/ActionKit | sed -E 's/^0x[0-9A-F]+ //' > /tmp/ak.txt 2>&1; wc -l /tmp/ak.txt >> $O/system.txt
+          grep -n -i -E -C12 "WFHK|HealthSample|HKQuantityType|Heart Rate|FillMissing|GroupBy|Resting|Respirat|health\.quantity" /tmp/ak.txt | cut -c1-200 | head -900 > $O/ak-umfeld.txt || true
+          grep -n "Content Property Name" /tmp/ak.txt | cut -c1-160 | head -200 > $O/ak-felder.txt || true
+          python3 - "$O" <<'PY'
+          import os, plistlib, re, sys
+          W = '/System/Library/Frameworks/HealthKit.framework'; out = open(sys.argv[1] + '/health-namen.txt', 'w')
+          for d, _, fs in os.walk(W):
+              for f in fs:
+                  if not f.endswith(('.loctable', '.strings')): continue
+                  try: o = plistlib.load(open(os.path.join(d, f), 'rb'))
+                  except Exception: continue
+                  en, de = o.get('en') or {}, o.get('de') or {}
+                  t = [(k, v, de.get(k)) for k, v in en.items() if isinstance(v, str) and re.search(r'^(STEPS?|STEP_COUNT|SLEEP|SLEEP_ANALYSIS|.*EXERCISE.*|.*HEART_RATE.*|.*RESPIRATORY.*|.*ACTIVE_ENERGY.*|.*WRIST_TEMP.*|.*OXYGEN.*|VO2.*|.*CARDIO.*)$|^(Steps|Sleep|Heart Rate|Resting|Respiratory|Active Energy|Exercise Minutes|Wrist Temp)', k + '|' + v if False else k) or v in ('Steps', 'Sleep', 'Exercise Minutes', 'Heart Rate Variability', 'Resting Heart Rate', 'Respiratory Rate', 'Active Energy', 'Wrist Temperature', 'Blood Oxygen')]
+                  if t: out.write('### ' + os.path.join(d, f) + '\n' + ''.join(f'{k} | {v} | {g}\n' for k, v, g in t[:80]))
+          PY
       - name: Apples Code prüfen lassen
         continue-on-error: true
         run: |
-          cd kurzbefehl && python3 bau.py /tmp && clang -fno-objc-arc -framework Foundation -o /tmp/pruef pruef.m
-          /tmp/pruef liste > out/pruef-klassen.txt 2>&1
-          for c in $(grep -E "Dictionary" out/pruef-klassen.txt); do ( /tmp/pruef /tmp/probe.shortcut 3 WFJSONValues $c || echo "$c Abbruch $?" ) >> out/pruef.txt 2>&1; done
-          for c in $(grep -E "VariableString|String" out/pruef-klassen.txt); do ( /tmp/pruef /tmp/uhr.shortcut 8 WFTextActionText $c || echo "$c Abbruch $?" ) >> out/pruef.txt 2>&1; done
-          for c in $(grep -E "Predicate|Filter|ContentItem" out/pruef-klassen.txt); do ( /tmp/pruef /tmp/uhr.shortcut 1 WFContentItemFilter $c || echo "$c Abbruch $?" ) >> out/pruef.txt 2>&1; done
-          python3 -c "print(open('out/pruef.txt',errors='replace').read()[:400])"; truncate -s '<200000' out/pruef.txt
+          cd kurzbefehl && O=out-${{ matrix.os }} && python3 bau.py /tmp && clang -fno-objc-arc -framework Foundation -o /tmp/pruef pruef.m
+          /tmp/pruef muster > $O/muster.txt 2>&1; /tmp/pruef liste > $O/klassen.txt 2>&1
+          L() { ( /tmp/pruef lesen "$@" || echo "$* Abbruch $?" ) >> $O/pruef.txt 2>&1; }
+          for c in WFDictionarySubstitutableParameterState WFDictionaryParameterState; do L /tmp/probe.shortcut 3 WFJSONValues $c; done
+          for c in WFVariableStringParameterState WFStringSubstitutableState; do L /tmp/uhr.shortcut 8 WFTextActionText $c; L /tmp/uhr.shortcut 9 WFURL $c; done
+          for c in $(grep -E "Filter|Predicate|Table|ContentItem" $O/klassen.txt | head -12); do L /tmp/uhr.shortcut 1 WFContentItemFilter $c; done
       - name: Ergebnis ablegen
         if: always()
         run: |
           git config user.name "Kurzbefehl-Bau"; git config user.email "actions@users.noreply.github.com"
-          git add -A kurzbefehl && git commit -q -m "Ergebnis" && git push
+          git add -A kurzbefehl && git commit -q -m "Ergebnis ${{ matrix.os }}" && for i in 1 2 3 4 5 6; do git pull -q --rebase -X theirs && git push && break; sleep 4; done
