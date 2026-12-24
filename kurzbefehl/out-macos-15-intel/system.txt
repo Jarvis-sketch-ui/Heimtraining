@@ -1,4 +1,0 @@
-ProductName:		macOS
-ProductVersion:		15.8.3
-BuildVersion:		24H241
-   11604 /tmp/ak.txt
