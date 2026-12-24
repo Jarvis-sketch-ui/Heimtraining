@@ -1,160 +1,22 @@
 ##### menge
-Löschen WFHKSampleContentItem: 0
-Löschen WFPhotoMediaContentItem: 50
-Löschen WFReminderContentItem: 50
-Löschen WFStringContentItem: 9223372036854775807
-Teilen (ohne Angabe): 9223372036854775807
-== WFContentAttribution : NSObject
-  + supportsSecureCoding c16@0:8
-  + attributionWithAppDescriptor:accountIdentifier:disclosureLevel:managedLevel: @48@0:8@16@24Q32Q40
-  + attributionWithAppDescriptor:disclosureLevel: @32@0:8@16Q24
-  + attributionWithDisclosureLevel:origin:disclosureWarnings:originalItemIdentifier: @48@0:8Q16@24@32@40
-  + attributionWithDisclosureLevel:origin:disclosureWarnings:originalItemIdentifiers: @48@0:8Q16@24@32@40
-  + attributionWithDisclosureLevel:origin:disclosureWarnings:originalItemIdentifiers:count: @56@0:8Q16@24@32@40Q48
-  + attributionWithDisclosureLevel:origin:originalItemIdentifier: @40@0:8Q16@24@32
-  + attributionWithDisclosureLevel:origin:originalItemIdentifiers: @40@0:8Q16@24@32
-  + objectWithWFSerializedRepresentation: @24@0:8@16
-  + shortcutsAppAttribution @16@0:8
-  + shortcutsAppAttributionWithDisclosureLevel: @24@0:8Q16
-  - description @16@0:8
-  - hash Q16@0:8
-  - isEqual: c24@0:8@16
-  - .cxx_destruct v16@0:8
-  - count Q16@0:8
-  - encodeWithCoder: v24@0:8@16
-  - identifier @16@0:8
-  - initWithCoder: @24@0:8@16
-  - origin @16@0:8
-  - disclosureLevel Q16@0:8
-  - attributionByReplacingAccountWithAppOrigin @16@0:8
-  - attributionByUpdatingItemsCount: @24@0:8Q16
-  - disclosureWarnings @16@0:8
-  - initWithDisclosureLevel:origin:disclosureWarnings:originalItemIdentifiers:count: @56@0:8Q16@24@32@40Q48
-  - privateItemIdentifiers @16@0:8
-  - setPrivateItemIdentifiers: v24@0:8@16
-  - wfSerializedRepresentation @16@0:8
-  - wfSerializedRepresentationWithPrivateItemIdentifiers @16@0:8
-== WFContentLocation : NSObject
-  + supportsSecureCoding c16@0:8
-  + focusLocation @16@0:8
-  + airdropLocation @16@0:8
-  + javaScriptForAutomationLocation @16@0:8
-  + personalHotspotPasswordLocation @16@0:8
-  + windowsLocation @16@0:8
-  + genericLocation @16@0:8
-  + networkLocation @16@0:8
-  + allContentLocationClasses @16@0:8
-  + appDescriptorForFileProviderHandlingURL:error: @32@0:8@16^@24
-  + appleScriptLocation @16@0:8
-  + cellularDataStatisticsLocation @16@0:8
-  + clipboardLocation @16@0:8
-  + contentLocationForFile: @24@0:8@16
-  + controlOtherAppsLocation @16@0:8
-  + dataRoamingLocation @16@0:8
-  + defaultLineLocation @16@0:8
-  + fileArchivingLocation @16@0:8
-  + getContentLocationFromFile:completionHandler: v32@0:8@16@?24
-  + javaScript @16@0:8
-  + locationLocation @16@0:8
-  + locationWithCalendarSource: @24@0:8@16
-  + locationWithNotesAccountIdentifier: @24@0:8@16
-  + microphoneLocation @16@0:8
-  + notificationLocation @16@0:8
-  + objectWithWFSerializedRepresentation: @24@0:8@16
-  + onScreenContentLocation @16@0:8
-  + printLocation @16@0:8
-  + publicICloud @16@0:8
-  + screenshotLocation @16@0:8
-  + shareExtensionLocation @16@0:8
-  + shellLocation @16@0:8
-  + shortcutsAppLocation @16@0:8
-  + speechRecognitionLocation @16@0:8
-  + toggleLineLocation @16@0:8
-  + wallpaperLocation @16@0:8
-  + webpagesLocation @16@0:8
-  - copyWithZone: @24@0:8^{_NSZone=}16
-  - description @16@0:8
-  - hash Q16@0:8
-  - isEqual: c24@0:8@16
-  - .cxx_destruct v16@0:8
-  - encodeWithCoder: v24@0:8@16
-  - identifier @16@0:8
-  - initWithCoder: @24@0:8@16
-  - initWithIdentifier: @24@0:8@16
-  - matches: c24@0:8@16
-  - localizedTitle @16@0:8
-  - initWithIdentifier:promptingBehaviour: @32@0:8@16Q24
-  - localizedMDMDescription @16@0:8
-  - managedLevel Q16@0:8
-  - promptingBehaviour Q16@0:8
-  - wfSerializedRepresentation @16@0:8
-== WFAppContentLocation : WFContentLocation
-  + supportsSecureCoding c16@0:8
-  + locationWithAppDescriptor: @24@0:8@16
-  + locationWithAppDescriptor:managedLevel: @32@0:8@16Q24
-  + locationWithAppDescriptor:managedLevel:promptingBehaviour: @40@0:8@16Q24Q32
-  + locationWithAppDescriptor:promptingBehaviour: @32@0:8@16Q24
-  + locationWithSystemAppBundleIdentifier: @24@0:8@16
-  + locationWithSystemAppBundleIdentifier:promptingBehaviour: @32@0:8@16Q24
-  + objectWithWFSerializedRepresentation: @24@0:8@16
-  + platformFileManagerLocation @16@0:8
-  - copyWithZone: @24@0:8^{_NSZone=}16
-  - description @16@0:8
-  - hash Q16@0:8
-  - isEqual: c24@0:8@16
-  - .cxx_destruct v16@0:8
-  - encodeWithCoder: v24@0:8@16
-  - initWithCoder: @24@0:8@16
-  - localizedTitle @16@0:8
-  - appDescriptor @16@0:8
-  - app @16@0:8
-  - initWithAppDescriptor:serializedAppDescriptor:identifier:managedLevel:promptingBehaviour: @56@0:8@16@24@32Q40Q48
-  - localizedMDMDescription @16@0:8
-  - managedLevel Q16@0:8
-  - serializedAppDescriptor @16@0:8
-  - wfSerializedRepresentation @16@0:8
-== WFParameterDefinition : NSObject
-  - .cxx_destruct v16@0:8
-  - initWithDictionary: @24@0:8@16
-  - objectForKey: @24@0:8@16
-  - definitionByAddingEntriesInDictionary: @24@0:8@16
-  - definitionByMergingWithDefinition: @24@0:8@16
-  - definitionByRemovingKey: @24@0:8@16
-##### menge2
-com.apple.Health: keine Herkunft -> Teilen -1
-com.apple.Photos: keine Herkunft -> Teilen -1
-com.apple.mobileslideshow: keine Herkunft -> Teilen -1
-com.apple.iCal: keine Herkunft -> Teilen -1
-##### filter /tmp/uhr.shortcut
-ContentItemClass (__NSCFConstantString): TableTemplateParameterState<RowTemplateFindFilterParameterState>(compoundType: __C.WFTableTemplateCompoundType, rows: [WorkflowKit.RowTemplateFindFilterParameterState(contentItemClass: WFCalendarEventContentItem, contentProperty: <WFContentProperty: 0x600000978d10, keyPath: event.calendar.title, block: (null), name: Calendar, class: (
-    NSString
-), multipleValues: NO, filterable: YES, sortable: YES, possibleValues: <WFContentPropertyPossibleValuesSynchronousGetter 0x600003c7c390> synchronous getter with block <__NSGlobalBlock__: 0x7ffa4feb1498>>, selectedOperator: is, parameterStates: ["Enumeration": <WFStringSubstitutableState: 0x600003e69f80, value: Sleep>], bounded: true, isRemovable: false, isHidden: false, identity: "4CAB664E-1752-4CA6-96C3-995DDE0EABE3"), WorkflowKit.RowTemplateFindFilterParameterState(contentItemClass: WFCalendarEventContentItem, contentProperty: <WFContentProperty: 0x600000978b00, keyPath: event.startDate, block: (null), name: Start Date, class: (
-    NSDate
-), multipleValues: NO, filterable: YES, sortable: YES, possibleValues: <WFContentPropertyPossibleValuesSynchronousGetter 0x600003c7cce0> synchronous getter with block <__NSGlobalBlock__: 0x7ffa4feb55c8>>, selectedOperator: is in the last, parameterStates: ["Number": <WFNumberStringSubstitutableState: 0x600003e6a1c0, value: 3>, "Unit": <WFCalendarUnitSubstitutableState: 0x600003e6a1e0, value: <WFNumberWrapper: 0x600003c7c2f0>>], bounded: true, isRemovable: false, isHidden: false, identity: "44DFC17D-1076-44C5-AB5C-C5E4EE3BB3E0")], requiresBoundedDate: false)
-  Zeilen zurück: (
-        {
-        Bounded = 1;
-        Operator = 4;
-        Property = Calendar;
-        Removable = 0;
-        Values =         {
-            Enumeration =             {
-                Value = Sleep;
-                WFSerializationType = WFStringSubstitutableState;
-            };
-        };
-    },
-        {
-        Bounded = 1;
-        Operator = 1001;
-        Property = "Start Date";
-        Removable = 0;
-        Values =         {
-            Number = 3;
-            Unit = 16;
-        };
-    }
-)
-WorkflowKit/WFTableTemplateParameter.swift:64: Fatal error: Unrecognized content item class name passed to WFTableTemplateContentItemFilterParameter
-/Users/runner/work/_temp/374cdac7-e9cb-4238-9ddb-5c958aee92c0.sh: line 2:  1352 Illegal instruction: 4  /tmp/p4 $x
-Abbruch 132
+com.apple.Health Stufe 0: höchstens 100
+com.apple.Health Stufe 1: höchstens 100
+com.apple.Health Stufe 2: höchstens 100
+com.apple.mobileslideshow Stufe 0: höchstens 20
+com.apple.mobileslideshow Stufe 1: höchstens 20
+com.apple.mobileslideshow Stufe 2: höchstens 20
+com.apple.Photos Stufe 0: höchstens 20
+com.apple.Photos Stufe 1: höchstens 20
+com.apple.Photos Stufe 2: höchstens 20
+com.apple.mobilecal Stufe 0: höchstens 50
+com.apple.mobilecal Stufe 1: höchstens 50
+com.apple.mobilecal Stufe 2: höchstens 50
+com.apple.iCal Stufe 0: höchstens 50
+com.apple.iCal Stufe 1: höchstens 50
+com.apple.iCal Stufe 2: höchstens 50
+com.apple.reminders Stufe 0: höchstens 50
+com.apple.reminders Stufe 1: höchstens 50
+com.apple.reminders Stufe 2: höchstens 50
+com.apple.MobileAddressBook Stufe 0: höchstens 10
+com.apple.MobileAddressBook Stufe 1: höchstens 10
+com.apple.MobileAddressBook Stufe 2: höchstens 10
