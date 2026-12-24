@@ -1,0 +1,33 @@
+ISO 8601: 
+<dict>
+	<key>Type</key>
+	<string>WFDateFormatVariableAggrandizement</string>
+	<key>WFDateFormatStyle</key>
+	<string>ISO 8601</string>
+	<key>WFISO8601IncludeTime</key>
+	<true/>
+</dict>
+</plist>
+
+Eigenes Format: 
+<dict>
+	<key>Type</key>
+	<string>WFDateFormatVariableAggrandizement</string>
+	<key>WFDateFormat</key>
+	<string>yyyy-MM-dd HH:mm</string>
+	<key>WFDateFormatStyle</key>
+	<string>Custom</string>
+	<key>WFISO8601IncludeTime</key>
+	<false/>
+</dict>
+</plist>
+
+Teil: 
+<dict>
+	<key>PropertyName</key>
+	<string>Start Date</string>
+	<key>Type</key>
+	<string>WFPropertyVariableAggrandizement</string>
+</dict>
+</plist>
+
