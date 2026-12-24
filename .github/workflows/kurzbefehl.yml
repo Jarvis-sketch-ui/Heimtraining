@@ -5,46 +5,30 @@ on:
 permissions:
   contents: write
 jobs:
-  nachlesen:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel, macos-26-intel]
-    runs-on: ${{ matrix.os }}
+  pruefen:
+    runs-on: macos-26-intel
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Bezeichnungen nachlesen
+      - name: Prüfen
         continue-on-error: true
         run: |
-          cd kurzbefehl && O=out-${{ matrix.os }} && rm -rf out out-macos-15-intel $O && mkdir -p $O && sw_vers > $O/system.txt
-          AK=/System/Library/PrivateFrameworks/ActionKit.framework
-          dyld_info -section __TEXT __cstring $AK/ActionKit | sed -E 's/^0x[0-9A-F]+ //' > /tmp/ak.txt 2>&1; wc -l /tmp/ak.txt >> $O/system.txt
-          grep -n -i -E -C12 "WFHK|HealthSample|HKQuantityType|Heart Rate|FillMissing|GroupBy|Resting|Respirat|health\.quantity" /tmp/ak.txt | cut -c1-200 | head -900 > $O/ak-umfeld.txt || true
-          grep -n "Content Property Name" /tmp/ak.txt | cut -c1-160 | head -200 > $O/ak-felder.txt || true
-          python3 - "$O" <<'PY'
-          import os, plistlib, re, sys
-          W = '/System/Library/Frameworks/HealthKit.framework'; out = open(sys.argv[1] + '/health-namen.txt', 'w')
-          for d, _, fs in os.walk(W):
-              for f in fs:
-                  if not f.endswith(('.loctable', '.strings')): continue
-                  try: o = plistlib.load(open(os.path.join(d, f), 'rb'))
-                  except Exception: continue
-                  en, de = o.get('en') or {}, o.get('de') or {}
-                  t = [(k, v, de.get(k)) for k, v in en.items() if isinstance(v, str) and re.search(r'^(STEPS?|STEP_COUNT|SLEEP|SLEEP_ANALYSIS|.*EXERCISE.*|.*HEART_RATE.*|.*RESPIRATORY.*|.*ACTIVE_ENERGY.*|.*WRIST_TEMP.*|.*OXYGEN.*|VO2.*|.*CARDIO.*)$|^(Steps|Sleep|Heart Rate|Resting|Respiratory|Active Energy|Exercise Minutes|Wrist Temp)', k + '|' + v if False else k) or v in ('Steps', 'Sleep', 'Exercise Minutes', 'Heart Rate Variability', 'Resting Heart Rate', 'Respiratory Rate', 'Active Energy', 'Wrist Temperature', 'Blood Oxygen')]
-                  if t: out.write('### ' + os.path.join(d, f) + '\n' + ''.join(f'{k} | {v} | {g}\n' for k, v, g in t[:80]))
+          cd kurzbefehl && rm -rf out-* out && O=out && mkdir -p $O && sw_vers > $O/system.txt && python3 bau.py /tmp && clang -fno-objc-arc -framework Foundation -o /tmp/p2 pruef2.m
+          for x in klassen adresse "json /tmp/fest.shortcut" "json /tmp/probe.shortcut"; do ( echo "##### $x"; /tmp/p2 $x || echo "Abbruch $?" ) >> $O/pruef2.txt 2>&1; done
+          python3 - <<'PY' > $O/meldungen.txt
+          import plistlib, re, glob
+          for p in glob.glob('/System/Library/PrivateFrameworks/*Kit.framework/Versions/A/Resources/Localizable.loctable') + ['/System/Library/PrivateFrameworks/WorkflowUI.framework/Versions/A/Resources/Localizable.loctable', '/System/Applications/Shortcuts.app/Contents/Resources/Localizable.loctable']:
+              if not re.search(r'WorkflowKit|ContentKit|ActionKit|WorkflowUI|Shortcuts', p): continue
+              try: o = plistlib.load(open(p, 'rb'))
+              except Exception: continue
+              de = o.get('de') or {}
+              print('###', p)
+              for k, v in de.items():
+                  if isinstance(v, str) and len(v) < 400 and re.search(r'[Ll]arge [Aa]mount|trying to share|Always Allow|Allow Once|Allow .* to (share|send|connect)|to (send|share) .* (to|with) |not signed|untrusted|Import Question|Replace|Keep Both|Text \(Action|When I run|is disconnected|Charger|Date Format|ISO 8601|Value \(Content|Group By|Dictionary \(|new field|URL \(WFURL', k): print(k, '=', v)
           PY
-      - name: Apples Code prüfen lassen
-        continue-on-error: true
-        run: |
-          cd kurzbefehl && O=out-${{ matrix.os }} && python3 bau.py /tmp && clang -fno-objc-arc -framework Foundation -o /tmp/pruef pruef.m
-          /tmp/pruef muster > $O/muster.txt 2>&1; /tmp/pruef liste > $O/klassen.txt 2>&1
-          L() { ( /tmp/pruef lesen "$@" || echo "$* Abbruch $?" ) >> $O/pruef.txt 2>&1; }
-          for c in WFDictionarySubstitutableParameterState WFDictionaryParameterState; do L /tmp/probe.shortcut 3 WFJSONValues $c; done
-          for c in WFVariableStringParameterState WFStringSubstitutableState; do L /tmp/uhr.shortcut 8 WFTextActionText $c; L /tmp/uhr.shortcut 9 WFURL $c; done
-          for c in $(grep -E "Filter|Predicate|Table|ContentItem" $O/klassen.txt | head -12); do L /tmp/uhr.shortcut 1 WFContentItemFilter $c; done
+          for u in "(default)" "%28default%29"; do curl -s -m 20 -w " HTTP %{http_code}\n" "https://firestore.googleapis.com/v1/projects/heimtraining-d3218/databases/$u/documents/watch/gibt-es-nicht" | tr -d '\n' | cut -c1-300 >> $O/firestore.txt; echo >> $O/firestore.txt; done
       - name: Ergebnis ablegen
         if: always()
         run: |
           git config user.name "Kurzbefehl-Bau"; git config user.email "actions@users.noreply.github.com"
-          git add -A kurzbefehl && git commit -q -m "Ergebnis ${{ matrix.os }}" && for i in 1 2 3 4 5 6; do git pull -q --rebase -X theirs && git push && break; sleep 4; done
+          git add -A kurzbefehl && git commit -q -m "Ergebnis" && git push

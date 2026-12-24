@@ -63,7 +63,10 @@ def probe():
     return huelle([akt('gettext', UUID=a, WFTextActionText='http://127.0.0.1:8899/v1/watch/abc?updateMask.fieldPaths=t&key=KEY'), akt('date', UUID=d, WFDateActionMode='Current Date'),
                    akt('gettext', UUID=t, WFTextActionText=text('#schlaf\nKern\nTief\n|\n', (d, 'Date', [iso]), '\n|\nÄ "Zitat" 58,2')), senden(text((a, 'Text')), text((t, 'Text')))])
 
+def fest():
+    return huelle([senden('https://example.org/', text('#schlaf\nKern\n|\n2026-12-24T01:00:00+01:00\n|\nÄ "Zitat" 58,2'))])
+
 if __name__ == '__main__':
-    for n, w in (('uhr', uhr()), ('probe', probe())):
+    for n, w in (('uhr', uhr()), ('probe', probe()), ('fest', fest())):
         with open(sys.argv[1] + '/' + n + '.shortcut', 'wb') as f: plistlib.dump(w, f, fmt=plistlib.FMT_BINARY)
         with open(sys.argv[1] + '/' + n + '.xml', 'wb') as f: plistlib.dump(w, f)

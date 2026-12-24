@@ -1,0 +1,24 @@
+// Zweite Prüfung: Was macht Apples Code aus Adresse, Daten und Filter?
+#import <Foundation/Foundation.h>
+#import <dlfcn.h>
+#import <objc/runtime.h>
+#import <objc/message.h>
+#define P(...) do { printf("%s\n", [[NSString stringWithFormat:__VA_ARGS__] UTF8String]); } while (0)
+#define S(x) sel_registerName(x)
+static void methoden(NSString *n) { Class c = NSClassFromString(n); if (!c) { P(@"-- %@ fehlt", n); return; } P(@"== %@ : %s", n, class_getName(class_getSuperclass(c))); unsigned k = 0; Method *m = class_copyMethodList(object_getClass(c), &k); for (unsigned i = 0; i < k; i++) P(@"  + %s", sel_getName(method_getName(m[i]))); free(m); m = class_copyMethodList(c, &k); for (unsigned i = 0; i < k; i++) P(@"  - %s", sel_getName(method_getName(m[i]))); free(m); }
+int main(int argc, char **argv) { @autoreleasepool {
+  setvbuf(stdout, NULL, _IOLBF, 0);
+  for (NSString *f in @[@"/System/Library/PrivateFrameworks/ContentKit.framework/ContentKit", @"/System/Library/PrivateFrameworks/WorkflowKit.framework/WorkflowKit"]) dlopen(f.UTF8String, RTLD_NOW);
+  NSString *was = @(argv[1]);
+  if ([was isEqual:@"klassen"]) { unsigned k = 0; Class *L = objc_copyClassList(&k); NSMutableArray *N = [NSMutableArray array]; for (unsigned i = 0; i < k; i++) { const char *im = class_getImageName(L[i]); NSString *n = @(class_getName(L[i])); if (im && (strstr(im, "WorkflowKit") || strstr(im, "ContentKit")) && ([n containsString:@"Table"] || [n containsString:@"Template"] || [n containsString:@"Predicate"] || [n containsString:@"Comparison"] || [n containsString:@"Exfil"] || [n containsString:@"SmartPrompt"] || [n containsString:@"FilterParam"])) [N addObject:n]; } P(@"%@", [[N sortedArrayUsingSelector:@selector(compare:)] componentsJoinedByString:@"\n"]); for (NSString *n in @[@"WFTableTemplateContentItemFilterParameter", @"WFContentPredicateTableTemplate", @"WFContentItemFilterParameter"]) methoden(n); return 0; }
+  if ([was isEqual:@"adresse"]) {
+    for (NSString *u in @[@"https://firestore.googleapis.com/v1/projects/heimtraining-d3218/databases/(default)/documents/watch/abcdefghjkmnpqrstuvwxyz234567890abcdefg?updateMask.fieldPaths=t&key=AIzaSyTEST_test-1234567890", @"https://firestore.googleapis.com/v1/projects/heimtraining-d3218/databases/%28default%29/documents/watch/abcdefghjkmnpqrstuvwxyz234567890abcdefg?updateMask.fieldPaths=t&key=AIzaSyTEST_test-1234567890"]) {
+      NSDataDetector *d = [NSDataDetector dataDetectorWithTypes:NSTextCheckingTypeLink error:nil]; NSArray *t = [d matchesInString:u options:0 range:NSMakeRange(0, u.length)]; P(@"Adresse: %lu Treffer, ganz erkannt: %@ | %@", (unsigned long)t.count, t.count && [t[0] range].length == u.length ? @"ja" : @"nein", t.count ? [t[0] URL] : nil);
+      Class C = NSClassFromString(@"WFStringContentItem"), Z = NSClassFromString(@"WFURLContentItem"); id it = ((id(*)(id, SEL, id))objc_msgSend)(C, S("itemWithObject:"), u); NSArray *cls = [it respondsToSelector:S("outputTypes")] ? ((id(*)(id, SEL))objc_msgSend)(it, S("outputTypes")) : nil; P(@"  Typ %@, Ausgaben %lu", [it class], (unsigned long)cls.count);
+      dispatch_semaphore_t s = dispatch_semaphore_create(0); __block BOOL fertig = NO; SEL g = S("getObjectRepresentation:forClass:");
+      if ([it respondsToSelector:g]) { ((void(*)(id, SEL, id, Class))objc_msgSend)(it, g, ^(id o, id name, NSError *e) { P(@"  als NSURL: %@ %@", o, e ?: @""); fertig = YES; dispatch_semaphore_signal(s); }, [NSURL class]); dispatch_semaphore_wait(s, dispatch_time(DISPATCH_TIME_NOW, 8 * NSEC_PER_SEC)); } if (!fertig) P(@"  keine Umwandlung"); (void)Z; }
+    return 0; }
+  if ([was isEqual:@"json"]) {
+    NSDictionary *w = [NSDictionary dictionaryWithContentsOfFile:@(argv[2])]; NSArray *A = w[@"WFWorkflowActions"]; id rep = [A lastObject][@"WFWorkflowActionParameters"][@"WFJSONValues"]; id st = ((id(*)(id, SEL, id, id, id))objc_msgSend)([NSClassFromString(@"WFDictionaryParameterState") alloc], S("initWithSerializedRepresentation:variableProvider:parameter:"), rep, nil, nil);
+    dispatch_semaphore_t s = dispatch_semaphore_create(0); ((void(*)(id, SEL, id, id, id))objc_msgSend)(st, S("processWithContext:userInputRequiredHandler:valueHandler:"), nil, ^(id a, id b) { P(@"Eingabe nötig"); dispatch_semaphore_signal(s); }, ^(id v, NSError *e) { P(@"Ergebnis %@ %@", [v class], e ?: @""); id d = [v respondsToSelector:S("dictionaryRepresentation")] ? ((id(*)(id, SEL))objc_msgSend)(v, S("dictionaryRepresentation")) : v; P(@"%@", [NSJSONSerialization isValidJSONObject:d] ? [[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:d options:0 error:nil] encoding:NSUTF8StringEncoding] : [d description]); dispatch_semaphore_signal(s); }); if (dispatch_semaphore_wait(s, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC))) P(@"keine Antwort"); return 0; }
+} return 0; }
