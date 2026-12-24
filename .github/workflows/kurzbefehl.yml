@@ -13,8 +13,8 @@ jobs:
       - name: Prüfen
         continue-on-error: true
         run: |
-          cd kurzbefehl && rm -rf out && mkdir -p out && python3 bau.py out && plutil -lint out/uhr.shortcut > out/pruef.txt && clang -fno-objc-arc -framework Foundation -o /tmp/p3 pruef3.m
-          for x in "alle out/uhr.shortcut" "json out/fest.shortcut" "filter out/uhr.shortcut" "menge out/uhr.shortcut"; do ( echo "##### $x"; /tmp/p3 $x || echo "Abbruch $?" ) >> out/pruef.txt 2>&1; done
+          cd kurzbefehl && python3 bau.py /tmp && clang -fno-objc-arc -framework Foundation -o /tmp/p4 pruef4.m && rm -f out/pruef4.txt
+          for x in "menge" "menge2" "filter /tmp/uhr.shortcut"; do ( echo "##### $x"; /tmp/p4 $x || echo "Abbruch $?" ) >> out/pruef4.txt 2>&1; done
       - name: Ergebnis ablegen
         if: always()
         run: |
