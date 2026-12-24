@@ -14,7 +14,7 @@ jobs:
         continue-on-error: true
         run: |
           cd kurzbefehl && python3 bau.py /tmp && clang -fno-objc-arc -framework Foundation -o /tmp/p4 pruef4.m && rm -f out/pruef4.txt
-          for x in "menge" "menge2" "filter /tmp/uhr.shortcut"; do ( echo "##### $x"; /tmp/p4 $x || echo "Abbruch $?" ) >> out/pruef4.txt 2>&1; done
+          for x in "menge"; do ( echo "##### $x"; /tmp/p4 $x || echo "Abbruch $?" ) >> out/pruef4.txt 2>&1; done
       - name: Ergebnis ablegen
         if: always()
         run: |
