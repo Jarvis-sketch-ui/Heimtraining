@@ -5,27 +5,47 @@ on:
 permissions:
   contents: write
 jobs:
-  bau:
+  nachlesen:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Bezeichnungen nachlesen
         continue-on-error: true
         run: |
-          mkdir -p kurzbefehl/out && cd kurzbefehl && sw_vers > out/system.txt; date >> out/system.txt
-          python3 schau.py out || true
+          cd kurzbefehl && rm -rf out && mkdir -p out && sw_vers > out/system.txt
+          AK=/System/Library/PrivateFrameworks/ActionKit.framework
+          plutil -convert json -r -o out/health.json $AK/Versions/A/Resources/WFHealthKitConstants.plist || plutil -p $AK/Versions/A/Resources/WFHealthKitConstants.plist > out/health.txt
+          dyld_info -section __TEXT __cstring $AK/ActionKit > /tmp/ak.txt 2>&1; wc -l /tmp/ak.txt >> out/system.txt; head -5 /tmp/ak.txt >> out/system.txt
+          grep -n -i -E "WFHK|health|heart rate|respirat|wrist|active cal|active energy|exercise|resting|sleep|asleep|in bed|awake|WFSample|GroupBy|FillMissing" /tmp/ak.txt | head -500 > out/ak-texte.txt || true
+          grep -n -E "WFJSON|WFHTTP|WFFormValues|ShowHeaders|Advanced|WFTextActionText|WFDateActionMode" /tmp/ak.txt | head -80 > out/ak-schluessel.txt || true
+          dyld_info -objc $AK/ActionKit > /tmp/akobjc.txt 2>&1; wc -l /tmp/akobjc.txt >> out/system.txt
+          grep -n -E "WF[A-Za-z]*(Health|HK)[A-Za-z]*" -o /tmp/akobjc.txt | sort -u -t: -k2 | head -200 > out/ak-klassen.txt || true
           clang -fobjc-arc -framework Foundation -o /tmp/schau schau.m && { /tmp/schau klassen > out/klassen.txt 2>&1; /tmp/schau felder > out/felder.txt 2>&1; /tmp/schau texte > /tmp/texte.txt 2>&1; }
           wc -l /tmp/texte.txt >> out/system.txt
-          grep -n -i -E -C2 "heart rate|respirat|wrist|active cal|active energy|exercise|resting|sleep|WFHK|HKQuantityTypeIdentifier(Heart|Resting|Resp|Apple|Active|Step)" /tmp/texte.txt | head -700 > out/texte.txt || true
-          grep -n -E "First$|SortOrder|SortProperty|Aggrandizement|ISO8601|DateFormatStyle|PropertyUserInfo|WFJSON|WFHTTP|GroupBy|FillMissing" /tmp/texte.txt | head -200 > out/schluessel.txt || true
-      - name: Bauen und signieren
-        continue-on-error: true
-        run: |
-          cd kurzbefehl && python3 bau.py out
-          for n in uhr probe; do ( shortcuts sign --mode anyone --input out/$n.shortcut --output out/$n-signiert.shortcut 2>&1; echo "$n: Ende $?" ) >> out/signieren.txt & p=$!; for i in $(seq 1 60); do kill -0 $p 2>/dev/null || break; sleep 2; done; kill $p 2>/dev/null; done; ls -la out >> out/signieren.txt
+          grep -n -i -E -C2 "heart rate|respirat|wrist|active cal|active energy|resting|WFHK|Health Sample|Default Output" /tmp/texte.txt | head -400 > out/texte.txt || true
+          grep -n -E "First$|SortOrder|SortProperty|Aggrandizement|ISO8601|DateFormatStyle|PropertyUserInfo|PropertyName|WFJSON|WFHTTP|GroupBy|FillMissing|SerializationType|FieldValueItems|WFItemType" /tmp/texte.txt | head -200 > out/schluessel.txt || true
       - name: Ergebnis ablegen
         if: always()
         run: |
           git config user.name "Kurzbefehl-Bau"; git config user.email "actions@users.noreply.github.com"
-          git add -A kurzbefehl/out && git commit -q -m "Ergebnis" && git push
+          git add -A kurzbefehl/out && git commit -q -m "Ergebnis nachlesen" && for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 5; done
+  signieren:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-14]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Signieren
+        continue-on-error: true
+        run: |
+          cd kurzbefehl && D=sig-${{ matrix.os }} && rm -rf $D && mkdir -p $D && sw_vers > $D/log.txt && python3 bau.py $D
+          ( shortcuts sign --mode anyone --input $D/probe.shortcut --output $D/probe-signiert.shortcut; echo "Ende $?" ) >> $D/log.txt 2>&1 & p=$!; for i in $(seq 1 60); do kill -0 $p 2>/dev/null || break; sleep 2; done; kill $p 2>/dev/null; ls -la $D >> $D/log.txt
+      - name: Ergebnis ablegen
+        if: always()
+        run: |
+          git config user.name "Kurzbefehl-Bau"; git config user.email "actions@users.noreply.github.com"
+          git add -A kurzbefehl && git commit -q -m "Ergebnis ${{ matrix.os }}" && for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 5; done

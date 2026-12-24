@@ -16,7 +16,7 @@ static void methoden(NSString *n) {
 static id hol(id o, NSString *k) { @try { return [o valueForKey:k]; } @catch (NSException *e) { return @"?"; } }
 int main(int argc, char **argv) { @autoreleasepool {
   setvbuf(stdout, NULL, _IOLBF, 0);
-  for (NSString *f in @[@"/System/Library/Frameworks/HealthKit.framework/HealthKit", @"/System/Library/PrivateFrameworks/ContentKit.framework/ContentKit", @"/System/Library/PrivateFrameworks/WorkflowKit.framework/WorkflowKit", @"/System/Library/PrivateFrameworks/ActionKit.framework/ActionKit"]) P(@"lade %@: %s", f.lastPathComponent, dlopen(f.UTF8String, RTLD_NOW) ? "ja" : dlerror());
+  for (NSString *f in @[@"/System/Library/Frameworks/HealthKit.framework/HealthKit", @"/System/Library/PrivateFrameworks/ContentKit.framework/ContentKit", @"/System/Library/PrivateFrameworks/WorkflowKit.framework/WorkflowKit"]) P(@"lade %@: %s", f.lastPathComponent, dlopen(f.UTF8String, RTLD_NOW) ? "ja" : dlerror());
   NSString *was = argc > 1 ? @(argv[1]) : @"klassen";
   if ([was isEqual:@"texte"]) {
     for (uint32_t i = 0; i < _dyld_image_count(); i++) { const char *n = _dyld_get_image_name(i); if (!unser(n)) continue;
