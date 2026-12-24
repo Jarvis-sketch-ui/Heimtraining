@@ -1,5 +1,5 @@
 // offline cache. Pages are network-first (so updates show at once), the rest comes from the cache and refreshes in the background
-const C = 'heimtraining-v29', FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+const C = 'heimtraining-v30', FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k.startsWith(C.replace(/\d+$/, '')) && /^\d+$/.test(k.slice(C.replace(/\d+$/, '').length))).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -7,11 +7,13 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/')) { e.respondWith(caches.open(C).then(async c => (await c.match(e.request)) || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))); return; }
   if (u.origin !== location.origin || u.pathname.includes('/ki/')) return; // Bilderkennung hat ihren eigenen Speicher
+  if (u.pathname.endsWith('/v.txt')) return; // Versionsnummer kommt immer frisch vom Server
   const isPage = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('index.html');
   if (isPage) {
+    const key = u.origin + u.pathname; // ohne ?…, sonst liegt jede Abfrage einzeln im Speicher
     e.respondWith(caches.open(C).then(async c => {
-      const hit = await c.match(e.request, { ignoreSearch: true });
-      const net = fetch(e.request, { cache: 'no-store' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+      const hit = await c.match(key);
+      const net = fetch(e.request, { cache: 'no-store' }).then(r => { if (r.ok) c.put(key, r.clone()); return r; });
       if (!hit) return net;
       return Promise.race([net.catch(() => hit), new Promise(res => setTimeout(() => res(hit), 4000))]);
     }));

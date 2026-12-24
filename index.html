@@ -2685,15 +2685,16 @@ function newsMaybe() {
 }
 const UPD = {
   busy: false, reg: null,
+  // nichts unterbrechen: offene Fenster, Training, Pause, Lauf, Kamera, Einlesen der Uhr, KI-Antwort oder Tippen
+  stoert: () => !!(sh || rest || LV.on || UHR.lauf || UHR.warte || ui.cs || ui.aiBusy || ui.guideBusy || ui.propBusy || /-open/.test(document.body.className) || document.querySelector('.glas-panel.offen') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')),
   async check() {
     if (UPD.busy || !window.HT_SITE) return; UPD.busy = true;
     try {
-      const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
-      const m = (await r.text()).match(/APP_VER = (\d+)/);
-      if (m && +m[1] > APP_VER) {
-        if (sh || LV.on) { UPD.busy = false; return; }   // not while something is open or a run is recording
-        try { if (UPD.reg) await UPD.reg.update(); } catch (e) {}
-        toast('Neue Version wird geladen …'); setTimeout(() => location.reload(), 900); return;
+      const r = await fetch('v.txt?t=' + Date.now(), { cache: 'no-store' }), v = r.ok ? parseInt(await r.text(), 10) || 0 : 0;
+      if (v > APP_VER && !UPD.stoert()) {
+        // je Version höchstens alle 15 Minuten neu laden, sonst droht eine Schleife, solange der Server noch die alte Seite liefert
+        let ok = false; try { const [lv, lt] = (sessionStorage.getItem('ht-upd') || '0:0').split(':').map(Number); ok = lv !== v || Date.now() - lt > 9e5; if (ok) sessionStorage.setItem('ht-upd', v + ':' + Date.now()); } catch (e) {}
+        if (ok) { try { if (UPD.reg) await UPD.reg.update(); } catch (e) {} toast('Neue Version wird geladen …'); setTimeout(() => location.reload(), 900); return; }
       }
     } catch (e) {}
     UPD.busy = false;
@@ -6594,14 +6595,14 @@ try { if (window.claude && window.claude.use) window.claude.use('sample').then(s
 // refresh "today" when the app comes back after midnight
 let lastDay = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); render(); } });
+try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => { UPD.reg = r; }).catch(() => {}); } catch (e) {}
+/* updates come by themselves: look for a newer version on start, when the app comes back to the front, and every 15 minutes */
+if (location.protocol === 'https:') {
+  const chk = () => UPD.check();
+  setTimeout(chk, 4000); setInterval(chk, 15 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(chk, 600); });
+}
 })();
-  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => { UPD.reg = r; }).catch(() => {}); } catch (e) {}
-  /* updates come by themselves: look for a newer version on start, when the app comes back to the front, and every 15 minutes */
-  if (location.protocol === 'https:') {
-    const chk = () => UPD.check();
-    setTimeout(chk, 4000); setInterval(chk, 15 * 60 * 1000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(chk, 600); });
-  }
 </script>
 </body>
 </html>
