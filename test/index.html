@@ -686,6 +686,48 @@ body{--glass:color-mix(in srgb,var(--s1) var(--tone),var(--card))}
 .glas-ersatz #nav>*{color:#fff}
 .glas-ersatz #qm .glas-segment{background:rgba(255,255,255,.12)}.glas-ersatz #qm .glas-segment input{opacity:0}.glas-ersatz #qm .glas-segment label{border-radius:22px}.glas-ersatz #qm .glas-segment label:has(:checked){background:rgba(255,255,255,.28)}.glas-ersatz #qm .t{background:rgba(255,255,255,.14)}
 @media (max-width:365px){#nav.glas-tabs>*{font-size:10px!important}}
+/* ================= v23: alles im Glaslook ================= */
+/* Karten, Knöpfe und Fenster sind durchscheinend mit Lichtkante; nur Leisten brechen den Inhalt wirklich */
+:root{--rim:inset 1.2px 1.4px 1px -.5px #fff,inset -1px -1px 1px -.4px rgba(255,255,255,.85),inset 0 0 0 .5px rgba(50,50,110,.1),inset 0 0 18px rgba(255,255,255,.35);--rim-s:inset 1px 1.2px .8px -.4px #fff,inset -1px -1px .8px -.4px rgba(255,255,255,.7),inset 0 0 0 .5px rgba(50,50,110,.1);
+  --gl-a:rgba(255,255,255,.62);--gl-b:rgba(255,255,255,.36);--gl-c:rgba(255,255,255,.5);--knopf:rgba(255,255,255,.42);--sheet:rgba(246,246,252,.66);--shadow:0 10px 30px rgba(40,40,90,.1)}
+:root[data-mode="dark"]{--rim:inset 1.2px 1.4px 1px -.5px rgba(255,255,255,.62),inset -1px -1px 1px -.4px rgba(255,255,255,.34),inset 0 0 0 .5px rgba(255,255,255,.12),inset 0 0 22px rgba(255,255,255,.045);--rim-s:inset 1px 1.2px .8px -.4px rgba(255,255,255,.5),inset -1px -1px .8px -.4px rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.1);
+  --gl-a:rgba(40,40,54,.4);--gl-b:rgba(12,12,20,.5);--gl-c:rgba(26,26,38,.46);--knopf:rgba(255,255,255,.1);--sheet:rgba(20,20,30,.6);--shadow:0 12px 34px rgba(0,0,0,.28)}
+body{--glass:linear-gradient(155deg,var(--gl-a),var(--gl-b) 55%,var(--gl-c))}
+.glass,.seg.glass{background:var(--glass)!important}
+.glass::before{box-shadow:var(--rim)}
+.tier-pro{background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 42%,transparent),var(--gl-b) 65%)!important}
+.invite{background:linear-gradient(155deg,color-mix(in srgb,var(--s1) 42%,transparent),var(--gl-b) 70%)!important}
+.banner{background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 45%,transparent),var(--gl-b))!important}
+/* Knöpfe, Felder, Auswahl */
+.btn,.chips button,.icon,.stepper button,.set,.circle,.inp,.field input,.field textarea,.sheet .seg,.card .seg,.effort button{background:var(--knopf);box-shadow:var(--rim-s)}
+.btn.glass{background:var(--knopf)!important}
+.btn.primary,.chips button[aria-pressed="true"]{background:linear-gradient(160deg,color-mix(in srgb,var(--acc-2) 80%,transparent),color-mix(in srgb,var(--acc) 82%,transparent) 60%);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 34%,transparent),var(--rim-s)}
+.set.next{box-shadow:inset 0 0 0 2px var(--c,var(--acc))}
+.set.done{background:linear-gradient(160deg,color-mix(in srgb,var(--c2,var(--acc-2)) 88%,transparent),color-mix(in srgb,var(--c,var(--acc)) 84%,transparent));box-shadow:0 8px 22px color-mix(in srgb,var(--c,var(--acc)) 34%,transparent),var(--rim-s)}
+.wo-bot .btn.primary{background:linear-gradient(160deg,color-mix(in srgb,var(--c2,var(--acc-2)) 80%,transparent),color-mix(in srgb,var(--c,var(--acc)) 82%,transparent) 60%);box-shadow:0 10px 30px color-mix(in srgb,var(--c,var(--acc)) 38%,transparent),var(--rim-s)}
+.chips button[data-half]{box-shadow:inset 0 0 0 2px var(--acc)}
+.seg,.seg.glass{border-radius:22px;padding:4px}.seg button{border-radius:18px}
+.seg.glass{overflow:hidden}
+.seg button[aria-pressed="true"],.seg.glass button[aria-pressed="true"],.pseg button[aria-pressed="true"]{background:var(--knopf);box-shadow:var(--rim-s),0 3px 10px rgba(0,0,0,.12)}
+.seg.glass button[aria-pressed="true"],.pseg button[aria-pressed="true"]{background:color-mix(in srgb,var(--s1) 30%,var(--knopf))}
+.field input:focus,.field textarea:focus,.inp:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent),var(--rim-s)}
+.field input,.field textarea,.inp{border:0;border-radius:18px}
+/* Fenster schweben als Glasplatte */
+.sheet,#zoom,#wo{-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+.sheet{width:min(540px,calc(100% - 16px));margin-bottom:calc(8px + env(safe-area-inset-bottom,0px)*.4);border-radius:36px;box-shadow:0 20px 60px rgba(0,0,0,.35),var(--rim)}
+#zoom{box-shadow:0 30px 80px rgba(0,0,0,.45),var(--rim)}
+#wo{box-shadow:0 30px 80px rgba(0,0,0,.45),var(--rim)}
+#toast{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+body.sheet-open #scr,body.wo-open #scr{filter:brightness(.8) saturate(1.05)}
+body.zoom-open #scr,body.ul-open #scr{filter:brightness(.72) saturate(1.05)}
+:root[data-mode="light"] :is(.sheet,#zoom){color:var(--ink)}
+#wo{background:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--c,var(--acc)) 34%,transparent),transparent 70%),color-mix(in srgb,var(--base) 58%,transparent)}
+#wo.resting{background:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--good) 32%,transparent),transparent 70%),color-mix(in srgb,var(--base) 58%,transparent)}
+.eyebrow{color:color-mix(in srgb,var(--s1) 50%,var(--ink))!important}
+:root[data-mode="light"]{--ring1:#e00f45;--ring2:#3f9e00;--ring3:#008fd0;--good:#1f9d45;--warn:#c26a00}
+/* Text auf Glas etwas kräftiger */
+:root{--ink-2:rgba(45,45,58,.74)}:root[data-mode="dark"]{--ink-2:rgba(238,238,248,.74);--sep:rgba(255,255,255,.13);--well:rgba(150,150,170,.22)}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){body{--glass:var(--card)}:root{--sheet:var(--card)}}
 </style>
 </head>
 <body>
@@ -1617,7 +1659,7 @@ function readiness() {
   else if (ck.s) parts.push({ k: 'Schlaf', v: ck.s * 20, w: .14, txt: 'Schlafqualität ' + ck.s + ' von 5' });
   const nights = [0, 1, 2].map(i => sleepOf(addDays(t, -i))).filter(x => x != null);
   if (nights.length >= 2) { const debt = nights.reduce((a, x) => a + Math.max(0, lo - x), 0); parts.push({ k: 'Schlafschuld', v: clamp(100 - debt * 20, 10, 100), w: .06, txt: debt ? nf(debt) + ' Stunden zu wenig in ' + nights.length + ' Nächten' : 'keine in den letzten Nächten' }); }
-  if (ck.e) parts.push({ k: 'Energie', v: (ck.e - 1) * 25 + 10, w: .10, txt: 'Energie ' + ck.e + ' von 5' });
+  if (ck.e) parts.push({ k: 'Energie', v: Math.min(100, (ck.e - 1) * 25 + 10), w: .10, txt: 'Energie ' + ck.e + ' von 5' });
   if (ck.m) parts.push({ k: 'Muskelkater', v: (5 - ck.m) * 25, w: .07, txt: 'Muskelkater ' + ck.m + ' von 5' });
   if (ck.st) parts.push({ k: 'Stress', v: Math.max(10, (5 - ck.st) * 25), w: .07, txt: 'Stress ' + ck.st + ' von 5' });
   const NS1 = has('nutriCoach') ? nutState(1) : null;
@@ -1999,7 +2041,7 @@ function recordsCard() {
 /* ---------- "what is new": shown once per device after each update ---------- */
 const APP_VER = 23, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
-  { v: 23, items: [['Echtes Glas', 'Tab-Leiste, Zahnrad und Pausen-Timer sind jetzt aus Glas, das den Inhalt darunter wirklich bricht. Halt die Tab-Leiste gedrückt und zieh die Linse.'], ['Schnellmenü', 'Das Zahnrad ist immer da und öffnet ein kleines Menü: hell oder dunkel, Glas klar, normal oder matt.'], ['Ruhigere Karten', 'Karten sind deckend und haben die Farbe ihres Bereichs. Das ist besser lesbar.']] },
+  { v: 23, items: [['Echtes Glas', 'Tab-Leiste, Zahnrad und Pausen-Timer sind jetzt aus Glas, das den Inhalt darunter wirklich bricht. Halt die Tab-Leiste gedrückt und zieh die Linse.'], ['Schnellmenü', 'Das Zahnrad ist immer da und öffnet ein kleines Menü: hell oder dunkel, Glas klar, normal oder matt.'], ['Alles aus Glas', 'Karten, Knöpfe und Fenster lassen das farbige Licht ihres Bereichs durchscheinen.']] },
   { v: 22, items: [['Neu anfangen', '„Alle Daten löschen“ funktioniert wieder zuverlässig auf allen Geräten.'], ['Kniebeugen', 'Kniebeugen sind jetzt von Anfang an dabei. In der Bibliothek findest du Übungen auch mit englischen Namen wie Squats oder Lunges.'], ['Tagescheck', 'Die Frage nach dem Essen ist weg, weil du dein Essen im Essen-Tab einträgst.']] },
   { v: 21, items: [['Wichtige Korrektur', 'Beim Anmelden auf einem neuen Gerät konnten Plan, Profil und Einstellungen überschrieben werden. Das ist behoben. Hat ein Gerät noch die alten Daten, holt die App sie automatisch zurück ins Konto.']] },
   { v: 20, items: [['Logo', 'Das Logo in der App passt jetzt zu deinem gewählten App-Symbol.']] },
