@@ -13,20 +13,8 @@ jobs:
       - name: Prüfen
         continue-on-error: true
         run: |
-          cd kurzbefehl && rm -rf out-* out && O=out && mkdir -p $O && sw_vers > $O/system.txt && python3 bau.py /tmp && clang -fno-objc-arc -framework Foundation -o /tmp/p2 pruef2.m
-          for x in klassen adresse "json /tmp/fest.shortcut" "json /tmp/probe.shortcut"; do ( echo "##### $x"; /tmp/p2 $x || echo "Abbruch $?" ) >> $O/pruef2.txt 2>&1; done
-          python3 - <<'PY' > $O/meldungen.txt
-          import plistlib, re, glob
-          for p in glob.glob('/System/Library/PrivateFrameworks/*Kit.framework/Versions/A/Resources/Localizable.loctable') + ['/System/Library/PrivateFrameworks/WorkflowUI.framework/Versions/A/Resources/Localizable.loctable', '/System/Applications/Shortcuts.app/Contents/Resources/Localizable.loctable']:
-              if not re.search(r'WorkflowKit|ContentKit|ActionKit|WorkflowUI|Shortcuts', p): continue
-              try: o = plistlib.load(open(p, 'rb'))
-              except Exception: continue
-              de = o.get('de') or {}
-              print('###', p)
-              for k, v in de.items():
-                  if isinstance(v, str) and len(v) < 400 and re.search(r'[Ll]arge [Aa]mount|trying to share|Always Allow|Allow Once|Allow .* to (share|send|connect)|to (send|share) .* (to|with) |not signed|untrusted|Import Question|Replace|Keep Both|Text \(Action|When I run|is disconnected|Charger|Date Format|ISO 8601|Value \(Content|Group By|Dictionary \(|new field|URL \(WFURL', k): print(k, '=', v)
-          PY
-          for u in "(default)" "%28default%29"; do curl -s -m 20 -w " HTTP %{http_code}\n" "https://firestore.googleapis.com/v1/projects/heimtraining-d3218/databases/$u/documents/watch/gibt-es-nicht" | tr -d '\n' | cut -c1-300 >> $O/firestore.txt; echo >> $O/firestore.txt; done
+          cd kurzbefehl && rm -rf out && mkdir -p out && python3 bau.py out && plutil -lint out/uhr.shortcut > out/pruef.txt && clang -fno-objc-arc -framework Foundation -o /tmp/p3 pruef3.m
+          for x in "alle out/uhr.shortcut" "json out/fest.shortcut" "filter out/uhr.shortcut" "menge out/uhr.shortcut"; do ( echo "##### $x"; /tmp/p3 $x || echo "Abbruch $?" ) >> out/pruef.txt 2>&1; done
       - name: Ergebnis ablegen
         if: always()
         run: |
