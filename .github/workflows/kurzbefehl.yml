@@ -1,4 +1,4 @@
-name: Kurzbefehl bauen und signieren
+name: Kurzbefehl bauen und prüfen
 on:
   push:
     branches: [kurzbefehl]
@@ -6,46 +6,36 @@ permissions:
   contents: write
 jobs:
   nachlesen:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Bezeichnungen nachlesen
         continue-on-error: true
         run: |
-          cd kurzbefehl && rm -rf out && mkdir -p out && sw_vers > out/system.txt
+          cd kurzbefehl && rm -rf out sig-* && mkdir -p out && sw_vers > out/system.txt
           AK=/System/Library/PrivateFrameworks/ActionKit.framework
           plutil -convert json -r -o out/health.json $AK/Versions/A/Resources/WFHealthKitConstants.plist || plutil -p $AK/Versions/A/Resources/WFHealthKitConstants.plist > out/health.txt
           dyld_info -section __TEXT __cstring $AK/ActionKit > /tmp/ak.txt 2>&1; wc -l /tmp/ak.txt >> out/system.txt; head -5 /tmp/ak.txt >> out/system.txt
           grep -n -i -E "WFHK|health|heart rate|respirat|wrist|active cal|active energy|exercise|resting|sleep|asleep|in bed|awake|WFSample|GroupBy|FillMissing" /tmp/ak.txt | head -500 > out/ak-texte.txt || true
           grep -n -E "WFJSON|WFHTTP|WFFormValues|ShowHeaders|Advanced|WFTextActionText|WFDateActionMode" /tmp/ak.txt | head -80 > out/ak-schluessel.txt || true
           dyld_info -objc $AK/ActionKit > /tmp/akobjc.txt 2>&1; wc -l /tmp/akobjc.txt >> out/system.txt
-          grep -n -E "WF[A-Za-z]*(Health|HK)[A-Za-z]*" -o /tmp/akobjc.txt | sort -u -t: -k2 | head -200 > out/ak-klassen.txt || true
+          grep -o -E "WF[A-Za-z]*(Health|HK)[A-Za-z]*" /tmp/akobjc.txt | sort -u | head -200 > out/ak-klassen.txt || true
           clang -fobjc-arc -framework Foundation -o /tmp/schau schau.m && { /tmp/schau klassen > out/klassen.txt 2>&1; /tmp/schau felder > out/felder.txt 2>&1; /tmp/schau texte > /tmp/texte.txt 2>&1; }
           wc -l /tmp/texte.txt >> out/system.txt
           grep -n -i -E -C2 "heart rate|respirat|wrist|active cal|active energy|resting|WFHK|Health Sample|Default Output" /tmp/texte.txt | head -400 > out/texte.txt || true
           grep -n -E "First$|SortOrder|SortProperty|Aggrandizement|ISO8601|DateFormatStyle|PropertyUserInfo|PropertyName|WFJSON|WFHTTP|GroupBy|FillMissing|SerializationType|FieldValueItems|WFItemType" /tmp/texte.txt | head -200 > out/schluessel.txt || true
-      - name: Ergebnis ablegen
-        if: always()
-        run: |
-          git config user.name "Kurzbefehl-Bau"; git config user.email "actions@users.noreply.github.com"
-          git add -A kurzbefehl/out && git commit -q -m "Ergebnis nachlesen" && for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 5; done
-  signieren:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-14]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - name: Signieren
+      - name: Apples Code prüfen lassen
         continue-on-error: true
         run: |
-          cd kurzbefehl && D=sig-${{ matrix.os }} && rm -rf $D && mkdir -p $D && sw_vers > $D/log.txt && python3 bau.py $D
-          ( shortcuts sign --mode anyone --input $D/probe.shortcut --output $D/probe-signiert.shortcut; echo "Ende $?" ) >> $D/log.txt 2>&1 & p=$!; for i in $(seq 1 60); do kill -0 $p 2>/dev/null || break; sleep 2; done; kill $p 2>/dev/null; ls -la $D >> $D/log.txt
+          cd kurzbefehl && python3 bau.py /tmp && clang -fno-objc-arc -framework Foundation -o /tmp/pruef pruef.m
+          /tmp/pruef liste > out/pruef-klassen.txt 2>&1
+          for c in $(grep -E "Dictionary" out/pruef-klassen.txt); do ( /tmp/pruef /tmp/probe.shortcut 3 WFJSONValues $c || echo "$c Abbruch $?" ) >> out/pruef.txt 2>&1; done
+          for c in $(grep -E "VariableString|String" out/pruef-klassen.txt); do ( /tmp/pruef /tmp/uhr.shortcut 8 WFTextActionText $c || echo "$c Abbruch $?" ) >> out/pruef.txt 2>&1; done
+          for c in $(grep -E "Predicate|Filter|ContentItem" out/pruef-klassen.txt); do ( /tmp/pruef /tmp/uhr.shortcut 1 WFContentItemFilter $c || echo "$c Abbruch $?" ) >> out/pruef.txt 2>&1; done
+          python3 -c "print(open('out/pruef.txt',errors='replace').read()[:400])"; truncate -s '<200000' out/pruef.txt
       - name: Ergebnis ablegen
         if: always()
         run: |
           git config user.name "Kurzbefehl-Bau"; git config user.email "actions@users.noreply.github.com"
-          git add -A kurzbefehl && git commit -q -m "Ergebnis ${{ matrix.os }}" && for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 5; done
+          git add -A kurzbefehl && git commit -q -m "Ergebnis" && git push
