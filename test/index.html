@@ -850,6 +850,12 @@ h2{letter-spacing:-.022em}
 .widgets{gap:12px}
 .mehr{width:100%;min-height:50px;font-weight:600;color:var(--ink-2);text-align:center}
 .chkzu{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;color:var(--ink)}.chkzu b{font-weight:600}.chkzu .muted{display:block;font-size:14px}
+/* Abzeichen-Fenster: dicht genug, damit Pausenuhr und Training nicht durchscheinen */
+#unlock{background:rgba(6,7,14,.62)}
+#unlock .ucard{background:rgb(250,250,253)!important}:root[data-mode="dark"] #unlock .ucard{background:rgb(38,40,52)!important}
+#unlock small{color:#8a6420}:root[data-mode="dark"] #unlock small{color:#e0bd78}
+#wo{background:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--c,var(--acc)) 20%,transparent),transparent 70%),color-mix(in srgb,var(--base) 90%,transparent)}
+#wo.resting{background:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--good) 18%,transparent),transparent 70%),color-mix(in srgb,var(--base) 90%,transparent)}
 /* ---------- Kamera zählt mit ---------- */
 #kam{--knopf:rgba(255,255,255,.17);--rim-s:inset 1px 1.2px .8px -.4px rgba(255,255,255,.5),inset -1px -1px .8px -.4px rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.1);position:fixed;inset:0;z-index:60;background:#000;color:#fff;overflow:hidden;--ink:#fff;--ink-2:rgba(255,255,255,.88)}
 .kv,.kv video,.kv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#kam.ganz .kv :is(video,canvas){object-fit:contain}
@@ -2671,7 +2677,7 @@ function recordsCard() {
 /* ---------- "what is new": shown once per device after each update ---------- */
 const APP_VER = 30, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
-  { v: 30, items: [['Ruhigeres Design', 'Milchiges Glas mit feiner Kante, weniger Farben und ein ruhiger Hintergrund. Die alten Hintergründe findest du weiter in den Einstellungen.'], ['Heute aufgeräumt', 'Dein Training steht oben. Der Tagescheck klappt zu, sobald er fertig ist, und der Rest liegt hinter einem Knopf.']] },
+  { v: 30, items: [['Ruhigeres Design', 'Milchiges Glas mit feiner Kante, weniger Farben und ein ruhiger Hintergrund. Die alten Hintergründe findest du weiter in den Einstellungen.'], ['Heute aufgeräumt', 'Dein Training steht oben. Der Tagescheck klappt zu, sobald er fertig ist, und der Rest liegt hinter einem Knopf.'], ['Abzeichen im Training', 'Das Fenster für neue Abzeichen ist jetzt gut lesbar, auch während der Pause.']] },
   { v: 29, items: [['Coach, neu gebaut', 'Bereitschaft aus bis zu 21 Faktoren, die drei wichtigsten Tipps mit einem Tipp zum Übernehmen, Schlafenszeit für heute und Antworten auf deine Fragen.'], ['Analyse', 'Form-Kurve, Übungs-Check mit Gründen für Stillstand, dein Gleichgewicht und was bei dir einen Unterschied macht.'], ['Apple Watch', 'Schlaf, HRV, Ruhepuls, Atmung, Temperatur und andere Sportarten fließen in den Coach ein. Du findest es im Coach unter Körper.'], ['Foto erkennt ganze Teller', 'Liegen mehrere Sachen auf dem Teller, sucht die App in jedem Bereich einzeln.'], ['Getränke zählen mit', 'Kakao, Cappuccino, Shakes und Saft zählen mit ihrem Wasseranteil zum Trinkziel.']] },
   { v: 28, items: [['Calisthenics lernen', 'Handstand, Muscle-up, L-Sit und 9 weitere Skills: Die App prüft, was du kannst, baut dir einen Lernweg und plant deine Woche. Du findest es im Plan-Tab unter Skills.'], ['Übungen zum Anschauen', 'Bei jeder Stufe macht dir eine Person die Übung vor.'], ['Mit Quellen', 'Bei jeder Stufe siehst du, ob sie durch Studien belegt ist oder auf Trainer-Erfahrung beruht.'], ['Ruhiger Hintergrund', 'Beim Scrollen bleibt der Hintergrund stehen und die Glas-Karten gleiten darüber. In den Einstellungen unter Darstellung kannst du ihn dunkler machen.']] },
   { v: 27, items: [['Kamera zählt mit', 'Stell dein Handy hin und trainier: Die App zählt Liegestütze, Kniebeugen, Sit-ups, Klimmzüge und Hampelmänner, stoppt deine Plank und sagt dir, wenn du tiefer gehen sollst. Das Bild bleibt auf deinem Gerät.'], ['Vier Hintergründe', 'Ringe, Laufbahn, Puls oder Farblicht. Du findest sie in den Einstellungen unter Darstellung.']] },
