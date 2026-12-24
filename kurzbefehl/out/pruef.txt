@@ -1,5 +1,5 @@
 out/uhr.shortcut: OK
-##### alle out/uhr.shortcut
+##### /tmp/p3 alle out/uhr.shortcut
  1 is.workflow.actions.filter.health.quantity WFContentItemFilter: WFContentPredicateTableTemplate (nicht prüfbar)
  2 is.workflow.actions.filter.health.quantity WFContentItemFilter: WFContentPredicateTableTemplate (nicht prüfbar)
  3 is.workflow.actions.filter.health.quantity WFContentItemFilter: WFContentPredicateTableTemplate (nicht prüfbar)
@@ -12,41 +12,39 @@ out/uhr.shortcut: OK
  9 is.workflow.actions.getvalueforkey WFInput: gelesen, unverändert zurück: ja
 10 is.workflow.actions.conditional WFInput: gelesen, unverändert zurück: ja
 11 is.workflow.actions.notification WFNotificationActionBody: gelesen, unverändert zurück: ja
-##### json out/fest.shortcut
+##### /tmp/p3 json out/fest.shortcut
 Ergebnis WFOrderedDictionary 
 {"fields":{"t":{"stringValue":"#schlaf\nKern\n|\n2026-12-24T01:00:00+01:00\n|\nÄ \"Zitat\" 58,2"}}}
-##### filter out/uhr.shortcut
-Filter-Klasse: _TtGC11WorkflowKitP13$7ffe1eb7af8428_SwiftVariableParameterStateGVS_27TableTemplateParameterStateVS_35RowTemplateFindFilterParameterState__
-Filter: TableTemplateParameterState<RowTemplateFindFilterParameterState>(compoundType: __C.WFTableTemplateCompoundType, rows: [], requiresBoundedDate: false)
-unverändert zurück: {
-    Value =     {
-        WFActionParameterFilterPrefix = 1;
-        WFActionParameterFilterTemplates =         (
-        );
-        WFContentPredicateBoundedDate = 0;
-    };
-    WFSerializationType = WFContentPredicateTableTemplate;
-}
-##### menge out/uhr.shortcut
-== WFContentExfiltrationQuantityInfo : NSObject
-  + deletionItemCountLimitForContentWithContentItemClassName: q24@0:8@16
-  + sharingItemCountLimitForContentWithAttribution: q24@0:8@16
-== WFSmartPromptsExfiltrationLogger : NSObject
-  - init
-  - .cxx_destruct
-  - store
-  - setStore:
-  - attributionSetByRewritingSetWithLoggedCounts:forExfiltratingActionUUID:
-  - countItemsExfiltratedSoFarByActionWithUUID:contentOrigin:
-  - logExfiltratedItems:actionUUID:contentOrigin:
-== WFWorkflowFileDescriptor : NSObject
-  + supportsSecureCoding c16@0:8
-  - copyWithZone:
-  - name
-  - .cxx_destruct
-  - encodeWithCoder:
-  - initWithCoder:
-  - sourceAppIdentifier
-  - file
-  - initWithFile:name:
-  - initWithFile:name:sourceAppIdentifier:
+##### /tmp/p4 filter out/uhr.shortcut
+ContentItemClass (__NSCFConstantString): TableTemplateParameterState<RowTemplateFindFilterParameterState>(compoundType: __C.WFTableTemplateCompoundType, rows: [WorkflowKit.RowTemplateFindFilterParameterState(contentItemClass: WFCalendarEventContentItem, contentProperty: <WFContentProperty: 0x600000ca8370, keyPath: event.calendar.title, block: (null), name: Calendar, class: (
+    NSString
+), multipleValues: NO, filterable: YES, sortable: YES, possibleValues: <WFContentPropertyPossibleValuesSynchronousGetter 0x6000039a4510> synchronous getter with block <__NSGlobalBlock__: 0x7ffa433e0498>>, selectedOperator: is, parameterStates: ["Enumeration": <WFStringSubstitutableState: 0x600003bb5280, value: Sleep>], bounded: true, isRemovable: false, isHidden: false, identity: "CED5B67C-A234-49B2-BF56-6233FF81B4F4"), WorkflowKit.RowTemplateFindFilterParameterState(contentItemClass: WFCalendarEventContentItem, contentProperty: <WFContentProperty: 0x600000ca8160, keyPath: event.startDate, block: (null), name: Start Date, class: (
+    NSDate
+), multipleValues: NO, filterable: YES, sortable: YES, possibleValues: <WFContentPropertyPossibleValuesSynchronousGetter 0x6000039b0760> synchronous getter with block <__NSGlobalBlock__: 0x7ffa433e45c8>>, selectedOperator: is in the last, parameterStates: ["Unit": <WFCalendarUnitSubstitutableState: 0x600003bb54e0, value: <WFNumberWrapper: 0x6000039b0380>>, "Number": <WFNumberStringSubstitutableState: 0x600003bb54c0, value: 2>], bounded: true, isRemovable: false, isHidden: false, identity: "27A6E01D-9133-4276-8B7F-1458F4471D38")], requiresBoundedDate: false)
+  Zeilen zurück: (
+        {
+        Bounded = 1;
+        Operator = 4;
+        Property = Calendar;
+        Removable = 0;
+        Values =         {
+            Enumeration =             {
+                Value = Sleep;
+                WFSerializationType = WFStringSubstitutableState;
+            };
+        };
+    },
+        {
+        Bounded = 1;
+        Operator = 1001;
+        Property = "Start Date";
+        Removable = 0;
+        Values =         {
+            Number = 2;
+            Unit = 16;
+        };
+    }
+)
+WorkflowKit/WFTableTemplateParameter.swift:64: Fatal error: Unrecognized content item class name passed to WFTableTemplateContentItemFilterParameter
+/Users/runner/work/_temp/0f10a3f1-5a84-4ed8-bd22-c6cef6f4998e.sh: line 2:  1397 Illegal instruction: 4  $x
+Abbruch 132
