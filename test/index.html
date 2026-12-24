@@ -937,7 +937,7 @@ button.fbar:first-child{border-top:0}
 .ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}
 .uerr{color:var(--ink)!important;background:color-mix(in srgb,var(--bad) 24%,transparent);border-radius:14px;padding:10px 13px;font-size:15px;margin-top:12px}.uok{color:var(--ink)!important;background:color-mix(in srgb,var(--good) 24%,transparent);border-radius:14px;padding:10px 13px;font-size:15px;margin-top:12px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-:root[data-mode="dark"] .btn.danger{color:#ffa3b4}:root[data-mode="light"] .btn.danger{color:#b8103c}
+:root[data-mode="dark"] .btn.danger{color:#ffbcc8}:root[data-mode="light"] .btn.danger{color:#b8103c}
 @media (max-width:360px){.seg.c5 button{font-size:12.5px}.vrow{grid-template-columns:84px 1fr 70px;gap:8px}button.fbar{grid-template-columns:132px 1fr 30px}}
 </style>
 </head>
@@ -2295,7 +2295,7 @@ function balance() {
 }
 /* ---------- Wachstum: nur für 10 bis 17 Jahre, aus deinen Größen-Einträgen ---------- */
 function wachstum() { const p = prof(), H = p.hs || []; if (!(p.age >= 10 && p.age < 18) || H.length < 2) return null; const z = H[H.length - 1], v = H.filter(x => dayDiff(x[0], z[0]) >= 28).pop(); if (!v || dayDiff(z[0], today()) > 90) return null; const mon = dayDiff(v[0], z[0]) / 30.4; return { cm: z[1] - v[1], mon, je: (z[1] - v[1]) / mon }; }
-const RDY = [['Ruhe', 'bad', 'Heute lieber leicht oder Pause. Dehnen und ein Spaziergang helfen mehr als ein hartes Training.'], ['Locker', 'warn', 'Geh es locker an. Lass bei jedem Satz etwa 3 Wiederholungen übrig und kürze, wenn es zäh wird.'], ['Gut', 'good', 'Normales Training. Mach alle Sätze sauber, ohne zu quälen.'], ['Top', 'good', 'Volles Training möglich. Im letzten Satz darfst du ans Limit gehen.']];
+const RDY = [['Ruhe', 'bad', 'Heute lieber leicht oder Pause. Dehnen und ein Spaziergang helfen mehr als ein hartes Training.'], ['Locker', 'warn', 'Geh es locker an. Lass bei jedem Satz etwa 3 Wiederholungen übrig und kürze, wenn es zäh wird.'], ['Gut', 'good', 'Normales Training. Mach alle Sätze sauber, ohne dich zu quälen.'], ['Top', 'good', 'Volles Training möglich. Im letzten Satz darfst du ans Limit gehen.']];
 const rLvl = v => v >= 85 ? 2 : v >= 50 ? 1 : 0, RL = ['Müde', 'Erholt sich', 'Bereit'], RC = ['bad', 'warn', 'good'];
 function muscleSection() {
   const { done, plan, by, eff } = muscleLoad(), mode = ui.mMode, rec = recovery(), load = mode === 'plan' ? plan : eff;
