@@ -3245,6 +3245,8 @@ vec3 puls(vec2 q){vec2 u=q/uW;vec3 c=licht(q,.55);float P=.86,n0=floor(u.y/P);
 void main(){
  vec2 q=vec2(p.x,p.y+uOben);vec3 c=uLook==1?ringe(q):uLook==2?bahn(q):uLook==3?puls(q):licht(q,1.);
  c=max(c,0.);c=uDark>.5?grenze(c,uLook==0?.15:.20,0.):grenze(min(c,1.),1.,.52);
+ // etwas zurücknehmen, damit das Muster nicht von den Karten ablenkt
+ c=uDark>.5?c*.74:mix(c,vec3(.83,.835,.86),.30);
  c+=(fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;
  if(uSchwarz>.5)c=vec3(.004,.004,.008);
  o=vec4(c,1);}`;
