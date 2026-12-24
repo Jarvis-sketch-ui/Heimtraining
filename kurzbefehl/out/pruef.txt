@@ -1,0 +1,52 @@
+out/uhr.shortcut: OK
+##### alle out/uhr.shortcut
+ 1 is.workflow.actions.filter.health.quantity WFContentItemFilter: WFContentPredicateTableTemplate (nicht prüfbar)
+ 2 is.workflow.actions.filter.health.quantity WFContentItemFilter: WFContentPredicateTableTemplate (nicht prüfbar)
+ 3 is.workflow.actions.filter.health.quantity WFContentItemFilter: WFContentPredicateTableTemplate (nicht prüfbar)
+ 4 is.workflow.actions.filter.health.quantity WFContentItemFilter: WFContentPredicateTableTemplate (nicht prüfbar)
+ 5 is.workflow.actions.filter.health.quantity WFContentItemFilter: WFContentPredicateTableTemplate (nicht prüfbar)
+ 6 is.workflow.actions.filter.health.quantity WFContentItemFilter: WFContentPredicateTableTemplate (nicht prüfbar)
+ 7 is.workflow.actions.gettext WFTextActionText: gelesen, unverändert zurück: ja
+ 8 is.workflow.actions.downloadurl WFJSONValues: gelesen, unverändert zurück: ja
+ 8 is.workflow.actions.downloadurl WFURL: gelesen, unverändert zurück: ja
+ 9 is.workflow.actions.getvalueforkey WFInput: gelesen, unverändert zurück: ja
+10 is.workflow.actions.conditional WFInput: gelesen, unverändert zurück: ja
+11 is.workflow.actions.notification WFNotificationActionBody: gelesen, unverändert zurück: ja
+##### json out/fest.shortcut
+Ergebnis WFOrderedDictionary 
+{"fields":{"t":{"stringValue":"#schlaf\nKern\n|\n2026-12-24T01:00:00+01:00\n|\nÄ \"Zitat\" 58,2"}}}
+##### filter out/uhr.shortcut
+Filter-Klasse: _TtGC11WorkflowKitP13$7ffe1eb7af8428_SwiftVariableParameterStateGVS_27TableTemplateParameterStateVS_35RowTemplateFindFilterParameterState__
+Filter: TableTemplateParameterState<RowTemplateFindFilterParameterState>(compoundType: __C.WFTableTemplateCompoundType, rows: [], requiresBoundedDate: false)
+unverändert zurück: {
+    Value =     {
+        WFActionParameterFilterPrefix = 1;
+        WFActionParameterFilterTemplates =         (
+        );
+        WFContentPredicateBoundedDate = 0;
+    };
+    WFSerializationType = WFContentPredicateTableTemplate;
+}
+##### menge out/uhr.shortcut
+== WFContentExfiltrationQuantityInfo : NSObject
+  + deletionItemCountLimitForContentWithContentItemClassName: q24@0:8@16
+  + sharingItemCountLimitForContentWithAttribution: q24@0:8@16
+== WFSmartPromptsExfiltrationLogger : NSObject
+  - init
+  - .cxx_destruct
+  - store
+  - setStore:
+  - attributionSetByRewritingSetWithLoggedCounts:forExfiltratingActionUUID:
+  - countItemsExfiltratedSoFarByActionWithUUID:contentOrigin:
+  - logExfiltratedItems:actionUUID:contentOrigin:
+== WFWorkflowFileDescriptor : NSObject
+  + supportsSecureCoding c16@0:8
+  - copyWithZone:
+  - name
+  - .cxx_destruct
+  - encodeWithCoder:
+  - initWithCoder:
+  - sourceAppIdentifier
+  - file
+  - initWithFile:name:
+  - initWithFile:name:sourceAppIdentifier:
