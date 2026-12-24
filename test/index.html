@@ -693,7 +693,7 @@ const LS0 = 'heimtraining-v1';
 let LS = LS0;
 function defCfg() {
   return { u: 0,
-    ex: [ {id:'pu', name:'Liegestütze', type:'reps', goal:0}, {id:'su', name:'Sit-ups', type:'reps', goal:0}, {id:'pl', name:'Plank', type:'time', goal:0} ],
+    ex: [ {id:'pu', name:'Liegestütze', type:'reps', goal:0}, {id:'su', name:'Sit-ups', type:'reps', goal:0}, {id:'pl', name:'Plank', type:'time', goal:0}, {id:'kb', name:'Kniebeugen', type:'reps', goal:0} ],
     plan: {0:[],1:[],2:[],3:[],4:[],5:[],6:[]}, weight: [], runs: [], meas: {}, goal: { d: 0, km: 0, hit: '', since: '' }, rem: { t: '18:00' }, ch: {}, deloads: [], prof: { age: 0, h: 0 }, plans: [], activePlan: '', moves: [], tests: [], adj: {}, prog: null, progDone: [], eq: [], seenB: [], set: { theme:'auto', accent:'blue', rest:60 } };
 }
 function normCfg(c) {
@@ -709,7 +709,7 @@ function normCfg(c) {
     ch: c.ch && typeof c.ch === 'object' && !Array.isArray(c.ch) ? c.ch : {},
     eq: Array.isArray(c.eq) ? c.eq.filter(k => ['stuhl', 'stange', 'rucksack', 'band', 'hantel', 'handtuch'].includes(k)) : [],
     adj: normAdj(c.adj), prog: normProg(c.prog), progDone: Array.isArray(c.progDone) ? c.progDone.filter(r => r && r.x).slice(-30) : [],
-    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', refUsed: c.refUsed || '', refN: +c.refN || 0,
+    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', wipe: +c.wipe || 0, refUsed: c.refUsed || '', refN: +c.refN || 0,
     set: Object.assign(d.set, c.set || {}) };
 }
 function normAdj(a) {
@@ -758,7 +758,7 @@ const unit = ex => ex.type === 'time' ? 'Sekunden' : 'Wiederholungen';
 
 function changed(id) { persist(); markDirty(id); render(); }
 function cfgScore(c) {
-  if (!c) return 0; let n = 0; for (let d = 0; d < 7; d++) n += ((c.plan || {})[d] || []).length;
+  if (!c) return 0; let n = c.wipe ? 1 : 0; for (let d = 0; d < 7; d++) n += ((c.plan || {})[d] || []).length;
   n += (c.plans || []).length + (c.weight || []).length * 2 + Object.keys(c.chk || {}).length + (c.runs || []).length + (c.tests || []).length + Object.keys(c.meas || {}).length;
   const p = c.prof || {}; n += (p.age ? 3 : 0) + (p.h ? 3 : 0); n += (c.ex || []).filter(x => !['pu', 'su', 'pl'].includes(x.id)).length * 2; n += (c.supp || []).length + Object.keys(c.food || {}).length;
   return n;
@@ -1653,8 +1653,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 21, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 22, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 22, items: [['Neu anfangen', '„Alle Daten löschen“ funktioniert wieder zuverlässig auf allen Geräten.'], ['Kniebeugen', 'Kniebeugen sind jetzt von Anfang an dabei. In der Bibliothek findest du Übungen auch mit englischen Namen wie Squats oder Lunges.'], ['Tagescheck', 'Die Frage nach dem Essen ist weg, weil du dein Essen im Essen-Tab einträgst.']] },
   { v: 21, items: [['Wichtige Korrektur', 'Beim Anmelden auf einem neuen Gerät konnten Plan, Profil und Einstellungen überschrieben werden. Das ist behoben. Hat ein Gerät noch die alten Daten, holt die App sie automatisch zurück ins Konto.']] },
   { v: 20, items: [['Logo', 'Das Logo in der App passt jetzt zu deinem gewählten App-Symbol.']] },
   { v: 19, items: [['App-Symbol', 'Such dir in den Einstellungen dein Symbol für den Home-Bildschirm aus. Neu: die Ringe.']] },
@@ -1962,7 +1963,7 @@ function checkBadges(quiet) {
 const CHK = [['e', 'Energie', '#ff9f0a', ['sehr müde', 'müde', 'okay', 'gut', 'top']], ['s', 'Schlaf', '#00b4fe', ['kaum', 'wenig', 'okay', 'gut', 'super']], ['m', 'Muskelkater', '#fa114f', ['keiner', 'leicht', 'mittel', 'stark', 'heftig']], ['st', 'Stress', '#bf5af2', ['keiner', 'wenig', 'mittel', 'viel', 'extrem']], ['n', 'Essen', '#30d158', ['schlecht', 'wenig', 'okay', 'gut', 'super']]];
 function chkCard() {
   const c = (S.cfg.chk || {})[today()] || {}, done = c.e && c.s && c.m;
-  return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div><p class="muted" style="margin:2px 0 6px">Der Coach berücksichtigt das bei seinen Tipps.</p>${CHK.filter(([k]) => !(k === 'n' && foodTracked())).map(([k, n, col, w]) => { const v = c[k] || 0;
+  return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div><p class="muted" style="margin:2px 0 6px">Der Coach berücksichtigt das bei seinen Tipps.</p>${CHK.filter(([k]) => k !== 'n').map(([k, n, col, w]) => { const v = c[k] || 0;
     if (k === 's') return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="mini" style="justify-self:start"><button data-a="chkH" data-d="-1" aria-label="Weniger Schlaf">−</button><b class="hrs">${c.h != null ? nf(c.h) + ' h' : '–'}</b><button data-a="chkH" data-d="1" aria-label="Mehr Schlaf">+</button></span><em>${v ? w[v - 1] : 'offen'}</em></div>${sleepNote(c)}`;
     return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}<div class="crow" style="--cc:#ff453a"><span>Krank</span><span style="justify-self:start"><button class="btn small" data-a="chkSick" aria-pressed="${!!c.k}" style="${c.k ? 'background:#ff453a;color:#fff' : ''}">${c.k ? 'Ja' : 'Nein'}</button></span><em>${c.k ? 'Pause' : ''}</em></div></article>`;
 }
@@ -2162,9 +2163,13 @@ function moveCard() {
 const moveBtn = () => { const t = today(); return plannedOn(t) && dayStatus(t) !== 'done' && !movedFrom(t) && !(cache().byDay[t] || []).length ? `<button class="btn small" data-a="moveDo" data-f="${t}" data-to="${addDays(t, 1)}">Auf morgen verschieben</button>` : ''; };
 
 /* ---------- exercise library: search, filter by muscle, level and equipment ---------- */
+// english and everyday names, so "squats" finds Kniebeugen
+const ALIAS = [[/kniebeug/i, 'squat squats'], [/liegestütz/i, 'push-up pushup push up liegestuetze'], [/ausfallschritt/i, 'lunge lunges'], [/klimmz/i, 'pull-up pullup klimmzug chin-up'], [/hampelmann/i, 'jumping jack'], [/bergsteiger/i, 'mountain climber'],
+  [/brücke/i, 'bridge glute bridge bruecke'], [/wadenheb/i, 'calf raise waden'], [/rudern/i, 'row rows'], [/unterarmstütz|plank/i, 'plank'], [/seitstütz/i, 'side plank'], [/sit-up|crunch/i, 'situp crunches bauch'], [/dips/i, 'dip trizeps'], [/burpee/i, 'burpees'], [/superman/i, 'superman ruecken'], [/beinheben/i, 'leg raise']];
+const exAlias = n => ALIAS.filter(([r]) => r.test(n)).map(a => a[1]).join(' ');
 function libFiltered() {
   const L = ui.lib, q = L.q.trim().toLowerCase();
-  const r = LIB.filter(l => (L.all || eqOk(l)) && (!L.lv || l.lv === L.lv) && (!L.mu || l.mu[L.mu]) && (!q || l.n.toLowerCase().includes(q)));
+  const r = LIB.filter(l => (L.all || eqOk(l)) && (!L.lv || l.lv === L.lv) && (!L.mu || l.mu[L.mu]) && (!q || l.n.toLowerCase().includes(q) || exAlias(l.n).includes(q)));
   return r.sort((a, b) => (L.mu ? (b.mu[L.mu] - a.mu[L.mu]) || (a.lv - b.lv) : 0) || a.n.localeCompare(b.n, 'de'));
 }
 function libRows() {
@@ -2669,7 +2674,8 @@ function drawSheet() {
       <div class="field">Wie war der Satz?<div class="seg">${[1, 2, 3].map(f => `<button data-a="shEff" data-v="${f}" aria-pressed="${sh.f === f}">${EFF[f][0].toUpperCase() + EFF[f].slice(1)}</button>`).join('')}</div></div>
       <button class="btn primary block" data-a="logSave">${sh.id ? 'Speichern' : 'Satz eintragen'}</button>${sh.id ? '<button class="btn danger block" data-a="logDel">Satz löschen</button>' : ''}`;
   } else if (sh.kind === 'pick') {
-    h = `<h2>Übung für ${DAYS_L[ui.planDay]}</h2><div class="list">${activeEx().map(x => `<button data-a="pickEx" data-x="${x.id}"><span>${esc(x.name)}</span><span class="muted">${x.type === 'time' ? 'Zeit' : 'Wiederholungen'}</span></button>`).join('')}</div><button class="btn block" data-a="libList">Aus der Bibliothek wählen</button><button class="btn block" data-a="exNew">Neue Übung anlegen</button>`;
+    const have = new Set(activeEx().map(x => x.name.toLowerCase())), pop = ['Kniebeugen', 'Ausfallschritte', 'Klimmzüge', 'Hampelmann', 'Burpees', 'Bergsteiger', 'Glute Bridge', 'Wadenheben'].filter(n => !have.has(n.toLowerCase()) && libOf(n) && libOf(n).n === n);
+    h = `<h2>Übung für ${DAYS_L[ui.planDay]}</h2>${pop.length ? `<p class="label">Beliebt</p><div class="chips" style="margin-bottom:6px">${pop.map(n => `<button data-a="libOpen" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}<div class="list">${activeEx().map(x => `<button data-a="pickEx" data-x="${x.id}"><span>${esc(x.name)}</span><span class="muted">${x.type === 'time' ? 'Zeit' : 'Wiederholungen'}</span></button>`).join('')}</div><button class="btn block" data-a="libList">Aus der Bibliothek wählen</button><button class="btn block" data-a="exNew">Neue Übung anlegen</button>`;
   } else if (sh.kind === 'ex') {
     h = `<h2>${sh.id ? 'Übung bearbeiten' : 'Neue Übung'}</h2>
       <label class="field">Name<input id="sh-name" data-f="name" value="${esc(sh.name)}" placeholder="z. B. Kniebeugen" maxlength="40"></label>
@@ -3183,7 +3189,7 @@ const A = {
   wipeDo() {
     const ids = [];
     for (const k in S.m) { const m = S.m[k]; m.del.push(...m.e.map(e => e.id)); m.e = []; m.u = Date.now(); ids.push('m-' + k); }
-    S.cfg = defCfg(); S.cfg.u = Date.now(); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
+    S.cfg = defCfg(); S.cfg.u = Date.now(); S.cfg.wipe = Date.now(); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
   }
 };
 document.addEventListener('click', ev => {
