@@ -733,18 +733,21 @@ body.zoom-open #scr,body.ul-open #scr{filter:brightness(.72) saturate(1.05)}
 .card,.tile,.btn,.set{touch-action:pan-y}
 .chips button{touch-action:pan-x pan-y}
 .seg{touch-action:pan-y;position:relative}
-#gear,#rest{touch-action:none;cursor:grab}
+#gear,#rest{touch-action:none;cursor:pointer}
 #qm .glas-segment{touch-action:none}
 .card.held{transform:none!important}
 .gelee{will-change:translate,scale;transition:background .2s,color .2s!important;z-index:2}
 .gelee:active{transform:none}
 .card.held::after,.btn.held::after,.set.held::after,.chips button.held::after{content:"";display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;background:radial-gradient(150px 130px at var(--mx,50%) var(--my,50%),rgba(255,255,255,.3),transparent 75%)}
-.linse{position:absolute;left:0;top:4px;bottom:4px;border-radius:18px;z-index:0!important;pointer-events:none;background:color-mix(in srgb,var(--s1) 34%,var(--knopf));box-shadow:var(--rim-s),0 3px 10px rgba(0,0,0,.14);transition:transform .13s ease-out,width .13s ease-out,top .3s var(--spring),bottom .3s var(--spring),box-shadow .3s}
-.linse.gross{top:-5px;bottom:-5px;border-radius:26px;box-shadow:var(--rim),0 8px 22px rgba(0,0,0,.25)}
-.linse.ruht{transition:transform .42s var(--spring),width .3s,top .4s var(--spring),bottom .4s var(--spring)}
+.seg button[aria-pressed="true"]{animation:none!important}
+.seg{--lin:color-mix(in srgb,var(--s1) 34%,var(--knopf))}
+.seg button[aria-pressed="true"],.seg.glass button[aria-pressed="true"],.pseg button[aria-pressed="true"],.linse{background:var(--lin);box-shadow:var(--rim-s),0 3px 10px rgba(0,0,0,.14)}
+.linse{position:absolute;left:0;top:4px;bottom:4px;border-radius:18px;z-index:0!important;pointer-events:none;will-change:transform;transition:top .22s ease-out,bottom .22s ease-out,border-radius .22s}
+.linse.gross{top:-4px;bottom:-4px;border-radius:26px;box-shadow:var(--rim),0 8px 22px rgba(0,0,0,.25)}
+.linse.ruht{transition:transform .4s cubic-bezier(.25,1.25,.4,1),width .3s ease-out,top .35s ease-out,bottom .35s ease-out,border-radius .35s}
 .seg.zieht,.seg.glass.zieht{overflow:visible}
-.seg.zieht button,.seg.glass.zieht button{background:none!important;box-shadow:none!important;animation:none!important;transition:scale .25s var(--spring);z-index:1}
-.seg.zieht button.nah{scale:1.12}
+.seg.zieht button,.seg.glass.zieht button{background:none!important;box-shadow:none!important;transition:scale .2s ease-out;z-index:1}
+.seg.zieht button.nah{scale:1.1}
 .seg.zieht button:active{transform:none}
 /* Lesbarkeit: dichteres Glas, kräftigere und etwas größere Schrift */
 :root{--ink:#0b0b12;--ink-2:rgba(24,24,36,.86);--ink-3:rgba(24,24,36,.42);--gl-a:rgba(255,255,255,.86);--gl-b:rgba(255,255,255,.7);--gl-c:rgba(255,255,255,.78);--knopf:rgba(255,255,255,.72);--sheet:rgba(247,247,252,.88)}
@@ -764,8 +767,32 @@ body.zoom-open #scr,body.ul-open #scr{filter:brightness(.72) saturate(1.05)}
 :root[data-mode="light"] :is(.st,.trend){--bad:#b01038;--good:#075c23;--warn:#7a3d00}
 :root[data-mode="dark"] .trend{--bad:#ff6b88}
 .card.btn.primary,.card .btn.primary{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 76%,#000),color-mix(in srgb,var(--acc) 64%,#000))}
-.card.gelee{--gl-a:rgba(255,255,255,.97);--gl-b:rgba(250,250,255,.95);--gl-c:rgba(255,255,255,.96);--glass:linear-gradient(155deg,var(--gl-a),var(--gl-b) 55%,var(--gl-c))}
-:root[data-mode="dark"] .card.gelee{--gl-a:rgba(38,38,50,.95);--gl-b:rgba(20,20,30,.95);--gl-c:rgba(30,30,42,.95)}
+/* echtes, helles Glas: Farbe des Hintergrunds scheint durch, Licht sammelt sich an den Kanten */
+:root{--glas-dunkel:#1d2033;--gl-a:rgba(255,255,255,.7);--gl-b:rgba(255,255,255,.4);--gl-c:rgba(255,255,255,.56);--sheet:rgba(248,248,253,.72);--kante:rgba(255,255,255,.95);--innen:inset 0 0 22px rgba(255,255,255,.4),inset 14px 14px 22px -16px #fff,inset -14px -14px 22px -16px rgba(255,255,255,.9);--fall:0 12px 30px rgba(50,50,100,.13)}
+:root[data-mode="dark"]{--gl-a:rgba(255,255,255,.19);--gl-b:rgba(255,255,255,.075);--gl-c:rgba(255,255,255,.13);--knopf:rgba(255,255,255,.15);--sheet:rgba(46,46,66,.58);--sep:rgba(255,255,255,.17);--well:rgba(255,255,255,.15);--kante:rgba(255,255,255,.85);--innen:inset 0 0 24px rgba(255,255,255,.07),inset 14px 14px 22px -16px rgba(255,255,255,.42),inset -14px -14px 22px -16px rgba(255,255,255,.26);--fall:0 14px 34px rgba(0,0,0,.24)}
+.glass{box-shadow:var(--innen),var(--fall)}
+.glass::before{padding:1.3px;box-shadow:none;background:linear-gradient(135deg,var(--kante),color-mix(in srgb,var(--kante) 34%,transparent) 26%,color-mix(in srgb,var(--kante) 12%,transparent) 50%,color-mix(in srgb,var(--kante) 30%,transparent) 76%,color-mix(in srgb,var(--kante) 85%,transparent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.sheet,#zoom,#wo{-webkit-backdrop-filter:blur(34px) saturate(190%);backdrop-filter:blur(34px) saturate(190%)}
+/* klarer statt milchig, farbige Schrift gut lesbar */
+:root[data-mode="dark"]{--gl-a:rgba(255,255,255,.135);--gl-b:rgba(255,255,255,.04);--gl-c:rgba(255,255,255,.085);--knopf:rgba(255,255,255,.12);--innen:inset 0 0 20px rgba(255,255,255,.045),inset 14px 14px 20px -16px rgba(255,255,255,.42),inset -14px -14px 20px -16px rgba(255,255,255,.24);--ink-2:rgba(250,250,255,.92)}
+.l{filter:none!important}
+.st,.trend{color:color-mix(in srgb,var(--ton,var(--ink)) 40%,var(--ink))!important}
+.st.ready,.st.good,.trend.up{--ton:var(--good)}.st.almost{--ton:var(--acc)}.st.hard,.st.warn{--ton:var(--warn)}.st.bad,.trend.down{--ton:var(--bad)}
+:root[data-mode="dark"] :is(.st,.trend){background:color-mix(in srgb,var(--ton,#888) 26%,rgba(0,0,0,.42))!important}
+:root[data-mode="light"] :is(.st,.trend){background:color-mix(in srgb,var(--ton,#888) 13%,rgba(255,255,255,.8))!important}
+::placeholder{color:var(--ink-2)!important;opacity:.75}
+:is(#auth,.sheet,#zoom) .seg{--lin:rgba(255,255,255,.85)}
+:root[data-mode="dark"] :is(#auth,.sheet,#zoom) .seg{--lin:rgba(255,255,255,.25)}
+/* Akzent Schwarz: schwarzer Hintergrund, klares Glas, weiße Knöpfe */
+:root[data-accent="black"]{--acc:#e9e9f2;--acc-2:#fff}
+:root[data-accent="black"][data-mode="dark"]{--base:#010102;--glas-dunkel:#17171b;--gl-a:rgba(255,255,255,.16);--gl-b:rgba(255,255,255,.055);--gl-c:rgba(255,255,255,.1);--sheet:rgba(38,38,46,.6)}
+:root[data-accent="black"] #aurora{display:none}
+:root[data-accent="black"] .seg{--lin:rgba(255,255,255,.24)}
+:root[data-accent="black"] :is(.btn.primary,.chips button[aria-pressed="true"]):not(.wo-bot *):not(.rec *){background:linear-gradient(160deg,#fff,#d3d3de);color:#08080c;box-shadow:0 8px 24px rgba(255,255,255,.12)}
+:root[data-accent="black"] .glyph{background:rgba(255,255,255,.17)!important;box-shadow:var(--rim-s)}
+.swatches button[data-v="black"]{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 0 0 1px rgba(0,0,0,.4)}
+:root[data-mode="dark"] :is(.card,.seg,.btn){text-shadow:0 1px 3px rgba(0,0,0,.4)}
+:root[data-accent="black"] :is(.btn.primary,.chips button[aria-pressed="true"]){text-shadow:none}
 </style>
 </head>
 <body>
@@ -999,7 +1026,7 @@ function measure(){for(const g of list){const e=g.e,old=e.style.scale,oldT=e.sty
     if(g.B)g.R=g.B.map(box);if(g.lx&&!g.pos&&g.on){g.pos=1;g.lx.jump(g.r.x+g.r.w/2);g.ly.jump(g.r.y+g.r.h/2);e.style.cssText+=';left:0;top:0;right:auto;bottom:auto;margin:0'}
     e.style.scale=old;e.style.translate=oldT;g.r0={...g.r};versetzt(g);if(g.on!==(g.a.t===1))g.a.set(g.on?1:0)}}
 /* Zusatz der App: Fläche verschieben und dabei dehnen */
-function versetzt(g){const b=g.r0;if(!b||g.lx||g.open)return;const x=g.zx.v,y=g.zy.v,ax=clamp(Math.abs(g.zx.d)/5200,0,.16)+(g.B?Math.abs(x)/b.w*.6:0),ay=clamp(Math.abs(g.zy.d)/5200,0,.16)+(g.B?Math.abs(y)/b.h*.12:0);g.fx=1+ax-ay*.6;g.fy=1+ay-ax*.6;const w=b.w*g.fx,h=b.h*g.fy;g.r={x:b.x+x+(b.w-w)/2,y:b.y+y+(b.h-h)/2,w,h}}
+function versetzt(g){const b=g.r0;if(!b||g.lx||g.open)return;const x=g.zx.v,y=g.zy.v,ax=clamp(Math.abs(g.zx.d)/5200,0,.16)+Math.abs(x)/b.w*1.2,ay=clamp(Math.abs(g.zy.d)/5200,0,.16)+Math.abs(y)/b.h*(g.B?.5:1.2);g.fx=1+ax-ay*.6;g.fy=1+ay-ax*.6;const w=b.w*g.fx,h=b.h*g.fy;g.r={x:b.x+x+(b.w-w)/2,y:b.y+y+(b.h-h)/2,w,h}}
 
 /* ---------- Tab-Leiste mit wandernder Linse ---------- */
 function tabs(g){const e=g.e;e.classList.add('glas-tabs');g.B=$$('button,a',e);g.lens=S(0,300,25);g.lp=S(0,300,19);g.i=Math.max(0,g.B.findIndex(b=>b.getAttribute('aria-current')==='true'));g.B[g.i]?.setAttribute('aria-current','true');let drag=false,id;
@@ -1069,7 +1096,7 @@ function wake(){if(!raf&&ready){last=performance.now();raf=requestAnimationFrame
 function tick(n){raf=0;const dt=clamp((n-last)/1000,.001,.032);last=n;const live=step(dt);for(const g of list)versetzt(g);labels();if(gl&&A)draw();if(live)raf=requestAnimationFrame(tick)}
 
 /* ---------- Start ---------- */
-function layout(){if(!ready)return;DPR=Math.min(2,devicePixelRatio||1);scan();measure();mirror();if(gl){sizeGL();try{upload(tPage,mir)}catch(e){console.warn('glas.js: Seite nicht lesbar',e)}for(const g of list)if(g.B)mask(g)}
+function layout(){if(!ready)return;DPR=Math.min(2,devicePixelRatio||1);DARK=farbe('--glas-dunkel','#08202a');ACC=farbe('--glas-akzent','#ffd24a');ACCL=farbe('--glas-akzent-hell','#d83a20');scan();measure();mirror();if(gl){sizeGL();try{upload(tPage,mir)}catch(e){console.warn('glas.js: Seite nicht lesbar',e)}for(const g of list)if(g.B)mask(g)}
   for(const g of list){if(g.B&&g.on&&g.R.length&&!g.lp.t)g.lens.jump(g.cx(g.i));for(const c of g.ctl){if(c.t==='seg')seg(c,true);if(c.t==='range')c.v.jump(rv(c.i))}}tones();wake()}
 let nt;function neu(){clearTimeout(nt);nt=setTimeout(layout,80)}
 function werte(w){const n=typeof w==='string'?STUFEN[w]:w;if(n)for(const k in G)if(isFinite(n[k])){G[k]=+n[k];gs[k].set(G[k])}return{...G}}
@@ -1086,7 +1113,7 @@ function start(o={}){if(cv)return;page=q1(o.seite||'[data-glas-seite]')||documen
     addEventListener('scroll',()=>{const v=scrollY;if((v<MY+40&&MY>0)||(v+innerHeight>MY+MH-40&&MY+MH<PH-1)){mirror();gl&&upload(tPage,mir)}if(list.some(g=>g.flow))measure();tones();wake()},{passive:true})};
   Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,2500))]).then(()=>requestAnimationFrame(los))}
 window.Glas={start,neu,werte,stufen:STUFEN,oeffnen,schliessen,tab:(e,i)=>{const g=find(e);if(g?.B&&g.R)wahl(g,i)},lupe:(e,x,y)=>find(e)?.to?.(x,y),
-  zug:(e,x,y,sofort)=>{const g=find(e);if(!g)return;if(sofort){g.zx.jump(x);g.zy.jump(y)}else{g.zx.set(x);g.zy.set(y)}tones()},zugAn:e=>{const g=find(e);return g?[g.zx.t,g.zy.t]:[0,0]},ruhe:e=>{const g=list.find(g=>g.e===e);return g&&g.r0},
+  zug:(e,x,y,sofort)=>{const g=find(e);if(!g)return;if(sofort){g.zx.jump(x);g.zy.jump(y)}else{g.zx.set(x);g.zy.set(y)}tones()},
   segZug:(e,x)=>{for(const g of list)for(const c of g.ctl)if(c.t==='seg'&&c.i===e){if(x==null)seg(c);else if(c.L)c.v.set(clamp(x,c.L[0].x+c.L[0].w/2,c.L.at(-1).x+c.L.at(-1).w/2))}}};
 })();
 
@@ -1112,7 +1139,8 @@ const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov',
 const MON_L = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const dm = s => { const d = parse(s); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 const longDate = s => { const d = parse(s); return DAYS_L[wd(s)] + ', ' + d.getDate() + '. ' + MON_L[d.getMonth()]; };
-const ACCENTS = { blue:'#0a7aff', mint:'#0c9f78', orange:'#f26a0f', pink:'#ee2f6b', violet:'#7556f5' };
+const ACCENTS = { blue:'#0a7aff', mint:'#0c9f78', orange:'#f26a0f', pink:'#ee2f6b', violet:'#7556f5', black:'#000000' };
+const ACC_N = { blue: 'Blau', mint: 'Mint', orange: 'Orange', pink: 'Pink', violet: 'Violett', black: 'Schwarz, mit schwarzem Hintergrund' };
 
 /* ---------- state ---------- */
 const LS0 = 'heimtraining-v1';
@@ -1351,7 +1379,7 @@ function vToday() {
       <linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7ff6b"/><stop offset="1" stop-color="#5ad700"/></linearGradient>
       <linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7df3ff"/><stop offset="1" stop-color="#00b4fe"/></linearGradient></defs>
       ${[65, 48, 31].map((r, k) => { const L = 2 * Math.PI * r, g = ['#fa114f', '#5ad700', '#00b4fe'][k]; return `<circle class="t" cx="74" cy="74" r="${r}" stroke="${g}"/><circle class="f" data-ring="${k}" cx="74" cy="74" r="${r}" stroke="url(#rg${k + 1})" style="--g:${g}" stroke-dasharray="${L}" stroke-dashoffset="${(L * (1 - (ui.rp[k] || 0))).toFixed(2)}" data-f="${Math.min(1, R3[k].f)}"/>`; }).join('')}</svg></div>
-    <div class="rk">${R3.map(r => `<div><p class="l" style="color:${r.c}">${r.l}</p><p class="n">${r.n}<small>/${r.of}</small></p></div>`).join('')}</div></div>`;
+    <div class="rk">${R3.map(r => `<div><p class="l" style="color:color-mix(in srgb,${r.c} 58%,var(--ink))">${r.l}</p><p class="n">${r.n}<small>/${r.of}</small></p></div>`).join('')}</div></div>`;
   const last14 = Array.from({ length: 14 }, (_, i) => (cache().byDay[addDays(t, i - 13)] || []).length), mx = Math.max(1, ...last14);
   const spark = `<svg class="spark" viewBox="0 0 130 28" preserveAspectRatio="none" aria-hidden="true"><path stroke="var(--ring3)" d="${smooth(last14.map((v, i) => [2 + i * 9.7, 25 - v / mx * 22]))}"/></svg>`;
   const wk7 = last14.slice(7).reduce((a, v) => a + v, 0);
@@ -1492,7 +1520,7 @@ function vMore() {
   ${window.HT_SITE && !FB.user && window.firebase ? `<article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Konto</p><p class="muted">Nicht angemeldet. Mit Konto sind deine Daten auf allen Geräten.</p></div><button class="btn small primary" data-a="fbLogin">Anmelden</button></div></article>` : ''}
   ${window.HT_SITE && FB.user ? `<article class="card glass"><div class="row between"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Konto</p><p class="muted" style="overflow-wrap:anywhere">${esc(FB.user.email)}</p></div><button class="btn small" data-a="logout">Abmelden</button></div><button class="btn small danger" style="margin-top:12px" data-a="delAccAsk">Konto und Daten löschen</button></article>` : ''}
   <article class="card glass"><p class="label">Darstellung</p><div class="seg">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v, l]) => `<button data-a="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div><p class="label" style="margin-top:14px">Glas</p><div class="seg">${GLAS_ST.map(v => `<button data-a="glas" data-v="${v}" aria-pressed="${glasSt() === v}">${v}</button>`).join('')}</div>
-    <p class="label" style="margin-top:16px">Akzentfarbe</p><div class="swatches">${Object.keys(ACCENTS).map(k => `<button data-a="accent" data-v="${k}" style="background:${ACCENTS[k]}" aria-pressed="${s.accent === k}" aria-label="Akzent ${k}"></button>`).join('')}</div></article>
+    <p class="label" style="margin-top:16px">Akzentfarbe</p><div class="swatches">${Object.keys(ACCENTS).map(k => `<button data-a="accent" data-v="${k}" style="background:${ACCENTS[k]}" aria-pressed="${s.accent === k}" aria-label="${ACC_N[k]}"></button>`).join('')}</div></article>
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Pausen-Timer</p><p class="muted">${s.rest ? 'Startet nach jedem eingetragenen Satz.' : 'Ausgeschaltet.'}</p></div><span class="mini"><button data-a="restInc" data-d="-15" aria-label="Kürzer">−</button><b>${s.rest ? s.rest + ' s' : 'Aus'}</b><button data-a="restInc" data-d="15" aria-label="Länger">+</button></span></div></article>
   <article class="card glass"><p class="label">Reihenfolge im Trainingsmodus</p><div class="seg"><button data-a="circuit" data-v="0" aria-pressed="${!s.circuit}">Übung für Übung</button><button data-a="circuit" data-v="1" aria-pressed="${!!s.circuit}">Zirkel</button></div><p class="muted" style="margin-top:10px">${s.circuit ? 'Zirkel: von jeder Übung ein Satz, dann die nächste Runde. Die Pause läuft nur zwischen den Runden.' : 'Erst alle Sätze einer Übung mit Pause dazwischen, dann die nächste Übung.'}</p></article>
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Erinnerung</p><p class="muted">Kalender-Eintrag mit Wecker an deinen Trainingstagen.</p></div><button class="btn small" data-a="remOpen">Einrichten</button></div></article>
@@ -2083,7 +2111,7 @@ function recordsCard() {
 /* ---------- "what is new": shown once per device after each update ---------- */
 const APP_VER = 23, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
-  { v: 23, items: [['Echtes Glas', 'Tab-Leiste, Zahnrad und Pausen-Timer sind jetzt aus Glas, das den Inhalt darunter wirklich bricht. Halt die Tab-Leiste gedrückt und zieh die Linse.'], ['Schnellmenü', 'Das Zahnrad ist immer da und öffnet ein kleines Menü: hell oder dunkel, Glas klar, normal oder matt.'], ['Alles aus Glas', 'Karten, Knöpfe und Fenster lassen das farbige Licht ihres Bereichs durchscheinen.'], ['Glas zum Anfassen', 'Karten geben nach, wenn du sie ziehst. In jeder Auswahl kannst du die Linse schieben. Zahnrad und Pausen-Timer legst du hin, wo du willst.']] },
+  { v: 23, items: [['Echtes Glas', 'Tab-Leiste, Zahnrad und Pausen-Timer sind jetzt aus Glas, das den Inhalt darunter wirklich bricht. Halt die Tab-Leiste gedrückt und zieh die Linse.'], ['Schnellmenü', 'Das Zahnrad ist immer da und öffnet ein kleines Menü: hell oder dunkel, Glas klar, normal oder matt.'], ['Alles aus Glas', 'Karten, Knöpfe und Fenster lassen das farbige Licht ihres Bereichs durchscheinen.'], ['Glas zum Anfassen', 'Karten und Knöpfe dehnen sich leicht unter dem Finger. In jeder Auswahl kannst du die Linse schieben.'], ['Akzentfarbe Schwarz', 'Macht den Hintergrund schwarz. Du findest sie in den Einstellungen unter Darstellung.']] },
   { v: 22, items: [['Neu anfangen', '„Alle Daten löschen“ funktioniert wieder zuverlässig auf allen Geräten.'], ['Kniebeugen', 'Kniebeugen sind jetzt von Anfang an dabei. In der Bibliothek findest du Übungen auch mit englischen Namen wie Squats oder Lunges.'], ['Tagescheck', 'Die Frage nach dem Essen ist weg, weil du dein Essen im Essen-Tab einträgst.']] },
   { v: 21, items: [['Wichtige Korrektur', 'Beim Anmelden auf einem neuen Gerät konnten Plan, Profil und Einstellungen überschrieben werden. Das ist behoben. Hat ein Gerät noch die alten Daten, holt die App sie automatisch zurück ins Konto.']] },
   { v: 20, items: [['Logo', 'Das Logo in der App passt jetzt zu deinem gewählten App-Symbol.']] },
@@ -2157,7 +2185,7 @@ function chCheck() {
 }
 function chCard() {
   const m = today().slice(0, 7), L = chList(m), done = (S.cfg.ch || {})[m] || [], left = dayDiff(today(), monthRange(m)[1]);
-  return `<h2>Monatsziele</h2><article class="card glass"><div class="row between"><p class="label" style="margin:0">${MON_L[parse(m + '-01').getMonth()]}</p><span class="muted">noch ${left} ${left === 1 ? 'Tag' : 'Tage'} · +100 Punkte je Ziel</span></div><div class="mrings" style="margin:10px 0 6px;grid-template-columns:repeat(${Math.min(L.length, 3)},1fr)">${L.map((c, i) => { const ok = done.includes(c.k) || c.v >= c.t, pc = Math.min(1, c.v / c.t); return `<div class="mring">${ringSvg(78, 9, [{ v: pc, c: ok ? '#30d158' : ['#0a84ff', '#ffd60a', '#bf5af2', '#ff9f0a'][i % 4] }], 1, ok ? '<span style="font-size:22px;font-weight:800;color:#30d158">✓</span>' : `<span class="num">${Math.round(pc * 100)}<small>%</small></span>`)}<b>${c.n}</b><span class="muted">${nf(c.v)} von ${c.t}${c.u}</span></div>`; }).join('')}</div><p class="muted" style="font-size:13px">Die Ziele richten sich nach deinem letzten Monat.</p></article>`;
+  return `<h2>Monatsziele</h2><article class="card glass"><div class="row between"><p class="label" style="margin:0">${MON_L[parse(m + '-01').getMonth()]}</p><span class="muted">noch ${left} ${left === 1 ? 'Tag' : 'Tage'} · +100 Punkte je Ziel</span></div><div class="mrings" style="margin:10px 0 6px;grid-template-columns:repeat(${Math.min(L.length, 3)},1fr)">${L.map((c, i) => { const ok = done.includes(c.k) || c.v >= c.t, pc = Math.min(1, c.v / c.t); return `<div class="mring">${ringSvg(78, 9, [{ v: pc, c: ok ? '#30d158' : ['#0a84ff', '#ffd60a', '#bf5af2', '#ff9f0a'][i % 4] }], 1, ok ? '<span style="font-size:22px;font-weight:800;color:color-mix(in srgb,var(--good) 70%,var(--ink))">✓</span>' : `<span class="num">${Math.round(pc * 100)}<small>%</small></span>`)}<b>${c.n}</b><span class="muted">${nf(c.v)} von ${c.t}${c.u}</span></div>`; }).join('')}</div><p class="muted" style="font-size:13px">Die Ziele richten sich nach deinem letzten Monat.</p></article>`;
 }
 /* ---------- jogging, body measurements, weekly goal, reminders ---------- */
 var RBK = null, RBU = -1, RBV = null;
@@ -2992,7 +3020,7 @@ function rollNumbers(enter) {
 /* Tab-Leiste, Schnellmenü und Glas-Stufe */
 function placeLens(i) { if (i >= 0) window.Glas.tab('#nav', i); }
 const GLAS_ST = ['Klar', 'Normal', 'Matt'];
-const glasW = v => ({ Klar: { brechung: 58, frost: 4, ton: 34, saum: 40 }, Normal: { brechung: 46, frost: 10, ton: 56, saum: 28 }, Matt: { brechung: 30, frost: 16, ton: 76, saum: 10 } })[v]; // dichter als in glas.js, damit Schrift lesbar bleibt
+const glasW = v => ({ Klar: { brechung: 60, frost: 3, ton: 18, saum: 42 }, Normal: { brechung: 48, frost: 9, ton: 38, saum: 30 }, Matt: { brechung: 30, frost: 16, ton: 64, saum: 10 } })[v]; // dichter als in glas.js, damit Schrift lesbar bleibt
 const glasSt = () => { try { const v = localStorage.getItem('ht-glas'); return GLAS_ST.includes(v) ? v : 'Normal'; } catch (e) { return 'Normal'; } };
 function glasSet(v) { try { localStorage.setItem('ht-glas', v); } catch (e) {} window.Glas.werte(glasW(v)); qmSync(); }
 function qmSync() { const a = $(`#qm-th input[value="${S.cfg.set.theme || 'auto'}"]`), b = $(`#qm-gl input[value="${glasSt()}"]`); if (a) a.checked = true; if (b) b.checked = true; }
@@ -3001,73 +3029,52 @@ $('#qm-th').addEventListener('change', e => A.theme({ v: e.target.value }));
 $('#qm-gl').addEventListener('change', e => glasSet(e.target.value));
 new MutationObserver(() => { HT_GLAS.warte(650); window.Glas.neu(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-/* ---------- Glas bewegen: alles gibt nach, Linsen lassen sich ziehen, Zahnrad und Timer verschieben ---------- */
+/* ---------- Glas zum Anfassen: alles bleibt an seinem Platz, dehnt sich aber leicht; Linsen lassen sich ziehen ---------- */
 const gummi = (d, max) => d * max * .6 / (max + Math.abs(d) * .6), klemm = (v, a, b) => Math.max(a, Math.min(b, v));
 let stumm = 0, zieher = null, frei = false; // stumm: nach dem Ziehen den Klick des Browsers schlucken
 document.addEventListener('click', e => { if (e.isTrusted && e.detail && performance.now() < stumm) { e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('touchmove', e => { if (frei && e.cancelable) e.preventDefault(); }, { passive: false });
 
-/* Karten und Knöpfe wie Gelee: seitlich sofort ziehen, nach kurzem Halten in jede Richtung */
+/* Karten und Knöpfe dehnen sich ein paar Pixel zum Finger und federn zurück */
 const FEDERN = new Map(); let fRaf = 0, fT = 0;
 function feder(el, x, y, p) { let f = FEDERN.get(el); if (!f) FEDERN.set(el, f = { x: 0, y: 0, p: 0, vx: 0, vy: 0, vp: 0, w: el.offsetWidth || 1, h: el.offsetHeight || 1 }); f.tx = x; f.ty = y; f.tp = p; if (!fRaf) { fT = performance.now(); fRaf = requestAnimationFrame(federn); } }
 function federn(t) {
-  const dt = klemm((t - fT) / 1000, .001, .032) / 4; fT = t; fRaf = 0;
+  const dt = klemm((t - fT) / 1000, .001, .032) / 4; fT = t; fRaf = 0; HT_GLAS.warte(260);
   for (const [el, f] of FEDERN) {
-    for (let i = 0; i < 4; i++) for (const k of ['x', 'y', 'p']) { f['v' + k] += ((f['t' + k] - f[k]) * 340 - f['v' + k] * (f.tp ? 26 : 15)) * dt; f[k] += f['v' + k] * dt; }
+    for (let i = 0; i < 4; i++) for (const k of ['x', 'y', 'p']) { f['v' + k] += ((f['t' + k] - f[k]) * 340 - f['v' + k] * (f.tp ? 30 : 20)) * dt; f[k] += f['v' + k] * dt; }
     const ruht = !f.tp && Math.abs(f.x) + Math.abs(f.y) < .15 && Math.abs(f.p) < .01 && Math.abs(f.vx) + Math.abs(f.vy) < 3;
     if (ruht || !el.isConnected) { el.style.translate = el.style.scale = ''; el.classList.remove('gelee'); FEDERN.delete(el); continue; }
-    const g = f.p * Math.min(.05, 7 / f.w), dx = Math.min(.12, Math.abs(f.x) / f.w * .55), dy = Math.min(.12, Math.abs(f.y) / f.h * .4);
+    const g = f.p * Math.min(.05, 7 / f.w), dx = Math.min(.12, Math.abs(f.x) / f.w * 1.3), dy = Math.min(.12, Math.abs(f.y) / f.h * .9);
     el.style.translate = `${f.x.toFixed(2)}px ${f.y.toFixed(2)}px`; el.style.scale = `${(1 + g + dx - dy * .5).toFixed(4)} ${(1 + g + dy - dx * .5).toFixed(4)}`;
   }
   if (FEDERN.size) fRaf = requestAnimationFrame(federn);
 }
 const licht = (el, e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); };
 
-/* Auswahlleisten: die Linse folgt dem Finger */
+/* Auswahlleisten: die Linse klebt am Finger und gleitet beim Loslassen auf ihren Platz */
 const segKey = s => [...s.querySelectorAll('button')].map(b => (b.dataset.a || '') + (b.dataset.k || '') + (b.dataset.f || '') + (b.dataset.v || '') + (b.dataset.t || '') + (b.dataset.m || '')).join('|');
-function linse(s, x, w) {
-  let l = s.querySelector(':scope > .linse'); if (!l) { l = document.createElement('i'); l.className = 'linse'; s.prepend(l); }
-  s.classList.add('zieht'); l.style.width = w + 'px'; l.style.transform = `translateX(${x}px)`; return l;
-}
-const segWeg = s => { const l = s.querySelector(':scope > .linse'); if (l) l.remove(); s.classList.remove('zieht'); s.querySelectorAll('.nah').forEach(b => b.classList.remove('nah')); };
+function linse(s, x, w, z) { let l = s.querySelector(':scope > .linse'); if (!l) { l = document.createElement('i'); l.className = 'linse'; s.prepend(l); s.classList.add('zieht'); } l.style.width = w.toFixed(1) + 'px'; l.style.transform = `translate3d(${x.toFixed(1)}px,0,0) scaleX(${(z || 1).toFixed(3)})`; return l; }
+const segWeg = s => { clearTimeout(s._weg); const l = s.querySelector(':scope > .linse'); if (l) l.remove(); s.classList.remove('zieht'); s.querySelectorAll('.nah').forEach(b => b.classList.remove('nah')); };
 function segStart(s, e) {
-  const B = [...s.querySelectorAll('button')]; if (B.length < 2) return null;
-  const R = s.getBoundingClientRect(), P = B.map(b => ({ x: b.offsetLeft, w: b.offsetWidth })), an = Math.max(0, B.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
-  let n = an; const mitte = i => P[i].x + P[i].w / 2, l = linse(s, P[an].x, P[an].w); l.offsetWidth; l.classList.add('gross');
-  const zu = ev => {
-    const x = ev.clientX - R.left - s.clientLeft; n = P.reduce((m, p, i) => Math.abs(mitte(i) - x) < Math.abs(mitte(m) - x) ? i : m, 0);
-    const L = P.length - 1, soll = x < mitte(0) ? mitte(0) + gummi(x - mitte(0), 16) : x > mitte(L) ? mitte(L) + gummi(x - mitte(L), 16) : x;
-    linse(s, soll - P[n].w / 2, P[n].w); s._x = soll - P[n].w / 2; B.forEach((b, i) => b.classList.toggle('nah', i === n));
-  };
-  zu(e);
+  const B = [...s.querySelectorAll('button')]; if (B.length < 2) return null; segWeg(s);
+  const R = s.getBoundingClientRect(), P = B.map(b => ({ x: b.offsetLeft, w: b.offsetWidth, m: b.offsetLeft + b.offsetWidth / 2 })), L = P.length - 1, an = Math.max(0, B.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+  let n = -1, ziel, pos = P[an].m, w = P[an].w, raf = 0, t0 = performance.now(), aus = false; const l = linse(s, P[an].x, w); requestAnimationFrame(() => l.classList.add('gross'));
+  const zu = ev => { const x = ev.clientX - R.left - s.clientLeft, k = P.reduce((m, p, i) => Math.abs(p.m - x) < Math.abs(P[m].m - x) ? i : m, 0); ziel = x < P[0].m ? P[0].m + gummi(x - P[0].m, 8) : x > P[L].m ? P[L].m + gummi(x - P[L].m, 8) : x; if (k !== n) { if (B[n]) B[n].classList.remove('nah'); B[k].classList.add('nah'); n = k; } };
+  const lauf = t => { if (aus) return; const dt = klemm((t - t0) / 1000, .001, .05), q = 1 - Math.exp(-dt * 75), alt = pos; t0 = t; pos += (ziel - pos) * q; w += (P[n].w - w) * q; linse(s, pos - w / 2, w, 1 + Math.min(.16, Math.abs(pos - alt) / dt / 9000)); HT_GLAS.warte(400); raf = requestAnimationFrame(lauf); };
+  zu(e); raf = requestAnimationFrame(lauf);
   return { move: zu, end(ok) {
-    stumm = performance.now() + 350; if (!ok) return segWeg(s);
-    const key = segKey(s), x = s._x, w = P[n].w, b = B[n]; if (!b.disabled) b.click();
+    aus = true; cancelAnimationFrame(raf); stumm = performance.now() + 350; HT_GLAS.warte(700); const key = segKey(s), b = B[n], neu = ok && n !== an && !b.disabled;
+    if (neu) b.click();
     const s2 = s.isConnected ? s : [...document.querySelectorAll('div.seg')].find(q => segKey(q) === key); if (!s2) return;
     const z = s2.querySelector('button[aria-pressed="true"]'); if (!z) return segWeg(s2);
-    s2.querySelectorAll('.nah').forEach(q => q.classList.remove('nah')); const l2 = linse(s2, x, w); l2.classList.add('gross'); l2.offsetWidth; l2.classList.remove('gross'); l2.classList.add('ruht'); linse(s2, z.offsetLeft, z.offsetWidth); setTimeout(() => { if (!zieher || zieher.el !== s2) segWeg(s2); }, 420);
+    s2.querySelectorAll('.nah').forEach(q => q.classList.remove('nah')); const l2 = linse(s2, pos - w / 2, w); l2.classList.add('gross'); l2.getBoundingClientRect(); l2.classList.add('ruht'); l2.classList.remove('gross'); linse(s2, z.offsetLeft, z.offsetWidth); s2._weg = setTimeout(() => segWeg(s2), 460);
   } };
 }
-/* Zahnrad und Pausen-Timer: überall hinschieben, der Platz bleibt gemerkt */
-const PLATZ = (() => { try { return JSON.parse(localStorage.getItem('ht-platz')) || {}; } catch (e) { return {}; } })();
-function platzOk(el, x, y) { // Verschiebung so begrenzen, dass die Fläche sichtbar und über der Tab-Leiste bleibt
-  const r = window.Glas.ruhe(el); if (!r || !r.w) return [x, y]; const oben = 8 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
-  return [klemm(x, 10 - r.x, innerWidth - 10 - r.w - r.x), klemm(y, oben - r.y, $('#nav').offsetTop - 12 - r.h - r.y)];
-}
-function platzLaden() { for (const id of ['#gear', '#rest']) if (PLATZ[id]) { const p = platzOk($(id), PLATZ[id][0] * innerWidth, PLATZ[id][1] * innerHeight); window.Glas.zug(id, p[0], p[1], true); } }
-function schwebeStart(id, e) {
-  const el = $(id), o = window.Glas.zugAn(id), x0 = e.clientX, y0 = e.clientY; let vx = 0, vy = 0, lx = x0, ly = y0, lt = performance.now(), weit = false;
-  return { move(ev) {
-    const t = performance.now(), d = Math.max(8, t - lt); vx = .6 * vx + .4 * (ev.clientX - lx) / d; vy = .6 * vy + .4 * (ev.clientY - ly) / d; lx = ev.clientX; ly = ev.clientY; lt = t;
-    if (!weit && Math.hypot(lx - x0, ly - y0) < 7) return; weit = true; frei = true; window.Glas.zug(id, o[0] + lx - x0, o[1] + ly - y0);
-  }, end() {
-    if (!weit) return; stumm = performance.now() + 350; if (performance.now() - lt > 90) vx = vy = 0;
-    const p = platzOk(el, o[0] + lx - x0 + vx * 160, o[1] + ly - y0 + vy * 160); window.Glas.zug(id, p[0], p[1]);
-    PLATZ[id] = [p[0] / innerWidth, p[1] / innerHeight]; try { localStorage.setItem('ht-platz', JSON.stringify(PLATZ)); } catch (e2) {}
-  } };
-}
+/* Zahnrad und Pausen-Timer: fester Platz, nur leichtes Dehnen */
+try { localStorage.removeItem('ht-platz'); } catch (e) {}
+function dehnStart(id, e) { const x0 = e.clientX, y0 = e.clientY; return { move(ev) { window.Glas.zug(id, gummi(ev.clientX - x0, 6), gummi(ev.clientY - y0, 6)); }, end() { window.Glas.zug(id, 0, 0); } }; }
 /* Tab-Leiste dehnt sich mit */
-function leisteStart(e) { const x0 = e.clientX, y0 = e.clientY, r = $('#nav').getBoundingClientRect(); return { move(ev) { const x = ev.clientX, ue = x < r.left + 40 ? x - r.left - 40 : x > r.right - 40 ? x - r.right + 40 : 0; window.Glas.zug('#nav', gummi(ue, 22), gummi(ev.clientY - y0, 34)); }, end() { window.Glas.zug('#nav', 0, 0); } }; }
+function leisteStart(e) { const x0 = e.clientX, y0 = e.clientY, r = $('#nav').getBoundingClientRect(); return { move(ev) { const x = ev.clientX, ue = x < r.left + 40 ? x - r.left - 40 : x > r.right - 40 ? x - r.right + 40 : 0; window.Glas.zug('#nav', gummi(ue, 9), gummi(ev.clientY - y0, 7)); }, end() { window.Glas.zug('#nav', 0, 0); } }; }
 /* Schnellmenü: Auswahl durch Ziehen */
 function qmStart(s, e) { const lab = [...s.querySelectorAll('label')], x0 = e.clientX; let weit = false; return { move(ev) { if (Math.abs(ev.clientX - x0) > 6) weit = true; if (weit) window.Glas.segZug(s, ev.clientX); }, end(ok, ev) { if (!weit) return; stumm = performance.now() + 350; let n = 0, d = 1e9; lab.forEach((l, i) => { const r = l.getBoundingClientRect(), k = Math.abs(r.left + r.width / 2 - ev.clientX); if (k < d) { d = k; n = i; } }); const i = lab[n].querySelector('input'); if (ok && !i.checked) i.click(); else window.Glas.segZug(s, null); } }; }
 /* Fenster nach unten wegziehen */
@@ -3076,7 +3083,7 @@ function fensterStart(el, e) { const y0 = e.clientY; let dy = 0; return { move(e
 document.addEventListener('pointerdown', e => {
   stumm = 0; const t = e.target; if (e.button || !t.closest || (zieher && !e.isPrimary)) return; if (zieher) loslassen(e, false);
   let z = null, el = null, fang = null;
-  if (el = t.closest('#gear') || t.closest('#rest')) { z = schwebeStart('#' + el.id, e); }
+  if (el = t.closest('#gear') || t.closest('#rest')) { if (!REDUCE) z = dehnStart('#' + el.id, e); }
   else if (t.closest('#nav')) { el = $('#nav'); if (!REDUCE) z = leisteStart(e); }
   else if (el = t.closest('#qm .glas-segment')) z = qmStart(el, e);
   else if ((el = t.closest('div.seg')) && t.closest('button')) { z = segStart(el, e); fang = z && el; }
@@ -3084,16 +3091,17 @@ document.addEventListener('pointerdown', e => {
   else if (!REDUCE && !t.closest('input,textarea,select,.chart,.zgrab,[data-glas]')) {
     el = t.closest('.btn,.icon,.set,.chips button,.stepper button,.circle,.mini button') || t.closest('.card,.tile'); if (!el || el.disabled) return;
     if (el.closest('#zoom') && el.matches('.card')) return;
-    const x0 = e.clientX, y0 = e.clientY, karte = el.matches('.card,.tile'), max = karte ? 70 : 26; el.classList.add('gelee', 'held'); licht(el, e); feder(el, 0, 0, 1);
-    let halt = setTimeout(() => { halt = 0; frei = true; if (karte && navigator.vibrate) try { navigator.vibrate(8); } catch (er) {} }, 230), weit = false;
-    z = { move(ev) { const dx = ev.clientX - x0, dy = ev.clientY - y0; if (Math.hypot(dx, dy) > 12) weit = true; licht(el, ev); feder(el, gummi(dx, max), gummi(dy, frei || ev.pointerType === 'mouse' ? max : max * .4), 1); }, end() { clearTimeout(halt); el.classList.remove('held'); if (weit && karte) stumm = performance.now() + 350; feder(el, 0, 0, 0); } };
+    const x0 = e.clientX, y0 = e.clientY, karte = el.matches('.card,.tile'), max = karte ? 6 : 5; el.classList.add('gelee', 'held'); licht(el, e); feder(el, 0, 0, 1);
+    let weit = false;
+    z = { move(ev) { const dx = ev.clientX - x0, dy = ev.clientY - y0; if (Math.hypot(dx, dy) > 12) weit = true; licht(el, ev); feder(el, gummi(dx, max), gummi(dy, max), 1); }, end() { el.classList.remove('held'); if (weit && karte) stumm = performance.now() + 350; feder(el, 0, 0, 0); } };
   }
   if (!z) return; zieher = z; z.el = el; z.id = e.pointerId; if (fang) try { fang.setPointerCapture(e.pointerId); } catch (er) {}
 }, { passive: true });
 function loslassen(e, ok) { const z = zieher; if (!z || (e && e.pointerId !== undefined && e.pointerId !== z.id)) return; zieher = null; frei = false; z.end(ok, e || {}); }
 document.addEventListener('pointermove', e => { if (zieher && e.pointerId === zieher.id) zieher.move(e); }, { passive: true });
 document.addEventListener('pointerup', e => loslassen(e, true)); document.addEventListener('pointercancel', e => loslassen(e, false)); addEventListener('blur', () => { if (zieher) loslassen(null, false); });
-addEventListener('resize', () => setTimeout(platzLaden, 200));
+/* Inhalt unter einer Auswahlleiste wechseln, ohne dass die Leiste springt */
+function bleib() { const y = scr.scrollTop; render(); const w = view.firstElementChild; if (w && y > 0) w.style.minHeight = (y + scr.clientHeight) + 'px'; scr.scrollTop = y; }
 function shine(el) { if (REDUCE || !el || !el.isConnected) return; const s = document.createElement('i'); s.className = 'sweep'; el.appendChild(s); setTimeout(() => s.remove(), 1600); }
 
 /* particles in the ring colours */
@@ -3124,7 +3132,7 @@ function confetti() { const rc = $('#ringsCard .rings3'); if (rc && ui.tab === '
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } cx.clearRect(0, 0, W, H);
       const P = PAL[document.body.dataset.sec] || PAL.today; B.forEach((b, i) => { b.v = b.v.map((v, k) => v + (P[i][k] - v) * .16); b.c = b.v.map(Math.round).join(','); });
       for (let n = 0; n * VHt < H; n++) B.forEach((b, i) => { const q = B[(i + n) % 4], x = (b.x + Math.sin(t / 9000 + b.p + n) * .05) * W, y = (n + b.y + Math.cos(t / 11000 + b.p + n) * .04) * VHt, r = Math.max(W, VHt) * .6, g = cx.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, `rgba(${q.c},${dark ? .46 : .36})`); g.addColorStop(1, `rgba(${q.c},0)`); cx.fillStyle = g; cx.fillRect(0, y - r, W, r * 2); });
+        g.addColorStop(0, `rgba(${q.c},${dark ? .37 : .36})`); g.addColorStop(1, `rgba(${q.c},0)`); cx.fillStyle = g; cx.fillRect(0, y - r, W, r * 2); });
     }
     if (!REDUCE) requestAnimationFrame(frame);
   }
@@ -3134,6 +3142,7 @@ function applyTheme() {
   const r = document.documentElement, p = S.cfg.set.theme; let dark;
   if (p === 'dark') dark = true; else if (p === 'light') dark = false;
   else { const h = r.getAttribute('data-theme'); dark = h ? h === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  if (S.cfg.set.accent === 'black') dark = true;
   r.dataset.mode = dark ? 'dark' : 'light';
   let hostDark = false; try { const ht = r.getAttribute('data-theme'); hostDark = ht ? ht === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
   r.dataset.host = hostDark ? 'dark' : 'light'; r.dataset.accent = ACCENTS[S.cfg.set.accent] ? S.cfg.set.accent : 'blue'; window.Glas.neu();
@@ -3431,9 +3440,9 @@ const A = {
     touchCfg(); checkBadges();
   },
   chkSick() { const t = today(); S.cfg.chk = S.cfg.chk || {}; const c = Object.assign({}, S.cfg.chk[t] || {}); if (c.k) delete c.k; else c.k = 1; S.cfg.chk[t] = c; touchCfg(); toast(c.k ? 'Gute Besserung! Der Coach plant mit Pause.' : 'Schön, dass es dir besser geht.'); },
-  ctab(d) { ui.ct = d.k; render(); scr.scrollTop = 0; },
+  ctab(d) { ui.ct = d.k; bleib(); },
   recT(d) { const g = coachGroups().find(q => q.k === d.k), a = g && analyze(g), cur = ui.recOpen[d.k] != null ? ui.recOpen[d.k] : (a && a.state === 'ready'); ui.recOpen[d.k] = !cur; render(); },
-  tab(d) { if (ui.tab === d.t) { scr.scrollTo({ top: 0, behavior: 'smooth' }); return; } ui.tab = d.t; ui.sel = null; ui.enter = true; render(); scr.scrollTop = 0; },
+  tab(d) { const ob = x => TAB_OF[x] || x; if (ui.tab !== d.t && ob(ui.tab) === ob(d.t) && $('#view .pseg') && ['stats', 'recs', 'friends'].includes(d.t)) { ui.tab = d.t; ui.sel = null; return bleib(); } if (ui.tab === d.t) { scr.scrollTo({ top: 0, behavior: 'smooth' }); return; } ui.tab = d.t; ui.sel = null; ui.enter = true; render(); scr.scrollTop = 0; },
   close() { closeSheet(); },
   sample() {
     const mk = (x, sets, target) => ({ id: newId(), x, sets, target });
@@ -3550,8 +3559,8 @@ const A = {
     closeSheet(); touchCfg(); toast('Öffne die Datei und tippe auf Hinzufügen.');
   },
   glas(d) { glasSet(d.v); render(); },
-  theme(d) { S.cfg.set.theme = d.v; applyTheme(); touchCfg(); },
-  accent(d) { if (!need('themes', 'Akzentfarben')) return; S.cfg.set.accent = d.v; applyTheme(); touchCfg(); },
+  theme(d) { S.cfg.set.theme = d.v; if (d.v !== 'dark' && S.cfg.set.accent === 'black') { S.cfg.set.accent = 'blue'; toast('Akzent wieder Blau, Schwarz geht nur mit Dunkel'); } applyTheme(); touchCfg(); },
+  accent(d) { if (!need('themes', 'Akzentfarben')) return; S.cfg.set.accent = d.v; if (d.v === 'black') S.cfg.set.theme = 'dark'; applyTheme(); touchCfg(); },
   circuit(d) { S.cfg.set.circuit = d.v === '1'; touchCfg(); },
   restInc(d) { S.cfg.set.rest = Math.min(300, Math.max(0, (S.cfg.set.rest || 0) + +d.d)); touchCfg(); },
   export() { const txt = backup(); const fail = () => openSheet({ kind: 'export', txt }); try { navigator.clipboard.writeText(txt).then(() => toast('Sicherung in die Zwischenablage kopiert.'), fail); } catch (e) { fail(); } },
@@ -5042,7 +5051,7 @@ const FIRST_RUN = (() => { try { return !localStorage.getItem(ONB_KEY) && !Objec
 function onbMaybe() { if (FIRST_RUN) onbShow(); else try { localStorage.setItem(ONB_KEY, '1'); } catch (e) {} }
 
 Object.assign(views, { abo: vAbo, recs: vRecs, food: vFood, supp: vSupp, friends: vFriends }); Object.assign(TITLES, { abo: 'Abo', recs: 'Rekorde', food: 'Essen', supp: 'Supplements', friends: 'Freunde' });
-snapEarly(); applyTheme(); try { checkBadges(true); } catch (e) {} render(); window.Glas.start({ werte: glasW(glasSt()) }); setTimeout(platzLaden, 1200); initSync(); setTimeout(() => { try { snapMaybe(); } catch (e) {} }, 4000); onbMaybe();
+snapEarly(); applyTheme(); try { checkBadges(true); } catch (e) {} render(); window.Glas.start({ werte: glasW(glasSt()) }); initSync(); setTimeout(() => { try { snapMaybe(); } catch (e) {} }, 4000); onbMaybe();
 if (window.HT_DEMO) setTimeout(function demoWait() { if (syncState === 'init') return setTimeout(demoWait, 800); if (!S.cfg.demo) demoFill(); }, 1500);
 try { if (window.claude && window.claude.use) window.claude.use('sample').then(s => { ai = s || null; if (ai && ui.tab === 'coach') render(); }, () => {}); } catch (e) {}
 // refresh "today" when the app comes back after midnight
