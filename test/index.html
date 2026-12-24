@@ -860,20 +860,24 @@ h2{letter-spacing:-.022em}
 @media (orientation:landscape) and (max-height:520px){.khud{flex-direction:column}.kzahl{width:min(42vh,190px)}.kzahl b{font-size:min(22vh,90px)}.kbot{flex-direction:row;justify-content:flex-end}.khin{flex:1;margin:0}.kfertig{width:auto;flex:none;min-width:140px}.kende{padding:14px 22px;gap:9px;max-height:100%;overflow:auto}.kende .muted{display:none}.kez b{font-size:60px}}
 .looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .looks button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:600;min-width:0}
+.dimr{display:flex;flex-direction:column;gap:8px;margin-top:18px}.dimr b{font-weight:600}
+.dimr input{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+.dimr input::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--p),var(--well) var(--p));box-shadow:var(--rim-s)}
+.dimr input::-moz-range-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--p),var(--well) var(--p))}
+.dimr input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:26px;margin-top:-8px;border-radius:99px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.12)}
+.dimr input::-moz-range-thumb{width:40px;height:26px;border:0;border-radius:99px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .looks i{display:block;width:100%;aspect-ratio:3/4;border-radius:22px;background-size:cover;background-position:center;box-shadow:var(--rim-s)}
 .looks button[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--ink),var(--rim-s)}
 /* ================= v28: Calisthenics ================= */
 .figur{display:block;width:100%;height:auto;overflow:visible}
-.figur .fg0{stroke:var(--ink-3);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.figur polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.figur .ft{stroke:var(--fig1);stroke-width:10}
-.figur .fb{stroke:var(--fig2);stroke-width:7.5}
-.figur .fb2{stroke:color-mix(in srgb,var(--fig2) 45%,transparent);stroke-width:7}
-.figur .fa{stroke:var(--ink);stroke-width:5.4}
-.figur .fk{fill:var(--ink)}
-:root{--fig1:#0a8f86;--fig2:#00b3a6}:root[data-mode="dark"]{--fig1:#2fd8cb;--fig2:#19a79d}
+.figur .fg0{fill:var(--fg-b);opacity:.4}.figur .fg0 path[d*="V"]:not([d$="Z"]){fill:none;stroke:var(--fg-b);stroke-width:3;stroke-linecap:round}
+.figur .hz{fill:#eab08a}.figur .hz2{fill:#c98c68}.figur .ha{fill:#3b2a24}.figur .ohr{fill:#d8966f}
+.figur .sh{fill:var(--fig1)}.figur .sh2{fill:color-mix(in srgb,var(--fig1) 72%,#000)}
+.figur .ho{fill:var(--fig3)}.figur .ho2{fill:color-mix(in srgb,var(--fig3) 72%,#000)}
+.figur .so{fill:#fff}.figur .so2{fill:#c9ccd6}.figur .sc{fill:#ff6a3d}.figur .sc2{fill:#c44a24}.figur .sl{fill:#fff}.figur .sl2{fill:#c9ccd6}
+:root{--fig1:#0a9d92;--fig3:#2b3550;--fg-b:#28304a}:root[data-mode="dark"]{--fig1:#1fc4b6;--fig3:#4b5a84;--fg-b:#dfe5fa}
 .figur.gross{width:min(270px,82%);margin:2px auto 6px}
-.cmini{flex:none;width:58px}
+.cmini{flex:none;width:62px}.cmini .figur{max-height:78px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cskill{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;min-width:0}
 .cskill b{font-size:17px;line-height:1.2;hyphens:auto}.cskill .muted{font-size:13.5px;line-height:1.35;flex:1}.cskill .figur{margin-bottom:2px}
@@ -1726,7 +1730,7 @@ function vMore() {
   ${window.HT_SITE && !FB.user && window.firebase ? `<article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Konto</p><p class="muted">Nicht angemeldet. Mit Konto sind deine Daten auf allen Geräten.</p></div><button class="btn small primary" data-a="fbLogin">Anmelden</button></div></article>` : ''}
   ${window.HT_SITE && FB.user ? `<article class="card glass"><div class="row between"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Konto</p><p class="muted" style="overflow-wrap:anywhere">${esc(FB.user.email)}</p></div><button class="btn small" data-a="logout">Abmelden</button></div><button class="btn small danger" style="margin-top:12px" data-a="delAccAsk">Konto und Daten löschen</button></article>` : ''}
   <article class="card glass"><p class="label">Darstellung</p><div class="seg">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v, l]) => `<button data-a="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div><p class="label" style="margin-top:14px">Glas</p><div class="seg">${GLAS_ST.map(v => `<button data-a="glas" data-v="${v}" aria-pressed="${glasSt() === v}">${v}</button>`).join('')}</div>
-    ${WELLE ? `<p class="label" style="margin-top:16px">Hintergrund</p><div class="looks">${LOOKS.map(l => `<button data-a="look" data-v="${l[0]}" aria-pressed="${lookNr() === l[2]}"><i style="background-image:url(${WELLE.vorschau(l[2])})"></i>${l[1]}</button>`).join('')}</div>${s.accent === 'black' ? '<p class="muted" style="margin-top:8px">Mit der Akzentfarbe Schwarz bleibt der Hintergrund schwarz. Wähl einen Look, dann wird er wieder farbig.</p>' : ''}` : ''}
+    ${WELLE ? `<p class="label" style="margin-top:16px">Hintergrund</p><div class="looks">${LOOKS.map(l => `<button data-a="look" data-v="${l[0]}" aria-pressed="${lookNr() === l[2]}"><i style="background-image:url(${WELLE.vorschau(l[2])})"></i>${l[1]}</button>`).join('')}</div>${s.accent === 'black' ? '' : `<label class="dimr"><span class="row between"><b>Hintergrund abdunkeln</b><span class="muted num" id="dimv">${Math.round(dimW() * 100)} %</span></span><input type="range" id="dim" min="0" max="100" step="5" value="${Math.round(dimW() * 100)}" style="--p:${Math.round(dimW() * 100)}%"></label>`}${s.accent === 'black' ? '<p class="muted" style="margin-top:8px">Mit der Akzentfarbe Schwarz bleibt der Hintergrund schwarz. Wähl einen Look, dann wird er wieder farbig.</p>' : ''}` : ''}
     <p class="label" style="margin-top:16px">Akzentfarbe</p><div class="swatches">${Object.keys(ACCENTS).map(k => `<button data-a="accent" data-v="${k}" style="background:${ACCENTS[k]}" aria-pressed="${s.accent === k}" aria-label="${ACC_N[k]}"></button>`).join('')}</div></article>
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Pausen-Timer</p><p class="muted">${s.rest ? 'Startet nach jedem eingetragenen Satz.' : 'Ausgeschaltet.'}</p></div><span class="mini"><button data-a="restInc" data-d="-15" aria-label="Kürzer">−</button><b>${s.rest ? s.rest + ' s' : 'Aus'}</b><button data-a="restInc" data-d="15" aria-label="Länger">+</button></span></div></article>
   <article class="card glass"><p class="label">Reihenfolge im Trainingsmodus</p><div class="seg"><button data-a="circuit" data-v="0" aria-pressed="${!s.circuit}">Übung für Übung</button><button data-a="circuit" data-v="1" aria-pressed="${!!s.circuit}">Zirkel</button></div><p class="muted" style="margin-top:10px">${s.circuit ? 'Zirkel: von jeder Übung ein Satz, dann die nächste Runde. Die Pause läuft nur zwischen den Runden.' : 'Erst alle Sätze einer Übung mit Pause dazwischen, dann die nächste Übung.'}</p></article>
@@ -2318,7 +2322,7 @@ function recordsCard() {
 /* ---------- "what is new": shown once per device after each update ---------- */
 const APP_VER = 28, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
-  { v: 28, items: [['Calisthenics lernen', 'Handstand, Muscle-up, L-Sit und 9 weitere Skills: Die App prüft, was du kannst, baut dir einen Lernweg und plant deine Woche. Du findest es im Plan-Tab unter Skills.'], ['Bewegte Figuren', 'Jede Stufe zeigt dir eine Figur, die die Übung vormacht.'], ['Mit Quellen', 'Bei jeder Stufe siehst du, ob sie durch Studien belegt ist oder auf Trainer-Erfahrung beruht.'], ['Ruhiger Hintergrund', 'Beim Scrollen bleibt der Hintergrund stehen und die Glas-Karten gleiten darüber.']] },
+  { v: 28, items: [['Calisthenics lernen', 'Handstand, Muscle-up, L-Sit und 9 weitere Skills: Die App prüft, was du kannst, baut dir einen Lernweg und plant deine Woche. Du findest es im Plan-Tab unter Skills.'], ['Übungen zum Anschauen', 'Bei jeder Stufe macht dir eine Person die Übung vor.'], ['Mit Quellen', 'Bei jeder Stufe siehst du, ob sie durch Studien belegt ist oder auf Trainer-Erfahrung beruht.'], ['Ruhiger Hintergrund', 'Beim Scrollen bleibt der Hintergrund stehen und die Glas-Karten gleiten darüber. In den Einstellungen unter Darstellung kannst du ihn dunkler machen.']] },
   { v: 27, items: [['Kamera zählt mit', 'Stell dein Handy hin und trainier: Die App zählt Liegestütze, Kniebeugen, Sit-ups, Klimmzüge und Hampelmänner, stoppt deine Plank und sagt dir, wenn du tiefer gehen sollst. Das Bild bleibt auf deinem Gerät.'], ['Vier Hintergründe', 'Ringe, Laufbahn, Puls oder Farblicht. Du findest sie in den Einstellungen unter Darstellung.']] },
   { v: 26, items: [['Hintergrund', 'Statt der Wellen gibt es wieder das weiche Farblicht. Die Widgets bleiben aus echtem Glas.']] },
   { v: 25, items: [['Widgets aus echtem Glas', 'Die Karten sind jetzt klares Glas. Der Hintergrund biegt sich an den Rändern und bekommt feine Farbsäume. Dazu sind alle Formen runder.']] },
@@ -3336,6 +3340,7 @@ function confetti() { const rc = $('#ringsCard .rings3'); if (rc && ui.tab === '
 const WFARB = { today: ['#fa114f', '#00b4fe', '#5ad700', '#8e5cff'], plan: ['#00c7be', '#30d158', '#0a84ff', '#64d2ff'], food: ['#ff9f0a', '#ff375f', '#ffd60a', '#ff691e'], coach: ['#bf5af2', '#5e5ce6', '#ff37a0', '#6450ff'], stats: ['#0a84ff', '#ffd60a', '#00c7be', '#5e5ce6'], more: ['#787882', '#0a84ff', '#5a5a64', '#8e5cff'] };
 const LOOKS = [['ringe', 'Ringe', 1], ['bahn', 'Laufbahn', 2], ['puls', 'Puls', 3], ['licht', 'Farblicht', 0]];
 const lookNr = () => (LOOKS.find(l => l[0] === S.cfg.set.look) || LOOKS[0])[2];
+const dimW = () => Math.max(0, Math.min(1, (+S.cfg.set.dim || 0) / 100));
 const WELLE = (() => {
   const cv = $('#aurora'), fest = $('#grund'), RAND = 70; let gl = null; try { gl = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) {} let g2 = null; try { g2 = gl && fest.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) {} if (!gl || !g2) return null;
   const VS = `#version 300 es
@@ -3344,7 +3349,7 @@ precision highp float;in vec2 p;out vec4 o;uniform vec2 uRes;uniform float uDark
 float lum(vec3 c){return dot(pow(max(c,0.),vec3(2.2)),vec3(.2126,.7152,.0722));}
 // Helligkeit begrenzen, damit weiße bzw. dunkle Schrift überall lesbar bleibt
 vec3 grenze(vec3 c,float mx,float mn){float L=lum(c);if(uDark>.5){float z=mx*(1.-exp(-L/mx));return c*pow(z/max(L,1e-4),1./2.2);}float f=clamp((mn-L)/max(1.-L,.01),0.,1.);return mix(c,vec3(1),pow(f,.75));}`;
-  const F_BG = H + `uniform float uT,uOben,uW,uVh;uniform int uLook;uniform vec3 uC[4];
+  const F_BG = H + `uniform float uT,uOben,uW,uVh,uDim;uniform int uLook;uniform vec3 uC[4];
 const vec2 O[4]=vec2[4](vec2(.15,.08),vec2(.9,.3),vec2(.25,.78),vec2(.85,.9));
 vec3 grund(){return uDark>.5?vec3(.012,.012,.026):vec3(.955,.955,.975);}
 vec3 ton(vec3 f){return uDark>.5?f:mix(vec3(1),f,.62);}
@@ -3388,6 +3393,7 @@ void main(){
  c=max(c,0.);c=uDark>.5?grenze(c,uLook==0?.15:.20,0.):grenze(min(c,1.),1.,.52);
  // etwas zurücknehmen, damit das Muster nicht von den Karten ablenkt
  c=uDark>.5?c*.74:mix(c,vec3(.83,.835,.86),.30);
+ if(uDim>0.)c=uDark>.5?c*(1.-.94*uDim):grenze(c*(1.-.36*uDim),1.,.40);
  c+=(fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;
  if(uSchwarz>.5)c=vec3(.004,.004,.008);
  o=vec4(c,1);}`;
@@ -3434,7 +3440,7 @@ void main(){
     const a = Math.round(w * Math.min(d, 1.25)), b = Math.round((vh + 2 * RAND) * Math.min(d, 1.25)); BH = vh + 2 * RAND; if (a !== tw || b !== th) { tw = a; th = b; if (tx) gl.deleteTexture(tx); if (fb) gl.deleteFramebuffer(fb); tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, a, b, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); }
   }
   const nimm = (x, q) => { gl.useProgram(x.p); gl.uniform4fv(x.u.uQ, q); gl.uniform2f(x.u.uRes, W, HH); const R = document.documentElement.dataset; gl.uniform1f(x.u.uDark, R.mode === 'dark' ? 1 : 0); gl.uniform1f(x.u.uSchwarz, R.accent === 'black' ? 1 : 0); };
-  function malBg(gl, x, vh) { const u = x.u, R = document.documentElement.dataset; gl.useProgram(x.p); gl.uniform4f(u.uQ, 0, 0, W, BH); gl.uniform2f(u.uRes, W, BH); gl.uniform1f(u.uDark, R.mode === 'dark' ? 1 : 0); gl.uniform1f(u.uSchwarz, R.accent === 'black' ? 1 : 0); gl.uniform1f(u.uT, T); gl.uniform1f(u.uOben, 0); gl.uniform1f(u.uW, W); gl.uniform1f(u.uVh, vh); gl.uniform1i(u.uLook, lookNr()); gl.uniform3fv(u.uC, C.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  function malBg(gl, x, vh) { const u = x.u, R = document.documentElement.dataset; gl.useProgram(x.p); gl.uniform4f(u.uQ, 0, 0, W, BH); gl.uniform2f(u.uRes, W, BH); gl.uniform1f(u.uDark, R.mode === 'dark' ? 1 : 0); gl.uniform1f(u.uSchwarz, R.accent === 'black' ? 1 : 0); gl.uniform1f(u.uT, T); gl.uniform1f(u.uOben, 0); gl.uniform1f(u.uW, W); gl.uniform1f(u.uVh, vh); gl.uniform1i(u.uLook, lookNr()); gl.uniform1f(u.uDim, dimW()); gl.uniform3fv(u.uC, C.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   // ein Fehler hier darf nie die App anhalten: dann gilt wieder das einfache Glas aus dem CSS
   function mal(alles) { if (!tot) try { malen(alles); } catch (e) { console.warn('Glas:', e); tot = true; document.documentElement.classList.remove('wglas'); } }
   function malen(alles) {
@@ -5762,42 +5768,77 @@ const FIGP = {
   haeng: ['b', ['H', 60, 12, 90, 84, 90, 90, 272, 268]], schub: ['b', ['H', 60, 12, 90, 84, 90, 90, 272, 268], ['H', 60, 12, 90, 88, 96, 84, 272, 268], 5],
   klimm: ['b', ['H', 60, 12, 90, 84, 90, 90, 272, 262], ['H', 60, 12, 94, 84, 292, 78, 272, 250]], fuss: ['bc', ['H', 60, 12, 92, 84, 90, 90, 20, 304], ['H', 60, 12, 94, 84, 292, 78, 312, 316]],
   neg: ['b', ['H', 60, 12, 94, 84, 292, 78, 272, 250], ['H', 60, 12, 90, 84, 90, 90, 272, 262]], hoch: ['b', ['H', 60, 12, 92, 84, 90, 90, 280, 276], ['H', 60, 12, 100, 88, 262, 62, 282, 272]],
-  rudern: ['t', ['F', 100, 84, 172, 172, 'z', [44, 45, -1], -10, -10], ['F', 100, 84, 158, 158, 'z', [44, 45, -1], -22, -22]],
-  lhoch: ['k', ['F', 98, 86, 137, 137, 'z', [48, 65, 1], -43, -43], ['F', 98, 86, 151, 151, 'z', [48, 65, 1], -29, -29]],
-  lieg: ['f', ['F', 100, 86, 156, 156, 'z', [39, 88, 1], -24, -24], ['F', 100, 86, 173, 172, 'z', [39, 88, 1], -7, -7]], leng: ['f', ['F', 100, 86, 156, 156, 'z', [42, 88, 1], -24, -24], ['F', 100, 86, 173, 172, 'z', [42, 88, 1], -7, -7]],
-  bogen: ['f', ['F', 100, 86, 157, 156, 'z', [34, 88, 1], -23, -23], ['F', 100, 86, 172, 172, 'z', [26, 88, 1], -8, -8]],
-  einh: ['k', ['F', 98, 86, 137, 137, 'z', [48, 65, 1], -43, -43, -56, -46], ['F', 98, 86, 151, 151, 'z', [48, 65, 1], -29, -29, -42, -30]], einn: ['f', ['F', 100, 86, 156, 156, 'z', [39, 88, 1], -24, -24, -34, -16], ['F', 100, 86, 172, 172, 'z', [39, 88, 1], -8, -8, -16, -2]], ein: ['f', ['F', 100, 86, 156, 156, 'z', [39, 88, 1], -24, -24, -34, -16], ['F', 100, 86, 172, 172, 'z', [39, 88, 1], -8, -8, -16, -2]],
+  rudern: ['t', ['F', 100, 87, 163, 166, 'z', [44, 45, -1], -17, -17], ['F', 100, 87, 153, 154, 'z', [44, 45, -1], -27, -27]],
+  lhoch: ['k', ['F', 98, 82.5, 137, 137, 'z', [48, 65, 1], -43, -43], ['F', 98, 82.5, 151, 151, 'z', [48, 65, 1], -29, -29]],
+  lieg: ['f', ['F', 100, 82.5, 156, 156, 'z', [39, 88, 1], -24, -24], ['F', 100, 82.5, 173, 172, 'z', [39, 88, 1], -7, -7]], leng: ['f', ['F', 100, 82.5, 156, 156, 'z', [42, 88, 1], -24, -24], ['F', 100, 82.5, 173, 172, 'z', [42, 88, 1], -7, -7]],
+  bogen: ['f', ['F', 100, 82.5, 157, 156, 'z', [34, 88, 1], -23, -23], ['F', 100, 82.5, 172, 172, 'z', [26, 88, 1], -8, -8]],
+  einh: ['k', ['F', 98, 82.5, 137, 137, 'z', [48, 65, 1], -43, -43, -48, -38], ['F', 98, 82.5, 151, 151, 'z', [48, 65, 1], -29, -29, -36, -22]], einn: ['f', ['F', 100, 82.5, 156, 156, 'z', [39, 88, 1], -24, -24, -30, -18], ['F', 100, 82.5, 172, 172, 'z', [39, 88, 1], -8, -8, -14, -2]], ein: ['f', ['F', 100, 82.5, 156, 156, 'z', [39, 88, 1], -24, -24, -30, -18], ['F', 100, 82.5, 172, 172, 'z', [39, 88, 1], -8, -8, -14, -2]],
   wand: ['fw', ['H', 50, 88, 236, 256, 262, 262, 50, 38]], hsb: ['fw', ['H', 88, 88, 266, 272, 268, 268, 84, 80]], zeh: ['fw', ['H', 88, 88, 266, 272, 268, 268, 84, 78], ['H', 88, 88, 270, 274, 270, 270, 90, 90]],
-  kick: ['fw', ['H', 84, 88, 236, 250, 255, 255, 250, 250, 160, 160], ['H', 88, 88, 268, 266, 270, 270, 86, 86, 110, 100]], hs: ['f', ['H', 60, 88, 270, 268, 271, 271, 91, 91], ['H', 60, 88, 269, 272, 268, 270, 88, 88]],
-  pike: ['f', ['F', 92, 86, 222, 238, 'z', [42, 88, -1], 295, 295], ['F', 92, 86, 238, 226, 'z', [42, 88, 1], 303, 303]], pikeh: ['fs', ['F', 96, 64, 262, 262, 'z', [58, 88, 1], 318, 318], ['F', 96, 64, 258, 232, 'z', [56, 88, 1], 333, 333]],
+  kick: ['fw', ['H', 80, 88, 306, 296, 288, 284, 262, 268, 176, 170], ['H', 88, 88, 268, 266, 270, 270, 86, 86, 108, 100]], hs: ['f', ['H', 60, 88, 270, 268, 271, 271, 91, 91], ['H', 60, 88, 269, 272, 268, 270, 88, 88]],
+  pike: ['f', ['F', 92, 82.5, 222, 238, 'z', [42, 88, -1], 295, 295], ['F', 92, 82.5, 238, 226, 'z', [42, 88, 1], 303, 303]], pikeh: ['fs', ['F', 96, 58, 262, 262, 'z', [58, 88, 1], 322, 322], ['F', 96, 58, 258, 232, 'z', [56, 88, 1], 337, 337]],
   hpn: ['fw', ['H', 88, 88, 268, 268, 270, 270, 88, 88], ['H', 84, 88, 268, 262, 222, 318, 88, 88]], hp: ['fw', ['H', 84, 88, 268, 262, 222, 318, 88, 88], ['H', 88, 88, 268, 268, 270, 270, 88, 88]],
-  dips: ['g', ['H', 58, 46, 86, 84, 270, 270, 280, 230], ['H', 58, 46, 74, 76, 196, 286, 280, 230]], sdips: ['b2', ['H', 60, 46, 80, 78, 265, 268, 268, 262], ['H', 60, 46, 62, 66, 190, 290, 262, 256]],
+  dips: ['g', ['H', 58, 46, 86, 84, 270, 270, 282, 208], ['H', 58, 46, 74, 76, 196, 286, 282, 200]], sdips: ['b2', ['H', 60, 46, 80, 78, 265, 268, 272, 216], ['H', 60, 46, 62, 66, 190, 290, 268, 206]],
   mun: ['b3', ['H', 60, 40, 82, 80, 268, 268, 272, 250], ['H', 60, 40, 90, 84, 90, 90, 290, 240]], mus: ['b3', ['H', 60, 40, 92, 84, 90, 90, 296, 240], ['H', 60, 40, 82, 80, 268, 268, 272, 250]], mu: ['b3', ['H', 60, 40, 92, 84, 90, 90, 290, 240], ['H', 60, 40, 82, 80, 268, 268, 272, 250]],
   stuetz: ['g3', ['H', 50, 70, 88, 86, 270, 270, 2, 280]], lsf: ['g3', ['H', 50, 70, 98, 90, 268, 270, -28, -26]], lst: ['g3', ['H', 50, 70, 98, 88, 268, 270, 42, 268]], lse: ['g3', ['H', 50, 70, 98, 88, 268, 270, 0, 0, 42, 268]], ls: ['g3', ['H', 50, 70, 98, 90, 266, 268, 2, 2]],
   flt: ['b', ['H', 50, 12, 178, 176, 60, 62, 118, 342]], fla: ['b', ['H', 50, 12, 180, 178, 60, 62, 92, 0]], fle: ['b', ['H', 50, 12, 180, 178, 60, 62, 0, 0, 92, 0]], fl: ['b', ['H', 46, 12, 180, 178, 62, 64, 0, 0]], flr: ['b', ['H', 58, 12, 92, 84, 90, 90, 350, 268], ['H', 50, 12, 178, 176, 60, 62, 118, 342]],
   ghang: ['b', ['H', 66, 12, 138, 166, 74, 76, 216, 300]], skin: ['b', ['H', 60, 12, 90, 96, 90, 90, 175, 275], ['H', 66, 12, -222, -194, 74, 76, -144, -60], 'roh'], blt: ['b', ['H', 58, 12, 180, 190, 72, 74, 216, 18]], bla: ['b', ['H', 58, 12, 180, 190, 72, 74, 270, 0]], ble: ['b', ['H', 54, 12, 180, 190, 70, 72, 0, 0, 270, 0]], bl: ['b', ['H', 50, 12, 180, 190, 70, 72, 0, 0]],
-  lean: ['f', ['F', 100, 86, 166, 160, 'z', [48, 88, 1], -14, -14]], krz: ['f', ['H', 52, 88, 216, 200, 292, 262, 206, 318]], kr: ['f', ['H', 50, 88, 206, 190, 300, 262, 214, 14], ['H', 50, 88, 208, 192, 299, 262, 214, 20], 3],
-  plt: ['f', ['H', 48, 88, 186, 178, 292, 288, 232, 20]], pla: ['f', ['H', 48, 88, 184, 176, 294, 290, 270, 4]], ple: ['f', ['H', 44, 88, 183, 174, 298, 294, 8, 8, -14, -10]], pl: ['f', ['H', 44, 88, 182, 172, 299, 295, 0, 0]], plr: ['f', ['F', 100, 86, 166, 160, 'z', [50, 88, 1], -14, -14], ['F', 100, 86, 175, 170, 'z', [50, 88, 1], -5, -5]],
+  lean: ['f', ['F', 100, 82.5, 166, 160, 'z', [48, 88, 1], -14, -14]], krz: ['f', ['H', 52, 88, 216, 200, 292, 262, 206, 318]], kr: ['f', ['H', 50, 88, 206, 190, 300, 262, 214, 14], ['H', 50, 88, 208, 192, 299, 262, 214, 20], 3],
+  plt: ['f', ['H', 48, 88, 186, 178, 292, 288, 232, 20]], pla: ['f', ['H', 48, 88, 184, 176, 294, 290, 270, 4]], ple: ['f', ['H', 44, 88, 183, 174, 298, 294, 8, 8, -14, -10]], pl: ['f', ['H', 44, 88, 182, 172, 299, 295, 0, 0]], plr: ['f', ['F', 100, 82.5, 166, 160, 'z', [50, 88, 1], -14, -14], ['F', 100, 82.5, 175, 170, 'z', [50, 88, 1], -5, -5]],
   knie: ['f', ['F', 58, 88, 88, 86, 0, 2, 272, 270], ['F', 52, 88, 62, 74, 8, 8, 2, 250]], pis: ['fs2', ['F', 62, 88, 70, 80, 4, 4, 356, 262, 8, 4], ['F', 60, 88, 88, 86, 4, 4, 272, 270, 330, 330]], pih: ['fp', ['F', 52, 88, 88, 86, 330, 10, 272, 270, 335, 335], ['F', 52, 88, 66, 78, 350, 20, 14, 238, 4, 2]],
   pin: ['f', ['F', 52, 88, 88, 86, 0, 2, 272, 270, 335, 335], ['F', 52, 88, 56, 74, 6, 6, 18, 236, 4, 2]], pi: ['f', ['F', 52, 88, 56, 74, 6, 6, 18, 236, 4, 2], ['F', 52, 88, 88, 86, 0, 2, 272, 270, 335, 335]],
   hollow: ['f', ['B', 58, 85, 164, 158, 162, 162, 14, 14]], beinh: ['f', ['B', 58, 85, 180, 176, 0, 0, 6, 6], ['B', 58, 85, 180, 176, 0, 0, 88, 88]],
-  dft: ['fz', ['S', 38, 85, 232, 184, 150, 175, 60, 250], ['S', 38, 85, 194, 184, 150, 175, 120, 330]], dfn: ['fz', ['S', 38, 85, 244, 184, 150, 175, 64, 64], ['S', 38, 85, 192, 184, 150, 175, 12, 12]], df: ['fz', ['S', 38, 85, 192, 184, 150, 175, 12, 12], ['S', 38, 85, 244, 184, 150, 175, 64, 64]]
+  dft: ['fz', ['S', 38, 85, 232, 184, 150, 175, 132, 24], ['S', 38, 85, 194, 184, 150, 175, 120, 330]], dfn: ['fz', ['S', 38, 85, 244, 184, 150, 175, 64, 64], ['S', 38, 85, 192, 184, 150, 175, 12, 12]], df: ['fz', ['S', 38, 85, 192, 184, 150, 175, 12, 12], ['S', 38, 85, 244, 184, 150, 175, 64, 64]]
 };
-function figPkt(p) {
-  const L = FL, R = Math.PI / 180, v = (a, l) => [Math.cos(a * R) * l, -Math.sin(a * R) * l], pl = (a, b) => [a[0] + b[0], a[1] + b[1]], mi = (a, b) => [a[0] - b[0], a[1] - b[1]]; const [an, x, y, to, ne, ua, fa, th, sh, t2, s2] = p; let B, Sch;
+// Blickrichtung: Vorderseite = Rumpfwinkel + 90 * v. Diese Übungen zeigen mit dem Bauch nach links oder unten
+const FIGV = new Set('lhoch lieg leng bogen einh einn ein lean plr wand hsb zeh pike pikeh ghang skin blt bla ble bl krz kr plt pla ple pl'.split(' '));
+// Fuß: Zahl = fester Winkel, p = gestreckt, h = Zehen angezogen; [Standbein, anderes Bein]
+const FIGF = { knie: [0], pis: [0, 'h'], pih: [0, 'h'], pin: [0, 'h'], pi: [0, 'h'], stuetz: [0], lsf: ['h'], fuss: [350], rudern: [80], pike: [262], pikeh: [262] }; 'lhoch lieg leng bogen einh einn ein lean plr'.split(' ').forEach(k => { FIGF[k] = [258, 258]; });
+const FIGB = /^(lhoch|lieg|leng|bogen|einh|einn|ein|lean|plr|wand|hsb|zeh|kick|hs|pike|pikeh|hpn|hp|krz|kr|plt|pla|ple|pl)$/; // Hand flach auf dem Boden
+function figPkt(p, key) {
+  const L = FL, R = Math.PI / 180, v = (a, l) => [Math.cos(a * R) * l, -Math.sin(a * R) * l], pl = (a, b) => [a[0] + b[0], a[1] + b[1]], mi = (a, b) => [a[0] - b[0], a[1] - b[1]], wi = (a, b) => Math.atan2(a[1] - b[1], b[0] - a[0]) / R, vz = FIGV.has(key) ? 1 : -1; let [an, x, y, to, ne, ua, fa, th, sh, t2, s2] = p, B, Sch;
   const A = [x, y]; if (an === 'F') { B = mi(mi(A, v(sh, L.w)), v(th, L.s)); Sch = pl(B, v(to, L.r)); } else if (an === 'B') { B = A; Sch = pl(B, v(to, L.r)); } else if (an === 'S') { Sch = A; B = mi(Sch, v(to, L.r)); } else { Sch = mi(mi(A, v(fa, L.u)), v(ua, L.o)); B = mi(Sch, v(to, L.r)); }
-  let E, H; if (ua === 'z') { H = [fa[0], fa[1]]; const dx = H[0] - Sch[0], dy = H[1] - Sch[1], d = Math.min(Math.hypot(dx, dy), L.o + L.u - .05), w = Math.acos(Math.max(-1, Math.min(1, (L.o * L.o + d * d - L.u * L.u) / (2 * L.o * d)))) * fa[2], g = Math.atan2(dy, dx) - w; E = [Sch[0] + Math.cos(g) * L.o, Sch[1] + Math.sin(g) * L.o]; } else { E = pl(Sch, v(ua, L.o)); H = pl(E, v(fa, L.u)); }
-  const K = pl(Sch, v(ne, L.k)), N = pl(B, v(th, L.s)), F = pl(N, v(sh, L.w)), o = { K, S: Sch, E, H, B, N, F }; if (t2 != null) { o.N2 = pl(B, v(t2, L.s)); o.F2 = pl(o.N2, v(s2, L.w)); } return o;
+  let E, H; if (ua === 'z') { H = [fa[0], fa[1]]; const dx = H[0] - Sch[0], dy = H[1] - Sch[1], d = Math.min(Math.hypot(dx, dy), L.o + L.u - .05), w = Math.acos(Math.max(-1, Math.min(1, (L.o * L.o + d * d - L.u * L.u) / (2 * L.o * d)))) * fa[2], g = Math.atan2(dy, dx) - w; E = [Sch[0] + Math.cos(g) * L.o, Sch[1] + Math.sin(g) * L.o]; ua = wi(Sch, E); fa = wi(E, H); H = pl(E, v(fa, L.u)); } else { E = pl(Sch, v(ua, L.o)); H = pl(E, v(fa, L.u)); }
+  { const q = ((ua - to + 540) % 360) - 180; if (Math.abs(q) < 60) ne += vz * 15 * (1 - Math.abs(q) / 60); } // Arme über Kopf: Kopf leicht nach vorn, sonst verdeckt ihn der Arm
+  if (t2 == null) { t2 = th; s2 = sh; } const ff = FIGF[key] || [], fuss = (m, sh) => typeof m === 'number' ? m : m === 'h' ? sh - vz * 78 : sh - vz * 14, N = pl(B, v(th, L.s)), F = pl(N, v(sh, L.w)), N2 = pl(B, v(t2, L.s)), F2 = pl(N2, v(s2, L.w)), ein = /^ein/.test(key), u2 = ein ? to + 180 + 26 : ua, f2 = ein ? to + 180 - 40 : fa, E2 = pl(Sch, v(u2, L.o));
+  const hand = FIGB.test(key) ? (vz === 1 ? 180 : 0) : fa;
+  return [[Sch, ne], [B, to], [Sch, ua], [E, fa], [H, hand], [B, th], [N, sh], [F, fuss(ff[0], sh)], [Sch, u2], [E2, f2], [pl(E2, v(f2, L.u)), ein ? f2 : hand], [B, t2], [N2, s2], [F2, fuss(ff.length > 1 ? ff[1] : ff[0], s2)]];
 }
 // kürzester Weg zwischen zwei Winkeln, damit sich Gelenke nicht falsch herum drehen
 function figMix(a, b, t, roh) { return a.map((v, i) => { const w = b[i]; if (typeof v === 'string') return v; if (Array.isArray(v)) return v.map((q, j) => j === 2 ? q : q + (w[j] - q) * t); if (i < 3 || roh) return v + (w - v) * t; const d = ((w - v + 540) % 360) - 180; return v + d * t; }); }
-const FIGR = { f: '<path d="M4 90.5H116"/>', b: '<path d="M40 12H80"/><circle cx="60" cy="12" r="2"/>', b2: '<path d="M46 46H74M60 46V90M4 90.5H116"/>', b3: '<path d="M40 40H80"/>', w: '<path d="M101 4V90"/>', k: '<path d="M4 67H52V90M4 90.5H116"/>', t: '<path d="M14 43H62M20 43V90M4 90.5H116"/>', c: '<path d="M80 75H104M83 75V112M101 75V112"/>', s: '<path d="M88 66H112M91 66V90M109 66V90"/>', s2: '<path d="M22 70H46M25 70V90M43 70V90"/>', p: '<path d="M84 8V90"/>', g: '<path d="M46 46H70M58 46V90M4 90.5H116"/>', g3: '<path d="M42 70H58M50 70V90M4 90.5H116"/>', z: '<path d="M4 68H12V90H4Z"/>' };
+
+// Körperteile: im eigenen Raum gezeichnet, Gelenk bei 0,0, x entlang des Knochens, y zur Vorderseite
+const FT = (() => {
+  const glatt = P => { const n = P.length, q = i => P[(i + n) % n], z = v => +v.toFixed(2); let d = 'M' + P[0].join(' '); for (let i = 0; i < n; i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2), k = 1 / 6; d += `C${z(b[0] + (c[0] - a[0]) * k)} ${z(b[1] + (c[1] - a[1]) * k)} ${z(c[0] - (e[0] - b[0]) * k)} ${z(c[1] - (e[1] - b[1]) * k)} ${c[0]} ${c[1]}`; } return d + 'Z'; };
+  return {
+    hals: glatt([[0, -2.6], [4, -2.5], [9, -2.6], [9, 1.8], [4, 2.1], [0, 3]]),
+    kopf: glatt([[6.3, -1.6], [8.2, -4.6], [12.4, -5.5], [16.2, -3.6], [17.6, .2], [16, 3.9], [13, 5.2], [11.6, 5.2], [10.4, 6.3], [9.6, 5.3], [7.6, 5], [6, 3.4], [5.8, .8]]),
+    haar: glatt([[7.4, -3.5], [8.8, -5.6], [12.6, -6.6], [16.8, -4.8], [18.9, -.6], [18.3, 3.6], [16, 5.4], [15.3, 3.2], [14.6, .6], [12.6, -.6], [11.6, -2], [9.6, -2.4]]),
+    rumpf: glatt([[-1, -4.7], [5, -4.4], [12, -4.3], [19, -5.7], [25, -5.9], [29.6, -3.6], [30.4, .4], [28, 4], [23, 6.3], [18.5, 6.4], [12, 4.7], [5, 4.3], [-1, 4.7]]),
+    becken: glatt([[-4.6, -3.4], [-1.5, -6.2], [3.4, -5.6], [6, -4.6], [6.4, 0], [6, 4.5], [2, 5], [-2.4, 4.9], [-5, 1]]),
+    ober: glatt([[-2.6, 0], [-.6, -3.4], [5, -3], [11, -2.3], [14.4, -2], [15.6, 0], [14.2, 2], [9, 3], [4, 3.3], [-.6, 3.3]]),
+    armel: glatt([[-3.4, 0], [-1.4, -4], [3, -4], [6.6, -3.5], [7, 0], [6.8, 3.7], [3, 4.1], [-1.4, 3.9]]),
+    unter: glatt([[-1.8, 0], [-.4, -2], [3.4, -2.6], [8, -2], [12.6, -1.4], [13.6, 0], [12.6, 1.4], [7, 2.1], [3, 2.4], [-.4, 2]]),
+    faust: glatt([[-.8, -1.6], [2, -2.3], [4.2, -1.6], [4.6, .4], [3.4, 2.2], [.8, 2], [-1, 1.2]]),
+    flach: glatt([[-1.6, -1.2], [-1.4, 1.4], [1, 1.7], [4, 1], [6.6, -.4], [6.4, -1.6], [2, -1.8]]),
+    schenkel: glatt([[-3, 0], [-1, -5], [5, -4.9], [12, -3.9], [18, -3.1], [21.6, -2], [22.4, .8], [20.4, 3.3], [13, 4.2], [6, 5.1], [-1, 4.8]]),
+    hose: glatt([[-4.4, 0], [-2.4, -5.8], [3, -6.2], [8, -5.6], [12.2, -5], [12.8, 0], [12.4, 5], [8, 5.6], [3, 5.8], [-2.4, 5.3]]),
+    wade: glatt([[-2.2, .4], [-1, -2.8], [4, -4.3], [9, -3.8], [15, -2], [20, -1.7], [21, 0], [20, 1.6], [13, 2], [6, 2.7], [-.6, 3]]),
+    socke: glatt([[14.8, -2.2], [20, -2], [21.4, 0], [20, 2], [14.8, 2.1], [14.4, 0]]),
+    schuh: glatt([[-3.6, -1.6], [-2.6, 2.4], [.4, 3.2], [2.6, 2.6], [5.4, .9], [8.8, .1], [9.8, -1.5], [7, -2.1], [2, -2.1], [-2, -2.1]]),
+    sohle: 'M-3.7 -1.7C-3.7 -3 -2.8 -3.1 -2 -3.1H8.4C9.6 -3.1 10.2 -2.2 9.8 -1.3C6 -1.9 0 -1.9 -3.7 -1.7Z'
+  };
+})();
+const FIGR = { f: '<rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', b: '<rect x="34" y="10.4" width="52" height="3.2" rx="1.6"/>', b2: '<path d="M60 47V92"/><rect x="40" y="45" width="40" height="3.2" rx="1.6"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', b3: '<rect x="34" y="38.4" width="52" height="3.2" rx="1.6"/>', w: '<rect x="101.6" y="-8" width="4" height="100" rx="1.6"/>', k: '<path d="M2 66.9H50Q53 66.9 53 69.9V91H2Z"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', t: '<path d="M20 45V91"/><rect x="10" y="41.4" width="54" height="3.4" rx="1.7"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', c: '<path d="M84 80V112M101 80V112"/><rect x="80" y="77.6" width="25" height="3.4" rx="1.7"/>', s: '<path d="M91 68V91M109 68V91"/><rect x="87" y="65.4" width="26" height="3.4" rx="1.7"/>', s2: '<path d="M25 74V91M43 74V91"/><rect x="20" y="71" width="27" height="3.4" rx="1.7"/>', p: '<path d="M82 6V91"/>', g: '<path d="M58 48V91"/><rect x="45" y="45" width="26" height="3.2" rx="1.6"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', g3: '<path d="M50 72V91"/><rect x="42" y="70" width="17" height="3" rx="1.5"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', z: '<path d="M2 66H11Q14 66 14 69V91H2Z"/>' };
 function figur(key, cls) {
-  let f = FIGP[key]; if (!f) return ''; if (cls === 'still' && f[2]) f = [f[0], f[/^(neg|hpn|mun|dfn|einn|pin|kick|knie|beinh)$/.test(key) ? 1 : 2]]; const bew = f[2] && !REDUCE, n = 7, P = bew ? Array.from({ length: n }, (_, i) => figPkt(figMix(f[1], f[2], i / (n - 1), f[3] === 'roh'))) : [figPkt(f[1])], z = q => q[0].toFixed(1) + ',' + q[1].toFixed(1);
-  const all = bew ? P.concat(P.slice(0, -1).reverse()) : P, dur = f[3] === 3 ? 3.4 : f[3] === 5 ? 2.6 : /n$|neg/.test(key) ? 5 : 3.2, kt = bew ? all.map((_, i) => { const t = i / (all.length - 1); return i === 0 ? 0 : i === all.length - 1 ? 1 : +(.06 + t * .88).toFixed(3); }).join(';') : '';
-  const an = (at, w) => bew ? `<animate attributeName="${at}" dur="${dur}s" repeatCount="indefinite" keyTimes="${kt}" values="${all.map(w).join(';')}"/>` : '', li = (c, w) => `<polyline class="${c}" points="${w(P[0])}">${an('points', w)}</polyline>`, hat2 = !!P[0].N2;
-  const teile = f[0].match(/[a-z]\d?/g), y = /^(fl[tae]?|bl[tae]?)$/.test(key) ? '-4 -14 120 96' : /b3/.test(f[0]) ? '-26 -8 172 138' : /b(?!2)/.test(f[0]) ? '-12 -7 144 115' : /^(wand|hsb|zeh|kick|hs|hpn|hp)$/.test(key) ? '-10 -12 132 106' : '0 0 120 96';
-  return `<svg class="figur ${cls || ''}" viewBox="${y}" role="img" aria-label="${esc(CX[key] ? CX[key][0] : '')}"><g class="fg0">${teile.map(t => FIGR[t] || '').join('')}</g>${hat2 ? li('fb2', p => [p.B, p.N2, p.F2].map(z).join(' ')) : ''}${li('fb', p => [p.B, p.N, p.F].map(z).join(' '))}${li('ft', p => [p.S, p.B].map(z).join(' '))}${li('fa', p => [p.S, p.E, p.H].map(z).join(' '))}<circle class="fk" r="6.2" cx="${P[0].K[0].toFixed(1)}" cy="${P[0].K[1].toFixed(1)}">${an('cx', p => p.K[0].toFixed(1))}${an('cy', p => p.K[1].toFixed(1))}</circle></svg>`;
+  let f = FIGP[key]; if (!f) return ''; if (cls === 'still' && f[2]) f = [f[0], f[/^(neg|hpn|mun|dfn|einn|pin|kick|knie|beinh)$/.test(key) ? 1 : 2]]; const bew = f[2] && !REDUCE, n = 7, P = bew ? Array.from({ length: n }, (_, i) => figPkt(figMix(f[1], f[2], i / (n - 1), f[3] === 'roh'), key)) : [figPkt(f[1], key)], vz = FIGV.has(key) ? 1 : -1;
+  // Winkel fortlaufend machen, sonst dreht sich ein Arm einmal ganz herum
+  for (let i = 1; i < P.length; i++) P[i].forEach((t, j) => { while (t[1] - P[i - 1][j][1] > 180) t[1] -= 360; while (t[1] - P[i - 1][j][1] < -180) t[1] += 360; });
+  const all = bew ? P.concat(P.slice(0, -1).reverse()) : P, dur = f[3] === 3 ? 3.4 : f[3] === 5 ? 2.6 : /n$|neg/.test(key) ? 5 : 3.2, kt = bew ? all.map((_, i) => i === 0 ? 0 : i === all.length - 1 ? 1 : +(.06 + i / (all.length - 1) * .88).toFixed(3)).join(';') : '', z = v => +v.toFixed(1);
+  const an = (t, w) => bew && new Set(all.map(w)).size > 1 ? `<animateTransform attributeName="transform" type="${t}" dur="${dur}s" repeatCount="indefinite" keyTimes="${kt}" values="${all.map(w).join(';')}"/>` : '';
+  const teil = (j, sy, inh, dx) => { const o = p => z(p[j][0][0] + (dx || 0)) + ' ' + z(p[j][0][1]), w = p => z(-p[j][1]); return `<g transform="translate(${o(P[0])})">${an('translate', o)}<g transform="rotate(${w(P[0])})">${an('rotate', w)}<g transform="scale(1 ${-sy})">${inh}</g></g></g>`; };
+  const p = (c, d) => `<path class="${c}" d="${FT[d]}"/>`, bein = (a, x, dx) => teil(a, -vz, p('hz' + x, 'schenkel') + p('ho' + x, 'hose'), dx) + teil(a + 1, -vz, p('hz' + x, 'wade') + p('so' + x, 'socke'), dx) + teil(a + 2, -vz, p('sc' + x, 'schuh') + p('sl' + x, 'sohle'), dx), arm = (a, x, dx) => teil(a + 1, -vz, p('hz' + x, 'unter'), dx) + teil(a + 2, FIGB.test(key) && !(x && /^ein/.test(key)) ? (vz === 1 ? -1 : 1) : -vz, p('hz' + x, FIGB.test(key) && !(x && /^ein/.test(key)) ? 'flach' : 'faust'), dx) + teil(a, -vz, p('hz' + x, 'ober') + p('sh' + x, 'armel'), dx);
+  const eng = cls === 'still', y = eng && /b3/.test(f[0]) ? '18 -10 84 124' : eng && /b(?!2)/.test(f[0]) && !/^(fl|bl)/.test(key) ? '18 -10 84 116' : eng && /^(wand|hsb|zeh|kick|hs|hpn|hp)$/.test(key) ? '26 -13 88 108' : /^(fl[tae]?|bl[tae]?)$/.test(key) ? '-4 -14 120 96' : /b3/.test(f[0]) ? '-26 -10 172 140' : /b(?!2)/.test(f[0]) ? '-14 -10 150 122' : /^(wand|hsb|zeh|kick|hs|hpn|hp)$/.test(key) ? '-10 -13 132 108' : '0 0 120 96';
+  return `<svg class="figur ${cls || ''}" viewBox="${y}" role="img" aria-label="${esc(CX[key] ? CX[key][0] : '')}"><g class="fg0">${f[0].match(/[a-z]\d?/g).map(t => FIGR[t] || '').join('')}</g>${arm(8, '2', 2.4)}${bein(11, '2', 1.6)}${teil(0, vz, p('hz', 'hals') + p('hz', 'kopf') + p('ha', 'haar') + '<ellipse class="ohr" cx="11" cy="-.9" rx="1.5" ry="1.1"/>')}${bein(5, '')}${teil(1, vz, p('ho', 'becken') + p('sh', 'rumpf'))}${arm(2, '')}</svg>`;
 }
 /* ---------- Calisthenics: Stand, Steigerung und Wochenplan ---------- */
 function normCal(c) {
@@ -5938,6 +5979,9 @@ Object.assign(A, {
   shClose() { closeSheet(); },
   calOffDo() { S.cfg.cal.off = 1; closeSheet(); touchCfg(); toast('Skill-Plan beendet.'); }
 });
+// Regler: beim Ziehen gleich sichtbar, gespeichert wird beim Loslassen
+document.addEventListener('input', ev => { if (ev.target.id !== 'dim') return; const v = +ev.target.value; S.cfg.set.dim = v; ev.target.style.setProperty('--p', v + '%'); const o = $('#dimv'); if (o) o.textContent = v + ' %'; if (WELLE) WELLE.neu(); });
+document.addEventListener('change', ev => { if (ev.target.id === 'dim') { S.cfg.set.dim = +ev.target.value; S.cfg.u = Date.now(); persist(); markDirty('cfg'); window.Glas && window.Glas.neu(); } });
 Object.assign(views, { cal: vCal, abo: vAbo, recs: vRecs, food: vFood, supp: vSupp, friends: vFriends }); Object.assign(TITLES, { cal: 'Skills', abo: 'Abo', recs: 'Rekorde', food: 'Essen', supp: 'Supplements', friends: 'Freunde' });
 snapEarly(); applyTheme(); try { checkBadges(true); } catch (e) {} render(); window.Glas.start({ werte: glasW(glasSt()) }); initSync(); setTimeout(() => { try { snapMaybe(); } catch (e) {} }, 4000); onbMaybe();
 if (window.HT_DEMO) setTimeout(function demoWait() { if (syncState === 'init') return setTimeout(demoWait, 800); if (!S.cfg.demo) demoFill(); }, 1500);
