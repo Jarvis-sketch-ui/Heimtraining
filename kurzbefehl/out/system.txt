@@ -1,4 +1,11 @@
 ProductName:		macOS
-ProductVersion:		26.7.3
-BuildVersion:		25G342
-Thu Dec 24 17:13:53 UTC 2026
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+   11604 /tmp/ak.txt
+/System/Library/PrivateFrameworks/ActionKit.framework/ActionKit [x86_64]:
+(__TEXT,__cstring) section:
+0x7FFB12963AC9 "WFUserInteractionResource"
+0x7FFB12963AE0 "BundleIdentifier"
+0x7FFB12963B05 "com.apple.Preferences"
+       2 /tmp/akobjc.txt
+   24776 /tmp/texte.txt
