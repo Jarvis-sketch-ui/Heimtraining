@@ -46,8 +46,10 @@ def huelle(aktionen, fragen=()):
 
 NAME = 'Health Samples'
 #        Kopfzeile, Name in Health (englisch, so heißt er in der Datei), Tage, höchstens, nach Tag zusammenfassen
-WERTE = (('schlaf', 'Sleep', 3, 200, None), ('hrv', 'Heart Rate Variability', 3, 60, None), ('puls', 'Resting Heart Rate', 4, 6, None), ('atem', 'Respiratory Rate', 2, 80, None),
-         ('schritte', 'Steps', 3, 4, 'Day'), ('minuten', 'Exercise Minutes', 3, 4, 'Day'))
+# Zusammen höchstens 98: Ab 100 Health-Werten sperrt iOS das Senden, solange „Teilen großer Datenmengen erlauben“ aus ist.
+WERTE = (('schlaf', 'Sleep', 2, 70, None), ('hrv', 'Heart Rate Variability', 2, 12, None), ('puls', 'Resting Heart Rate', 2, 2, None), ('atem', 'Respiratory Rate', 2, 10, None),
+         ('schritte', 'Steps', 2, 2, 'Day'), ('minuten', 'Exercise Minutes', 2, 2, 'Day'))
+assert sum(w[3] for w in WERTE) < 100
 def uhr():
     a, t, r, k, g = U(), U(), U(), U(), U(); akts = [akt('gettext', UUID=a, WFTextActionText='')]; T = []
     for kopf, typ, tage, n, grp in WERTE:
