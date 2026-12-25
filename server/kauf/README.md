@@ -84,7 +84,7 @@ Hat Cloudflare nicht gefragt? Öffne den Dienst, **Einstellungen**, **Variablen 
 
 1. Sag Claude: „Baue ein Testpaket mit Testdaten für den internen Test.“ Lade es in der Play Console unter **Interner Test** hoch, nie unter „Produktion“. Installiere es über den Link, den Google dir dort gibt. Die Testapp, die du sonst direkt installierst, kann nichts kaufen, denn Google kennt sie nicht.
 2. Play Console, **Einstellungen**, **Lizenztest**: Trag das Google-Konto ein, das auf deinem Test-Handy angemeldet ist. Käufe damit kosten nichts.
-3. Admin-App: Wähle oben die **Testversion**, dann **Preise**, weiter unten **Bezahlen in der Android-App**.
+3. Admin-App: Wähle oben **Testseite**, dann **Preise**, weiter unten **Bezahlen in der Android-App**.
 4. Füge die Adresse aus Schritt 4 ein, tippe auf **Speichern**, dann auf **Prüfen**. Es müssen drei grüne Haken kommen.
 5. Tippe auf **Bezahlen einschalten** und bestätige.
 6. Kaufe in der App Plus. Testabos verlängern sich alle paar Minuten und enden von selbst.
@@ -109,7 +109,7 @@ Damit erfährt der Dienst sofort von Kündigungen und Erstattungen. Ohne diesen 
 
 1. Sag deinen Nutzern Bescheid, am besten zwei Wochen vorher. Die App verspricht das.
 2. Ändere die Formulare in der Play Console. In [PLAYSTORE.md](../../docs/PLAYSTORE.md) steht überall „ändern, sobald Bezahlen an ist“.
-3. Schalte in der Admin-App oben auf die **echte Version**. Der **Testmodus** unter „Preise“ muss aus sein, sonst kann sich jeder über die Website kostenlos Pro holen.
+3. Wähle in der Admin-App oben **Echte Seite**. Der **Testmodus** unter „Preise“ muss aus sein, sonst kann sich jeder über die Website kostenlos Pro holen.
 4. Trag bei **Bezahlen in der Android-App** dieselbe Adresse ein, **Speichern**, **Prüfen**, **Bezahlen einschalten**.
 
 ## Danach
