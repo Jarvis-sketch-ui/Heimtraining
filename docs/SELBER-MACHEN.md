@@ -22,16 +22,15 @@ Alles andere macht Claude. Geh einfach von oben nach unten durch. Hängst du fes
 
 ### 0. Sicherung als Datei machen
 
-In der App, die bis jetzt online ist (Version 30), steckt ein Fehler: Hast du deine Körpergröße eingetragen, kommen Plan, Läufe, Essen und Gewicht nicht mehr in deinem Konto an. Auf deinem Handy ist alles da.
+Version 33 ist seit dem 25. Dezember online. In Version 30 steckte ein Fehler: Mit eingetragener Körpergröße kamen Plan, Läufe, Essen und Gewicht nicht mehr in deinem Konto an. Auf deinem Handy ist alles da.
 
 1. App öffnen, auf das Zahnrad tippen, dann „Alle Einstellungen“. Weiter unten bei „Sicherung“ auf „Als Datei sichern“ tippen.
-2. Bis zum Update weder die App noch die Browserdaten löschen.
-
-Nach dem Update kommt alles von selbst ins Konto.
+2. Die App auf jedem deiner Geräte einmal öffnen, solange du Internet hast. Das Update kommt von selbst, danach auch deine Daten ins Konto.
+3. Vorher weder die App noch die Browserdaten löschen.
 
 ### 1. Ansehen und Ja sagen
 
-Claude zeigt dir die Bilder im Chat und fragt dann genau, was wohin hochgeladen wird. Erst kommt die Testseite, dann die echte Website.
+Für Version 33 erledigt. Bei jeder neuen Version zeigt Claude dir die Bilder im Chat und fragt dann genau, was wohin hochgeladen wird. Erst kommt die Testseite, dann die echte Website.
 
 ### 2. Regeln in Firebase eintragen
 

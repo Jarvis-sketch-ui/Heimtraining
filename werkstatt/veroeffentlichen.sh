@@ -28,6 +28,6 @@ if git -C "$Z" diff --cached | grep -iE "^\+.*(BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Z
 git -C "$Z" commit -q -m "$T"
 if [ -n "$TROCKEN" ]; then echo "Probelauf: nichts hochgeladen."; exit 0; fi
 git -C "$Z" push -q origin HEAD:main; echo "Hochgeladen. GitHub braucht 1 bis 2 Minuten."
-U="https://jarvis-sketch-ui.github.io/Heimtraining/$([ "$ART" = test ] && echo test/)v.txt"
+U="https://jarvis-sketch-ui.github.io/Heimtraining/$([ "$ART" = test ] && echo test/ || true)v.txt"
 for i in $(seq 1 20); do sleep 10; [ "$(curl -fsS "$U?$(date +%s)" 2>/dev/null | tr -d '[:space:]')" = "$V" ] && { echo "Online: Version $V"; exit 0; }; done
 echo "Noch nicht zu sehen (oder die Adresse ist von hier gesperrt). Später nachsehen: $U"

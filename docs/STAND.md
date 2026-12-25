@@ -2,7 +2,7 @@
 
 | Wo | Version |
 |---|---|
-| Echte Website | 30 |
+| Echte Website | 33, seit dem 25. Dezember |
 | Testseite `/test/` | 33, seit dem 25. Dezember |
 | Zweig `werkstatt` | 33, auf GitHub gesichert (Entwurf Nr. 1, nie zusammenführen) |
 
@@ -12,7 +12,7 @@ App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple s
 
 ## Wichtig zuerst
 
-**Version 30 (online) speichert Einstellungen nicht mehr in der Wolke, sobald eine Körpergröße eingetragen ist.** `prof.hs` ist eine Liste in einer Liste, das lehnt Firestore ab (mit der echten Bibliothek 10.12.2 nachgestellt). Betroffen sind Plan, Läufe, Essen, Gewicht und Profil, Trainingssätze nicht. Auf dem Gerät ist alles da. Version 33 behebt das und führt beim ersten Start alles zusammen. Darum: Version 33 bald online bringen, bis dahin Sicherung als Datei.
+**Version 30 (bis 25. Dezember online) speichert Einstellungen nicht mehr in der Wolke, sobald eine Körpergröße eingetragen ist.** `prof.hs` ist eine Liste in einer Liste, das lehnt Firestore ab (mit der echten Bibliothek 10.12.2 nachgestellt). Betroffen sind Plan, Läufe, Essen, Gewicht und Profil, Trainingssätze nicht. Auf dem Gerät ist alles da. Version 33 behebt das und führt beim ersten Start alles zusammen. Darum: Version 33 bald online bringen, bis dahin Sicherung als Datei.
 
 ## Fertig in Version 33
 
@@ -32,9 +32,9 @@ App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple s
 
 ## Als Nächstes, in dieser Reihenfolge
 
-1. [x] Version 33 auf der Testseite. Der Nutzer schaut sie an, dann fragen, ob sie auf die echte Website darf.
-2. [ ] Version 33 auf die echte Website laden (`veroeffentlichen.sh echt`), nur nach seinem Ja.
-3. [ ] Erst danach die neuen Regeln in Firebase eintragen (macht der Nutzer). Die Datei mit Admin-Adresse bekommt er im Chat, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
+1. [x] Version 33 auf der Testseite.
+2. [x] Version 33 auf der echten Website, nach dem Ja des Nutzers am 25. Dezember.
+3. [ ] Neue Regeln in Firebase eintragen (macht der Nutzer). Die Datei mit Admin-Adresse hat er im Chat bekommen, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
 4. [ ] Impressum in der Admin-App ausfüllen. Rechtstexte vor dem Start prüfen lassen, sie sind keine Rechtsberatung.
 5. [ ] Name entscheiden, davon hängt die Kennung der Android-App ab.
 6. [ ] Android auf einem echten Handy testen, dann `docs/PLAYSTORE.md` von oben nach unten.
