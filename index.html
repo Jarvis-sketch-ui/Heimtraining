@@ -5114,9 +5114,9 @@ function drawGate() {
   const keep = ['fb-pass', 'fb-pass2'].map(id => [id, ($('#' + id) || {}).value || '']), modeWas = g.dataset.mode; g.dataset.mode = m;
   g.innerHTML = `<div class="authbox card glass">${body}${FB.err ? `<p class="center" style="color:var(--bad);font-weight:600" role="alert">${esc(FB.err)}</p>` : ''}${FB.msg ? `<p class="center" style="color:var(--good);font-weight:600" role="status">${esc(FB.msg)}</p>` : ''}</div>`;
   if (modeWas === m) keep.forEach(([id, v]) => { const el = $('#' + id); if (el && v) el.value = v; });
-  g.hidden = false; g.classList.remove('out');
+  g.hidden = false;
 }
-function hideGate() { const g = gate(); if (g) { g.classList.add('out'); setTimeout(() => { if (!g.classList.contains('out')) return; g.hidden = true; g.classList.remove('out'); }, 450); } }
+function hideGate() { const g = gate(); if (g) { g.classList.add('out'); setTimeout(() => { g.hidden = true; g.classList.remove('out'); }, 450); } }
 function useAccount(uid) {
   // each account keeps its own copy on this device; the very first account takes over what was here before
   const key = LS0 + ':' + uid;
