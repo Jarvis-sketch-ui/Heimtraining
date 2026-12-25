@@ -3,7 +3,7 @@ from gbasis import *
 import basis2; basis2.A = f'http://127.0.0.1:{8769+PL}/'; TEIL = sys.argv[1] if len(sys.argv) > 1 else 'mn'; ADM = S0 + 'admin/index.html'
 with sync_playwright() as p:
     if 'm' in TEIL:
-        u = Nutzer(p, 'master', '2026-12-24', csp=False); an = [ID]; kennung(u.ctx, r'/admin/(index\.html)?(\?.*)?$', lambda: an[0]); G = Google(u.ctx); txt = lambda: u.text('#app').replace('\n', ' '); ls = lambda: u.ev("()=>({...localStorage})"); konten = lambda: json.loads(ls()['__konten'])
+        u = Nutzer(p, 'master', '2026-12-24'); an = [ID]; kennung(u.ctx, r'/admin/(index\.html)?(\?.*)?$', lambda: an[0]); G = Google(u.ctx); txt = lambda: u.text('#app').replace('\n', ' '); ls = lambda: u.ev("()=>({...localStorage})"); konten = lambda: json.loads(ls()['__konten'])
         def neu(K, art='gut', wer=('chef@gmail.com', '1'), admin=True, los=True, adr=ADM, bis="!!document.querySelector('.gbtn:not(:disabled)')"):
             u.pg.goto(S0 + 'v.txt'); u.ev("o=>{localStorage.clear();for(const k in o)localStorage.setItem(k,o[k])}", {'__konten': json.dumps(K), '__fbstore': '{}', **({'__fbadmin': '1'} if admin else {})}); G.art = art; G.wer = wer; u.pg.goto(adr)
             if los: warte(u, bis); u.ev("()=>{const b=document.querySelector('.gbtn');b.click();const c=document.querySelector('.gbtn');c.click()}")
@@ -17,7 +17,7 @@ with sync_playwright() as p:
         neu([CH], 'ab'); warte(u, "/Abgebrochen/.test(document.querySelector('#app').innerText)"); ok('abgebrochen: ruhig', 'Abgebrochen' in txt() and not u.da('#app [role=alert]'), txt()); neu([CH], los=False); u.pg.goto('about:blank'); u.pg.goto(alt); warte(u, rot); ok('alte Antwort gilt nicht noch einmal', 'passt nicht' in txt() and '__ich' not in ls(), txt())
         u.pg.fill('#m', 'chef@web.de'); u.pg.fill('#pw', 'richtig1'); u.k('[data-a=in]', 100); ok('Passwort geht weiter', warte(u, "!document.querySelector('#tabs').hidden"), txt()); ok('keine Fehler im Programm', not u.F and not u.ev('__fehler'), (u.F, u.ev('__fehler'))); u.zu()
     if 'n' in TEIL:
-        h = basis2.Handy(p, 'google', '2026-12-24', csp=False); kennung(h.ctx, r'127\.0\.0\.1:\d+/(index\.html)?(\?.*)?$'); Go = Google(h.ctx); txt = lambda: h.text('#auth').replace('\n', ' '); ls = lambda: h.ev("()=>({...localStorage})"); konten = lambda: json.loads(ls()['__konten'])
+        h = basis2.Handy(p, 'google', '2026-12-24'); kennung(h.ctx, r'127\.0\.0\.1:\d+/(index\.html)?(\?.*)?$'); Go = Google(h.ctx); txt = lambda: h.text('#auth').replace('\n', ' '); ls = lambda: h.ev("()=>({...localStorage})"); konten = lambda: json.loads(ls()['__konten'])
         frage = "!!document.querySelector('[data-a=gNeu]')"; drin = "document.querySelector('#auth').hidden&&!!localStorage.getItem('__ich')"
         def neu(K, wer=None, **nat):
             h.pg.goto(basis2.A + 'ki/LIZENZ.txt'); h.ev("o=>{localStorage.clear();for(const k in o)localStorage.setItem(k,o[k])}", {'ht-onb': '1', 'heimtraining-seen': '999', '__konten': json.dumps(K), '__fbstore': json.dumps({'test_users/p1/docs/cfg': C0}), **({'__ich': wer} if wer else {})}); h.pg.goto(basis2.A); warte(h, drin if wer else "!!document.querySelector('.gbtn')"); h.ev("o=>Object.assign(__nat,o)", dict({"google": None, "gfehler": None}, **nat))

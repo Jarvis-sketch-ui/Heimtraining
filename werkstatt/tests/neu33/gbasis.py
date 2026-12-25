@@ -7,9 +7,13 @@ def ok(n, b, x=''): print(('ok     ' if b else 'FEHLER ') + n, '' if b else str(
 def ende(): print(f'{len(schlecht)} Fehler, {time.time()-T0:.0f} Sekunden'); sys.exit(1 if schlecht else 0)
 b64 = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
 def token(nonce, mail, sub, **k): return b64({'alg': 'RS256'}) + '.' + b64(dict({'iss': 'https://accounts.google.com', 'aud': ID, 'sub': sub, 'email': mail, 'email_verified': True, 'nonce': nonce, 'exp': int(time.time()) + 3600}, **k)) + '.x'
-def kennung(ctx, muster, an=lambda: ID):
+SUM = lambda t: ["'sha256-" + base64.b64encode(hashlib.sha256(x.encode()).digest()).decode() + "'" for x in re.findall(r'<script>(.*?)</script>', t, re.S)]
+def kennung(ctx, muster, an=lambda: ID, dazu=lambda t: t):
+    # setzt die Kennung ein und rechnet die Prüfsummen der Schutzregel neu, sie gilt also auch im Test
     def f(r):
-        a = r.fetch(); t = a.text(); assert t.count("const GOOGLE_ID = '';") == 1; r.fulfill(response=a, body=t.replace("const GOOGLE_ID = '';", f"const GOOGLE_ID = '{an()}';"))
+        a = r.fetch(); t = a.text(); assert t.count("const GOOGLE_ID = '';") == 1; n = dazu(t.replace("const GOOGLE_ID = '';", f"const GOOGLE_ID = '{an()}';"))
+        for x, y in zip(SUM(t), SUM(n)): n = n.replace(x, y, 1)
+        r.fulfill(response=a, body=n)
     ctx.route(re.compile(muster), f)
 class Google:
     """Antwortet wie Google. wer = (Mail, Nummer), art: gut, ab, fehler, state, nonce, aud, exp"""

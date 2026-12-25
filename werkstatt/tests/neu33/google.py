@@ -1,7 +1,7 @@
 # Anmelden mit Google in der App (Website): python3 neu33/google.py [a oder b]   Ohne Angabe laufen beide Teile. Master-App und Android stehen in google2.py
 from gbasis import *
 with sync_playwright() as p:
-    u = Nutzer(p, 'google', '2026-12-24', csp=False); an = [ID]; kennung(u.ctx, r'/test/(index\.html)?(\?[^/]*)?$', lambda: an[0]); G = Google(u.ctx)
+    u = Nutzer(p, 'google', '2026-12-24'); an = [ID]; kennung(u.ctx, r'/test/(index\.html)?(\?[^/]*)?$', lambda: an[0]); G = Google(u.ctx)
     tor = "document.querySelector('#auth')&&!document.querySelector('#auth').hidden"; frage = "!!document.querySelector('[data-a=gNeu]')"; login = f"{tor}&&!!document.querySelector('#fb-pass')"
     drin = "document.querySelector('#auth').hidden&&!!localStorage.getItem('__ich')&&!!document.querySelector('#page')"; txt = lambda: u.text('#auth').replace('\n', ' ')
     ls = lambda: u.ev("()=>({...localStorage})"); konten = lambda: json.loads(ls()['__konten']); ich = lambda: ls().get('__ich'); cfgs = lambda: sorted(k for k in u.store() if k.startswith('test_users'))

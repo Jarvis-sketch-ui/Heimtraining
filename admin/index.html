@@ -43,7 +43,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2c2f36;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 /* Farben, Rand und Schrift nach den Google-Vorgaben für eigene Knöpfe */
-.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:44px;padding:6px 16px;border-radius:12px;font:500 16px/1.25 Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#131314;color:#e3e3e3;border:1px solid #8e918f}.gbtn svg{width:20px;height:20px;flex:none}.gbtn:disabled{opacity:.6}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:44px;padding:6px 16px;border-radius:12px;font:500 16px/1.25 "Google Sans",Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#131314;color:#e3e3e3;border:1px solid #8e918f}.gbtn svg{width:20px;height:20px;flex:none}.gbtn:disabled{opacity:.6}
 .oder{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:13px;color:var(--ink2)}.oder::before,.oder::after{content:"";flex:1;height:1px;background:#2c2f36}
 code{font-size:13px;color:var(--ink2);word-break:break-all}
 </style>
@@ -230,9 +230,9 @@ async function gRein(a) {
   const r = await auth.signInWithCredential(new firebase.auth.OAuthProvider('google.com').credential({ idToken: a.tok, rawNonce: d.n }));
   if (!(r.additionalUserInfo && r.additionalUserInfo.isNewUser)) return;
   try { await r.user.delete(); } catch (e) { await auth.signOut(); } // gerade erst entstanden und leer
-  throw 'Dieses Google-Konto ist noch mit keinem Konto verbunden. Öffne die App, melde dich mit deinem Passwort an und tippe unter „Mehr“ bei Google auf „Verbinden“. Danach geht es auch hier. Oder nimm hier dein Passwort.';
+  throw 'Dieses Google-Konto ist noch mit keinem Konto verbunden. Öffne die App, melde dich mit deinem Passwort an, tippe auf das Zahnrad, „Alle Einstellungen“ und bei Google auf „Verbinden“. Danach geht es auch hier. Oder nimm hier dein Passwort.';
 }
-const gFehler = e => typeof e === 'string' ? e : { 'auth/operation-not-allowed': 'Google ist in Firebase noch nicht eingeschaltet. Nimm dein Passwort.', 'auth/account-exists-with-different-credential': 'Zu dieser E-Mail gibt es ein Konto mit Passwort. Nimm hier dein Passwort und verbinde Google in der App unter „Mehr“.', 'auth/network-request-failed': 'Keine Internetverbindung. Versuch es noch einmal.', 'auth/user-disabled': 'Dieses Konto ist gesperrt.' }[e && e.code] || 'Google hat nicht geklappt. Versuch es noch einmal.';
+const gFehler = e => typeof e === 'string' ? e : { 'auth/operation-not-allowed': 'Google ist in Firebase noch nicht eingeschaltet. Nimm dein Passwort.', 'auth/account-exists-with-different-credential': 'Zu dieser E-Mail gibt es ein Konto mit Passwort. Nimm hier dein Passwort und verbinde Google in den Einstellungen der App.', 'auth/network-request-failed': 'Keine Internetverbindung. Versuch es noch einmal.', 'auth/user-disabled': 'Dieses Konto ist gesperrt.' }[e && e.code] || 'Google hat nicht geklappt. Versuch es noch einmal.';
 function draw() {
   const app = $('#app'), tabs = $('#tabs');
   if (!st.user) { tabs.hidden = true; app.innerHTML = `<h1 style="margin:30px 0 6px">Heimtraining Admin</h1><p class="muted" style="margin-bottom:18px">Nur für den Betreiber.</p><div class="card"><label>E-Mail<input id="m" type="email" autocomplete="username"></label><label style="margin-top:10px">Passwort<input id="pw" type="password" autocomplete="current-password"></label><button class="btn p" data-a="in" style="margin-top:14px;width:100%">Anmelden</button>${gKnopf()}${st.err ? `<p class="muted" role="alert" style="color:var(--bad);margin-top:10px">${esc(st.err)}</p>` : ''}${st.gmsg ? `<p class="muted" role="status" style="margin-top:10px">${esc(st.gmsg)}</p>` : ''}</div>`; return; }

@@ -9,6 +9,7 @@ Alles andere macht Claude. Geh einfach von oben nach unten durch. Hängst du fes
 | 2 | Regeln in Firebase eintragen | 5 Min | 0 € |
 | 3 | Neue E-Mail-Adresse und Impressum | 10 Min | 0 € |
 | 4 | KI-Coach verbinden (kann warten) | 10 Min | 0 € |
+| 4a | Anmelden mit Google einschalten (kann warten) | 15 Min | 0 € |
 | 5 | Namen entscheiden | 15 Min | 0 € |
 | 6 | App auf einem echten Android-Handy testen | 30 Min | 0 € |
 | 7 | Entwicklerkonto bei Google | 30 Min, dann warten | 25 US-Dollar, einmalig |
@@ -64,6 +65,64 @@ Ohne diesen Schritt antwortet der Coach mit den eingebauten Antworten.
 4. In der App als Admin: Coach, Fragen, Adresse einfügen, speichern.
 
 Hast du den Dienst schon eingerichtet, muss er nach dem Hochladen der neuen Version einmal erneuert werden. In der Android-App bleibt der KI-Chat aus, bis du ihn in der Admin-App unter „Preise“ einschaltest.
+
+### 4a. Anmelden mit Google einschalten (kann warten)
+
+Solange du das nicht machst, sieht niemand etwas davon. Am besten am Computer. Am iPhone in Safari links in der Adresszeile auf das Symbol und dann auf „Desktop-Website anfordern“. Google ändert manchmal die Namen der Knöpfe. Findest du etwas nicht, schick ein Bildschirmfoto.
+
+**Erst in Firebase**
+
+1. `console.firebase.google.com` öffnen und dein Projekt „heimtraining“ antippen.
+2. Links auf „Authentication“ (steht unter „Sicherheit“ oder „Entwickeln“), oben auf „Anmeldemethode“.
+3. Auf „Neuen Anbieter hinzufügen“, dann auf „Google“.
+4. Den Schalter „Aktivieren“ einschalten. Bei „Öffentlicher Name des Projekts“ `Heimtraining` eintragen.
+5. Bei „Support-E-Mail“ eine Adresse auswählen. Nutzer können sie bei der Anmeldung sehen. Hast du die neue App-Adresse aus Schritt 3 als Google-Konto, nimm die.
+6. Auf „Speichern“ tippen.
+7. In der Liste noch einmal auf „Google“ tippen und „Web-SDK-Konfiguration“ aufklappen. Dort steht die **Web-Client-ID**. Sie endet auf `.apps.googleusercontent.com`.
+8. Nur diese Web-Client-ID kopieren und im Chat schicken. Sie ist nicht geheim. Das „Web-Client-Secret“ darunter **ist** geheim, das schickst du niemandem, auch nicht Claude.
+
+**Dann in der Google Cloud Console**
+
+1. `console.cloud.google.com/auth/clients` öffnen, mit demselben Google-Konto. Oben muss das Projekt „heimtraining“ stehen, sonst dort auswählen.
+2. In der Liste den Eintrag mit dem Typ „Webanwendung“ antippen. Er heißt meistens „Web client (auto created by Google Service)“.
+3. Nach unten zu „Autorisierte Weiterleitungs-URIs“. Was schon drinsteht, bleibt.
+4. Viermal auf „URI hinzufügen“ und je eine Zeile einfügen, genau so, mit großem H und dem Strich am Ende:
+
+```
+https://jarvis-sketch-ui.github.io/Heimtraining/
+```
+```
+https://jarvis-sketch-ui.github.io/Heimtraining/test/
+```
+```
+https://jarvis-sketch-ui.github.io/Heimtraining/admin/
+```
+```
+https://jarvis-sketch-ui.github.io/Heimtraining/test/admin/
+```
+
+5. Auf „Speichern“ tippen. Es kann 5 Minuten bis ein paar Stunden dauern, bis es gilt.
+6. Links auf „Zielgruppe“. Steht dort „Wird getestet“, auf „App veröffentlichen“ tippen. Steht dort „In Produktion“, ist alles gut.
+
+Danach trägt Claude die Kennung ein, prüft alles und fragt dich vor dem Hochladen.
+
+**Dein eigenes Konto verbinden**
+
+1. App öffnen und wie immer mit E-Mail und Passwort anmelden.
+2. Auf das Zahnrad tippen, dann „Alle Einstellungen“. Bei „Konto“ steht jetzt „Google“, dort auf „Verbinden“ und dein Google-Konto auswählen.
+3. Jetzt geht „Weiter mit Google“ auch in der Master-App. Das Passwort geht weiter. Es ist egal, wenn dein Google-Konto eine andere E-Mail hat.
+
+Tippst du in der App zuerst auf „Weiter mit Google“ und sie fragt „Neues Konto?“, nimm „Ich habe schon ein Konto“. Deine Daten bleiben, wo sie sind.
+
+**Google sagt „redirect_uri_mismatch“?** Dann fehlt eine der vier Adressen, ein Zeichen ist anders oder Google braucht noch etwas Zeit.
+
+**Für die Android-App, erst nach Schritt 9**
+
+1. In der Play Console (`play.google.com/console`) die App öffnen und oben nach „App-Signatur“ suchen. Dort unter „Zertifikat für App-Signaturschlüssel“ den **SHA-1-Fingerabdruck** kopieren.
+2. In Firebase oben links auf das Zahnrad, „Projekteinstellungen“, nach unten zu „Meine Apps“, „App hinzufügen“, Android.
+3. Paketname: `io.github.jarvissketchui.heimtraining`. Den SHA-1 einfügen und auf „App registrieren“. Die Datei, die Firebase dann anbietet, brauchst du nicht.
+
+Zum Testen vor dem Play Store gibt es einen zweiten Paketnamen und Fingerabdruck. Den schickt dir Claude mit der Test-App.
 
 ## Teil 2: Google Play Store
 
