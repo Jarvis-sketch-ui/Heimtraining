@@ -45,6 +45,8 @@ with sync_playwright() as p:
     t = ev("[__t.effItems(__t.today()).some(i=>i.cal),(__t.calWarm()||[]).length]"); ok('nachgeholter Skill-Tag: Aufwärmen für Skills', t[0] and t[1] > 0, t)
     ev("()=>{const t=__t.today();__t.S.cfg.cal.days=[__t.wd(t)];__t.S.cfg.moves=[{from:t,to:__t.addDays(t,1),a:1}];H.zeig()}"); t = ev("[__t.effItems(__t.today()).length,__t.calWarm()]"); ok('weggeschobener Skill-Tag: normales Aufwärmen', t[0] == 0 and t[1] is None, t)
 
+    ev("()=>{H.leer();" + CAL + "const t=__t.today();__t.S.cfg.moves=[{from:__t.addDays(t,-1),to:t,a:1}];H.zeig()}"); t = ev("(L=>[L.length,new Set(L.map(i=>i.id)).size])(__t.effItems(__t.today()))"); ok('Skill-Tag auf einen Skill-Tag geschoben: jede Übung einmal', t[0] == t[1] > 0, t)
+
     # 4 Training über Mitternacht: Pause der Skills, Health Connect
     ev("()=>{H.leer();" + CAL + "}"); uhr('2026-12-24', '23:50'); ev("()=>{H.zeig();H.tip('woStart')}"); ev("__t.S.cfg.set.rest=30"); pz = ev("__t.satzPause(__t.woQueue()[0].p)")
     ev("()=>{const n=__t.woQueue()[0].target;__t.woLog(n)}"); uhr('2026-12-24', '23:56'); ev("()=>__t.woLog(20)"); uhr('2026-12-25', '00:04'); ev("__t.tageFest()"); ev("()=>__t.woLog(20)")

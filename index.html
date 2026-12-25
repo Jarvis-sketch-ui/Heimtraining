@@ -1820,7 +1820,7 @@ const movedFrom = d => (S.cfg.moves || []).find(m => m.from === d), movedTo = d 
 // Umzug mit a: 1 nimmt das ganze Training mit (Plan, Programm, Skills und was vorher schon hierher verschoben war), ältere Umzüge nur den Plan
 const eigenItems = d => (calSolo(d) ? [] : (S.cfg.plan[wd(d)] || [])).concat(progItems(d), calItems(d));
 const zuItems = (d, ab, bis) => (S.cfg.moves || []).flatMap((m, i) => m.to !== d || i < ab || i >= bis ? [] : m.a ? eigenItems(m.from).concat(zuItems(m.from, 0, i)) : S.cfg.plan[wd(m.from)] || []);
-const baseItems = d => { const i = (S.cfg.moves || []).findIndex(m => m.from === d), weg = i >= 0 && !!S.cfg.moves[i].a; return (i >= 0 || calSolo(d) ? [] : (S.cfg.plan[wd(d)] || [])).concat(zuItems(d, weg ? i + 1 : 0, 1e9), weg ? [] : progItems(d).concat(calItems(d))).map(it => effOf(it, d)); };
+const baseItems = d => { const i = (S.cfg.moves || []).findIndex(m => m.from === d), weg = i >= 0 && !!S.cfg.moves[i].a; return (i >= 0 || calSolo(d) ? [] : (S.cfg.plan[wd(d)] || [])).concat(zuItems(d, weg ? i + 1 : 0, 1e9), weg ? [] : progItems(d).concat(calItems(d))).filter((it, i, L) => !it.cal || L.findIndex(q => q.id === it.id) === i).map(it => effOf(it, d)); }; // zwei Skill-Tage an einem Tag: jede Übung nur einmal, sonst zählen ihre Sätze doppelt
 const effItems = d => (d < today() && festItems(d)) || adjItems(baseItems(d), S.cfg.adj && S.cfg.adj[d]);
 // Tage vor der Einrichtung zählen nie als verpasst
 const seitD = () => { const t = (S.cfg.set || {}).start; return t ? ymd(new Date(t)) : ''; };
