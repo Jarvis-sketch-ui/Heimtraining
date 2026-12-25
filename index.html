@@ -1504,7 +1504,7 @@ function normCfg(c) {
 const normUhr = u => u && typeof u === 'object' && +u.ok ? { ok: +u.ok, tok: /^[a-z0-9]{32,64}$/.test(u.tok || '') ? u.tok : '', an: +u.an || 0 } : null;
 function normAdj(a) {
   const o = {}; if (!a || typeof a !== 'object') return o;
-  for (const d in a) { const v = a[d]; if (!/^\d{4}-\d\d-\d\d$/.test(d) || !v || typeof v !== 'object' || d < addDays(today(), -7)) continue; o[d] = { m: [10, 20, 30].includes(+v.m) ? +v.m : 0, e: v.e ? 1 : 0, no: Array.isArray(v.no) ? v.no.filter(k => ['beine', 'brust', 'ruecken', 'bauch'].includes(k)) : [] }; if (/^[hseklf]$/.test(v.s || '')) o[d].s = v.s; }
+  for (const d in a) { const v = a[d]; if (!/^\d{4}-\d\d-\d\d$/.test(d) || !v || typeof v !== 'object' || d < addDays(today(), -400)) continue; o[d] = { m: [10, 20, 30].includes(+v.m) ? +v.m : 0, e: v.e ? 1 : 0, no: Array.isArray(v.no) ? v.no.filter(k => ['beine', 'brust', 'ruecken', 'bauch'].includes(k)) : [] }; if (/^[hseklf]$/.test(v.s || '')) o[d].s = v.s; }
   return o;
 }
 function normProg(p) {
@@ -1814,20 +1814,65 @@ function effOf(it, d) {
   return Object.assign({}, it, { sets: it.sets >= 3 ? it.sets - 1 : it.sets, target: time ? Math.max(5, Math.round(it.target * .8 / 5) * 5) : Math.max(1, Math.round(it.target * .8)) });
 }
 const movedFrom = d => (S.cfg.moves || []).find(m => m.from === d), movedTo = d => (S.cfg.moves || []).filter(m => m.to === d);
-const baseItems = d => (movedFrom(d) || calSolo(d) ? [] : (S.cfg.plan[wd(d)] || [])).concat(...movedTo(d).map(m => S.cfg.plan[wd(m.from)] || [])).concat(progItems(d)).concat(calItems(d)).map(it => effOf(it, d));
-const effItems = d => adjItems(baseItems(d), S.cfg.adj && S.cfg.adj[d]);
+// Umzug mit a: 1 nimmt das ganze Training mit (Plan, Programm, Skills und was vorher schon hierher verschoben war), ältere Umzüge nur den Plan
+const eigenItems = d => (calSolo(d) ? [] : (S.cfg.plan[wd(d)] || [])).concat(progItems(d), calItems(d));
+const zuItems = (d, ab, bis) => (S.cfg.moves || []).flatMap((m, i) => m.to !== d || i < ab || i >= bis ? [] : m.a ? eigenItems(m.from).concat(zuItems(m.from, 0, i)) : S.cfg.plan[wd(m.from)] || []);
+const baseItems = d => { const i = (S.cfg.moves || []).findIndex(m => m.from === d), weg = i >= 0 && !!S.cfg.moves[i].a; return (i >= 0 || calSolo(d) ? [] : (S.cfg.plan[wd(d)] || [])).concat(zuItems(d, weg ? i + 1 : 0, 1e9), weg ? [] : progItems(d).concat(calItems(d))).map(it => effOf(it, d)); };
+const effItems = d => (d < today() && festItems(d)) || adjItems(baseItems(d), S.cfg.adj && S.cfg.adj[d]);
 // Tage vor der Einrichtung zählen nie als verpasst
 const seitD = () => { const t = (S.cfg.set || {}).start; return t ? ymd(new Date(t)) : ''; };
-const plannedOn = d => d < seitD() ? 0 : effItems(d).reduce((a, it) => a + it.sets, 0);
+const vorher = d => { const v = d < today() ? festT(d) : null; return v == null ? d < seitD() : String(v)[0] === '-'; };
+// Krank eingetragen und nichts trainiert: zählt wie Pause
+const krank = d => (!!((S.cfg.chk || {})[d] || {}).k || String(festT(d))[0] === '!') && !(cache().byDay[d] || []).length && !runBy()[d];
+const saetzeVon = its => its.reduce((a, it) => a + it.sets, 0), geschafftVon = (its, es) => its.reduce((a, it) => a + Math.min(it.sets, es.filter(e => e.p === it.id).length), 0);
+const plannedOn = d => vorher(d) || krank(d) ? 0 : saetzeVon(effItems(d)) || (d === today() ? heuteFest() : 0);
+
+/* ---------- vergangene Tage bleiben, wie sie waren ---------- */
+// S.cfg.set.tage = { p: { kurz: 'id:übung:sätze|…' }, t: { '2026-12': { '24': 'kurz' } } } hält fest, was an einem Tag geplant war. 0 = nichts geplant.
+// Davor steht ! für krank und - für vor der Einrichtung. Programm-Einheiten heißen jede Woche anders und stehen deshalb mit + direkt am Tag.
+const festT = d => { const f = (S.cfg.set || {}).tage, m = f && f.t && f.t[d.slice(0, 7)]; return m ? m[d.slice(8)] : undefined; };
+const festL = s => s.split('|').map(x => { const [id, ex, n] = x.split(':'); return { id: decodeURIComponent(id), x: decodeURIComponent(ex), sets: +n || 0, target: 0 }; });
+function festItems(d) {
+  const v = festT(d); if (v == null) return null; const p = S.cfg.set.tage.p || {}, L = String(v).replace(/^[!-]/, '').split('+').filter(k => k && k !== '0');
+  return L.every(k => k.includes(':') || p[k]) ? L.flatMap(k => festL(k.includes(':') ? k : p[k])) : null;
+}
+function festSetz(d) {
+  const s = S.cfg.set; if (!s.tage || typeof s.tage !== 'object' || !s.tage.t || !s.tage.p) s.tage = { p: {}, t: {} };
+  const f = s.tage, k = d.slice(0, 7), txt = L => L.map(it => encodeURIComponent(it.id) + ':' + encodeURIComponent(it.x) + ':' + it.sets).join('|'), its = adjItems(baseItems(d), S.cfg.adj && S.cfg.adj[d]), a = txt(its.filter(it => !it.prog)), b = txt(its.filter(it => it.prog)); let v = '';
+  if (a) { let h = 2166136261; for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a.charCodeAt(i), 16777619) >>> 0; v = h.toString(36); f.p[v] = a; }
+  if (b) v += (v ? '+' : '') + b;
+  if (v) v = (d < seitD() ? '-' : ((S.cfg.chk || {})[d] || {}).k ? '!' : '') + v; (f.t[k] = f.t[k] || {})[d.slice(8)] = v || 0;
+}
+const festWeg = d => { const f = (S.cfg.set || {}).tage, m = f && f.t && f.t[d.slice(0, 7)]; if (m) delete m[d.slice(8)]; cache().fest = null; };
+// heute schon alles geschafft: das bleibt so, auch wenn der Plan danach geändert wird
+const heuteFest = () => { const t = today(), its = festItems(t) || [], n = saetzeVon(its); return n && geschafftVon(its, cache().byDay[t] || []) >= n ? n : 0; };
+// schreibt alle vergangenen Tage fest, die noch fehlen; läuft vor jeder Änderung und bei jeder Anzeige, kostet nur beim ersten Mal am Tag etwas
+function tageFest() {
+  try {
+    const c = cache(), t = today(), f0 = (S.cfg.set || {}).tage; let neu = false;
+    if (!c.fest || c.fest.f !== f0 || c.fest.t !== t) {
+      const erst = [c.all.length ? c.all[0].d : '', Object.keys(runBy()).sort()[0], seitD()].filter(Boolean).sort()[0], lim = addDays(t, -3660);   // ab Anfang des ersten Monats und der ersten Woche
+      if (erst) for (let d = [lim, [erst.slice(0, 7) + '-01', addDays(erst, -wd(erst))].sort()[0]].sort()[1]; d < t; d = addDays(d, 1)) if (!festItems(d)) { festSetz(d); neu = true; }
+      c.fest = { f: (S.cfg.set || {}).tage, t };
+    }
+    const its = adjItems(baseItems(t), S.cfg.adj && S.cfg.adj[t]), n = saetzeVon(its), da = festT(t);
+    if (n && geschafftVon(its, c.byDay[t] || []) >= n) { festSetz(t); if (festT(t) !== da) neu = true; } else if (da != null && !heuteFest()) { festWeg(t); neu = true; }
+    if (neu) persist();
+  } catch (e) {}
+}
+// zwei Stände von set.tage vereinen: a ist der neuere und gilt bei Widerspruch, b ergänzt die Tage, die in a fehlen
+function tageMisch(a, b) {
+  const o = { p: Object.assign({}, (b || {}).p, (a || {}).p), t: {} }, A = (a || {}).t || {}, B = (b || {}).t || {};
+  for (const k of new Set(Object.keys(A).concat(Object.keys(B)))) o.t[k] = Object.assign({}, B[k], A[k]); return o;
+}
 
 /* ---------- calculations ---------- */
 const plannedSets = w => (S.cfg.plan[w] || []).reduce((a, it) => a + it.sets, 0);
 function dayStatus(d) {
   const t = today(), items = effItems(d), es = cache().byDay[d] || [], rn = !!runBy()[d];
-  const planned = items.reduce((a, it) => a + it.sets, 0);
-  if (!planned || (d < seitD() && !es.length)) return es.length || rn ? 'done' : 'rest';
-  const done = items.reduce((a, it) => a + Math.min(it.sets, es.filter(e => e.p === it.id).length), 0);
-  if (done >= planned) return 'done';
+  const planned = saetzeVon(items); if (krank(d)) return 'rest';
+  if (!planned || (!es.length && vorher(d))) return es.length || rn ? 'done' : 'rest';
+  if (geschafftVon(items, es) >= planned || (d === t && heuteFest())) return 'done';
   if (es.length || rn) return 'part';
   return d < t ? 'miss' : 'plan';
 }
@@ -1950,7 +1995,7 @@ function vToday() {
   const r2time = !pReps && pSecs, R3 = [
     { l: 'Sätze', c: 'var(--ring1)', n: done, of: planned || '–', f: planned ? done / planned : (day.length ? 1 : 0) },
     r2time ? { l: 'Sekunden', c: 'var(--ring2)', n: secs, of: pSecs, f: secs / pSecs } : { l: 'Wiederholungen', c: 'var(--ring2)', n: reps, of: pReps || '–', f: pReps ? reps / pReps : (reps ? 1 : 0) },
-    { l: 'Woche', c: 'var(--ring3)', n: wkPlan ? wkDone : wkPlus, of: wkPlan ? wkPlan + ' Tage' : '–', f: wkPlan ? wkDone / wkPlan : wkPlus ? 1 : 0 }];
+    { l: 'Woche', c: 'var(--ring3)', n: wkPlan ? wkDone : wkPlus, of: wkPlan ? zahl(wkPlan, 'Tag', 'Tage') : '–', f: wkPlan ? wkDone / wkPlan : wkPlus ? 1 : 0 }];
   const ringsCard = `<div class="card glass w-ring tap" id="ringsCard" data-a="zoom" data-k="rings" role="button" tabindex="0" aria-label="Details zu heute"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><div class="rings3"><svg viewBox="0 0 148 148" aria-hidden="true"><defs>
       <linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f8c"/><stop offset="1" stop-color="#fa114f"/></linearGradient>
       <linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7ff6b"/><stop offset="1" stop-color="#5ad700"/></linearGradient>
@@ -1967,7 +2012,7 @@ function vToday() {
     ${ringsCard}
     <div class="card glass tap" data-a="zoom" data-k="streak" role="button" tabindex="0" aria-label="Details zur Serie"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label" style="display:flex;gap:6px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ff9f0a" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg>Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div><p class="muted" style="margin-top:8px">Rekord: ${st.max}</p></div>
     <div class="card glass tap" data-a="zoom" data-k="sets7" role="button" tabindex="0" aria-label="Details zu den Sätzen"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label">Sätze, 7 Tage</p><div class="big">${wk7}</div>${spark}</div>
-    <div class="card glass w-week tap" data-a="zoom" data-k="week" role="button" tabindex="0" aria-label="Details zur Woche"><div class="row between" style="padding-right:18px"><p class="label" style="margin:0">Diese Woche</p><p class="muted num">${wkPlan ? `${wkDone} von ${wkPlan} Trainings${wkPlus ? ', ' + wkPlus + ' extra' : ''}` : wkPlus === 1 ? '1 Training' : wkPlus + ' Trainings'}</p></div><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><div class="week">${wk}</div></div>
+    <div class="card glass w-week tap" data-a="zoom" data-k="week" role="button" tabindex="0" aria-label="Details zur Woche"><div class="row between" style="padding-right:18px"><p class="label" style="margin:0">Diese Woche</p><p class="muted num">${wkPlan ? `${wkDone} von ${wkPlan} ${wkPlan === 1 ? 'Training' : 'Trainings'}${wkPlus ? ', ' + wkPlus + ' extra' : ''}` : wkPlus === 1 ? '1 Training' : wkPlus + ' Trainings'}</p></div><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><div class="week">${wk}</div></div>
   </section>
   ${APPC.c.banner && window.HT_SITE ? `<article class="card glass banner"><p>${esc(APPC.c.banner)}</p></article>` : ''}${chkCard()}
   ${planEmpty() && !calC() ? onboarding : ''}
@@ -1975,7 +2020,7 @@ function vToday() {
   ${(w === 6 && day.length) || (w === 0 && cache().all.some(e => e.d >= addDays(t, -7) && e.d < t)) ? `<button class="card glass teaser" data-a="review"><span class="glyph">★</span><span class="grow"><b>Dein Wochenrückblick</b><span class="muted">${w === 0 ? 'So lief die letzte Woche.' : 'So lief diese Woche.'}</span></span><span class="muted">›</span></button>` : ''}
   ${adjCard()}
   ${progToday()}${calToday()}
-  ${items.length ? `<h2>Heutiges Training</h2>${planned > done ? `<button class="btn primary block go" data-a="woStart">${done ? 'Training fortsetzen' : 'Training starten'}</button>` : ''}<div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn small" data-a="rtStart" data-k="warm">Aufwärmen · 4 Min</button><button class="btn small" data-a="rtStart" data-k="stretch">Dehnen · 4 Min</button><button class="btn small" data-a="adjOpen">Heute anpassen</button>${moveBtn()}</div>${cards}` : `${ruheCard()}<div class="row" style="justify-content:center"><button class="btn small" data-a="rtStart" data-k="stretch">Dehnen · 4 Min</button></div>`}
+  ${items.length ? `<h2>Heutiges Training</h2>${chkOf(t).k && planned > done ? `<article class="card glass ins"><span class="st warn">Krank</span><div style="flex:1"><b>Heute ist Pause</b><span class="muted">Deine Serie bleibt stehen. Fang erst wieder an, wenn du 1 bis 2 Tage ohne Beschwerden bist.</span></div></article>` : planned > done ? `<button class="btn primary block go" data-a="woStart">${done ? 'Training fortsetzen' : 'Training starten'}</button>` : ''}<div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn small" data-a="rtStart" data-k="warm">Aufwärmen · 4 Min</button><button class="btn small" data-a="rtStart" data-k="stretch">Dehnen · 4 Min</button><button class="btn small" data-a="adjOpen">Heute anpassen</button>${moveBtn()}</div>${cards}` : `${ruheCard()}<div class="row" style="justify-content:center"><button class="btn small" data-a="rtStart" data-k="stretch">Dehnen · 4 Min</button></div>`}
   ${runToday()}${freeCard}${runBtns()}${suppCard()}
   ${ui.pOpen.mehr ? `${foodCard()}${goalCard()}${coachTeaser()}${moveCard()}${friendsTeaser()}` : ''}<button class="mehr" data-a="pTog" data-k="mehr" aria-expanded="${!!ui.pOpen.mehr}">${ui.pOpen.mehr ? 'Weniger anzeigen' : 'Mehr für heute: Essen, Ziele, Coach'}</button></div>`;
 }
@@ -1983,7 +2028,7 @@ function vToday() {
 // Ruhetag: was kommt als Nächstes, und auf Wunsch schon heute
 function ruheCard() {
   const t = today(); if (planEmpty()) return ''; let i = 1; while (i < 8 && !effItems(addDays(t, i)).length) i++; if (i > 7) return '';
-  const d = addDays(t, i), L = effItems(d), hat = (cache().byDay[t] || []).length || runBy()[t], eigen = (S.cfg.plan[wd(d)] || []).length && !movedFrom(d) && !calSolo(d);
+  const d = addDays(t, i), L = effItems(d), hat = (cache().byDay[t] || []).length || runBy()[t], eigen = L.length && !movedFrom(d);
   return `<article class="card glass ruhe"><b>${hat ? 'Für heute geschafft' : 'Heute ist Ruhetag'}</b><p class="muted" style="margin:4px 0 ${hat || !eigen ? 0 : 12}px">${hat ? '' : 'In der Pause wird dein Körper stärker. '}Nächstes Training: ${i === 1 ? 'morgen' : DAYS_L[wd(d)]}, ${L.length} ${L.length === 1 ? 'Übung' : 'Übungen'}, etwa ${planMin(L.map(it => ({ sets: it.sets, target: it.target, type: exBy(it.x).type })))} Minuten.</p>${hat || !eigen ? '' : `<button class="btn small" data-a="moveDo" data-f="${d}" data-to="${t}">Heute schon machen</button>`}</article>`;
 }
 function vPlan() {
@@ -2016,7 +2061,7 @@ function buckets() {
 function niceMax(v) { if (v <= 0) return 10; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
 function chartSvg(ex, bs) {
   const W = 340, H = 170, L = 34, B = 22, T = 10, max = niceMax(Math.max(...bs.map(b => b.val))), n = bs.length, slot = (W - L) / n, bw = Math.max(3, slot * .68), ph = H - B - T;
-  const axis = v => ex.type === 'time' && v >= 120 ? Math.round(v / 60) + 'm' : String(v);
+  const axis = v => ex.type === 'time' && max >= 120 ? Math.floor(v / 60) + ':' + pad(Math.round(v % 60)) : nf(v);
   let g = '<defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${exPal(ex.id)[1]}"/><stop offset="1" stop-color="${exPal(ex.id)[0]}"/></linearGradient></defs>';
   for (const f of [0, .5, 1]) { const y = T + ph * (1 - f); g += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 3}" text-anchor="end">${axis(max * f)}</text>`; }
   bs.forEach((b, i) => {
@@ -2036,7 +2081,7 @@ function vStats() {
   const from = bs[0].from, len = dayDiff(from, t) + 1, pFrom = addDays(from, -len);
   const inR = es.filter(e => e.d >= from), prev = es.filter(e => e.d >= pFrom && e.d < from);
   const sum = a => a.reduce((x, e) => x + e.v, 0), tot = sum(inR), ptot = sum(prev);
-  const trend = ptot ? Math.round((tot - ptot) / ptot * 100) : null;
+  const mx = a => Math.max(0, ...a.map(e => e.v)), gr = ui.metric === 'max' ? mx(inR) : tot, pgr = ui.metric === 'max' ? mx(prev) : ptot, trend = pgr ? Math.round((gr - pgr) / pgr * 100) : null;
   const days = new Set(inR.map(e => e.d)).size, best = es.length ? es.reduce((a, e) => e.v > a.v ? e : a) : null;
   const allDays = new Set(all.filter(e => e.d >= from).map(e => e.d)).size, st = streaks();
   const selTxt = ui.sel != null && bs[ui.sel] ? `${bs[ui.sel].label}: <b>${fmt(ex, bs[ui.sel].val)}</b>` : 'Tippe auf einen Balken für den genauen Wert.';
@@ -2067,20 +2112,20 @@ function vStats() {
   <section class="tiles">
     <div class="card glass tile"><p class="label">Trainingstage</p><div class="big">${allDays}</div></div>
     <div class="card glass tile"><p class="label">Sätze</p><div class="big">${all.filter(e => e.d >= from).length}</div></div>
-    <div class="card glass tile"><p class="label">Serie</p><div class="big">${st.cur}<small>Tage</small></div></div>
-    <div class="card glass tile"><p class="label">Längste Serie</p><div class="big">${st.max}<small>Tage</small></div></div>
+    <div class="card glass tile"><p class="label">Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div></div>
+    <div class="card glass tile"><p class="label">Längste Serie</p><div class="big">${st.max}<small>${st.max === 1 ? 'Tag' : 'Tage'}</small></div></div>
   </section>
   <div class="chips">${exs.map(x => `<button data-a="statEx" data-x="${x.id}" style="--acc:${exPal(x.id)[0]};--acc-2:${exPal(x.id)[1]}" aria-pressed="${x.id === ex.id}">${esc(x.name)}</button>`).join('')}</div>
   <article class="card glass">
-    <div class="row between"><div><p class="label" style="margin-bottom:4px">${esc(ex.name)} · ${ui.metric === 'sum' ? 'Summe' : 'bester Satz'}</p><div class="big">${fmt(ex, tot)}${ex.type === 'time' ? '' : '<small>Wdh.</small>'}</div></div>${trend != null ? `<span class="trend ${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '▲ +' : '▼ '}${trend} % zum Vorzeitraum</span>` : ''}</div>
+    <div class="row between"><div><p class="label" style="margin-bottom:4px">${esc(ex.name)} · ${ui.metric === 'sum' ? 'Summe' : 'bester Satz'}</p><div class="big">${fmt(ex, gr)}${ex.type === 'time' ? '' : '<small>Wdh.</small>'}</div></div>${trend != null ? `<span class="trend ${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '▲ +' : '▼ '}${trend} % zum Vorzeitraum</span>` : ''}</div>
     ${chartSvg(ex, bs)}
     <p class="muted" style="margin:6px 0 12px">${selTxt}</p>
     <div class="seg"><button data-a="metric" data-v="sum" aria-pressed="${ui.metric === 'sum'}">Summe</button><button data-a="metric" data-v="max" aria-pressed="${ui.metric === 'max'}">Bester Satz</button></div>
   </article>
   <section class="tiles">
     <div class="card glass tile"><p class="label">Bestwert</p><div class="big">${best ? fmt(ex, best.v) : '–'}</div><p class="muted">${best ? 'am ' + dm(best.d) : 'ein Satz'}</p></div>
-    <div class="card glass tile"><p class="label">Ø pro Training</p><div class="big">${days ? fmt(ex, Math.round(tot / days)) : '–'}</div><p class="muted">${days} Tage im Zeitraum</p></div>
-    <div class="card glass tile"><p class="label">Ø pro Satz</p><div class="big">${inR.length ? fmt(ex, Math.round(tot / inR.length)) : '–'}</div><p class="muted">${inR.length} Sätze</p></div>
+    <div class="card glass tile"><p class="label">Ø pro Training</p><div class="big">${days ? fmt(ex, Math.round(tot / days)) : '–'}</div><p class="muted">${zahl(days, 'Tag', 'Tage')} im Zeitraum</p></div>
+    <div class="card glass tile"><p class="label">Ø pro Satz</p><div class="big">${inR.length ? fmt(ex, Math.round(tot / inR.length)) : '–'}</div><p class="muted">${zahl(inR.length, 'Satz', 'Sätze')}</p></div>
     <div class="card glass tile"><p class="label">Insgesamt</p><div class="big">${fmt(ex, sum(es))}</div><p class="muted">seit Beginn</p></div>
   </section>
   <div class="two">${goalCard}
@@ -2159,6 +2204,7 @@ function muscleLoad() {
   for (let d = 0; d < 7; d++) for (const it of S.cfg.plan[d]) { const mu = muOf(it.x); for (const m in mu) plan[m] = (plan[m] || 0) + mu[m] * it.sets; }
   return { done, plan, by, eff };
 }
+const zahl = (n, e, m) => n + ' ' + (n === 1 ? e : m);
 const nf = v => String(Math.round((v || 0) * 10) / 10).replace('.', ',');
 const mLvl = v => !(v > 0) ? 0 : v < 4 ? 1 : v < 10 ? 2 : 3;
 function bodySvg(cls) {
@@ -2265,11 +2311,11 @@ function calibrate(X) {
     const ms = Object.keys(tr); if (!ms.length) continue; const rc = recFrom(X, fatigueAt(X, at, true));
     let s = 0, w = 0; for (const m of ms) { s += rc[m] * tr[m]; w += tr[m]; } sore.push(c.m - (1 + (100 - s / w) / 25));
   }
-  const seen = {}, f42 = addDays(t, -42);
+  const seen = {}, f42 = addDays(t, -42), erst = {}; for (const e of cache().all) if (!erst[e.x]) erst[e.x] = e.d;   // am ersten Tag einer Übung gibt es noch keinen Vergleich
   for (const it of X.L) {
-    if (!it.e || it.d < f42 || it.d === t) continue; const k = it.d + '|' + it.e.x; if (seen[k]) continue; seen[k] = 1;
+    if (!it.e || it.d < f42 || it.d === t || it.d === erst[it.e.x]) continue; const k = it.d + '|' + it.e.x; if (seen[k]) continue; seen[k] = 1;
     const pm = Object.keys(it.mu).sort((a, b) => it.mu[b] - it.mu[a])[0]; if (!pm) continue;
-    const day = X.L.filter(q => q.e && q.e.x === it.e.x && q.d === it.d), p = Math.max(...day.map(q => estMax(q.e))) / capOf(it.e.x, addDays(it.d, -1));
+    const day = X.L.filter(q => q.e && q.e.x === it.e.x && q.d === it.d), p = clamp(Math.max(...day.map(q => estMax(q.e))) / capOf(it.e.x, addDays(it.d, -1)), .6, 1.3);
     const rc = recFrom(X, fatigueAt(X, it.ts - 6e4, true))[pm]; if (rc >= 85) pa.push(p); else if (rc < 70) pb.push(p);
   }
   let fs = 1, fp = 1;
@@ -2384,16 +2430,20 @@ function readiness() {
   let score = Math.round(parts.reduce((a, p) => a + p.v * p.w, 0) / W), weak = parts.slice().sort((a, b) => (100 - b.v) * b.w - (100 - a.v) * a.w)[0]; const warn = warnzeichen();
   { const G = parts.filter(p => p.g === 'gef' && p.k !== 'Schmerzen'), gw = G.reduce((a, p) => a + p.w, 0), gf = gw ? G.reduce((a, p) => a + p.v * p.w, 0) / gw : 100; if (G.length >= 2 && gf < 45 && score > 35 + gf * .6) { score = Math.round(35 + gf * .6); weak = G.slice().sort((a, b) => a.v - b.v)[0]; } if (h != null && h < lo - 2) { const k = h < lo - 3 ? 48 : 60; if (score > k) { score = k; weak = parts.find(p => p.k === 'Schlafdauer'); } } }
   if (warn) { score = Math.min(score, 52); weak = { k: 'Körpersignale', v: 30, txt: warn.map(o => VT[o.k][0]).join(', ') + ' anders als sonst' }; }
+  const lp = langePause(); if (lp && score > 59) { score = 59; weak = { k: 'Lange Pause', v: 40, txt: lp.k ? 'erst ein Training seit der Pause' : 'seit ' + lp.g + ' Tagen kein Training' }; }
   if (ck.p) { score = Math.min(score, 62); weak = { k: 'Schmerzen', v: 25, txt: (SCHM[ck.p] || ['Schmerzen'])[0] }; }
   if (ck.k) { score = Math.min(score, 20); weak = { k: 'Krankheit', v: 0, txt: 'du hast eingetragen, dass du krank bist' }; }
   const gr = Object.keys(RG).map(g => { const L = parts.filter(p => p.g === g), s = L.reduce((a, p) => a + p.w, 0); return L.length ? { g, n: RG[g], v: L.reduce((a, p) => a + p.v * p.w, 0) / s, L, pc: Math.round(s / W * 100) } : null; }).filter(Boolean);
-  return c.rdy = { key: rk, score, lvl: score >= 80 ? 3 : score >= 60 ? 2 : score >= 40 ? 1 : 0, parts, gr, weak, planned: items.length, A, sick: !!ck.k, pain: ck.p || '', warn };
+  return c.rdy = { key: rk, score, lvl: score >= 80 ? 3 : score >= 60 ? 2 : score >= 40 ? 1 : 0, parts, gr, weak, planned: items.length, A, lp, sick: !!ck.k, pain: ck.p || '', warn };
 }
+// mehr als 14 Tage nichts trainiert: g = Länge der Pause, k = Trainings seitdem. Gilt, bis zwei Trainings gemacht sind.
+const pauseVon = D => { const t = today(), n = D.length; if (!n) return null; const g = dayDiff(D[n - 1], t); if (g > 14) return { g, k: 0 }; const h = n > 1 ? dayDiff(D[n - 2], D[n - 1]) : 0; return h > 14 ? { g: h, k: 1 } : null; };
+const langePause = () => pauseVon([...new Set(Object.keys(cache().byDay).concat(Object.keys(runBy())))].filter(d => d <= today()).sort());
 // wie viele Sätze heute passen: Bereitschaft, übliche Einheit und die Belastung der letzten Tage
 function tagesZiel(r) {
   const t = today(), its = effItems(t); if (!r || !its.length || r.sick) return null; const A = r.A, tun = (cache().byDay[t] || []).length, last = its.reduce((a, it) => a + it.sets * setLoad({ x: it.x, d: t, v: it.target, f: 2 }), 0), sets = its.reduce((a, it) => a + it.sets, 0); if (!(last > 0)) return null;
   let L = Math.max(last, A.typ || 0) * [.35, .72, 1.02, 1.2][r.lvl], kappe = 0; if (A.ratio > 1.2 && !tun) { const mx = Math.max((1.3 * A.ch - A.a) / (.25 - 1.3 * 2 / 29), last * .55, (A.typ || 0) * .85); if (mx < L) { L = mx; kappe = 1; } }
-  let s = clamp(Math.round(sets * L / last), Math.min(sets, 3), sets + 3); if (r.lvl >= 2 && s === sets - 1) s = sets; return { sets, s, kappe, tun };
+  let s = clamp(Math.round(sets * L / last), Math.min(sets, r.lp ? 2 : 3), sets + 3); if (r.lvl >= 2 && s === sets - 1) s = sets; return { sets, s, kappe, tun };
 }
 /* ---------- Leistung je Tag und was bei dir einen Unterschied macht ---------- */
 // 1 = so stark, wie deine Einheiten davor und danach erwarten ließen (örtliche Gerade, damit normaler Fortschritt nicht stört)
@@ -2413,12 +2463,13 @@ function mischP(a, b, N) {
   for (let k = 0; k < N; k++) { let x = 0; for (let i = 0; i < n; i++) { const j = i + Math.floor(r() * (m - i)), q = al[i]; al[i] = al[j]; al[j] = q; x += al[i]; } if (Math.abs(x / n - (ges - x) / (m - n)) >= d0) z++; } return (z + 1) / (N + 1);
 }
 const fsAn = (d, k) => { const G = nutGoals(d); if (!G) return null; const L = fDay(d), f = (S.cfg.fsum || {})[d]; if (k === 'w') { const w = wDay(d) || (f && f.w) || 0; return w ? w / G.w : null; } const T = L.length >= 2 ? fTot(d) : f && f.k ? f : null; return T ? (k === 'p' ? T.p / G.p : T.k / G.kcal) : null; };
+const trainiert = () => { const c = cache(), key = (S.cfg.u || 0) + '|' + (S.hk.u || 0) + today(); if (!c.tr || c.tr.key !== key) c.tr = { key, s: new Set(Object.keys(c.byDay).concat(Object.keys(runBy()), uhrSport(addDays(today(), -132)).map(w => w.d))) }; return c.tr.s; };
 const WIRK = [ // Name, Wert am Tag d, Schwelle ('m' = dein Mittelwert), Text über der Schwelle, Text darunter
   ['Schlaf', d => sleepOf(d), 'm', v => `Nächte ab ${nf(v)} Stunden`, v => `kürzere Nächte`], ['Einschlafzeit', d => (hkDay(d) || {}).sb, 'm', v => `Einschlafen nach ${uhrz(v)} Uhr`, v => `Einschlafen vor ${uhrz(v)} Uhr`],
   ['HRV', d => (hkDay(d) || {}).hv, 'm', v => `Tage mit HRV ab ${Math.round(v)} ms`, () => 'Tage mit niedrigerer HRV'], ['Ruhepuls', d => (hkDay(d) || {}).rp, 'm', v => `Ruhepuls ab ${Math.round(v)}`, v => `Ruhepuls unter ${Math.round(v)}`],
   ['Energie', d => ((S.cfg.chk || {})[d] || {}).e, 3.5, () => 'Tage mit viel Energie', () => 'Tage mit wenig Energie'], ['Stress', d => ((S.cfg.chk || {})[d] || {}).st, 2.5, () => 'Tage mit viel Stress', () => 'ruhige Tage'], ['Muskelkater', d => ((S.cfg.chk || {})[d] || {}).m, 2.5, () => 'Training mit Muskelkater', () => 'Training ohne Muskelkater'],
   ['Essen', d => fsAn(addDays(d, -1), 'k'), .9, () => 'genug gegessen am Tag davor', () => 'zu wenig gegessen am Tag davor'], ['Eiweiß', d => fsAn(addDays(d, -1), 'p'), .9, () => 'genug Eiweiß am Tag davor', () => 'wenig Eiweiß am Tag davor'], ['Trinken', d => fsAn(addDays(d, -1), 'w'), .8, () => 'genug getrunken am Tag davor', () => 'wenig getrunken am Tag davor'],
-  ['Ruhetag', d => { const A = acwr(); return A.day[addDays(d, -1)] > 0 ? 0 : 1; }, .5, () => 'Training nach einem Ruhetag', () => 'Training ohne Ruhetag davor'], ['Tageszeit', d => { const e = (cache().byDay[d] || []).find(q => q.t && ymd(new Date(q.t)) === d); return e ? new Date(e.t).getHours() + .1 : null; }, 17, () => 'Training ab 17 Uhr', () => 'Training vor 17 Uhr'],
+  ['Ruhetag', d => trainiert().has(addDays(d, -1)) ? 0 : 1, .5, () => 'Training nach einem Ruhetag', () => 'Training ohne Ruhetag davor'], ['Tageszeit', d => { const e = (cache().byDay[d] || []).find(q => q.t && ymd(new Date(q.t)) === d); return e ? new Date(e.t).getHours() + .1 : null; }, 17, () => 'Training ab 17 Uhr', () => 'Training vor 17 Uhr'],
   ['Bewegung', d => (hkDay(addDays(d, -1)) || {}).st, 'm', v => `mehr als ${de(Math.round(v / 500) * 500)} Schritte am Tag davor`, () => 'weniger Schritte am Tag davor']
 ];
 function wirkung() {
@@ -2449,6 +2500,7 @@ function uebungsCheck(x) {
   if (st !== 'auf') {
     const mu = exMu(ex), hm = Object.keys(mu).filter(m => mu[m] === 1), eff = muscleLoad().eff || {}, sw = hm.length ? avgOf(hm.map(m => eff[m] || 0)) : 0, tg = its.length ? its[0].target : 0, cap = capOf(x), r = tg / cap, F = S4.filter(e => e.f).map(e => e.f), hart = F.length >= 6 ? F.filter(f => f === 3).length / F.length : 0, leicht = F.length >= 6 ? F.filter(f => f === 1).length / F.length : 0;
     if (pl && t4 < pl * .65) U.push([3.2, 'Zu viele Ausfälle', `Geplant sind ${pl} Tage pro Woche, geschafft hast du im Schnitt ${nf(t4)}.`]);
+    else if (pl >= 2 && t4 < 1.6) U.push([3, 'Einige Ausfälle', `Geplant sind ${pl} Tage pro Woche, geschafft hast du im Schnitt ${nf(t4)}. Verschieb einen Tag, der oft nicht passt.`]);
     else if (t4 < 1.6) U.push([3, 'Zu selten', `Nur ${nf(t4)}-mal pro Woche. Mit einem zweiten Tag bekommst du mehr Sätze unter, ohne einzelne Tage zu überladen.`, `<button class="btn small" data-a="coTag" data-x="${esc(x)}">Zweiten Tag einplanen</button>`]);
     if (sw && sw < 5) U.push([2.6, 'Zu wenig Sätze', `Der Hauptmuskel bekommt etwa ${nf(sw)} harte Sätze pro Woche. Ab etwa 4 bis 10 wächst die Kraft verlässlicher.`]);
     if (tg && r < .55 && hart < .4) U.push([2.8, 'Zu leicht', `Die Vorgabe liegt bei ${Math.round(r * 100)} % deiner Höchstleistung. Dein Körper hat kaum Grund, stärker zu werden.`]); else if (leicht > .6) U.push([2.2, 'Zu leicht', `${Math.round(leicht * 100)} % der Sätze waren leicht. Nimm eine schwerere Variante oder mehr Wiederholungen.`]);
@@ -2500,7 +2552,7 @@ function muscleSection() {
   const sel = MUS.find(m => m[0] === ui.mSel);
   let detail = 'Tippe einen Muskel an, um die Zahlen zu sehen.';
   if (sel && mode === 'rec') { const v = rec[sel[0]], h = v < 85 ? readyIn(sel[0]) : 0; detail = `<b style="color:var(--ink)">${sel[1]}:</b> ${v} % erholt. ${v >= 85 ? 'Bereit für das nächste Training.' : h ? `Voraussichtlich wieder bereit in etwa ${h} ${h === 1 ? 'Stunde' : 'Stunden'}.` : ''}${recWhy(sel[0])}`; }
-  else if (sel) detail = `<b style="color:var(--ink)">${sel[1]}:</b> ${nf(done[sel[0]])} Sätze in den letzten 7 Tagen, das entspricht ${nf(eff[sel[0]])} harten Sätzen gemessen an deiner Stärke, ${nf(plan[sel[0]])} pro Woche im Plan.${by[sel[0]] ? ' Trainiert durch ' + esc(Object.keys(by[sel[0]]).join(', ')) + '.' : ''}`;
+  else if (sel) detail = `<b style="color:var(--ink)">${sel[1]}:</b> ${nf(done[sel[0]])} ${nf(done[sel[0]]) === '1' ? 'Satz' : 'Sätze'} in den letzten 7 Tagen, das entspricht ${nf(eff[sel[0]])} ${nf(eff[sel[0]]) === '1' ? 'hartem Satz' : 'harten Sätzen'} gemessen an deiner Stärke, ${nf(plan[sel[0]])} pro Woche im Plan.${by[sel[0]] ? ' Trainiert durch ' + esc(Object.keys(by[sel[0]]).join(', ')) + '.' : ''}`;
   const rows = mode === 'rec'
     ? MUS.slice().sort((a, b) => rec[a[0]] - rec[b[0]]).map(([id, n]) => `<button data-a="mus" data-m="${id}"><span>${n}</span><span class="row" style="gap:8px"><span class="muted num">${rec[id]} %</span><span class="st ${RC[rLvl(rec[id])]}">${RL[rLvl(rec[id])]}</span></span></button>`).join('')
     : MUS.slice().sort((a, b) => (load[a[0]] || 0) - (load[b[0]] || 0)).map(([id, n]) => `<button data-a="mus" data-m="${id}"><span>${n}</span><span class="row" style="gap:8px"><span class="muted num">${nf(load[id])} Sätze</span><span class="st ${LC[mLvl(load[id])]}">${LV[mLvl(load[id])]}</span></span></button>`).join('');
@@ -2584,8 +2636,8 @@ function profileCard() {
 /* ---------- weekly review ---------- */
 function weekStats(mon, until) {
   const { all, byDay } = cache(), sun = addDays(mon, 6), end = until || sun, per = {}, before = {}, top = {};
-  let days = 0, planned = 0, sets = 0, reps = 0, secs = 0;
-  for (let i = 0; i < 7; i++) { const d = addDays(mon, i); if (byDay[d] && d <= end) days++; if ((S.cfg.plan[i] || []).length) planned++; }
+  let days = 0, planned = 0, ok = 0, plus = 0, weg = 0, sets = 0, reps = 0, secs = 0;
+  for (let i = 0; i < 7; i++) { const d = addDays(mon, i), s = dayStatus(d); if (byDay[d] && d <= end) days++; if (plannedOn(d) > 0) { planned++; if (s === 'done') ok++; else if (s === 'miss') weg++; } else if (s === 'done') plus++; }   // zählt wie „Diese Woche“ auf Heute
   for (const e of all) {
     if (e.d < mon) { before[e.x] = Math.max(before[e.x] || 0, e.v); continue; }
     if (e.d > end) continue;
@@ -2593,26 +2645,26 @@ function weekStats(mon, until) {
     per[e.x] = (per[e.x] || 0) + e.v; top[e.x] = Math.max(top[e.x] || 0, e.v);
   }
   const recs = Object.keys(top).filter(x => before[x] && top[x] > before[x]).map(x => ({ x, v: top[x], old: before[x] }));
-  return { mon, sun, days, planned, sets, reps, secs, per, recs };
+  return { mon, sun, days, planned, ok, plus, weg, sets, reps, secs, per, before, recs };
 }
 function weekCard() { if (!has('review')) return `<h2>Wochenrückblick</h2>` + lockCard('review', 'Wochenrückblick', 'Deine Woche im Vergleich zur Vorwoche. Gehört zu Pro.');
   const t = today(), mon = addDays(addDays(t, -wd(t)), 7 * ui.wk), c = weekStats(mon), p = ui.wk === 0 ? weekStats(addDays(mon, -7), addDays(t, -7)) : weekStats(addDays(mon, -7)), vs = ui.wk === 0 ? 'bis zum selben Wochentag der Vorwoche' : 'in der Woche davor';
   const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null, chip = v => v == null ? '' : `<span class="trend ${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '▲ +' : '▼ '}${v} %</span>`;
   const title = ui.wk === 0 ? 'Diese Woche' : ui.wk === -1 ? 'Letzte Woche' : `Vor ${-ui.wk} Wochen`;
   let verdict;
-  if (!c.sets) verdict = ui.wk === 0 ? 'Noch kein Training in dieser Woche.' : 'In dieser Woche hast du nichts eingetragen.';
+  if (!c.sets && !c.ok && !c.plus) verdict = ui.wk === 0 ? 'Noch kein Training in dieser Woche.' : 'In dieser Woche hast du nichts eingetragen.';
   else {
-    const dv = pct(c.sets, p.sets);
-    verdict = (c.planned && c.days >= c.planned ? 'Alle geplanten Trainings geschafft.' : c.planned ? `${c.days} von ${c.planned} geplanten Trainings geschafft.` : `${c.days} ${c.days === 1 ? 'Trainingstag' : 'Trainingstage'}.`)
+    const dv = c.sets ? pct(c.sets, p.sets) : null;
+    verdict = (c.planned && c.ok >= c.planned ? 'Alle geplanten Trainings geschafft.' : c.planned ? `${c.ok} von ${c.planned} geplanten Trainings geschafft.` : `${zahl(c.plus, 'Training', 'Trainings')} geschafft.`) + (c.planned && c.plus ? ` Dazu ${c.plus} extra.` : '')
       + (dv == null ? '' : dv >= 5 ? ` ${dv} % mehr Sätze als ${vs}.` : dv <= -5 ? ` ${-dv} % weniger Sätze als ${vs}.` : ` Etwa so viele Sätze wie ${vs}.`);
-    if (ui.wk >= -1) { const r = coachGroups().map(g => analyze(g)).find(a => a.state === 'ready'); verdict += r ? ` Nächster Schritt: ${r.ex.name} im Coach steigern.` : c.planned && c.days < c.planned ? ' Nächstes Ziel: kein geplantes Training auslassen.' : ' Halte dieses Niveau.'; }
+    if (ui.wk >= -1) { const r = coachGroups().map(g => analyze(g)).find(a => a.state === 'ready'); verdict += r ? ` Nächster Schritt: ${r.ex.name} im Coach steigern.` : c.weg ? ' Nächstes Ziel: kein geplantes Training auslassen.' : c.ok < c.planned && ui.wk < 0 ? ' Nächstes Ziel: alle Sätze im Plan schaffen.' : ' Halte dieses Niveau.'; }
   }
-  const rows = Object.keys(c.per).sort((a, b) => c.per[b] - c.per[a]).map(x => `<div><span>${esc(exBy(x).name)}</span><span class="row" style="gap:8px"><span class="muted num">${fmt(exBy(x), c.per[x])}</span>${p.per[x] ? chip(pct(c.per[x], p.per[x])) : '<span class="trend">neu</span>'}</span></div>`).join('');
+  const rows = Object.keys(c.per).sort((a, b) => c.per[b] - c.per[a]).map(x => `<div><span>${esc(exBy(x).name)}</span><span class="row" style="gap:8px"><span class="muted num">${fmt(exBy(x), c.per[x])}</span>${p.per[x] ? chip(pct(c.per[x], p.per[x])) : c.before[x] ? '' : '<span class="trend">neu</span>'}</span></div>`).join('');
   return `<h2>Wochenrückblick</h2>
   <article class="card glass rec">
     <div class="row between"><button class="icon" data-a="wkNav" data-d="-1" aria-label="Woche davor">‹</button><div class="center"><h3>${title}</h3><span class="muted num">${dm(c.mon)} – ${dm(c.sun)}</span></div><button class="icon" data-a="wkNav" data-d="1" aria-label="Woche danach" ${ui.wk >= 0 ? 'disabled' : ''}>›</button></div>
     <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px">
-      <div><p class="label">Trainings</p><div class="big" style="font-size:36px">${c.days}<small>${c.planned ? 'von ' + c.planned : 'Tage'}</small></div></div>
+      <div><p class="label">Trainings</p><div class="big" style="font-size:36px">${c.planned ? c.ok : c.plus}${c.planned ? `<small>von ${c.planned}</small>` : ''}</div>${c.planned && c.plus ? `<span class="muted">${c.plus} extra</span>` : ''}</div>
       <div><p class="label">Sätze</p><div class="big" style="font-size:36px">${c.sets}</div>${c.sets ? chip(pct(c.sets, p.sets)) : ''}</div>
       <div><p class="label">Wdh.</p><div class="big" style="font-size:36px">${c.reps}</div>${c.reps ? chip(pct(c.reps, p.reps)) : ''}</div>
       <div><p class="label">Gehalten</p><div class="big" style="font-size:36px">${c.secs ? Math.floor(c.secs / 60) + ':' + pad(c.secs % 60) : '–'}</div>${c.secs ? chip(pct(c.secs, p.secs)) : ''}</div>
@@ -3240,7 +3292,7 @@ const ZV = {
     const total = Object.keys(by).length;
     return `<p class="zk">Serie</p><p class="zv">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></p><p class="zt">${st.cur >= st.max && st.cur ? 'Das ist gerade deine längste Serie.' : `Deine längste Serie waren ${st.max} Tage. ${st.max - st.cur > 0 ? `Noch ${st.max - st.cur + 1} bis zum neuen Rekord.` : ''}`} Ruhetage aus deinem Plan unterbrechen die Serie nicht.</p>
       <p class="zh">Trainingstage pro Woche</p>${zbars(wk.map(w => w.n), wk.map(w => dm(w.m)), ['#ff9f0a', '#ffd60a'], wk.map(w => w.n || ''))}
-      ${zrows([['Aktuell', st.cur + ' Tage'], ['Rekord', st.max + ' Tage'], ['Trainingstage insgesamt', de(total)]])}`;
+      ${zrows([['Aktuell', zahl(st.cur, 'Tag', 'Tage')], ['Rekord', zahl(st.max, 'Tag', 'Tage')], ['Trainingstage insgesamt', de(total)]])}`;
   },
   sets7() {
     const t = today(), by = cache().byDay, v = Array.from({ length: 14 }, (_, i) => { const d = addDays(t, i - 13); return { d, n: (by[d] || []).length }; });
@@ -3259,7 +3311,7 @@ const ZV = {
     });
     const wk = Array.from({ length: 8 }, (_, i) => { const m = addDays(mon, -7 * (7 - i)); let pl = 0, ok = 0; for (let k = 0; k < 7; k++) { const d = addDays(m, k); if (d > t) break; if (plannedOn(d)) { pl++; if (dayStatus(d) === 'done') ok++; } } return { m, f: pl ? ok / pl : 0, pl, ok }; });
     const cur = wk[7];
-    return `<p class="zk">Diese Woche</p><p class="zv">${cur.ok}<small>von ${cur.pl} Trainings</small></p><p class="zt">${cur.pl && cur.ok === cur.pl ? 'Alles nach Plan bisher.' : 'Ein Training gilt als geschafft, wenn alle geplanten Sätze drin sind.'}</p>
+    return `<p class="zk">Diese Woche</p><p class="zv">${cur.ok}<small>von ${cur.pl} ${cur.pl === 1 ? 'Training' : 'Trainings'}</small></p><p class="zt">${cur.pl && cur.ok === cur.pl ? 'Alles nach Plan bisher.' : 'Ein Training gilt als geschafft, wenn alle geplanten Sätze drin sind.'}</p>
       ${zrows(rows)}
       <p class="zh">Letzte 8 Wochen</p>${zbars(wk.map(w => w.f), wk.map(w => dm(w.m)), ['#5ad700', '#c7ff6b'], wk.map(w => w.pl ? w.ok + '/' + w.pl : ''))}`;
   },
@@ -3330,8 +3382,9 @@ function testCard() {
 function moveCard() {
   const t = today(), y = addDays(t, -1), mv = movedTo(t), out = movedFrom(t);
   if (out) return `<article class="card glass ins"><span class="st almost">Verschoben</span><div style="flex:1"><b>Training auf ${longDate(out.to)} verschoben</b><button class="btn small" style="margin-top:10px" data-a="moveUndo" data-f="${out.from}">Rückgängig</button></div></article>`;
-  if (mv.length) return `<article class="card glass ins"><span class="st almost">Nachgeholt</span><div style="flex:1"><b>Heute auch dabei: ${mv.map(m => DAYS_L[wd(m.from)]).join(', ')}</b><button class="btn small" style="margin-top:10px" data-a="moveUndo" data-f="${mv[0].from}">Rückgängig</button></div></article>`;
-  if (dayStatus(y) === 'miss' && !movedFrom(y)) return `<article class="card glass ins"><span class="st warn">Verpasst</span><div style="flex:1"><b>${DAYS_L[wd(y)]}s Training ist ausgefallen</b><span class="muted">Hol es heute nach, dann zählt der Tag nicht als ausgelassen.</span><button class="btn small" style="margin-top:10px" data-a="moveDo" data-f="${y}" data-to="${t}">Heute nachholen</button></div></article>`;
+  const woher = (d, bis) => S.cfg.moves.flatMap((m, i) => m.to !== d || i >= bis ? [] : (!m.a || eigenItems(m.from).length ? [DAYS_L[wd(m.from)]] : []).concat(m.a ? woher(m.from, i) : []));
+  if (mv.length) return `<article class="card glass ins"><span class="st almost">Nachgeholt</span><div style="flex:1"><b>Heute auch dabei: ${[...new Set(woher(t, 1e9))].join(', ')}</b><button class="btn small" style="margin-top:10px" data-a="moveUndo" data-f="${mv[0].from}">Rückgängig</button></div></article>`;
+  if (dayStatus(y) === 'miss' && !movedFrom(y) && !chkOf(t).k) return `<article class="card glass ins"><span class="st warn">Verpasst</span><div style="flex:1"><b>${DAYS_L[wd(y)]}s Training ist ausgefallen</b><span class="muted">Hol es heute nach, dann zählt der Tag nicht als ausgelassen.</span><button class="btn small" style="margin-top:10px" data-a="moveDo" data-f="${y}" data-to="${t}">Heute nachholen</button></div></article>`;
   return '';
 }
 const moveBtn = () => { const t = today(); return plannedOn(t) && dayStatus(t) !== 'done' && !movedFrom(t) && !(cache().byDay[t] || []).length ? `<button class="btn small" data-a="moveDo" data-f="${t}" data-to="${addDays(t, 1)}">Auf morgen verschieben</button>` : ''; };
@@ -3417,7 +3470,7 @@ function progToday() {
   const p = S.cfg.prog, ex = p && exBy(p.x); if (!ex) return ''; const t = today(), fin = progFinal(p);
   if (t >= fin) return `<article class="card glass ins"><span class="st almost">Abschlusstest</span><div style="flex:1"><b>${esc(ex.name)}: jetzt der Test</b><span class="muted">${ex.type === 'time' ? 'Halte so lange du sauber kannst.' : 'So viele saubere Wiederholungen wie möglich am Stück.'} Start war ${fmt(ex, p.m)}, Ziel ${fmt(ex, p.g)}. Wärm dich vorher auf.</span><button class="btn primary small" style="margin-top:10px" data-a="testStart" data-x="${p.x}">Test starten</button></div></article>`;
   if (t < p.start) return '';
-  const a = progAt(t, p), w = Math.max(1, Math.min(8, Math.floor(dayDiff(p.mon, t) / 7) + 1)); let line = '';
+  const a = (movedFrom(t) || {}).a ? null : progAt(t, p), w = Math.max(1, Math.min(8, Math.floor(dayDiff(p.mon, t) / 7) + 1)); let line = '';
   if (a) { const it = progItem(p, a); line = `Heute ${it.sets} × ${fmt(ex, it.target)}`; }
   else { for (let i = 1; i <= 7; i++) { const d = addDays(t, i), b = progAt(d, p); if (b) { line = b.final ? `Abschlusstest am ${longDate(d)}` : `Nächste Einheit: ${longDate(d)}`; break; } } }
   return `<button class="card glass teaser" data-a="tab" data-t="coach"><span class="glyph">${esc(ex.name.trim().charAt(0).toUpperCase())}</span><span class="grow"><b>${esc(PROGS[p.k] ? PROGS[p.k].n : ex.name)}-Programm, Woche ${w} von 8</b><span class="muted">${line || 'Nächste Woche geht es weiter.'}</span></span><span class="muted">›</span></button>`;
@@ -3537,8 +3590,9 @@ function analyze(g) {
   return { ex, state, text, change, score, n, rel };
 }
 function holdReason(ex) {
-  const A = acwr(), sa = sleepAvg(7), lo = sleepRec()[0], ck = (S.cfg.chk || {})[today()] || {};
+  const A = acwr(), sa = sleepAvg(7), lo = sleepRec()[0], ck = (S.cfg.chk || {})[today()] || {}, lp = ex && pauseVon([...new Set(cache().all.filter(e => e.x === ex.id && e.d <= today()).map(e => e.d))]);
   if (ck.k) return 'Du bist gerade krank.';
+  if (lp) return `Nach ${lp.g} Tagen Pause mit dieser Übung steigst du erst wieder leichter ein.`;
   if (ck.p && SCHM[ck.p] && ex && SCHM[ck.p][1].test(ex.name)) return `Du hast heute Schmerzen eingetragen (${SCHM[ck.p][0]}).`;
   if (warnzeichen()) return 'Mehrere Körperwerte sind heute anders als sonst.';
   if (ck.st >= 5) return 'Du hast heute extremen Stress eingetragen.';
@@ -3567,7 +3621,8 @@ function insights() {
   if (ck.p && SCHM[ck.p]) { const P = SCHM[ck.p], n = schmerzTage(ck.p), be = items.filter(it => P[1].test(exBy(it.x).name)); add(96, 'warn', 'Schmerzen', `${P[0]}: heute schonen`, `${be.length ? `${be.length === 1 ? 'Eine Übung' : be.length + ' Übungen'} von heute ${be.length === 1 ? 'belastet' : 'belasten'} diese Stelle.` : 'Dein Training heute belastet diese Stelle kaum.'} ${n >= 4 ? `Du hast das an ${n} der letzten 10 Tage eingetragen. Lass es ärztlich anschauen.` : 'Trainiere nur, was nicht wehtut. Bleibt es länger als eine Woche, lass es anschauen.'}`, be.length && !(schon && schon.s) ? btnK('adjSchm', 'Diese Übungen heute weglassen', ` data-k="${ck.p}"`) : ''); }
   const W = warnzeichen(); if (W && !ck.k) add(94, 'warn', 'Körpersignale', 'Dein Körper arbeitet mehr als sonst', W.map(o => `${VT[o.k][0]} ${nf(+o.v.toFixed(VT[o.k][2]))} statt etwa ${nf(+o.m.toFixed(VT[o.k][2]))}`).join(', ') + '. Das kann ein Infekt sein, aber auch zu wenig Schlaf, Stress oder ein harter Tag. Mach heute locker und achte darauf, wie du dich fühlst. Das ist keine Diagnose.', leicht);
   // heute
-  if (r && voll && planned && !doneT && !ck.k && r.lvl <= 1 && !W) { const z = tagesZiel(r); add(r.lvl ? 63 : 82, 'warn', 'Heute', r.lvl ? 'Heute lieber locker' : 'Heute besser nur leicht', `Deine Bereitschaft liegt bei ${r.score}. Am meisten bremst: ${r.weak.k} (${r.weak.txt}).${z && z.s < z.sets ? ` Etwa ${z.s} statt ${z.sets} Sätze passen.` : ''}`, leicht); }
+  if (r && r.lp && !ck.k && !W) add(83, 'warn', 'Wiedereinstieg', 'Nach der Pause langsam einsteigen', `${r.lp.k ? `Nach ${r.lp.g} Tagen Pause hast du wieder ein Training gemacht.` : `Du hast ${r.lp.g} Tage nicht trainiert.`} Mach weniger Sätze als früher und lass bei jedem Satz etwa 3 Wiederholungen übrig. Nach zwei Trainings geht es normal weiter.`, r.lvl <= 1 ? leicht : '');
+  else if (r && voll && planned && !doneT && !ck.k && r.lvl <= 1 && !W) { const z = tagesZiel(r); add(r.lvl ? 63 : 82, 'warn', 'Heute', r.lvl ? 'Heute lieber locker' : 'Heute besser nur leicht', `Deine Bereitschaft liegt bei ${r.score}. Am meisten bremst: ${r.weak.k} (${r.weak.txt}).${z && z.s < z.sets ? ` Etwa ${z.s} statt ${z.sets} Sätze passen.` : ''}`, leicht); }
   else if (r && planned && !doneT && r.lvl === 3 && ck.e >= 4) add(21, 'good', 'Heute', 'Gute Form heute', jung ? 'Viel Energie und gute Erholung. Ein guter Tag, um an sauberer Technik oder einer neuen Stufe zu arbeiten.' : 'Viel Energie und gute Erholung. Im letzten Satz darfst du ans Limit gehen.');
   { const rc = recovery(), tired = {}; for (const it of items) { const mu = exMu(exBy(it.x)); for (const m in mu) if (mu[m] === 1 && rc[m] < 50) tired[m] = rc[m]; } const tk = Object.keys(tired); if (tk.length && doneT < planned && r && r.lvl > 1) add(54, 'warn', 'Erholung', 'Muskeln noch müde', `${tk.map(m => MUS.find(x => x[0] === m)[1] + ' (' + tired[m] + ' %)').join(', ')} ${tk.length === 1 ? 'ist' : 'sind'} für heute noch nicht erholt. Geh lockerer ran oder tausch den Tag.`, leicht); }
   if (planned && doneT < planned && doneT) add(12, 'info', 'Heute', 'Training noch offen', `Es fehlen noch ${planned - doneT} von ${planned} Sätzen.`);
@@ -3685,7 +3740,7 @@ function coAntwort(k) {
   if (k === 'schlaf') { const p = schlafPlan(), a7 = sleepAvg(7), [lo, hi] = sleepRec(); return S1([p ? `Heute um ${uhrz(p.bett)}. Dann hast du bis ${uhrz(p.wach)} etwa ${nf(p.soll)} Stunden.` : `Stell im Reiter Heute ein, wann du aufstehst, dann rechne ich die Zeit aus. Empfohlen sind ${lo} bis ${hi} Stunden.`, a7.n >= 3 ? `In den letzten 7 Tagen waren es im Schnitt ${nf(a7.avg)} Stunden${a7.avg < lo ? ', das ist zu wenig' : ', das passt'}.` : '', p && p.streu > 60 ? 'Deine Zeiten schwanken stark. Feste Zeiten helfen beim Einschlafen.' : '', 'Leg das Handy etwa eine halbe Stunde vorher weg.']); }
   if (k === 'essen') { const G = nutGoals(t), N = nutState(7), T = fTot(t), w = wDay(t); if (!G) return 'Trag im Bereich Essen dein Gewicht ein, dann kann ich deinen Bedarf ausrechnen.'; return S1([N.n ? `Letzte 7 Tage: im Schnitt ${Math.round(N.e * 100)} % der Energie und ${Math.round(N.p * 100)} % vom Eiweiß, das du brauchst${N.wn ? `, dazu ${Math.round(N.w * 100)} % vom Trinkziel` : ''}.` : 'Von den letzten Tagen ist noch zu wenig eingetragen.', N.n && N.e < .85 ? `Das ist zu wenig Energie${minor ? ', gerade im Wachstum' : ''}. Iss eine Mahlzeit oder einen großen Snack mehr am Tag.` : N.n && N.p < .8 ? 'Beim Eiweiß fehlt noch etwas: Quark, Eier, Hähnchen, Linsen oder Milch.' : N.n ? 'Das passt gut zu deinem Training.' : '', `Heute bis jetzt: ${de(Math.round(T.k))} von ${de(G.kcal)} kcal, ${Math.round(T.p)} von ${G.p} g Eiweiß, ${de(w)} von ${de(G.w)} ml.`]); }
   if (k === 'fehlt') { const { plan, eff } = muscleLoad(), gap = MUS.filter(m => !(plan[m[0]] > 0)).map(m => m[1]), wn = MUS.filter(m => plan[m[0]] > 0 && (eff[m[0]] || 0) < 4).map(m => m[1]), b = (balance() || []).filter(x => !x.ok); if (planEmpty()) return 'Du hast noch keinen Plan. Leg im Plan-Tab einen an oder lass dir einen vorschlagen.'; return S1([gap.length ? `Gar nicht im Plan: ${gap.slice(0, 5).join(', ')}.` : 'Dein Plan deckt alle Muskeln ab.', wn.length ? `Diese Woche unter 4 harten Sätzen: ${wn.slice(0, 5).join(', ')}.` : '', b.length ? b.slice(0, 2).map(x => `Zu wenig ${x.wenig}, da helfen ${x.tipp}.`).join(' ') : '', runStats && (S.cfg.runs || []).filter(r => r.d >= addDays(t, -13)).length === 0 && !uhrSport(addDays(t, -13)).length ? 'Ausdauer fehlt auch: Laufen, Rad fahren oder ein Spiel mit Freunden zählt.' : '']); }
-  if (k === 'woche') { const mon = addDays(t, -wd(t)), c = weekStats(mon), p = weekStats(addDays(mon, -7), addDays(t, -7)), a7 = sleepAvg(7), sp = uhrSport(mon), f = insights().find(i => i.s < 90 && i.tone !== 'good'); if (!c.sets && !sp.length) return 'Diese Woche ist noch kein Training eingetragen.'; const dv = p.sets ? Math.round((c.sets - p.sets) / p.sets * 100) : null; return S1([`${c.days} ${c.days === 1 ? 'Trainingstag' : 'Trainingstage'}${c.planned ? ` von ${c.planned} geplanten` : ''} und ${c.sets} Sätze${dv == null ? '' : dv === 0 ? ', genauso viele wie letzte Woche bis zum selben Tag' : `, ${dv > 0 ? dv + ' % mehr' : -dv + ' % weniger'} als letzte Woche bis zum selben Tag`}.`, sp.length ? `Dazu ${[...new Set(sp.map(x => x.n))].slice(0, 3).join(', ')} mit zusammen ${Math.round(sp.reduce((a, x) => a + x.m, 0))} Minuten.` : '', c.recs.length ? `Neue Bestwerte: ${c.recs.slice(0, 3).map(r => `${exBy(r.x).name} ${fmt(exBy(r.x), r.v)}`).join(', ')}.` : '', a7.n >= 3 ? `Schlaf im Schnitt ${nf(a7.avg)} Stunden.` : '', f ? `Darauf würde ich jetzt achten: ${f.title}.` : 'Mach genau so weiter.']); }
+  if (k === 'woche') { const mon = addDays(t, -wd(t)), c = weekStats(mon), p = weekStats(addDays(mon, -7), addDays(t, -7)), a7 = sleepAvg(7), sp = uhrSport(mon), f = insights().find(i => i.s < 90 && i.tone !== 'good'); if (!c.sets && !c.ok && !c.plus && !sp.length) return 'Diese Woche ist noch kein Training eingetragen.'; const dv = p.sets ? Math.round((c.sets - p.sets) / p.sets * 100) : null; return S1([`${c.planned ? `${c.ok} von ${c.planned} geplanten Trainings${c.plus ? `, dazu ${c.plus} extra,` : ''}` : zahl(c.plus, 'Training', 'Trainings')} und ${zahl(c.sets, 'Satz', 'Sätze')}${dv == null ? '' : dv === 0 ? ', genauso viele wie letzte Woche bis zum selben Tag' : `, ${dv > 0 ? dv + ' % mehr' : -dv + ' % weniger'} als letzte Woche bis zum selben Tag`}.`, sp.length ? `Dazu ${[...new Set(sp.map(x => x.n))].slice(0, 3).join(', ')} mit zusammen ${Math.round(sp.reduce((a, x) => a + x.m, 0))} Minuten.` : '', c.recs.length ? `Neue Bestwerte: ${c.recs.slice(0, 3).map(r => `${exBy(r.x).name} ${fmt(exBy(r.x), r.v)}`).join(', ')}.` : '', a7.n >= 3 ? `Schlaf im Schnitt ${nf(a7.avg)} Stunden.` : '', f ? `Darauf würde ich jetzt achten: ${f.title}.` : 'Mach genau so weiter.']); }
   if (k === 'ziel') { const L = activeEx().filter(x => x.goal).map(x => ({ x, f: forecast(x) })).filter(o => o.f); if (!L.length) return 'Du hast noch kein Ziel gesetzt. Tippe im Plan-Tab auf eine Übung und trag dein Ziel ein.'; return L.slice(0, 2).map(o => `${o.x.name}, Ziel ${fmt(o.x, o.x.goal)}: ${o.f.txt}`).join(' '); }
   if (k === 'wirkt') { const w = wirkung(); if (w.n < 12) return `Dafür brauche ich 12 Trainingstage mit Sätzen, die dich fordern. Gerade sind es ${w.n}. Trag nach jedem Satz ein, wie schwer er war.`; return w.L.length ? w.L.slice(0, 3).map(e => `${e.gut[0].toUpperCase() + e.gut.slice(1)}: im Schnitt ${nf(e.d * 100)} % stärker (${SICH(e.q)}).`).join(' ') + ' Das sind Zusammenhänge, keine Beweise.' : 'Bei dir gibt es bisher keinen klaren Unterschied. Am meisten zählt, dass du regelmäßig trainierst und langsam steigerst.'; }
   return '';
@@ -3796,6 +3851,7 @@ async function kiFrage(q) {
 const views = { today: vToday, plan: vPlan, coach: vCoach, stats: vStats, more: vMore, uhr: vUhr };
 const TABS = ['today', 'plan', 'food', 'coach', 'stats'], TAB_OF = { cal: 'plan', recs: 'stats', friends: 'stats', supp: 'food', uhr: 'coach', hilfe: 'more' }, tabIx = t => TABS.indexOf(TAB_OF[t] || t);
 function render() {
+  if (syncState !== 'init') tageFest();
   const enter = ui.enter, tipp = document.activeElement && document.activeElement.id === 'ki-t' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null; ui.enter = false;
   view.innerHTML = views[ui.tab](); const kt = $('#ki-t'); if (kt) { if (kt.value) kiHoch(kt); if (tipp) { kt.focus({ preventScroll: true }); try { kt.setSelectionRange(tipp[0], tipp[1]); } catch (e) {} } }
   const wrap = view.firstElementChild;
@@ -4329,7 +4385,7 @@ function beep(f, d) {
 function woStart() {
   const q = woQueue(); if (!q.length) return toast('Für heute ist alles erledigt.');
   const best = {}; for (const e of cache().all) best[e.x] = Math.max(best[e.x] || 0, e.v);
-  W = { q, i: 0, phase: 'set', v: q[0].target, t0: Date.now(), log: [], best, recs: [], ac: null, lock: null };
+  W = { d: today(), q, i: 0, phase: 'set', v: q[0].target, t0: Date.now(), log: [], best, recs: [], ac: null, lock: null };
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) W.ac = new AC(); } catch (e) {}
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (W) W.lock = l; else l.release(); }, () => {}); } catch (e) {}
   stopRest(); wo.classList.add('on'); document.body.classList.add('wo-open'); clearInterval(woI); woI = setInterval(woTick, 200); drawWo();
@@ -4346,7 +4402,7 @@ function woNext(rest) {
   drawWo();
 }
 function woLog(v, f) {
-  const c = W.q[W.i]; v = Math.max(1, Math.round(v)); const e = addEntry(today(), c.x, v, c.p, f || 0); W.lastId = e.id; W.log.push({ x: c.x, v });
+  const c = W.q[W.i]; v = Math.max(1, Math.round(v)); const e = addEntry(W.d, c.x, v, c.p, f || 0); W.lastId = e.id; W.log.push({ x: c.x, v });
   if (v > (W.best[c.x] || 0)) { if (W.best[c.x]) W.recs = W.recs.filter(r => r.x !== c.x).concat({ x: c.x, v }); W.best[c.x] = v; }
   woNext(true);
 }
@@ -4451,6 +4507,7 @@ const A = {
     const v = Math.round((+sh.v || 0) * 10) / 10; if (v <= 0) return toast('Bitte einen Wert größer als 0 eintragen.');
     const s = sh; closeSheet();
     if (s.id) return setEntry(s.id, v, s.f || 0);
+    if (!s.p && s.d < today()) { const da = cache().byDay[s.d] || [], q = effItems(s.d).find(it => it.x === s.x && da.filter(e => e.p === it.id).length < it.sets); if (q) s.p = q.id; }   // nachgetragen: füllt zuerst offene Sätze aus dem Plan
     const before = dayStatus(s.d);
     addEntry(s.d, s.x, v, s.p, s.f || 0);
     if (s.d === today()) {
@@ -4630,8 +4687,8 @@ const A = {
     if (pd) { const r = S.cfg.progDone[S.cfg.progDone.length - 1]; toast(`Programm geschafft: von ${fmt(exBy(x), r.from)} auf ${fmt(exBy(x), r.to)}`); confetti(); } else if (prev && v > prev.v) { toast(`Neuer Testrekord: ${fmt(exBy(x), v)}`); confetti(); } else toast('Test gespeichert.');
   },
   testDel(d) { S.cfg.tests = (S.cfg.tests || []).filter(r => !(r.x === sh.x && r.d === d.d)); touchCfg(); drawSheet(); },
-  moveDo(d) { S.cfg.moves = (S.cfg.moves || []).filter(m => m.from !== d.f && m.from >= addDays(today(), -30)).concat({ from: d.f, to: d.to }); touchCfg(); toast(d.f > d.to ? 'Auf heute vorgezogen.' : d.f === today() ? 'Auf morgen verschoben.' : 'Heute nachholen eingeplant.'); },
-  moveUndo(d) { S.cfg.moves = (S.cfg.moves || []).filter(m => m.from !== d.f); touchCfg(); },
+  moveDo(d) { S.cfg.moves = (S.cfg.moves || []).filter(m => m.from !== d.f && !(m.from === d.to && m.to === d.f) && m.from >= addDays(today(), -400)).concat({ from: d.f, to: d.to, a: 1 }); festWeg(d.f); touchCfg(); toast(d.f > d.to ? 'Auf heute vorgezogen.' : d.f === today() ? 'Auf morgen verschoben.' : 'Heute nachholen eingeplant.'); },
+  moveUndo(d) { S.cfg.moves = (S.cfg.moves || []).filter(m => m.from !== d.f); festWeg(d.f); touchCfg(); },
   planSwitch(d) { ensurePlans(); const p = S.cfg.plans.find(x => x.id === d.id); if (!p || p.id === S.cfg.activePlan) return; S.cfg.activePlan = p.id; S.cfg.plan = normCfg({ plan: p.plan }).plan; p.plan = S.cfg.plan; touchCfg(); toast(`Plan „${p.name}“ ist jetzt aktiv.`); },
   planNew() { if ((S.cfg.plans || []).length >= 1 && !need('plans', 'Mehrere Pläne')) return; openSheet({ kind: 'planName', name: '', from: 'copy' }); },
   planManage() { ensurePlans(); const p = S.cfg.plans.find(x => x.id === S.cfg.activePlan); openSheet({ kind: 'planName', id: p.id, name: p.name }); },
@@ -5559,7 +5616,7 @@ function prData() {
     const bt = ts.reduce((a, r) => !a || r.v > a.v ? r : a, null);
     return { x, best, steps, bd: top(day), bs: top(dset), bw: top(wk), bt, tot: es.reduce((a, e) => a + e.v, 0), cap: es.length ? Math.round(capOf(x.id)) : 0, n: es.length };
   }).filter(Boolean);
-  const gen = []; const st = streaks(); gen.push(['Längste Serie', st.max + ' Tage']);
+  const gen = []; const st = streaks(); gen.push(['Längste Serie', zahl(st.max, 'Tag', 'Tage')]);
   const byW = {}, setW = {}; for (const d in c.byDay) { const m = monOf(d); byW[m] = (byW[m] || 0) + 1; setW[m] = (setW[m] || 0) + c.byDay[d].length; }
   const bw = Object.keys(byW).reduce((a, k) => !a || byW[k] > byW[a] ? k : a, ''); if (bw) gen.push(['Meiste Trainingstage in einer Woche', byW[bw] + ' (Woche ab ' + dm(bw) + ')']);
   const sw = Object.keys(setW).reduce((a, k) => !a || setW[k] > setW[a] ? k : a, ''); if (sw) gen.push(['Meiste Sätze in einer Woche', de(setW[sw]) + ' (Woche ab ' + dm(sw) + ')']);
@@ -6454,6 +6511,7 @@ function secFx(enter) {
 
 /* ---------- example data for the private preview ---------- */
 function demoFill() {
+  delete S.cfg.set.tage;
   for (const k in S.m) { const m = S.m[k]; m.del = [...new Set(m.del.concat(m.e.map(e => e.id)))].slice(-3000); m.e = []; m.u = Date.now(); markDirty('m-' + k); } C = null;
   const t = today(), R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
   const addEx = (id, name, type, goal) => { if (!S.cfg.ex.some(x => x.id === id)) S.cfg.ex.push({ id, name, type, goal: 0 }); const x = S.cfg.ex.find(x => x.id === id); if (goal) x.goal = goal; };
@@ -6739,8 +6797,8 @@ function calItems(d) {
   if (c.mode === 'solo') { const arten = goals.map(g => SK[g.s][3] === 'balance' ? 'druck' : SK[g.s][3]), frei = ['bein', 'zug', 'druck', 'rumpf'].filter(a => !arten.includes(a)); frei.forEach((_, i) => { const a = frei[(nr + i) % frei.length]; let key = CBASIS[a][0]; if (CBASIS[a][1] && calBest(calX(key)) < (a === 'zug' ? 4 : 6) && (a === 'zug' || calBest(calX(key)) > 0)) key = CBASIS[a][1]; if (a === 'zug' && !c.bar) key = 'rudern'; dazu(key, 3, key === 'klimm' ? 8 : CX[key][1] === 't' ? 45 : 20, '', 60); }); }
   return M.cd[d] = out;
 }
-const calNext = () => { const t = today(); for (let i = 0; i < 9; i++) { const d = addDays(t, i); if (calTag(d) && !(i === 0 && dayStatus(t) === 'done')) return d; } return ''; };
-const satzPause = p => { const r = +S.cfg.set.rest || 0; if (!r) return 0; const it = String(p || '').startsWith('cal-') && calItems(today()).find(i => i.id === p); return it ? Math.max(r, it.rest) : r; };
+const calNext = () => { const t = today(); for (let i = 0; i < 9; i++) { const d = addDays(t, i); if ((calTag(d) && !(movedFrom(d) || {}).a || movedTo(d).length && effItems(d).some(q => q.cal)) && !(i === 0 && dayStatus(t) === 'done')) return d; } return ''; };
+const satzPause = p => { const r = +S.cfg.set.rest || 0; if (!r) return 0; const it = String(p || '').startsWith('cal-') && effItems(W && W.d || today()).find(i => i.id === p); return it && it.rest ? Math.max(r, it.rest) : r; };
 function calWarm() { const its = calItems(today()); if (!its.length) return null; const L = its.map(i => CX[i.key][3]).join(''), z = its.some(i => CX[i.key][4] === 'stange'); let r = CWARM.basis.slice(); if (L.includes('h')) r = r.concat(CWARM.h); if (L.includes('s') || L.includes('h')) r = r.concat(CWARM.s); if (z) r = r.concat(CWARM.zug); if (L.includes('k')) r = r.concat(CWARM.k); return r.map(([n, sec, how]) => ({ n, sec, how })); }
 function calGuide(key) { let vor = '', nach = ''; for (const s of (calC() ? calC().goals : []).concat(SKO)) { const P = SK[s][6], i = P.findIndex(q => q[0] === key); if (i < 0) continue; const a = P.slice(0, i).reverse().find(q => q[0] !== key), b = P.slice(i).find(q => q[0] !== key); if (!vor && a) vor = CX[a[0]][0]; if (!nach && b) nach = CX[b[0]][0]; if (vor && nach) break; } return { how: CX[key][6], err: CX[key][7], easy: vor ? vor + '.' : 'Kürzer oder mit weniger Wiederholungen.', hard: nach ? nach + '.' : 'Länger oder mehr Wiederholungen.' }; }
 /* ---------- Calisthenics: Ansichten ---------- */
@@ -6786,7 +6844,7 @@ function vCal() {
   <div class="row"><button class="btn glass grow" data-a="calStart">Skills oder Tage ändern</button><button class="btn glass" data-a="calOffAsk">Beenden</button></div></div>`;
 }
 function calToday() { const c = calC(); if (!c) return ''; const b = c.goals.map(s => calStand(s)).find(a => a.ok >= 2 && !a.fertig); if (b) return `<button class="card glass teaser" data-a="tab" data-t="cal"><span class="cmini">${figur(b.key, 'still')}</span><span class="grow"><b>${b.letzte ? SK[b.s][0] + ' geschafft?' : 'Bereit für die nächste Stufe'}</b><span class="muted">${SK[b.s][0]}: ${CX[b.key][0]}</span></span><span class="muted">›</span></button>`;
-  if (!calTag(today())) return ''; const a = calStand(c.goals[0]); return `<button class="card glass teaser" data-a="tab" data-t="cal"><span class="cmini">${figur(a.key, 'still')}</span><span class="grow"><b>Heute ist Skill-Tag</b><span class="muted">${c.goals.map(s => SK[s][0]).join(', ')}</span></span><span class="muted">›</span></button>`; }
+  if (!effItems(today()).some(q => q.cal)) return ''; const a = calStand(c.goals[0]); return `<button class="card glass teaser" data-a="tab" data-t="cal"><span class="cmini">${figur(a.key, 'still')}</span><span class="grow"><b>Heute ist Skill-Tag</b><span class="muted">${c.goals.map(s => SK[s][0]).join(', ')}</span></span><span class="muted">›</span></button>`; }
 const calQuelle = q => `<div class="cq"><b>${CQ[q][0]}</b><p>${CQ[q][1]}</p><p style="color:var(--ink)">In der App: ${CQ[q][2]}</p><a href="${esc(CQ[q][3])}" target="_blank" rel="noopener">Quelle öffnen</a></div>`;
 Object.assign(SHX, {
   calEx: () => { const k = sh.k, g = calGuide(k), qs = CX[k][5].slice(1).split(',').filter(Boolean), mu = calMu(k); return `<h2>${CX[k][0]}</h2>${figur(k, 'gross')}<div class="row" style="gap:6px">${MUS.filter(m => mu[m[0]]).map(m => `<span class="st ${mu[m[0]] === 1 ? 'almost' : ''}">${m[1]}</span>`).join('')}</div><div><p class="label">So geht es</p><ol class="steps">${g.how.map(t => `<li>${t}</li>`).join('')}</ol></div><div><p class="label">Häufige Fehler</p><p>${g.err}</p></div><div class="pair"><div><p class="label">Leichter</p><p>${g.easy}</p></div><div><p class="label">Schwerer</p><p>${g.hard}</p></div></div>
@@ -7425,6 +7483,8 @@ function natStart() {
 snapEarly(); applyTheme(); try { checkBadges(true); } catch (e) {} render(); window.Glas.start({ werte: glasW(glasSt()) }); initSync(); setTimeout(() => { try { snapMaybe(); } catch (e) {} }, 4000); onbMaybe(); natStart();
 if (window.HT_DEMO) setTimeout(function demoWait() { if (syncState === 'init') return setTimeout(demoWait, 800); if (S.cfg.demo !== APP_VER + today()) demoFill(); }, 1500);
 try { if (window.claude && window.claude.use) window.claude.use('sample').then(s => { ai = s || null; if (ai && ui.tab === 'coach') render(); }, () => {}); } catch (e) {}
+// vergangene Tage festschreiben, bevor eine Aktion den Plan ändern kann
+for (const k in A) { const f = A[k]; if (typeof f === 'function') A[k] = function () { tageFest(); return f.apply(this, arguments); }; }
 // refresh "today" when the app comes back after midnight
 let lastDay = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); render(); } });
