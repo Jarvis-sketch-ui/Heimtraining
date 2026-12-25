@@ -1018,7 +1018,7 @@ button.fbar:first-child{border-top:0}
 .ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}
 .uerr{color:var(--ink)!important;background:color-mix(in srgb,var(--bad) 24%,transparent);border-radius:14px;padding:10px 13px;font-size:15px;margin-top:12px}.uok{color:var(--ink)!important;background:color-mix(in srgb,var(--good) 24%,transparent);border-radius:14px;padding:10px 13px;font-size:15px;margin-top:12px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-:root[data-mode="dark"] .btn.danger{color:#ffbcc8}:root[data-mode="light"] .btn.danger{color:#b8103c}
+:root[data-mode="dark"] :is(.btn.danger,.frsp){color:#ffbcc8}:root[data-mode="light"] :is(.btn.danger,.frsp){color:#b8103c}
 @media (max-width:360px){.seg.c5 button{font-size:12.5px}.vrow{grid-template-columns:84px 1fr 70px;gap:8px}button.fbar{grid-template-columns:132px 1fr 30px}}
 </style>
 </head>
@@ -4472,7 +4472,7 @@ function drawSheet() {
   } else if (sh.kind === 'confirm') {
     h = `<h2>${sh.title}</h2><p class="muted">${sh.msg}</p><button class="btn danger block" data-a="${sh.yes}">${sh.yesLabel}</button>`;
   }
-  el.innerHTML = h + (sh.kind === 'laufrett' || sh.kind === 'news' || sh.kind === 'kamok' ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' ? 'Schließen' : 'Abbrechen'}</button>`);
+  el.innerHTML = h + (sh.kind === 'laufrett' || sh.kind === 'news' || sh.kind === 'kamok' ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' || (sh.kind === 'frmeld' && sh.da) ? 'Schließen' : 'Abbrechen'}</button>`);
 }
 const lastVal = x => { const es = cache().all.filter(e => e.x === x); return es.length ? es[es.length - 1].v : (exBy(x).type === 'time' ? 30 : 10); };
 const findItem = id => { for (let d = 0; d < 7; d++) { const i = S.cfg.plan[d].findIndex(it => it.id === id); if (i >= 0) return { d, i, it: S.cfg.plan[d][i] }; } return null; };
@@ -6712,12 +6712,12 @@ function sperrCard() {
   return gl.length ? `<article class="card glass"><p class="label">Gesperrt</p>${gl.map(u => `<div class="brow"><span style="min-width:0;flex:1"><b style="display:block">${esc(G[u] || OHNE)}</b></span><button class="btn small bfrei" data-a="frFreiDo" data-id="${esc(u)}" aria-label="${esc(G[u] || OHNE)} entsperren">Entsperren</button></div>`).join('')}</article>` : '';
 }
 function frMehrSheet() {
-  return `<h2 style="overflow-wrap:anywhere">${esc(sh.n || OHNE)}</h2><div class="list">${sh.fr ? `<button data-a="frDel" data-id="${esc(sh.id)}"><span>Aus der Liste nehmen</span></button>` : ''}${sh.n ? '<button data-a="frMeld"><span>Spitznamen melden</span></button>' : ''}<button data-a="frSpDo" style="color:var(--bad)"><span>Sperren</span></button></div>
+  return `<h2 style="overflow-wrap:anywhere">${esc(sh.n || OHNE)}</h2><div class="list">${sh.fr ? `<button data-a="frDel" data-id="${esc(sh.id)}"><span>Aus der Liste nehmen</span></button>` : ''}${sh.n ? '<button data-a="frMeld"><span>Spitznamen melden</span></button>' : ''}<button data-a="frSpDo" class="frsp"><span>Sperren</span></button></div>
     <p class="muted" style="font-size:14px">${FR.sicht ? 'Gesperrte sehen dich nicht mehr, und du siehst sie nicht mehr.' : 'Gesperrte verschwinden aus deiner Liste.'} Du kannst sie jederzeit entsperren.</p>`;
 }
 const NGR = [['beleidigend', 'Beleidigend'], ['jemand', 'Gibt sich als jemand anderes aus'], ['anderes', 'Etwas anderes']];
 function frMeldSheet() {
-  return sh.da ? `<h2>Danke für die Meldung</h2><p class="muted">Wir sehen uns den Spitznamen an. Möchtest du „${esc(sh.n)}“ auch sperren?</p><button class="btn danger block" data-a="frSpDo">Sperren</button><button class="btn block" data-a="close">Nein</button>`
+  return sh.da ? `<h2>Danke für die Meldung</h2><p class="muted">Wir sehen uns den Spitznamen an. Möchtest du „${esc(sh.n)}“ auch sperren?</p><button class="btn danger block" data-a="frSpDo">Sperren</button>`
     : `<h2>Spitznamen melden</h2><p class="muted">Was ist an „${esc(sh.n)}“ nicht in Ordnung? Wer meldet, wird nicht mitgeschickt.</p><div class="list">${NGR.map(([k, n]) => `<button data-a="frMeldG" data-k="${k}" ${sh.busy ? 'disabled' : ''}><span>${n}</span></button>`).join('')}</div>`;
 }
 function friendsTeaser() {
