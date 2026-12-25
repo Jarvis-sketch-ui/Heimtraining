@@ -33,7 +33,7 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 - [ ] Release-Paket unterschreiben. Den Schlüssel erst nach Rücksprache erzeugen und außerhalb des Repos sicher aufbewahren. Umgebungswerte: `HT_KEYSTORE`, `HT_KEYSTORE_PASS`, `HT_KEY_ALIAS`, `HT_KEY_PASS`
 - [ ] Bei jedem Hochladen `HT_CODE` in `android/gradle.properties` erhöhen
 - [x] KI-Dienst erlaubt die Android-App (`https://localhost`). Er muss einmal neu zu Cloudflare hochgeladen werden
-- [ ] Käufe: Server schreiben, der das Kauf-Token bei Google prüft und das Abo in `subs` einträgt. Die App ruft `config/app.droid.pruef` auf, `config/app.droid.kauf = true` schaltet Bezahlen ein. Dafür fehlt noch ein Schalter in der Admin-App. Solange `kauf` aus ist, sind alle Funktionen frei.
+- [ ] Käufe: Der Kauf-Dienst ist fertig geschrieben (`server/kauf`), aber noch nicht eingerichtet und nicht mit dem echten Google getestet. Er prüft das Kauf-Token bei Google und trägt das Abo in `subs` ein. Die App ruft `config/app.droid.pruef` auf, `config/app.droid.kauf = true` schaltet Bezahlen ein. Der Schalter ist in der Admin-App unter „Preise“. Beim Start meldet die App (`abonNach`) Käufe nach, die noch nicht im Konto stehen. Solange `kauf` aus ist, sind alle Funktionen frei. Schritte: [server/kauf/README.md](../server/kauf/README.md).
 
 ## Play Store
 
