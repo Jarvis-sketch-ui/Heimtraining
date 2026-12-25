@@ -1811,7 +1811,7 @@ function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
 function loadLocal(key) {
   const st = { cfg: defCfg(), m: {}, hk: normHk() };
-  try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); st.hk = normHk(p.hk); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); if (p.b && p.b.h) st.b = p.b; if (+p.off) st.off = +p.off; } } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); st.hk = normHk(p.hk); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); if (p.b && p.b.h) st.b = p.b; if (+p.off) st.off = +p.off; if (p.duenn) st.duenn = 1; } } catch (e) {}
   // b = letzter gemeinsamer Stand mit der Wolke. Fehlt er noch (neu), gilt zum Vergleich der Stand beim Öffnen.
   if (!st.b) st.b = Object.assign(merkB(flach(st.cfg, st.cfg)), { neu: 1, u0: st.cfg.u || 0 });
   return st;
@@ -1819,11 +1819,23 @@ function loadLocal(key) {
 S = loadLocal(LS);
 let persistT;
 function persist() { try { frPush(); if (NAT()) natNach(); } catch (e) {} clearTimeout(persistT); persistT = setTimeout(persistJetzt, 200); }
-// Wartet noch etwas, wird es sofort geschrieben (App geht zu, Konto wechselt). Ist der Speicher voll, machen alte Strecken und automatische Stände Platz.
+// Wartet noch etwas, wird es sofort geschrieben (App geht zu, Konto wechselt).
 function persistJetzt() {
-  if (!persistT) return; clearTimeout(persistT); persistT = 0; const s = JSON.stringify(S); const setz = () => { try { localStorage.setItem(LS, s); return true; } catch (e) { return false; } };
-  if (setz()) return; rtPutz(); if (setz()) return; for (const k of [':snap', ':pre']) { try { localStorage.removeItem(LS + k); } catch (e) {} if (setz()) return; } toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
+  if (!persistT) return; clearTimeout(persistT); persistT = 0; if (legeS(LS, JSON.stringify(S))) return;
+  const d = duenn(); if (d && legeS(LS, d)) return; toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
 }
+// Ist der Speicher voll, machen alte Strecken und automatische Stände Platz, auch die aus der Zeit ohne Konto
+function legeS(k, s) {
+  const setz = () => { try { localStorage.setItem(k, s); return true; } catch (e) { return false; } }; if (setz()) return true; rtPutz(); if (setz()) return true;
+  let L = []; try { L = Object.keys(localStorage).filter(q => q.startsWith(LS0) && /:(snap|pre)$/.test(q)).sort((a, b) => a.endsWith(':snap') === b.endsWith(':snap') ? 0 : a.endsWith(':snap') ? -1 : 1); } catch (e) {}
+  for (const q of L) { try { localStorage.removeItem(q); } catch (e) {} if (setz()) return true; } return false;
+}
+// Reicht auch das nicht: Monate, die schon im Konto sind, liegen nur noch dort. Beim nächsten Öffnen kommen sie von selbst zurück
+function duenn() {
+  if (!FB.user || !gesehen) return null; const lim = addDays(today(), -62).slice(0, 7), m = {}; for (const k in S.m) if (k >= lim || dirty['m-' + k] || busy['m-' + k]) m[k] = S.m[k];
+  return Object.keys(m).length < Object.keys(S.m).length ? JSON.stringify(Object.assign({}, S, { m, duenn: 1 })) : null;
+}
+const fehltAlt = () => !!S.duenn && (toast('Ältere Monate liegen gerade nur im Konto. Geh kurz online und versuch es noch einmal.'), true);
 // Dieselbe App in einem zweiten Tab: beide schreiben in denselben Speicher. Ohne Konto gilt, was dort steht, mit Konto wird es zusammengeführt.
 addEventListener('storage', e => {
   if (e.key !== LS || !e.newValue) return; const N = loadLocal(LS); if (!FB.user) { if (persistT) return; S = N; C = null; applyTheme(); return render(); }
@@ -4770,7 +4782,7 @@ const A = {
   accent(d) { if (!need('themes', 'Akzentfarben')) return; S.cfg.set.accent = d.v; if (d.v === 'black') S.cfg.set.theme = 'dark'; applyTheme(); touchCfg(); },
   circuit(d) { S.cfg.set.circuit = d.v === '1'; touchCfg(); },
   restInc(d) { S.cfg.set.rest = Math.min(300, Math.max(0, (S.cfg.set.rest || 0) + +d.d)); touchCfg(); },
-  export() { const txt = backup(); const fail = () => openSheet({ kind: 'export', txt }); try { navigator.clipboard.writeText(txt).then(() => toast('Sicherung in die Zwischenablage kopiert.'), fail); } catch (e) { fail(); } },
+  export() { if (fehltAlt()) return; const txt = backup(); const fail = () => openSheet({ kind: 'export', txt }); try { navigator.clipboard.writeText(txt).then(() => toast('Sicherung in die Zwischenablage kopiert.'), fail); } catch (e) { fail(); } },
   import() { openSheet({ kind: 'import', txt: '' }); },
   importDo() {
     let p; try { p = JSON.parse(sh.txt); } catch (e) { return toast('Der Text ist keine gültige Sicherung.'); }
@@ -4915,7 +4927,7 @@ const A = {
     ui.kiUb = false; bleib();
   },
   kiUrlWeg() { ui.kiU = APPC.c.ki; APPC.c.ki = ''; ui.pOpen.kie = false; bleib(); },
-  wipeAsk() { openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge und Einstellungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
+  wipeAsk() { if (fehltAlt()) return; openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge und Einstellungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
   wipeDo() { KC.L = []; ui.undoPlan = null; kiMerk(); (S.cfg.runs || []).forEach(x => x.rt && rtWeg(x.id));
     if (NAT()) NAT().lauf.vergiss(true); else try { for (const k of Object.keys(localStorage)) if (k === LS + ':lauf' || k.startsWith(LS + ':lauf:')) localStorage.removeItem(k); } catch (e) {} // auch unterbrochene Läufe
     const ids = [];
@@ -4954,7 +4966,7 @@ document.addEventListener('visibilitychange', () => { try { if (!document.hidden
 
 /* ---------- sync (per-person data in the artifact's database) ---------- */
 let col = null, loadT;
-const dirty = {}, busy = {}, tries = {}, timers = {}, letzt = {}; let fahrt = null; // fahrt: was gerade zum Server unterwegs ist und der Stand davor
+const dirty = {}, busy = {}, tries = {}, timers = {}, letzt = {}; let fahrt = null, gross = false; // fahrt: was gerade zum Server unterwegs ist und der Stand davor. gross: cfg ist über der Grenze von Firestore (1 MiB)
 let gesehen = false, WEGT = 0, wegT, syncToast = false; // gesehen: der erste Stand vom Server ist da, vorher wird nichts geschrieben
 function setSync(s) { if (syncState === s) return; syncState = s; if (s === 'error' && !syncToast) { syncToast = true; toast('Speichern im Konto klappt gerade nicht. Auf diesem Gerät ist alles sicher.'); } if (!sh || ui.tab === 'more') render(); else render(); }
 function norm(m) { return JSON.stringify([m.e.slice().sort((a, b) => a.id < b.id ? -1 : 1).map(e => [e.id, e.d, e.x, e.v, e.t, e.m || 0, e.p || '', e.f || 0]), m.del.slice().sort()]); }
@@ -4997,7 +5009,7 @@ async function flush(id) {
     else { const neu = mach(letzt[id] || null); if (neu) await ref.set(neu); }
     clearTimeout(uhr); if (col !== c0 || S !== S0) return; tries[id] = 0;
   } catch (e) {
-    clearTimeout(uhr); if (col !== c0 || S !== S0) return; busy[id] = false; dirty[id] = true; const code = String((e && e.code) || ''); if (code === 'konto-weg') return kontoWeg();
+    clearTimeout(uhr); if (col !== c0 || S !== S0) return; busy[id] = false; dirty[id] = true; const code = String((e && e.code) || ''); if (code === 'konto-weg') return kontoWeg(); if (id === 'cfg') gross = !!z && /invalid|exhausted/.test(code) && JSON.stringify(z.doc).length > 8e5;
     tries[id] = (tries[id] || 0) + 1; const kurz = !code || /unavailable|exhausted|aborted|deadline|cancelled|precondition|internal|unknown/.test(code);
     clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), kurz ? Math.min(60000, 4000 * tries[id]) : 60000); if (!kurz) setSync('error'); else if (tries[id] > 3) setSync(/exhausted|internal|unknown/.test(code) ? 'error' : 'offline');
     return;
@@ -5008,7 +5020,7 @@ async function flush(id) {
 const allesLos = () => { for (const id in dirty) if (dirty[id]) { clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), 300); } };
 window.addEventListener('online', allesLos);
 // Klappt das Speichern im Konto nicht, steht es oben auf der Startseite
-const syncHinw = () => !FB.user || !col || !(syncState === 'error' || (S.off && Date.now() - S.off > 864e5 && syncState !== 'ok')) ? '' : `<article class="card glass" id="synchinw" role="alert"><h3>Noch nicht im Konto gespeichert</h3><p class="muted" style="margin:6px 0 12px">Deine letzten Einträge sind auf diesem Gerät sicher, kommen aber gerade nicht in dein Konto. Die App versucht es weiter.</p><button class="btn small" data-a="syncNeu">Jetzt versuchen</button></article>`;
+const syncHinw = () => !FB.user || !col || !(syncState === 'error' || (S.off && Date.now() - S.off > 864e5 && syncState !== 'ok')) ? '' : `<article class="card glass" id="synchinw" role="alert"><h3>Noch nicht im Konto gespeichert</h3><p class="muted" style="margin:6px 0 12px">Deine letzten Einträge sind auf diesem Gerät sicher, kommen aber gerade nicht in dein Konto. ${gross ? 'Der Platz dort ist voll. Mach unter Mehr eine Sicherung als Datei und melde dich bei uns.' : 'Die App versucht es weiter.'}</p><button class="btn small" data-a="syncNeu">Jetzt versuchen</button></article>`;
 Object.assign(A, { syncNeu() { for (const k in tries) tries[k] = 0; if (navigator.onLine === false) return toast('Du bist gerade ohne Internet.'); syncToast = false; toast('Wird versucht …'); if (!gesehen && FB.user) return fbStartSync(FB.user.uid); allesLos(); } });
 /* Das Konto wurde vielleicht auf einem anderen Gerät gelöscht: Die Einstellungen waren schon in der Wolke und sind jetzt weg. Dann wird nichts hochgeladen, bis klar ist, ob es das Konto noch gibt. */
 async function kontoWeg() {
@@ -5050,7 +5062,7 @@ function onSnap(snap) {
     }
   }
   if (def) {
-    clearTimeout(loadT);
+    clearTimeout(loadT); delete S.duenn;
     if (!seen.has('cfg') && S.b && !S.b.neu && FB.user) { gesehen = true; return kontoWeg(); }
     if (WEGT) { WEGT = 0; clearTimeout(wegT); }
     if (!seen.has('cfg') && S.cfg.u > 0) dirty.cfg = true; if (!seen.has('hk') && S.hk.u > 0) dirty.hk = true;
@@ -5114,10 +5126,10 @@ function useAccount(uid) {
   // each account keeps its own copy on this device; the very first account takes over what was here before
   const key = LS0 + ':' + uid;
   let owner = null; try { owner = localStorage.getItem(LS0 + ':owner'); } catch (e) {}
-  let gast = false; persistJetzt();
-  if (!owner) { try { localStorage.setItem(LS0 + ':owner', uid); if (!localStorage.getItem(key) && localStorage.getItem(LS0)) { localStorage.setItem(key, localStorage.getItem(LS0)); gast = true; } } catch (e) {} }
+  let gast = false, ohne = false; persistJetzt(); // ohne: kein Platz für eine zweite Kopie, dann geht es direkt mit den Gastdaten weiter
+  if (!owner) { try { localStorage.setItem(LS0 + ':owner', uid); const g = localStorage.getItem(LS0); if (!localStorage.getItem(key) && g) { gast = true; ohne = !legeS(key, g); } } catch (e) {} }
   try { localStorage.setItem(LS0 + ':last', uid); } catch (e) {}
-  LS = key; S = loadLocal(key); if (gast && S.b) S.b.gast = 1; C = null; snapEarly();
+  LS = key; S = loadLocal(ohne ? LS0 : key); if (gast && S.b) S.b.gast = 1; C = null; snapEarly();
   for (const k in dirty) dirty[k] = false;
   applyTheme(); try { checkBadges(true); } catch (e) {} ui.enter = true; render();
 }
@@ -5786,9 +5798,9 @@ INFO.agb = () => ['AGB', [['', 'Die AGB gelten nur für die Website und die Andr
 /* ---------- backup: file, text, automatic snapshots ---------- */
 const SNAP = () => LS + ':snap';
 function snapList() { try { return JSON.parse(localStorage.getItem(SNAP()) || '[]'); } catch (e) { return []; } }
-function snapEarly() { try { if (cfgScore(S.cfg) > 0 || cache().all.length) { const k = LS + ':pre', old = JSON.parse(localStorage.getItem(k) || 'null'), os = old ? cfgScore((JSON.parse(old.data) || {}).cfg) : -1; if (!old || cfgScore(S.cfg) >= os || dayDiff(old.d, today()) > 30) localStorage.setItem(k, JSON.stringify({ d: today(), t: Date.now(), data: backup() })); } } catch (e) {} }
+function snapEarly() { try { if (!S.duenn && (cfgScore(S.cfg) > 0 || cache().all.length)) { const k = LS + ':pre', old = JSON.parse(localStorage.getItem(k) || 'null'), os = old ? cfgScore((JSON.parse(old.data) || {}).cfg) : -1; if (!old || cfgScore(S.cfg) >= os || dayDiff(old.d, today()) > 30) localStorage.setItem(k, JSON.stringify({ d: today(), t: Date.now(), data: backup() })); } } catch (e) {} }
 function snapMaybe() {
-  if (!S.cfg || (!cache().all.length && planEmpty())) return; const t = today(), L = snapList(); if (L.length && L[0].d === t) return;
+  if (!S.cfg || S.duenn || (!cache().all.length && planEmpty())) return; const t = today(), L = snapList(); if (L.length && L[0].d === t) return;
   const nx = [{ d: t, n: cache().all.length, data: backup() }].concat(L).slice(0, 3);
   try { localStorage.setItem(SNAP(), JSON.stringify(nx)); } catch (e) { try { localStorage.setItem(SNAP(), JSON.stringify(nx.slice(0, 1))); } catch (e2) {} }
 }
@@ -5812,6 +5824,7 @@ function restoreData(p) {
 }
 // Die Datei nimmt die Strecken der Läufe mit (rt: { Lauf: Strecke }). Was nur in der Wolke liegt, wird kurz geholt. Ältere Versionen überlesen rt einfach.
 async function bkMitWegen() {
+  if (fehltAlt()) return '';
   const o = JSON.parse(backup()), rt = {}, fehlt = []; for (const r of S.cfg.runs) if (r.rt) { let w = null; try { w = localStorage.getItem(RTK(r.id)); } catch (e) {} if (w) rt[r.id] = w; else fehlt.push(r.id); }
   if (fehlt.length && FB.user) { toast('Strecken werden geholt …'); await Promise.race([Promise.all(fehlt.map(async id => { try { const d = await rtRef(id).get(), w = d.exists && d.data().p; if (w) rt[id] = w; } catch (e) {} })), new Promise(r => setTimeout(r, 8000))]); }
   if (Object.keys(rt).length) o.rt = Object.assign({}, rt); return JSON.stringify(o);
@@ -5819,7 +5832,7 @@ async function bkMitWegen() {
 const bkName = () => 'Heimtraining-Sicherung-' + today() + '.json';
 Object.assign(A, {
   async bkFile() {
-    const txt = await bkMitWegen(); let ok = false; if (NAT()) { try { await NAT().speichern(bkName(), new Blob([txt], { type: 'application/json' })); } catch (e) { return e && e.code === 'abbruch' ? 0 : toast((e && e.message) || 'Das hat nicht geklappt.'); } S.cfg.bk = today(); touchCfg(); return toast('Sicherung gespeichert.'); }
+    const txt = await bkMitWegen(); let ok = false; if (!txt) return; if (NAT()) { try { await NAT().speichern(bkName(), new Blob([txt], { type: 'application/json' })); } catch (e) { return e && e.code === 'abbruch' ? 0 : toast((e && e.message) || 'Das hat nicht geklappt.'); } S.cfg.bk = today(); touchCfg(); return toast('Sicherung gespeichert.'); }
     try { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename: bkName(), data: txt }); ok = true; } } catch (e) { if (e && e.code === 'declined') return; }
     if (!ok) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = bkName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); ok = true; } catch (e) {} }
     if (ok) { S.cfg.bk = today(); touchCfg(); toast('Sicherung gespeichert.'); } else A.export();
@@ -7396,7 +7409,7 @@ const RTE = {
 };
 /* ---------- Strecken: liegen einzeln, damit die App beim Start schnell bleibt ---------- */
 const RTK = id => LS + ':rt:' + id, rtRef = id => window.HT_SITE && FB.db && FB.user ? FB.db.collection(IS_TEST ? 'test_users' : 'users').doc(FB.user.uid).collection('routes').doc(id) : null;
-function rtLege(id, enc) { try { localStorage.setItem(RTK(id), enc); } catch (e) { rtPutz(); try { localStorage.setItem(RTK(id), enc); } catch (e2) {} } rtHoch(id, enc); }
+function rtLege(id, enc) { legeS(RTK(id), enc); rtHoch(id, enc); }
 // Offene Strecken merkt sich das Gerät, bis der Server sie hat. So fehlt keine, wenn die App vorher zugeht.
 const RTO = () => LS + ':rto', rtOffen = () => { try { return JSON.parse(localStorage.getItem(RTO()) || '[]'); } catch (e) { return []; } }, rtOffenS = L => { try { L.length ? localStorage.setItem(RTO(), JSON.stringify(L)) : localStorage.removeItem(RTO()); } catch (e) {} };
 function rtHoch(id, enc) { const r = rtRef(id), k = LS; rtOffenS([...new Set(rtOffen().concat(id))]); if (r) r.set({ p: enc, u: Date.now() }).then(() => { if (LS === k) rtOffenS(rtOffen().filter(x => x !== id)); }, () => {}); }
@@ -7483,7 +7496,7 @@ function laufSag() {
 }
 // jeder Lauf hat seinen eigenen Platz. So überschreibt ein neuer keinen unterbrochenen
 const LSICH = () => LAUF.sk = LAUF.sk || LS + ':lauf:' + LAUF.start, LALT = 7 * 864e5;
-function laufSich() { if (NAT()) return; LAUF.sich = Date.now(); try { localStorage.setItem(LSICH(), JSON.stringify({ L: LAUF.L, start: LAUF.start, ziel: LAUF.ziel, km: LAUF.km, half: LAUF.half, ph: LAUF.ph, u: Date.now() })); } catch (e) {} }
+function laufSich() { if (NAT()) return; LAUF.sich = Date.now(); try { legeS(LSICH(), JSON.stringify({ L: LAUF.L, start: LAUF.start, ziel: LAUF.ziel, km: LAUF.km, half: LAUF.half, ph: LAUF.ph, u: Date.now() })); } catch (e) {} }
 const laufSichWeg = () => { try { if (LAUF.sk) localStorage.removeItem(LAUF.sk); } catch (e) {} LAUF.sk = ''; };
 function laufRett() {
   if (!window.HT_SITE || NAT()) return; const g = gate(); if ((window.firebase && !FB.auth) || (g && !g.hidden) || LAUF.an || sh || W || EIN.d || TOUR.an || $('#onb') || $('#zust')) return setTimeout(laufRett, 1000); // erst nach der Anmeldung: vorher ist der Speicherplatz ein anderer
