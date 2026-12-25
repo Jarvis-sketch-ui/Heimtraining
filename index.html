@@ -5739,7 +5739,7 @@ const FG = { g: 1, gr: 1, gramm: 1, ml: 1, milliliter: 1, cl: 10, kg: 1000, kilo
 const FEINH = [[/^(el|esslöffel)$/, 'EL'], [/^(tl|teelöffel)$/, 'TL'], [/^dosen?$/, 'Dose'], [/^flaschen?$/, 'Flasche'], [/^tassen?$/, 'Tasse'], [/^(glas|gläser)$/, 'Glas'], [/^bechern?$|^becher$/, 'Becher'], [/^(packung(en)?|päckchen)$/, 'Packung'], [/^(handvoll|hand voll|hände voll)$/, 'Handvoll'], [/^scheiben?$/, 'Scheibe'], [/^stücke?$/, 'Stück']];
 // Zahl, Einheit und Rest trennen: „1 1/2 kg Kartoffeln“, „eine halbe Gurke“, „2 EL Honig“, „Dose Cola“
 const fMenge = q => {
-  q = String(q || ''); let n = 1, rest, m = /^\s*(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d+(?:[.,]\d+)?)?\s*([½¼¾])|(\d+(?:[.,]\d+)?))(.*)$/.exec(q), wort = 0, bloss = 0;
+  q = String(q || ''); let n = 1, rest, m = /^\s*(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d+(?:[.,]\d+)?)?\s*([½¼¾])|(\d+(?:[.,]\d+)?))(.*)$/.exec(q), bloss = 0;
   if (m) { n = m[1] ? +m[1] + m[2] / m[3] : m[4] ? m[4] / m[5] : m[7] ? +(m[6] || '0').replace(',', '.') + FBR[m[7]] : +m[8].replace(',', '.'); rest = m[9]; }
   else if ((m = /^\s*(?:(?:eine?[nrsm]?\s+)?(halbe[nrsm]?|viertel)|(dreiviertel|anderthalb|eineinhalb|zweieinhalb|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)|eine?[nrsm]?)(?=\s)(.*)$/i.exec(q))) { n = m[1] ? (/^h/i.test(m[1]) ? .5 : .25) : m[2] ? FZAHL[m[2].toLowerCase()] : 1; rest = m[3]; }
   else { rest = ' ' + q.trim(); bloss = 1; }
