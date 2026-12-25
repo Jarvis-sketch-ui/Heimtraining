@@ -5185,7 +5185,7 @@ function gMal(z) { if (gate() && !gate().hidden) return drawGate(); if (sh && z 
 // Meldung dort zeigen, wo man gerade ist. ab: selbst abgebrochen, das ist kein Fehler
 function gSag(z, e) {
   const t = e.ab ? 'Abgebrochen. Es wurde nichts geändert.' : gErr(e);
-  if (z === 'verb' && FB.user) { GG.err = e.ab ? '' : t; if (e.ab) toast(t); ui.tab = 'more'; return render(); }
+  if (z === 'verb' && FB.user) { GG.err = e.ab ? '' : t; GG.msg = e.ab ? t : ''; if (e.ab) setTimeout(() => { if (GG.msg === t) { GG.msg = ''; if (ui.tab === 'more' && !sh) render(); } }, 8000); ui.tab = 'more'; return render(); }
   if (z === 'weg' && FB.user) return openSheet({ kind: 'delacc', err: e.ab ? '' : t, busy: false });
   FB.busy = false; if (FB.mode === 'wait') FB.mode = 'login'; FB.err = e.ab ? '' : t; FB.msg = e.ab ? 'Abgebrochen.' : ''; drawGate();
 }

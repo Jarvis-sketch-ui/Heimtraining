@@ -54,6 +54,10 @@ dependencies {
     implementation project(':capacitor-android')
     implementation "androidx.health.connect:connect-client:1.1.0"
     implementation "com.android.billingclient:billing:9.2.1"
+    // Anmelden mit Google (GooglePlugin). googleid 1.2.1 braucht Kotlin 2.4, das Projekt baut mit dem Kotlin von Gradle-Plugin 9.4 (2.2)
+    implementation "androidx.credentials:credentials:1.6.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.2.0"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
     testImplementation "junit:junit:$junitVersion"
     testImplementation "org.robolectric:robolectric:4.16"
