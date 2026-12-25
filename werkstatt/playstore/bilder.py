@@ -15,13 +15,13 @@ NAME, UNTER = 'Heimtraining', 'Dein Training unter deinem Dach'
 # (Aufnahme, Überschrift, oberer Rand des Ausschnitts in Bildpunkten der App)
 FOLGE = [
     ('training',    'Die App führt dich Satz für Satz',     62),
-    ('coach',       'Dein Coach sagt, was heute passt',     96),
-    ('skills',      'Lerne Handstand und Klimmzüge',        96),
-    ('heute',       'Dein Training auf einen Blick',        96),
+    ('coach',       'Dein Coach sagt, was heute passt',        34),
+    ('skills',      'Lerne Handstand und Klimmzüge',        34),
+    ('heute',       'Dein Training auf einen Blick',        34),
     ('lauf',        'Laufen mit Karte und Ansagen',         92),
-    ('essen',       'Essen und Trinken schnell eintragen',  96),
-    ('fortschritt', 'Sieh, was du geschafft hast',          96),
-    ('koerper',     'Schlaf und Puls zählen mit',           96),
+    ('essen',       'Essen und Trinken schnell eintragen',        34),
+    ('fortschritt', 'Sieh, was du geschafft hast',        34),
+    ('koerper',     'Schlaf und Puls zählen mit',        34),
 ]
 S = 2  # erst doppelt so groß rechnen, dann verkleinern: gibt glatte Kanten
 SCHRIFT = "font-family:'Inter Display',Inter,sans-serif"

@@ -30,6 +30,9 @@ def daten(p):
         u.pg.wait_for_timeout(500); st = u.store()
         if st[CFG].get('supp') and any(k.endswith('/hk') for k in st) and M in st: break
     u.zu(); c = st[CFG]
+    # dabei seit Herbst, sonst zählen die Wochen davor nur als „extra“
+    c['set']['start'] = 1793000000000
+    for m in c['set'].get('tage', {}).get('t', {}).values(): m.update({k: v[1:] for k, v in m.items() if isinstance(v, str) and v[:1] == '-'})
     # keine fremden Marken in den Bildern
     for s, n in zip(c['supp'], ('Eiweißpulver', 'Kreatin', 'Magnesium')): s['name'] = n
     e = st[M]['e']; T = lambda d, h, m: int(D.datetime.fromisoformat(f'{d}T{h:02d}:{m:02d}:00').replace(tzinfo=ZoneInfo('Europe/Berlin')).timestamp() * 1000)
