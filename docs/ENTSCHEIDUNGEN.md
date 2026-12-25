@@ -12,3 +12,7 @@
 - Bezahlen darf anfangs fehlen, wenn es zu schwierig ist.
 - Videos lädt er selbst mit Buffer hoch.
 - Er hat ein iPhone, kein Android-Handy.
+- „Krähe“ heißt in der App Frogstand (25.12.2026).
+- Pausiert der normale Plan für die Skills, stehen an diesen Tagen die Skill-Übungen im Wochenplan, wo sonst der normale Plan steht. Der normale Plan wird nur ausgeblendet, nie gelöscht.
+- Suppen zählen als Trinken, mit ihrem Wasseranteil.
+- Anmelden soll auch mit Google gehen, in der App und in der Master-App.
