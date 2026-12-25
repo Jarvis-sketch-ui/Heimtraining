@@ -38,4 +38,4 @@ for (const p of ['', 'test_']) {
   for (const x of ['pub', 'subs', 'meta']) await ok(p + x + ' selbst löschen', S(deleteDoc(doc(u1, p + x + '/u1')))); await ok(p + 'Code selbst löschen', S(deleteDoc(doc(u1, p + 'fcodes/ABCDEF')))); await ok(p + 'X fremdes Abo löschen', F(deleteDoc(doc(u1, p + 'subs/u2'))));
 }
 await ok('X irgendeine Sammlung', F(setDoc(doc(u1, 'irgendwas/x'), { a: 1 }))); await ok('X Admin nur in seinen Sammlungen', F(getDoc(doc(adm, 'users/u1/docs/cfg'))));
-console.log(`${n} Prüfungen, ${f} Fehler`); await env.cleanup(); process.exit(0);
+console.log(`${n} Prüfungen, ${f} Fehler`); await env.cleanup(); process.exit(f ? 1 : 0);

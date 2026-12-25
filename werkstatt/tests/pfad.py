@@ -12,6 +12,14 @@ def _mit_browser(self, **k):
     return _start(self, **k)
 BrowserType.launch = _mit_browser
 
+# Mehrere Arbeitskopien gleichzeitig testen: HT_PLUS=100 verschiebt alle Anschlüsse (8765 wird 8865 ...), srv.sh macht dasselbe
+import re
+PLUS = int(os.environ.get('HT_PLUS') or 0)
+if PLUS:
+    from playwright.sync_api import Page
+    _hin = Page.goto
+    Page.goto = lambda self, url, **k: _hin(self, re.sub(r'(localhost|127\.0\.0\.1):(876[579])', lambda m: f'{m[1]}:{int(m[2]) + PLUS}', url), **k)
+
 # Leere Testkonten bekommen seit Version 32 Einwilligung, Einrichtung und Führung. Die älteren Tests überspringen das von selbst,
 # die Tests in sim/ und nativ/ prüfen genau das und schalten es mit pfad.AUTO = False aus.
 AUTO = True
