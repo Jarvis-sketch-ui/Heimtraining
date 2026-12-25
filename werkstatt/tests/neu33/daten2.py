@@ -59,6 +59,18 @@ def t_zurueck(b,W):
     W.leer(); W.lege('u1','cfg',dict(LEER,runs=[{'id':'alt','d':HEUTE,'km':3,'s':900}])); P=neu(b,W,'P'); H=neu(b,W,'H'); P.weg(); H.ev(LAUF,'handy'); H.ruhe(); H.weg(); u=W.lies('u1','cfg')['u']
     v=dict(LEER,u=u-900000,runs=[{'id':'alt','d':HEUTE,'km':3,'s':900},{'id':'v30','d':HEUTE,'km':4,'s':900}]); W.lege('u1','cfg',v); P.bereit(); P.ruhe(); P.weg(); x=W.lies('u1','cfg'); H.bereit(); H.pg.wait_for_timeout(1800); H.ruhe()
     ok('... mit der App: Das Handy holt es nach, sobald es aufgeht',x['u']<u and 'weg' in x and ids(W.lies('u1','cfg'))==['alt','handy','v30']==ids(H.cfg()),(x['u']-u,ids(W.lies('u1','cfg')),ids(H.cfg()))); H.zu(); P.zu()
+UHR="{const v=+localStorage.getItem('__v')||0;if(v){const D=Date;window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+v)}static now(){return D.now()+v}}}}"
+def t_uhren(b,W):
+    # A geht richtig, V einen Tag vor, N zwei Jahre nach
+    t30=lambda n:(D.date.today()-D.timedelta(days=n)).isoformat(); hk={'u':int(time.time()*1000)-1000,'w0':0,'d':{t30(i):{'sl':7.5,'st':5000} for i in range(1,101)},'w':{'w1':{'d':t30(3),'t':1,'k':'Running','m':30}}}
+    W.lege('u1','cfg',dict(LEER,u=int(time.time()*1000)-1000)); W.lege('u1','hk',hk); G=[]
+    for n,v in (('A',0),('V',864*10**5),('N',-730*864*10**5)): g=Geraet(b,W,n); g.ctx.add_init_script(UHR); g.ev("v=>localStorage.setItem('__v',v)",str(v)); G.append(g); g.bereit(); g.ruhe()
+    A,V,N=G; warte=lambda f:[A.pg.wait_for_timeout(200) for _ in range(40) if not f()]; wert=lambda g,k:g.ev("k=>Object.values(__t.S.m).flatMap(m=>m.e).filter(e=>e.id===k).map(e=>e.v).join()",k)
+    k=V.ev("d=>__t.addEntry(d,'pu',10).id",HEUTE); V.ruhe(); warte(lambda:wert(A,k)=='10'); A.ev("k=>__t.setEntry(k,12)",k); A.ruhe(); warte(lambda:wert(V,k)=='12'); V.ruhe(); ok('Satz vom Gerät, das vorgeht, später berichtigt: Die Berichtigung bleibt',[wert(g,k) for g in G]==['12']*3,[wert(g,k) for g in G])
+    st=lambda g:g.ev("d=>(__t.S.hk.d[d]||{}).st",HEUTE); V.ev("d=>__t.hkRein({d:{[d]:{st:5000}}})",HEUTE); V.ruhe(); warte(lambda:st(A)==5000); A.ev("d=>__t.hkRein({d:{[d]:{st:9000}}})",HEUTE); A.ruhe(); warte(lambda:st(V)==9000); ok('Schritte: Der spätere Wert gilt, auch wenn das andere Gerät vorgeht',st(A)==st(V)==9000==W.lies('u1','hk')['d'][HEUTE]['st'],(st(A),st(V)))
+    A.weg(); V.weg(); N.ev("()=>__t.hkRein({d:{[__t.today()]:{st:123}}})"); N.ev(LAUF,'nach'); N.ruhe(); h=W.lies('u1','hk'); ok('Uhr zwei Jahre nach: Uhr-Daten der anderen bleiben im Konto',len(h['d'])>=101 and h['d'][HEUTE]['st']==9000 and 'w1' in h['w'],(len(h['d']),h['w']))
+    V.los(); V.bereit(); V.ev("()=>__t.A.wipeDo()"); V.ruhe(); warte(lambda:not ids(N.cfg())); N.ev(LAUF,'neu'); N.ruhe(); N.ev("d=>__t.hkRein({d:{[__t.today()]:{st:77}}})",HEUTE); N.ruhe(); N.ev("()=>__t.A.wipeDo()"); N.ruhe(); A.bereit(); A.ruhe(); h=W.lies('u1','hk'); ok('„Alle Daten löschen“ auf dem Gerät mit der falschen Uhr gilt auch',not ids(A.cfg()) and not ids(W.lies('u1','cfg')) and not h['d'] and not A.ev("()=>Object.keys(__t.S.hk.d).length") and A.ev(SAETZE)==0,(ids(A.cfg()),len(h['d']),A.ev(SAETZE)))
+    n=W.n; A.pg.wait_for_timeout(1500); F=sum([g.ev('window.__fehler||[]') for g in G],[]); ok('... danach ist Ruhe, keine Fehler',W.n==n and not F,(W.n-n,F)); [g.zu() for g in G]
 def t_wasser(b,W):
     # Der eigene Stand kommt vom Server zurück, bevor das Schreiben bestätigt ist, und genau dann wird noch einmal getippt
     W.lege('u1','cfg',dict(LEER,water={HEUTE:250})); A=neu(b,W,'A'); DAZU="()=>{const t=__t.today();__t.S.cfg.water[t]=(__t.S.cfg.water[t]||0)+250;__t.touchCfg()}"
