@@ -26,7 +26,7 @@
 - Android: `GooglePlugin` holt den Ausweis über den Credential Manager, danach derselbe Weg (`gFertig`). Google sperrt die Anmeldung in eingebauten Web-Ansichten, auch im Browser von Instagram oder TikTok, dort sagt `gStart` das.
 - Die Admin-App legt nie ein Konto an. Für die Regel zählt die E-Mail des Heimtraining-Kontos, nicht die des verbundenen Google-Kontos.
 - Spätere Apple-App: Bietet sie Google an, verlangt Apple dazu eine gleichwertige Anmeldung mit mehr Datenschutz, zum Beispiel „Mit Apple anmelden“ ([Regel 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)).
-- Tests: `werkstatt/tests/neu33/google.py` (`a` und `b`), `google2.py` (Master-App `m`, Android `n`), `googleemu.py` (echte Bibliothek gegen den Emulator).
+- Tests: `werkstatt/tests/neu33/google.py` (`a`, `b`, `c`), `google2.py` (Master-App `m`, Android `n`), `googleemu.py` (echte Bibliothek gegen den Emulator).
 
 ## Freunde
 - `fcodes/{CODE}` nennt die Konto-Kennung, `pub/{uid}` ist das Profil mit Punkten. Wer einen Code benutzt, legt zuerst `zugang/{besitzer}/von/{gast}` mit `{ code, name, at }` an (`zgEin`), erst dann erlauben die Regeln das Lesen von `pub`. Passt der Code nicht mehr zu dem in `pub`, ist der Zugang wertlos. So wirkt „Neuer Code“ sofort.

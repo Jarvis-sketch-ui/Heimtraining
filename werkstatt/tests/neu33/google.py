@@ -1,4 +1,4 @@
-# Anmelden mit Google in der App (Website): python3 neu33/google.py [a oder b]   Ohne Angabe laufen beide Teile. Master-App und Android stehen in google2.py
+# Anmelden mit Google in der App (Website): python3 neu33/google.py [a, b oder c]   Ohne Angabe laufen alle Teile. Master-App und Android stehen in google2.py
 from gbasis import *
 with sync_playwright() as p:
     u = Nutzer(p, 'google', '2026-12-24'); an = [ID]; kennung(u.ctx, r'/test/(index\.html)?(\?[^/]*)?$', lambda: an[0]); G = Google(u.ctx)
@@ -13,7 +13,7 @@ with sync_playwright() as p:
     zeile = lambda: u.text('#gzeile').replace('\n', ' '); W = lambda uid='p1', **k: {f'test_users/{uid}/docs/cfg': dict(C0, **k)}
     sauber = lambda: '#' not in u.pg.url and 'eyJ' not in json.dumps(ls())
 
-    gast = json.dumps({'cfg': dict(C0, weight=[{'d': '2026-12-01', 'kg': 71}]), 'm': {}}); TEIL = sys.argv[1] if len(sys.argv) > 1 else 'ab'
+    gast = json.dumps({'cfg': dict(C0, weight=[{'d': '2026-12-01', 'kg': 71}]), 'm': {}}); TEIL = sys.argv[1] if len(sys.argv) > 1 else 'abc'
     if 'a' in TEIL:
         # 1 Ohne Kennung ist nichts davon zu sehen, auch eine Antwort in der Adresse tut nichts
         an[0] = ''; neu(); a = 'Google' in txt(); neu([PG], 'p1', W()); mehr(); ok('ohne Kennung: kein Knopf, kein Hinweis', not a and 'Google' not in u.text('#page').replace('Google Firebase', ''), a); u.pg.goto(URL + '?x=1#id_token=eyJ.a.b&state=z'); u.pg.wait_for_timeout(500); ok('ohne Kennung: fremde Antwort nur entfernt', '#' not in u.pg.url and ich() == 'p1'); an[0] = ID
@@ -46,6 +46,7 @@ with sync_playwright() as p:
         neu([PW], **{'ht-g': json.dumps({'s': 'a' * 32, 'n': 'b' * 64, 'z': 'an', 't': int(time.time() * 1000) - 700000, 'u': ''})}); u.pg.goto('about:blank'); u.pg.goto(URL + '#' + U.urlencode({'state': 'a' * 32, 'id_token': token(hashlib.sha256(b'b' * 64).hexdigest(), 'max@web.de', '300')})); warte(u, f"{login}&&!!document.querySelector('#auth [role=alert]')"); ok('nach 10 Minuten zu spät', 'zu lange' in txt() and not ich(), txt())
         neu([PW], 'p1', W()); u.pg.goto('about:blank'); u.pg.goto(alt); ok('angemeldet: fremde Antwort ändert nichts', warte(u, drin) and ich() == 'p1' and 'g' not in konten()[0])
         neu(); u.ctx.set_offline(True); n = len(G.auf); u.k('[data-a=gAnmelden]'); ok('ohne Netz: freundlich, bleibt hier', 'Internet' in txt() and len(G.auf) == n and u.pg.url == S0 + 'test/', txt()); u.ctx.set_offline(False)
+    if 'c' in TEIL:
         # 7 Einstellungen: verbinden, fremdes Konto, trennen
         G.wer = ('max@gmail.com', '100'); neu([PW, NG], 'p1', W()); mehr(); ok('Einstellungen: Google mit Verbinden', 'Verbinden' in zeile(), zeile()); G.wer = ('nur@gmail.com', '200'); tipp('gVerbinden', "!!document.querySelector('#page [role=alert]')"); ok('Google gehört schon zu einem anderen Konto', 'anderen Heimtraining-Konto' in u.text('#page') and 'g' not in konten()[0] and ich() == 'p1', u.text('#page')[:300])
         G.wer = ('max@gmail.com', '100'); tipp('gVerbinden', "/Verbunden mit max@gmail/.test((document.querySelector('#gzeile')||{}).innerText)"); ok('verbinden: gleiches Konto, Zeile zeigt es', 'Trennen' in zeile() and 'Google ist verbunden' in u.text('#page') and konten()[0]['email'] == 'max@web.de' and sauber(), zeile())
