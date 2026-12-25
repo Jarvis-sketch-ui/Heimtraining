@@ -203,7 +203,6 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
 
         fun datei(c: Context) = LaufDatei.jetzt(c.noBackupFilesDir)
 
-
         private fun alter(f: File, start: Long) = LaufDatei.alter(f, start, System.currentTimeMillis())
 
         /** Punkte eines Laufs, den Android unterbrochen hat. Leer, wenn es keinen gibt oder er zu alt ist. */
@@ -252,7 +251,7 @@ object LaufDatei {
     /** Zu alte oder kaputte Dateien löschen. Liegt kein Lauf bereit, den neuesten beiseitegelegten nehmen. */
     fun vorholen(ordner: File, zeit: Long) {
         val f = jetzt(ordner); val alle = (ordner.listFiles() ?: return).filter { it.name == f.name || Regex("lauf-\\d+\\.csv").matches(it.name) }
-        val gut = alle.filter { val s = beginn(it); if (s == 0L || zeit - s > TAGE * 86_400_000L) { it.delete(); false } else true }
+        val gut = alle.filter { val s = beginn(it); if (s == 0L || alter(it, s, zeit) > TAGE * 86_400_000L) { it.delete(); false } else true }
         if (gut.none { it.name == f.name }) gut.maxByOrNull { beginn(it) }?.renameTo(f)
     }
 }
