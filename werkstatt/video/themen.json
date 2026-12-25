@@ -73,7 +73,7 @@
    "abo": "Plus",
    "szenen": [
     {"art": "einstieg", "titel": "Heute trainieren oder lieber *ausruhen*?", "dauer": 3, "app": {"vor": [["seite", "coach"]]}},
-    {"titel": "Der Coach rechnet dir eine *Zahl* aus", "dauer": 3.6, "app": {"vor": [["frisch", "coach"]], "lupe": {"wahl": "article.card|Bereitschaft", "von": 1.1, "kappe": 262}}},
+    {"titel": "Der Coach rechnet dir eine *Zahl* aus", "dauer": 3.6, "app": {"vor": [["frisch", "coach"]], "lupe": {"wahl": "article.card|Bereitschaft", "von": 1.1, "kappe": 290}}},
     {"titel": "Schlaf, Muskeln, Gefühl: alles zählt *mit*", "dauer": 4.4, "app": {"tun": [["warte", 0.4], ["rolle", "button|Muskeln und Training", 1.3, 300]]}},
     {"titel": "Dazu bekommst du *kurze* Tipps für heute", "dauer": 4, "app": {"tun": [["warte", 0.3], ["rolle", "h2|Das bringt dir", 1.6, 110]]}}
    ],
@@ -106,12 +106,12 @@
    "name": "Schlaf und Training",
    "szenen": [
     {"art": "einstieg", "titel": "Wie viel *Schlaf* brauchst du wirklich?", "dauer": 3, "zeigt": "ring", "zahl": "7", "einheit": "Stunden oder mehr", "anteil": 0.78},
-    {"titel": "Die meisten Erwachsenen brauchen *7 bis 9 Stunden*", "dauer": 4.4, "zeigt": "balken", "balken": [{"name": "Von", "wert": 7, "text": "7 Stunden"}, {"name": "Bis", "wert": 9, "text": "9 Stunden"}], "quelle": "NHS, britischer Gesundheitsdienst"},
-    {"titel": "Jugendliche brauchen meist *noch mehr*", "dauer": 3.2, "zeigt": "liste", "punkte": ["Feste Zeit zum Schlafengehen", "Handy vor dem Schlafen weglegen", "Abends kein Koffein mehr"]},
+    {"titel": "Die meisten Erwachsenen brauchen *7 bis 9 Stunden*", "unter": "Jugendliche meist noch mehr.", "dauer": 4.4, "zeigt": "balken", "balken": [{"name": "Von", "wert": 7, "text": "7 Stunden"}, {"name": "Bis", "wert": 9, "text": "9 Stunden"}], "quelle": "NHS, britischer Gesundheitsdienst"},
+    {"titel": "Drei Dinge, die beim *Einschlafen* helfen", "dauer": 3.2, "zeigt": "liste", "punkte": ["Feste Zeit zum Schlafengehen", "Handy vor dem Schlafen weglegen", "Abends kein Koffein mehr"]},
     {"titel": "Im *Tagescheck* trägst du deinen Schlaf ein", "dauer": 4.2, "app": {"vor": [["seite", "today"], ["rolle", "[data-a=pTog]|Tagescheck", 0, 150]], "tun": [["warte", 0.8], ["tipp", "[data-a=pTog]|Tagescheck"]]}}
    ],
    "text": "Der britische Gesundheitsdienst nennt 7 bis 9 Stunden Schlaf für die meisten gesunden Erwachsenen. Kinder und Jugendliche brauchen meist mehr. In der App trägst du morgens ein, wie lange du geschlafen hast.\n\nWie viele Stunden waren es letzte Nacht?",
-   "youtube": "Wie viel Schlaf brauchst du? 7 bis 9 Stunden sind normal",
+   "youtube": "Wie viel Schlaf brauchst du wirklich?",
    "tags": ["#schlaf", "#regeneration"],
    "quellen": [
     {"name": "NHS, britischer Gesundheitsdienst", "url": "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/", "aussage": "Die meisten gesunden Erwachsenen brauchen etwa 7 bis 9 Stunden Schlaf. Kinder und Jugendliche meist mehr. Hilfreich: feste Zeiten, Handy vor dem Schlafen weglegen, abends kein Koffein.", "gelesen": "2026-12-25"}
