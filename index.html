@@ -5670,7 +5670,7 @@ function vAbo() {
   const cur = tier(), s = APPC.sub, P = APPC.c.price, yr = !!ui.yr, site = !!window.HT_SITE, gilt = aboGilt(s), dTxt = t => new Date(t).toLocaleDateString('de-DE');
   const promo = ui.promo; const pr = (t) => { const b = P[t][yr ? 1 : 0]; return promo && promo.pct && (!promo.tier || promo.tier === t) ? b * (1 - promo.pct / 100) : b; };
   const card = (t) => {
-    const feats = t === 'free' ? FREE_LIST : FEAT.filter(f => featTier(f[0]) === t).map(f => f[1]);
+    const mein = FEAT.filter(f => featTier(f[0]) === t).map(f => f[1]), feats = t === 'free' ? FREE_LIST.concat(mein) : mein;
     const price = t === 'free' ? '0 €' : eur(pr(t)), old = t !== 'free' && promo && promo.pct && (!promo.tier || promo.tier === t) ? `<s class="muted" style="font-size:15px;margin-left:6px">${eur(P[t][yr ? 1 : 0])}</s>` : '';
     const btn = cur === t ? `<span class="st good">Dein Abo</span>` : t === 'free' ? '' : !site ? '' : `<button class="btn ${t === 'pro' ? 'primary' : ''} block" data-a="aboBuy" data-k="${t}">${TIER_R[t] > TIER_R[cur] ? (cur === 'free' && APPC.c.trial && !(s && s.trialUsed) ? APPC.c.trial + ' Tage gratis testen' : t + ' wählen') : 'Wechseln'}</button>`;
     return `<article class="card glass tier tier-${t}${cur === t ? ' cur' : ''}"><div class="row between"><h3>${TIER_N[t]}</h3>${t === 'pro' ? '<span class="st almost">Alles drin</span>' : ''}</div>
