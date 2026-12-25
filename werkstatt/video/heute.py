@@ -78,12 +78,12 @@ Beschreibung:
     open(pfad, 'w', encoding='utf-8').write(aus)
 
 def baue(th, E, ordner, tag, probe=False, bilder=None):
-    """Baut ein Video. probe: nur die ersten beiden Szenen und der Schluss, für den Test."""
+    """Baut ein Video. probe: nur erste Szene und Schluss, für den Test."""
     from playwright.sync_api import sync_playwright
     t0 = time.time(); os.makedirs(ordner, exist_ok=True); arbeit = os.path.join(ordner, '.arbeit'); shutil.rmtree(arbeit, True); os.makedirs(arbeit)
     bpm, bj = ton.tempo(f"{tag}{th['id']}"); schlag = bj / FPS
     S = [dict(s) for s in th['szenen']] + [{'art': 'schluss', 'titel': th.get('schluss', 'Probier es *heute* aus.'), 'dauer': 3.4}]
-    if probe: S = S[:2] + S[-1:]
+    if probe: S = S[:1] + S[-1:]
     for s in S: s['oben'] = ' · '.join(x for x in (E['werbehinweis'], 'Beispieldaten' if 'app' in s or s.get('beispiel') or s.get('reihe') else '', f"Teil von {th['abo']}" if 'app' in s and th.get('abo') else '') if x)
     t = 0.
     for i, s in enumerate(S): s['von'] = t; t = round(t + max(2, round(s['dauer'] / schlag)) * schlag, 4); s['bis'] = t

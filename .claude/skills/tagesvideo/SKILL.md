@@ -48,7 +48,7 @@ Szenen: Die erste hat `"art":"einstieg"` und einen Satz, der in 2 Sekunden neugi
 
 Schritte in der App: `["seite","today|plan|cal|coach|food|stats|recs"]`, `["tipp","css|Text"]`, `["rolle","css|Text",Sekunden,Abstand oben]`, `["schreibe","css","Text"]`, `["warte",Sekunden]`, `["ruf",{"a":"…"}]`. `vor` läuft unsichtbar vorher, `tun` sieht man.
 
-Schnell ansehen, ohne das ganze Video zu bauen: `python3 werkstatt/video/heute.py <Thema> --bilder`. Danach `python3 werkstatt/video/test.py`.
+Schnell ansehen, ohne das ganze Video zu bauen: `python3 werkstatt/video/heute.py <Thema> --bilder`. Danach `python3 werkstatt/video/test.py`. Nach Änderungen an `index.html` auch alle Themen durchklicken: `--teil 1/3`, `2/3` und `3/3`, im Hintergrund, höchstens zwei gleichzeitig.
 
 ## Regeln für den Inhalt
 
