@@ -26,6 +26,12 @@ with sync_playwright() as p:
     toast = lambda: u.text('#toast'); sub = lambda: u.store().get('test_subs/u1') or {}; tage = lambda t: round((t - ms(TAG)) / 864e5)
     def zahl(): [u.k(f'#sheet [data-k={k}]', 80, False) for k in ('agb', 'wid', 'par')]; u.k('#sheet [data-a=payDo]', 450)
     def abo(): tu('aboOpen'); return u.text('#page').replace('\n', ' ')
+    def loesch(w): # warten, bis das Löschen wirklich fertig ist, auch auf einem vollen Rechner
+        u.k('#sheet [data-a=delAccDo]', w)
+        for _ in range(60):
+            if 'Wird gelöscht' not in u.text('#sheet'): break
+            u.pg.wait_for_timeout(150)
+        u.pg.wait_for_timeout(150)
 
     # 1 Konto löschen: von den Einstellungen bis nichts mehr da ist, auch nach einem Abbruch
     st = grund({'soc': {'on': 1, 'name': 'Max', 'code': 'ABCDEF'}, 'uhr': {'ok': 1, 'tok': 'x' * 40, 'an': 1}, 'refUsed': 'EVAEVA'})
@@ -33,9 +39,9 @@ with sync_playwright() as p:
         st.update({v + 'fcodes/ABCDEF': {'uid': 'u1'}, v + 'fcodes/ZWEITE': {'uid': 'u1'}, v + 'fcodes/EVAEVA': {'uid': 'u9'}, v + 'pub/u1': {'name': 'Max'}, v + 'pub/u9': {'name': 'Eva'}, v + 'subs/u1': {'tier': 'plus', 'until': 1}, v + 'meta/u1': {'last': 1}, v + 'rewards/u9/items/u1': {'from': 'u1', 'name': 'Max', 'at': 1}, v + 'users/u1/routes/r1': {'p': 'abc'}, v + 'watch/' + 'x' * 40: {'uid': 'u1', 't': ''}, v + 'watch/' + 'y' * 40: {'uid': 'u1', 't': ''}})
     st.update({'rewards/u1/items/u7': {'from': 'u7', 'name': 'Bo', 'at': 1}, 'users/u1/docs/cfg': dict(C0, refUsed='EVAEVA'), 'users/u1/docs/m-2026-11': {'u': 1, 'e': [], 'del': []}, 'test_users/u9/docs/cfg': {'u': 1}})
     neu(st, __weg='1'); u.pg.click('#gear button'); u.pg.wait_for_timeout(700); u.pg.click('#qm [data-a=tab]'); u.pg.wait_for_timeout(700); u.k('[data-a=delAccAsk]', 400); ok('Zahnrad, Alle Einstellungen, Konto und Daten löschen', u.da('#del-pw') == 1)
-    wert('#del-pw', 'falsch'); u.k('#sheet [data-a=delAccDo]', 500); ok('falsches Passwort: Meldung, nichts gelöscht', 'stimmt nicht' in u.text('#sheet') and len(u.store()) >= len(st), u.text('#sheet')[-200:])
-    wert('#del-pw', 'richtig1'); u.k('#sheet [data-a=delAccDo]', 700); ok('Abbruch: Konto gibt es noch, verständliche Meldung', 'Dein Konto gibt es noch' in u.text('#sheet') and not u.ev("localStorage.getItem('__fbweg')"), u.text('#sheet')[-250:])
-    u.pg.wait_for_timeout(1500); wert('#del-pw', 'richtig1'); u.k('#sheet [data-a=delAccDo]', 900); s = u.store(); ok('zweiter Versuch: Konto weg', u.ev("localStorage.getItem('__fbweg')") == '1' and 'gelöscht' in toast(), u.text('#sheet')[-200:])
+    wert('#del-pw', 'falsch'); loesch(500); ok('falsches Passwort: Meldung, nichts gelöscht', 'stimmt nicht' in u.text('#sheet') and len(u.store()) >= len(st), u.text('#sheet')[-200:])
+    wert('#del-pw', 'richtig1'); loesch(700); ok('Abbruch: Konto gibt es noch, verständliche Meldung', 'Dein Konto gibt es noch' in u.text('#sheet') and not u.ev("localStorage.getItem('__fbweg')"), u.text('#sheet')[-250:])
+    u.pg.wait_for_timeout(1500); wert('#del-pw', 'richtig1'); loesch(900); s = u.store(); ok('zweiter Versuch: Konto weg', u.ev("localStorage.getItem('__fbweg')") == '1' and 'gelöscht' in toast(), u.text('#sheet')[-200:])
     rest = [k for k, v in s.items() if 'u1' in k.split('/') or '"u1"' in json.dumps(v)]; ok('in der Cloud ist nichts mehr von dieser Person', not rest, rest); ok('andere Personen unberührt', set(s) == {k for k in st if 'u9' in k and 'items' not in k or 'EVAEVA' in k}, list(s))
     ok('auf dem Gerät ist nichts mehr davon', not [k for k in u.ev("Object.keys(localStorage)") if 'u1' in k], u.ev("Object.keys(localStorage)")); u.pg.wait_for_timeout(1200); ok('bleibt auch danach leer', not [k for k in u.store() if '/u1' in k], list(u.store()))
     # 2 Alle Daten löschen
