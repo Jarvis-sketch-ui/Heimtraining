@@ -1,3 +1,4 @@
+# Nur noch Hilfe für t27, t28, t30 bis t35: build() baut Testdaten. Der alte Klicktest (Bereitschaft, Muskeln, Prognose in Version 16) ist weg, das prüfen heute w1, w2, t28 und neu33/coach.py
 import json, time
 from datetime import date, timedelta, datetime
 today=date.today()
@@ -20,29 +21,4 @@ def build(best0,best1,sets_y,rep_y,sleep=8.0,goal=50,easy=False):
     chk={ (today-timedelta(days=i)).isoformat(): {"e":3,"s":3,"m":2,"h":sleep} for i in range(0,7)}
     plan={str(i):[{"id":"a0","x":"pu","sets":3,"target":12}] for i in range(7)}
     return json.dumps({"cfg":{"plan":plan,"chk":chk,"set":{"theme":"dark"},"prof":{"age":25,"h":176,"sex":"m"},"ex":[{"id":"pu","name":"Liegestütze","type":"reps","goal":goal},{"id":"su","name":"Sit-ups","type":"reps","goal":0},{"id":"pl","name":"Plank","type":"time","goal":0}],"u":1},"m":months})
-from pfad import sync_playwright
-errs=[]
-with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(viewport={"width":390,"height":844},device_scale_factor=2)
-    pg.on("pageerror",lambda e:errs.append(str(e)))
-    for name,seed in [("schwach",build(15,28,5,20)),("stark",build(100,130,5,20)),("schwach-wenigschlaf",build(15,28,5,20,sleep=5.5))]:
-        pg.goto("http://localhost:8767/art.html")
-        pg.evaluate("s=>{localStorage.setItem('heimtraining-v1',s);localStorage.setItem('heimtraining-seen','999')}",seed); pg.reload(); pg.wait_for_timeout(1200)
-        pg.locator(".tabbar [data-t=coach]").click(); pg.wait_for_timeout(500)
-        pg.locator("[data-a=pTog][data-k=rdy]").click(); pg.wait_for_timeout(300)
-        r=pg.evaluate("(()=>{})()")
-        print("==",name)
-        print(" bereitschaft:",pg.locator("#view .rec").first.inner_text().replace("\n"," | ")[:420])
-        pg.screenshot(path=f"v16_{name}.png")
-        pg.locator("[data-a=ctab][data-k=koerper]").click(); pg.wait_for_timeout(400)
-        pg.locator("[data-a=mMode][data-v=rec]").click(); pg.wait_for_timeout(300)
-        pg.locator("[data-a=mus][data-m]").first.click() if pg.locator("[data-a=mus][data-m]").count() else None
-        pg.evaluate("document.querySelector('[data-a=pTog][data-k=musAll]')&&document.querySelector('[data-a=pTog][data-k=musAll]').click()"); pg.wait_for_timeout(300)
-        pg.locator("button[data-a=mus][data-m=brust]").first.click(); pg.wait_for_timeout(300)
-        print(" brust:",pg.locator("#view .card p.muted").first.inner_text()[:420])
-        pg.locator(".tabbar [data-t=stats]").click(); pg.wait_for_timeout(500)
-        txt=pg.evaluate("[...document.querySelectorAll('#view p.muted')].map(e=>e.textContent).filter(t=>/Tempo|Prognose|Ziel/.test(t))")
-        print(" prognose:",txt[:2])
-        pg.locator(".tabbar [data-t=coach]").click(); pg.wait_for_timeout(400); pg.locator("[data-a=ctab][data-k=heute]").click(); pg.wait_for_timeout(300)
-        print(" insights:",pg.evaluate("[...document.querySelectorAll('#view .ins')].map(e=>e.innerText.replace(/\\n/g,' | '))"))
-    print("errors",errs)
+# from pfad: bis hier lesen die anderen Tests
