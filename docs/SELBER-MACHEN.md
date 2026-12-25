@@ -4,6 +4,7 @@ Alles andere macht Claude. Geh einfach von oben nach unten durch. Hängst du fes
 
 | | Schritt | Dauer | Kosten |
 |---|---|---|---|
+| 0 | Sicherung als Datei machen, **am besten sofort** | 1 Min | 0 € |
 | 1 | Neue Version ansehen und Ja sagen | 15 Min | 0 € |
 | 2 | Regeln in Firebase eintragen | 5 Min | 0 € |
 | 3 | Neue E-Mail-Adresse und Impressum | 10 Min | 0 € |
@@ -18,22 +19,32 @@ Alles andere macht Claude. Geh einfach von oben nach unten durch. Hängst du fes
 
 ## Teil 1: Neue Version auf die Website
 
+### 0. Sicherung als Datei machen
+
+In der App, die bis jetzt online ist (Version 30), steckt ein Fehler: Hast du deine Körpergröße eingetragen, kommen Plan, Läufe, Essen und Gewicht nicht mehr in deinem Konto an. Auf deinem Handy ist alles da.
+
+1. App öffnen, „Mehr“, dann „Sicherung“, dann „Als Datei sichern“.
+2. Bis zum Update weder die App noch die Browserdaten löschen.
+
+Nach dem Update kommt alles von selbst ins Konto.
+
 ### 1. Ansehen und Ja sagen
 
 Claude zeigt dir die Bilder im Chat und fragt dann genau, was wohin hochgeladen wird. Erst kommt die Testseite, dann die echte Website.
 
 ### 2. Regeln in Firebase eintragen
 
-Die Regeln schützen die Daten aller Nutzer. Am besten am Computer.
+Die Regeln schützen die Daten aller Nutzer. **Erst eintragen, wenn Version 33 auf der echten Website ist**, sonst sehen sich Freunde in der alten Version nicht mehr. Am besten am Computer.
 
 1. `console.firebase.google.com` öffnen und anmelden.
 2. Dein Projekt „heimtraining“ öffnen.
 3. Links auf „Firestore Database“, oben auf „Regeln“.
-4. Alles markieren und löschen.
-5. Den ganzen Text aus der Datei einfügen, die Claude dir im Chat schickt. Deine Admin-Adresse steht schon drin, darum gehört die Datei nur dir.
-6. Auf „Veröffentlichen“ tippen.
+4. Den alten Text kopieren und in eine Notiz legen, zur Sicherheit.
+5. Alles markieren und löschen.
+6. Den ganzen Text aus der Datei einfügen, die Claude dir im Chat schickt. Deine Admin-Adresse steht schon drin, darum gehört die Datei nur dir.
+7. Auf „Veröffentlichen“ tippen.
 
-**Fertig, wenn** du dich danach in der App anmelden kannst und die Admin-App deine Nutzer zeigt.
+**Fertig, wenn** du dich danach in der App anmelden kannst und die Admin-App deine Nutzer zeigt. Klappt etwas nicht, füg den alten Text aus deiner Notiz wieder ein und schreib Claude.
 
 ### 3. Neue E-Mail-Adresse und Impressum
 
@@ -52,7 +63,7 @@ Ohne diesen Schritt antwortet der Coach mit den eingebauten Antworten.
 3. Allem zustimmen und warten, bis eine Adresse erscheint. Sie endet auf `workers.dev`.
 4. In der App als Admin: Coach, Fragen, Adresse einfügen, speichern.
 
-Hast du den Dienst schon eingerichtet, muss er nach dem Hochladen der neuen Version einmal erneuert werden.
+Hast du den Dienst schon eingerichtet, muss er nach dem Hochladen der neuen Version einmal erneuert werden. In der Android-App bleibt der KI-Chat aus, bis du ihn in der Admin-App unter „Preise“ einschaltest.
 
 ## Teil 2: Google Play Store
 
