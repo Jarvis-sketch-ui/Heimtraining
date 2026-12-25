@@ -27,6 +27,7 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 
 ## Noch offen
 
+- [ ] Vor dem Hochladen: Hinweis vor der Standort-Frage, unbenutzte Rechte `READ_VO2_MAX` und `READ_ACTIVE_CALORIES_BURNED` entfernen, KI-Coach in Android ausblenden. Genau beschrieben in [PLAYSTORE.md](PLAYSTORE.md), Punkt 9
 - [ ] Auf einem echten Handy testen
 - [ ] Release-Paket bauen (`bauen.py echt aab`). Den Schlüssel erst nach Rücksprache erzeugen und außerhalb des Repos sicher aufbewahren. Umgebungswerte: `HT_KEYSTORE`, `HT_KEYSTORE_PASS`, `HT_KEY_ALIAS`, `HT_KEY_PASS`
 - [ ] Bei jedem Hochladen `HT_CODE` in `android/gradle.properties` erhöhen
@@ -35,9 +36,11 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 
 ## Play Store
 
+**Alle Antworten, Texte und möglichen Ablehnungsgründe stehen fertig in [PLAYSTORE.md](PLAYSTORE.md).** Kurz das Wichtigste:
+
 - Das Entwicklerkonto gibt es erst ab 18 und es kostet einmalig 25 US-Dollar ([Quelle](https://support.google.com/googleplay/android-developer/answer/6112435)). Google prüft dabei die Identität.
 - Neue private Konten brauchen vor der Veröffentlichung einen geschlossenen Test mit mindestens 12 Testern, 14 Tage am Stück ([Quelle](https://support.google.com/googleplay/android-developer/answer/14151465)).
 - Datenschutz-Adresse: `https://jarvis-sketch-ui.github.io/Heimtraining/recht/datenschutz.html`, Konto löschen: `.../recht/konto-loeschen.html`. Beide sind erst online, wenn Version 32 hochgeladen ist, und brauchen das ausgefüllte Impressum.
 - Formulare: Datensicherheit, Gesundheits-Apps mit Health Connect ([Quelle](https://support.google.com/googleplay/android-developer/answer/12991134)), Dienst im Vordergrund mit Standort, Zielgruppe ab 13, Altersfreigabe.
-- Noch nötig: Symbol 512 × 512, Titelbild 1024 × 500, mindestens 2 Bildschirmfotos, Kurz- und Langtext.
+- Texte liegen in `werkstatt/playstore/texte/`, `python3 werkstatt/playstore/pruefen.py` prüft Texte und Bilder. Noch nötig: Symbol 512 × 512, Titelbild 1024 × 500, mindestens 2 Bildschirmfotos.
 - Empfehlung: kostenlos starten, Bezahlen später.
