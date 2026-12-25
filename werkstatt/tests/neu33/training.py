@@ -15,7 +15,15 @@ def start(p,c,E=()):
     n=Nutzer(p,'t',HEUTE,store={'test_users/u1/docs/cfg':c,'test_users/u1/docs/m-2026-12':{'u':1,'e':[dict({'id':f'e{i}','t':1000+i},**e) for i,e in enumerate(E)],'del':[]}}); n.heute(HEUTE); n.pg.wait_for_timeout(500); return n
 def daten(n): n.pg.wait_for_timeout(250); return n.ev("()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/heimtraining.*v1/.test(k)&&(localStorage.getItem(k)||'').includes('\"cfg\"'))))")
 def saetze(n): return [(e['x'],e['v']) for m in daten(n)['m'].values() for e in m['e']]
-def mitte(n,sel): return n.ev("s=>{const e=[...document.querySelectorAll(s)].find(x=>x.getClientRects().length);if(!e)return null;e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}",sel)
+def ort(n,sel): return n.ev("s=>{const e=[...document.querySelectorAll(s)].find(x=>x.getClientRects().length);if(!e)return null;e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}",sel)
+def mitte(n,sel):
+    # warten, bis der Knopf still steht und im Bild ist
+    a=None
+    for _ in range(25):
+        b=ort(n,sel)
+        if b and b==a and 0<b[1]<844: return b
+        a=b; n.pg.wait_for_timeout(120)
+    return a
 def finger(n,b,g):
     # Fingertipps in der Seite selbst auslösen: So stimmt der Abstand auch, wenn der Rechner gerade viel zu tun hat
     n.ev("""([x,y,g])=>new Promise(f=>{const t=()=>document.elementFromPoint(x,y).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:x,clientY:y}));t();let i=0;const w=()=>{if(i>=g.length)return f();setTimeout(()=>{t();i++;w()},g[i])};w()})""",[*b,g])
