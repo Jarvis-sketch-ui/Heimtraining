@@ -3,8 +3,8 @@
 | Wo | Version |
 |---|---|
 | Echte Website | 30 |
-| Testseite `/test/` | 31 |
-| Zweig `werkstatt` | 33, noch nirgends hochgeladen |
+| Testseite `/test/` | 33, seit dem 25. Dezember |
+| Zweig `werkstatt` | 33, auf GitHub gesichert (Entwurf Nr. 1, nie zusammenführen) |
 
 ## Der große Auftrag
 
@@ -32,7 +32,7 @@ App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple s
 
 ## Als Nächstes, in dieser Reihenfolge
 
-1. [ ] Version 33 auf die Testseite laden, vom Nutzer ansehen lassen, dann fragen, ob sie online darf.
+1. [x] Version 33 auf der Testseite. Der Nutzer schaut sie an, dann fragen, ob sie auf die echte Website darf.
 2. [ ] Version 33 auf die echte Website laden (`veroeffentlichen.sh echt`), nur nach seinem Ja.
 3. [ ] Erst danach die neuen Regeln in Firebase eintragen (macht der Nutzer). Die Datei mit Admin-Adresse bekommt er im Chat, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
 4. [ ] Impressum in der Admin-App ausfüllen. Rechtstexte vor dem Start prüfen lassen, sie sind keine Rechtsberatung.
