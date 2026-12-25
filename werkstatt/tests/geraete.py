@@ -7,10 +7,15 @@ import pfad; from pfad import sync_playwright
 pfad.AUTO=False
 EMU='8285' if os.environ.get('HT_EMU') else ''; PROJ='heimtraining-d3218'
 SITE='http://localhost:%d/test/'%(8765+pfad.PLUS)
+REG=os.environ.get('HT_REGELN') or '' # neu = die richtigen Regeln aus der Vorlage, alt = die Fassung davor, leer = alles erlaubt
+def regeln():
+    if not REG: return "rules_version='2';service cloud.firestore{match /databases/{d}/documents{match /{x=**}{allow read,write:if true;}}}"
+    v='werkstatt/regeln/firestore.rules.vorlage'; t=open(os.path.join(WURZEL,v)).read() if REG=='neu' else subprocess.run(['git','-C',WURZEL,'show','4ba9199:'+v],capture_output=True,check=True).stdout.decode()
+    return t.replace('ADMIN-MAIL-HIER','admin@beispiel.de')
 def emulator():
     import glob,tempfile,atexit,time
     jar=sorted(glob.glob(os.path.expanduser('~/.cache/firebase/emulators/cloud-firestore-emulator-*.jar')))[-1]; java=(sorted(glob.glob('/usr/lib/jvm/java-2[5-9]-*/bin/java')) or ['java'])[-1]
-    r=os.path.join(tempfile.mkdtemp(),'offen.rules'); open(r,'w').write("rules_version='2';service cloud.firestore{match /databases/{d}/documents{match /{x=**}{allow read,write:if true;}}}")
+    r=os.path.join(tempfile.mkdtemp(),'offen.rules'); open(r,'w').write(regeln())
     e=subprocess.Popen([java,'-jar',jar,'--host','127.0.0.1','--port',EMU,'--rules',r],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); atexit.register(e.terminate)
     for i in range(80):
         try: urllib.request.urlopen(f'http://127.0.0.1:{EMU}/',timeout=2); return
@@ -83,21 +88,21 @@ const ds=(p,id,d,pend,cache)=>({id,exists:d!=null,data:()=>d==null?undefined:kop
 async function sende(w,erw){return post({op:'schreib',w,erw})}
 function doc(path){const i=path.lastIndexOf('/'),p=path.slice(0,i),id=path.slice(i+1);const setz=async(d,m)=>{if(d)pruef(d);d=d&&kopie(d);const s=samm(p);s.offen[id]=(s.offen[id]||[]).concat({d});s.runde();for(;;){try{await sende([[path,d,m]]);break}catch(e){if(e.code!=='unavailable'){s.offen[id].shift();s.runde();throw e}await warte(200)}}s.offen[id].shift();if(d)s.docs[id]=d;else delete s.docs[id];s.v=-1;s.runde()};
 return{id,path,async get(){const r=await post({op:'lies',p:path});return Object.assign(ds(p,id,r.d),{v:r.v})},set:(d,o)=>setz(d,o&&o.merge),update:d=>setz(d,1),delete:()=>setz(null),onSnapshot(a,b){const cb=typeof a==='function'?a:b;let an=1;(async()=>{let alt;while(an){try{const r=await post({op:'lies',p:path}),j=JSON.stringify(r);if(j!==alt){alt=j;cb(ds(p,id,r.d))}}catch(e){}await warte(400)}})();return()=>{an=0}},collection:n=>col(path+'/'+n)}}
-function col(p,wo){return{doc:id=>doc(p+'/'+id),where:(f,_,w)=>col(p,d=>d&&d[f]===w),async get(){const r=await post({op:'seit',p,v:-1});return{docs:Object.keys(r.docs||{}).filter(k=>!wo||wo(r.docs[k])).sort().map(k=>ds(p,k,r.docs[k]))}},
+function col(p,wo){return{doc:id=>doc(p+'/'+id),limit:()=>col(p,wo),where:(f,_,w)=>col(p,d=>d&&d[f]===w),async get(){const r=await post({op:'seit',p,v:-1});return{docs:Object.keys(r.docs||{}).filter(k=>!wo||wo(r.docs[k])).sort().map(k=>ds(p,k,r.docs[k]))}},
 onSnapshot(a,b,c){const o=typeof a==='function'?{}:a,cb=typeof a==='function'?a:b,s=samm(p);let alt,altC,an=1;const f=()=>{if(!an)return;const D=Object.assign({},s.docs),pend={};for(const id in s.offen){const q=s.offen[id];if(q.length){pend[id]=1;D[id]=q[q.length-1].d;if(D[id]==null)delete D[id]}}const j=JSON.stringify(D),m=j+JSON.stringify(pend)+s.cache;if(alt===undefined&&s.v<0&&!Object.keys(pend).length)return;if(o.includeMetadataChanges?m===altC:j===alt)return;alt=j;altC=m;cb({metadata:{fromCache:s.cache||s.v<0,hasPendingWrites:Object.keys(pend).length>0},docs:Object.keys(D).sort().map(k=>ds(p,k,D[k],pend[k],s.cache))})};s.L.push(f);lauf(p);setTimeout(f,5);return()=>{an=0;s.L.splice(s.L.indexOf(f),1)}}}}
 const db={collection:col,async runTransaction(f){for(let i=0;i<5;i++){const E=[],W=[];const r=await f({async get(ref){const d=await ref.get();E.push([ref.path,d.v]);return d},set(ref,d,o){pruef(d);W.push([ref.path,kopie(d),!!(o&&o.merge)])},delete(ref){W.push([ref.path,null])}});if(!W.length)return r;const a=await sende(W,E);if(!a.streit)return r;await warte(30+Math.random()*60)}throw{code:'aborted'}}};
 window.firebase={initializeApp(){},firestore:Object.assign(()=>db,{FieldValue:{increment:n=>n}})};window.__db=db})();"""
 AUTH=r"""(()=>{const post=window.__post||(async o=>{const r=await fetch('http://127.0.0.1:__PORT__',{method:'POST',body:JSON.stringify(o)});return r.json()});const cbs=[];const mk=u=>u&&({uid:u,email:u+'@b.de',emailVerified:true,metadata:{creationTime:new Date().toUTCString()},getIdToken:async()=>'tok',reload:async()=>{let r;try{r=await post({op:'konto',uid:u})}catch(e){throw{code:'auth/network-request-failed'}}if(r.tot)throw{code:'auth/user-token-expired'}},reauthenticateWithCredential:async()=>{},delete:async()=>{await post({op:'kontoweg',uid:u});cur=null;localStorage.removeItem('__u');cbs.forEach(f=>f(null))}});
 let cur=mk(localStorage.getItem('__u'));const a={languageCode:'de',get currentUser(){return cur},onAuthStateChanged(f){cbs.push(f);setTimeout(()=>f(cur),20)},async signOut(){cur=null;localStorage.removeItem('__u');cbs.forEach(f=>f(null))},async signInWithEmailAndPassword(m){const u=m.split('@')[0];localStorage.setItem('__u',u);cur=mk(u);cbs.forEach(f=>f(cur))}};
 const authFn=()=>a;authFn.EmailAuthProvider={credential:()=>({})};Object.defineProperty(firebase,'auth',{value:authFn,configurable:true,writable:true});
-if(__EMU__){const F=firebase.firestore;let db=null;Object.defineProperty(firebase,'firestore',{value:Object.assign(()=>{if(!db){db=F();db.useEmulator('127.0.0.1',__EMU__);window.__db=db}return db},{FieldValue:F.FieldValue}),configurable:true,writable:true})}})()"""
+if(__EMU__){const F=firebase.firestore;let db=null;Object.defineProperty(firebase,'firestore',{value:Object.assign(()=>{if(!db){db=F();const u=localStorage.getItem('__u');db.useEmulator('127.0.0.1',__EMU__,__REG__&&u?{mockUserToken:{sub:u,user_id:u,email:u+'@b.de',email_verified:true}}:{});window.__db=db}return db},{FieldValue:F.FieldValue}),configurable:true,writable:true})}})()"""
 def alt30():
     # die letzte Fassung mit APP_VER = 30, also was auf der echten Website läuft
     r=subprocess.run(['git','-C',WURZEL,'show','aaa96f0:index.html'],capture_output=True); return r.stdout.decode() if r.returncode==0 else None
-T_NEU="cfgMerge,flach,merkB,normCfg,defCfg,addDays,rtLege,RTK,bkMitWegen,persistJetzt,"
+T_NEU="falte,kan,cfgEin,cfgMerge,flach,merkB,normCfg,defCfg,addDays,rtLege,RTK,bkMitWegen,persistJetzt,"
 def seite(html,W,neu):
     html=re.sub(r' integrity="[^"]*"','',html); i=html.index('</script>',html.index('firebase-firestore-compat.js'))+9
-    js=('' if EMU else FIRE)+AUTH; html=html[:i]+'<script>'+js.replace('__PORT__',str(W.port)).replace('__EMU__',EMU or '0')+'</script>'+html[i:]
+    js=('' if EMU else FIRE)+AUTH; html=html[:i]+'<script>'+js.replace('__PORT__',str(W.port)).replace('__EMU__',EMU or '0').replace('__REG__','1' if REG else '0')+'</script>'+html[i:]
     m="if (document.visibilityState === 'visible') setTimeout(chk, 600); });\n}\n})();"; assert html.count(m)==1
     return html.replace(m,m[:-5]+"window.__t={"+(T_NEU if neu else '')+"checkBadges,get S(){return S},A,ui,touchCfg,touchM,addEntry,persist,markDirty,today,newId,busy,dirty,LS:()=>LS,sync:()=>syncState,FB,restoreData,backup,render};\n})();")
 class Geraet:

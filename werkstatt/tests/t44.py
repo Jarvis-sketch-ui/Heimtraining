@@ -12,7 +12,7 @@ with sync_playwright() as p:
     ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="./fbmock.js")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8765/index.html")
-    pg.evaluate("d=>{localStorage.clear();localStorage.setItem('__fbstore',JSON.stringify(d));localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('heimtraining-seen','999')}",docs)
+    pg.evaluate("d=>{localStorage.clear();localStorage.setItem('__fbstore',JSON.stringify(d));localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('heimtraining-seen','999');localStorage.setItem('ht-onb','1')}",docs)
     pg.reload(); pg.wait_for_timeout(2500)
     shots=[]
     def shot(name, scroll=None):

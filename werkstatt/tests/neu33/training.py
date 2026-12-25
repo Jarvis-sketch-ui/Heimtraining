@@ -26,7 +26,8 @@ def mitte(n,sel):
     return a
 def finger(n,b,g):
     # Fingertipps in der Seite selbst auslösen: So stimmt der Abstand auch, wenn der Rechner gerade viel zu tun hat
-    n.ev("""([x,y,g])=>new Promise(f=>{const t=()=>document.elementFromPoint(x,y).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:x,clientY:y}));t();let i=0;const w=()=>{if(i>=g.length)return f();setTimeout(()=>{t();i++;w()},g[i])};w()})""",[*b,g])
+    # und jeder weitere Tipp trägt genau den gewünschten Abstand als Zeit
+    n.ev("""([x,y,g])=>new Promise(f=>{let z=0;const t=s=>{const e=new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:x,clientY:y});if(s)Object.defineProperty(e,'timeStamp',{value:s});document.elementFromPoint(x,y).dispatchEvent(e);z=performance.now()};t();let i=0;const w=()=>{if(i>=g.length)return f();const s=z+g[i];setTimeout(()=>{t(s);i++;w()},g[i])};w()})""",[*b,g])
 def tap2(n,sel,gap=150): finger(n,mitte(n,sel),[gap]); n.pg.wait_for_timeout(700)
 def tap(n,sel,w=700): finger(n,mitte(n,sel),[]); n.pg.wait_for_timeout(w)
 def setz(n,sel,v): n.ev("([s,v])=>{const i=document.querySelector(s);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}",[sel,str(v)])
@@ -56,6 +57,12 @@ with sync_playwright() as p:
     n.tab('plan'); n.k('[data-a=libList]',500); L=n.ev("()=>[...document.querySelectorAll('#lib-list button')].filter(b=>/Im Plan/.test(b.innerText)).map(b=>b.dataset.n)"); ok(sorted(L)==['Liegestütze','Sit-ups'],'„Im Plan“ steht nur bei Übungen aus dem Plan',L); n.k('[data-a=close]',400)
     n.k('[data-a=exEdit][data-x=pu]',400); tap2(n,'[data-a=exDel]'); t=n.text('#sheet'); ok('allen deinen Plänen' in t and '8-Wochen-Programm' in t and not any(x.get('arch') for x in daten(n)['cfg']['ex'] if x['id']=='pu'),'Übung entfernen fragt nach und sagt, was passiert',t)
     n.k('[data-a=exDelDo]',400); q=daten(n)['cfg']; ok(not q.get('prog') and not any(i['x']=='pu' for r in [q['plan']]+[z['plan'] for z in q['plans']] for l in r.values() for i in l) and any(i['x']=='kb' for i in q['plans'][1]['plan']['1']),'Entfernte Übung ist aus allen Plänen und dem Programm weg',q['plans']); ok(len(saetze(n))==1,'Eingetragene Sätze bleiben'); ende(n)
+    # Einen Satz machen, den Rest überspringen
+    n=start(p,cfg(P2())); n.k('[data-a=woStart]',600); n.k('[data-a=woDone]',300)
+    for i in range(9):
+        if n.da('[data-a=woGo]'): n.k('[data-a=woGo]',150)
+        if n.da('[data-a=woSkip]'): n.k('[data-a=woSkip]',120)
+    t=n.text('#wo'); ok('Gut gemacht' in t and 'übersprungen' in t and 'Stark!' not in t and 'geschafft' not in t.lower(),'Übersprungene Sätze stehen ehrlich am Ende',t); n.k('[data-a=woClose]',400); ende(n)
     # Alles überspringen, Zukunft, Grenzen
     n=start(p,cfg(P2()),[{'d':HEUTE,'x':'kb','v':5000}]); n.k('[data-a=woStart]',600)
     for i in range(4): n.k('[data-a=woSkip]',80)

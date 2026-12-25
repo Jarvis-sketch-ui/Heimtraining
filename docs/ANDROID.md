@@ -21,18 +21,19 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 
 ## Geprüft und nicht geprüft
 
-- Geprüft: Bauen, 21 Tests (Lauf-Motor rechnet wie die Website, Schlaf, Konto-Code, Health Connect, unterbrochene Läufe, Schnellstart, Mitteilungen; `AppTest` läuft mit nachgebautem Android, Robolectric), Bedienung mit nachgebautem Android (`werkstatt/tests/nativ/`, `werkstatt/tests/neu33/android.py`).
+- Geprüft: Bauen, 22 Tests (Lauf-Motor rechnet wie die Website, Schlaf, Konto-Code, Health Connect, unterbrochene Läufe, Schnellstart, Mitteilungen; `AppTest` läuft mit nachgebautem Android, Robolectric), Bedienung mit nachgebautem Android (`werkstatt/tests/nativ/`, `werkstatt/tests/neu33/android.py`).
 - Emulator ohne Beschleunigung: Android 16 startete (`ANDROID_I_WANT_MY_TCG=yes`, danach als root `setprop ro.hw_timeout_multiplier 60; stop; start`), das Startbild der App erschien, dann stürzte der eingebaute Browser ab. Die Android-eigene HTML-Anzeige stürzte dort genauso ab, es lag also wohl am Emulator. Mit Android 14 stürzte sie nicht ab, die App wurde dort aber nicht mehr probiert.
-- **Nicht geprüft:** die App auf einem echten Handy, Health Connect mit echten Daten, GPS im Hintergrund, Mitteilungen, Widget, Käufe, Release-Paket.
+- Release-Paket (`bauen.py echt aab`, ohne Schlüssel): baut, 19 MB, alle Plugin-Klassen und ihre Funktionen sind nach dem Verkleinern noch da, die Google-Prüfung `lintVital` ist ohne Fehler. Gestartet wurde es noch nie.
+- **Nicht geprüft:** die App auf einem echten Handy, Health Connect mit echten Daten, GPS im Hintergrund, Mitteilungen, Widget, Käufe.
 
 ## Noch offen
 
-- [ ] Vor dem Hochladen: KI-Coach in Android ausblenden. Genau beschrieben in [PLAYSTORE.md](PLAYSTORE.md), Punkt 9
+- [x] KI-Coach in Android: ausgeblendet, bis er in der Admin-App unter „Preise“ eingeschaltet wird
 - [ ] Auf einem echten Handy testen
-- [ ] Release-Paket bauen (`bauen.py echt aab`). Den Schlüssel erst nach Rücksprache erzeugen und außerhalb des Repos sicher aufbewahren. Umgebungswerte: `HT_KEYSTORE`, `HT_KEYSTORE_PASS`, `HT_KEY_ALIAS`, `HT_KEY_PASS`
+- [ ] Release-Paket unterschreiben. Den Schlüssel erst nach Rücksprache erzeugen und außerhalb des Repos sicher aufbewahren. Umgebungswerte: `HT_KEYSTORE`, `HT_KEYSTORE_PASS`, `HT_KEY_ALIAS`, `HT_KEY_PASS`
 - [ ] Bei jedem Hochladen `HT_CODE` in `android/gradle.properties` erhöhen
-- [ ] KI-Dienst: Herkunft `https://localhost` erlauben
-- [ ] Käufe: Server schreiben, der das Kauf-Token bei Google prüft und das Abo in `subs` einträgt. Die App ruft `config/app.droid.pruef` auf, `config/app.droid.kauf = true` schaltet Bezahlen ein. Dafür fehlt noch ein Schalter in der Admin-App. Solange `kauf` aus ist, sind alle Funktionen frei.
+- [x] KI-Dienst erlaubt die Android-App (`https://localhost`). Er muss einmal neu zu Cloudflare hochgeladen werden
+- [ ] Käufe: Der Kauf-Dienst ist fertig geschrieben (`server/kauf`), aber noch nicht eingerichtet und nicht mit dem echten Google getestet. Er prüft das Kauf-Token bei Google und trägt das Abo in `subs` ein. Die App ruft `config/app.droid.pruef` auf, `config/app.droid.kauf = true` schaltet Bezahlen ein. Der Schalter ist in der Admin-App unter „Preise“. Beim Start meldet die App (`abonNach`) Käufe nach, die noch nicht im Konto stehen. Solange `kauf` aus ist, sind alle Funktionen frei. Schritte: [server/kauf/README.md](../server/kauf/README.md).
 
 ## Play Store
 
@@ -40,7 +41,7 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 
 - Das Entwicklerkonto gibt es erst ab 18 und es kostet einmalig 25 US-Dollar ([Quelle](https://support.google.com/googleplay/android-developer/answer/6112435)). Google prüft dabei die Identität.
 - Neue private Konten brauchen vor der Veröffentlichung einen geschlossenen Test mit mindestens 12 Testern, 14 Tage am Stück ([Quelle](https://support.google.com/googleplay/android-developer/answer/14151465)).
-- Datenschutz-Adresse: `https://jarvis-sketch-ui.github.io/Heimtraining/recht/datenschutz.html`, Konto löschen: `.../recht/konto-loeschen.html`. Beide sind erst online, wenn Version 32 hochgeladen ist, und brauchen das ausgefüllte Impressum.
+- Datenschutz-Adresse: `https://jarvis-sketch-ui.github.io/Heimtraining/recht/datenschutz.html`, Konto löschen: `.../recht/konto-loeschen.html`. Beide sind erst online, wenn Version 33 hochgeladen ist, und brauchen das ausgefüllte Impressum.
 - Formulare: Datensicherheit, Gesundheits-Apps mit Health Connect ([Quelle](https://support.google.com/googleplay/android-developer/answer/12991134)), Dienst im Vordergrund mit Standort, Zielgruppe ab 13, Altersfreigabe.
-- Texte liegen in `werkstatt/playstore/texte/`, `python3 werkstatt/playstore/pruefen.py` prüft Texte und Bilder. Noch nötig: Symbol 512 × 512, Titelbild 1024 × 500, mindestens 2 Bildschirmfotos.
+- Texte liegen in `werkstatt/playstore/texte/`, `python3 werkstatt/playstore/pruefen.py` prüft Texte und Bilder. Symbol, Titelbild und acht Bildschirmfotos liegen in `werkstatt/playstore/bilder/`.
 - Empfehlung: kostenlos starten, Bezahlen später.
