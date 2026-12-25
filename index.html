@@ -1506,7 +1506,7 @@ function normCfg(c) {
 const normUhr = u => u && typeof u === 'object' && +u.ok ? { ok: +u.ok, tok: /^[a-z0-9]{32,64}$/.test(u.tok || '') ? u.tok : '', an: +u.an || 0 } : null;
 function normAdj(a) {
   const o = {}; if (!a || typeof a !== 'object') return o;
-  for (const d in a) { const v = a[d]; if (!/^\d{4}-\d\d-\d\d$/.test(d) || !v || typeof v !== 'object' || d < addDays(today(), -400)) continue; o[d] = { m: [10, 20, 30].includes(+v.m) ? +v.m : 0, e: v.e ? 1 : 0, no: Array.isArray(v.no) ? v.no.filter(k => ['beine', 'brust', 'ruecken', 'bauch'].includes(k)) : [] }; if (/^[hseklf]$/.test(v.s || '')) o[d].s = v.s; }
+  for (const d in a) { const v = a[d]; if (!/^\d{4}-\d\d-\d\d$/.test(d) || !v || typeof v !== 'object' || d < addDays(today(), -400)) continue; o[d] = { m: [10, 20, 30].includes(+v.m) ? +v.m : 0, e: v.e ? 1 : 0, no: Array.isArray(v.no) ? v.no.filter(k => ['beine', 'brust', 'ruecken', 'bauch'].includes(k)) : [] }; if (/^[hseklf]$/.test(v.s || '')) o[d].s = v.s; if (o[d].s && Array.isArray(v.er)) o[d].er = v.er.filter(x => typeof x === 'string' && x.length < 40).slice(0, 3); }
   return o;
 }
 function normProg(p) {
@@ -1923,7 +1923,7 @@ function forecast(ex) {
   const score = (n >= 6) + (n >= 10) + (sd / Math.max(1, cur) < .08) + (se < Math.max(.15, slope * .4)) + (tests.some(r => r.d >= from)), conf = score >= 4 ? 'hoch' : score >= 2 ? 'mittel' : 'niedrig';
   const now = `Jetzt etwa ${fmt(ex, Math.round(cur))} am Stück möglich (geschätzt aus deinen Sätzen und wie schwer sie waren). `;
   let txt;
-  if (need <= 0) txt = `Deine Sätze deuten darauf hin, dass du ${fmt(ex, ex.goal)} schon schaffen könntest. Mach einen Maxtest!`;
+  if (need <= 0) txt = `Deine Sätze deuten darauf hin, dass du ${fmt(ex, ex.goal)} schon schaffen könntest. ${calJung() ? 'Probier es mit sauberer Technik. ' + resTxt(ex.type === 'time') : 'Mach einen Maxtest!'}`;
   else if (slope <= .02) txt = now + `Aktuell kein Aufwärtstrend. Für ${fmt(ex, ex.goal)} brauchst du mehr Umfang, mehr Tage oder eine schwerere Variante. Sicherheit: ${conf}.`;
   else {
     const mid = when(slope), early = when(slope + 1.5 * se), late = when(Math.max(.02, slope - 1.5 * se));
@@ -1943,7 +1943,7 @@ function forecast(ex) {
   if (fA.length >= 4 && fB.length >= 4 && avgOf(fA) - avgOf(fB) >= .4 && slope < 1) txt += ' Die Sätze fühlen sich härter an als vorher, das kann Müdigkeit sein.';
   const mu = exMu(ex), ws = (S.cfg.weight || []).slice().sort((a, b) => a.d < b.d ? -1 : 1), wl = ws[ws.length - 1], wo = ws.filter(x => x.d <= addDays(t, -42)).pop();
   if (wl && wo && wl.kg - wo.kg >= 2 && (mu.brust || mu.ruecken || mu.vorn)) txt += ` Du wiegst ${dnum(wl.kg - wo.kg)} kg mehr als vor 6 Wochen, das macht jede Wiederholung etwas schwerer.`;
-  const lt = tests[tests.length - 1]; if (!lt || dayDiff(lt.d, t) > 35) txt += ' Ein Maxtest macht die Prognose genauer.';
+  const lt = tests[tests.length - 1]; if (!lt || dayDiff(lt.d, t) > 35) txt += calJung() ? ` Ein Test mit sauberer Technik macht die Prognose genauer. ${resTxt(ex.type === 'time')}` : ' Ein Maxtest macht die Prognose genauer.';
   if (activeDeload()) txt += ' In der Pause-Woche ruht der Fortschritt kurz.';
   if (pg) txt += ` Dein Programm endet mit dem Test am ${dlong(progFinal(pg))}, Ziel ${fmt(ex, pg.g)}.`;
   return { best, txt };
@@ -2395,7 +2395,24 @@ function uhrSport(von) {
 }
 /* ---------- Bereitschaft aus bis zu 21 Faktoren ---------- */
 const RG = { mus: 'Muskeln und Training', schlaf: 'Schlaf', gef: 'Gefühl', herz: 'Herz und Körper', ess: 'Essen und Trinken' };
-const SCHM = { h: ['Handgelenk', /liegest|push|plank|handst|burpee|mountain|dip|stütz|bergsteig|crow|planche|l-sitz|l-sit/i], s: ['Schulter', /liegest|push|pike|dip|klimm|handst|pull|schulter|burpee|planche|muscle|stütz|hang|häng/i], e: ['Ellbogen', /liegest|push|dip|klimm|curl|trizeps|rudern|pull|muscle|stütz/i], k: ['Knie', /knie|squat|ausfall|lunge|sprung|jump|wandsitz|pistol|burpee|step|bulgar|hampel/i], l: ['Rücken', /sit.?up|superman|beinheb|burpee|crunch|rudern|kreuzheb|good|brücke|bridge|l-sit|dragon|lever/i], f: ['Fuß oder Wade', /wade|sprung|jump|hampel|burpee|seil|ausfall|lunge/i] };
+const SCHM = { h: ['Handgelenk', /handgelenk|liegest|push|plank|handst|burpee|mountain|dip|stütz|bergsteig|crow|krähe|planche|l-sitz|l-sit|bärengang|crawl|schulterklopf|inchworm|vierfüß/i], s: ['Schulter', /liegest|push|pike|dip|klimm|handst|pull|schulter|burpee|planche|muscle|stütz|hang|häng|plank|drücken|press\b|fly|fliegend|seitheben|frontheben|thruster|bärengang|crawl|inchworm|mountain|bergsteig|hampel|krähe|lever|angel/i], e: ['Ellbogen', /liegest|push|dip|klimm|curl|trizeps|rudern|pull|muscle|stütz|drücken|press\b|burpee|thruster|planche|lever/i], k: ['Knie', /knie|squat|ausfall|lunge|sprung|spring|sprünge|jump|hüpf|wandsitz|pistol|burpee|step|bulgar|hampel|hock|skater|thruster|mountain|bergsteig|bärengang|jogg|laufen/i], l: ['Rücken', /sit.?up|superman|beinheb|burpee|crunch|rudern|kreuzheb|good|brücke|bridge|l-sit|dragon|lever|twist|v-?ups?\b|seitbeug|inchworm|thruster|flutter|hollow|schwimmer/i], f: ['Fuß oder Wade', /wade|sprung|spring|sprünge|jump|hüpf|hampel|burpee|seil|ausfall|lunge|skater|hock.?streck|kniehebe|step|pistol|einbeinig|mountain|bergsteig|bärengang|jogg|laufen/i] };
+// Was die Übungen der Bibliothek belasten: h Handgelenk, s Schulter, e Ellbogen, k Knie (Beugen, Springen, Knien), l unterer Rücken, f Fuß oder Wade. Leer = nichts davon
+const SLAST = {
+  'Enge Liegestütze': 'hse', 'Pike-Liegestütze': 'hse', 'Liegestütze': 'hse', 'Dips am Stuhl': 'hse', 'Sit-ups': 'l', 'Crunches': 'l', 'Beinheben': 'l', 'Plank': 'se', 'Mountain Climbers': 'hskf', 'Kniebeugen': 'k', 'Ausfallschritte': 'kf', 'Wandsitzen': 'k', 'Beckenheben': '', 'Wadenheben': 'f', 'Superman': 'l', 'Handgelenk-Curls': 'h', 'Handtuch auswringen': 'he', 'Hängen an der Stange': 's', 'Klimmzüge': 'se', 'Rudern unter dem Tisch': 'e', 'Rucksack-Curls': 'e', 'Burpees': 'hseklf', 'Hampelmann': 'skf',
+  'Knie-Liegestütze': 'hsek', 'Breite Liegestütze': 'hse', 'Liegestütze mit erhöhten Händen': 'hse', 'Liegestütze mit Füßen erhöht': 'hse', 'Explosive Liegestütze': 'hse', 'Hindu-Liegestütze': 'hsel', 'Rucksack-Schulterdrücken': 'se', 'Seitheben mit Flaschen': 's', 'Frontheben mit Rucksack': 's', 'Schulterklopfen': 'hs', 'Rucksack-Trizepsstrecken': 'se', 'Wand-Liegestütze': 'hse', 'Bärengang': 'hskf', 'Liegestütz halten': 'hs', 'Kurzhantel-Bankdrücken am Boden': 'se', 'Kurzhantel-Fliegende': 's', 'Kurzhantel-Schulterdrücken': 'se', 'Kurzhantel-Seitheben': 's', 'Band-Schulterdrücken': 'se', 'Face Pulls mit Band': 's',
+  'Superman halten': 'l', 'Schwimmer': 'sl', 'Reverse Snow Angels': 'sl', 'Vorgebeugtes Rudern mit Rucksack': 'el', 'Einarmiges Rudern mit Kurzhantel': 'el', 'Rudern mit Gummiband': 'el', 'Curls mit Gummiband': 'e', 'Kurzhantel-Curls': 'e', 'Hammer-Curls': 'e', 'Untergriff-Klimmzüge': 'se', 'Negative Klimmzüge': 'se', 'Reverse Fly mit Kurzhanteln': 'sl', 'Rucksack-Kreuzheben': 'l', 'Good Mornings': 'l', 'Bird Dog': 'hk',
+  'Russian Twists': 'l', 'Fahrrad-Crunches': 'l', 'Seitstütz': 'se', 'Hollow Hold': 'l', 'Dead Bug': '', 'Reverse Crunches': 'l', 'V-Ups': 'l', 'Hohe Plank': 'hs', 'Plank Jacks': 'hskf', 'Hängendes Beinheben': 'sl', 'Flutter Kicks': 'l', 'Zehenberührungen': 'l', 'Seitbeugen mit Gewicht': 'l',
+  'Sumo-Kniebeugen': 'k', 'Sprungkniebeugen': 'kf', 'Bulgarische Kniebeugen': 'kf', 'Einbeinige Kniebeuge zum Stuhl': 'kf', 'Rucksack-Kniebeugen': 'kl', 'Seitliche Ausfallschritte': 'kf', 'Rückwärts-Ausfallschritte': 'kf', 'Step-ups': 'kf', 'Einbeiniges Beckenheben': '', 'Beckenheben mit Füßen erhöht': '', 'Eselstritte': 'hkl', 'Fire Hydrants': 'hk', 'Seitliches Beinheben': '', 'Einbeiniges Kreuzheben': 'lf', 'Kreuzheben mit Kurzhanteln': 'l', 'Skater-Sprünge': 'kf', 'Hocke halten': 'k', 'Einbeiniges Wadenheben': 'f', 'Wadenheben mit Rucksack': 'f', 'Kniebeugen mit Band': 'k', 'Seitgehen mit Band': 'k', 'Kurzhantel-Ausfallschritte': 'kf', 'Kurzhantel-Kniebeugen': 'kl',
+  'Kniehebelauf': 'kf', 'Seilspringen ohne Seil': 'kf', 'Hockstrecksprünge': 'kf', 'Rucksack-Thruster': 'sekl', 'Spiderman-Liegestütze': 'hse', 'Inchworm': 'hsl', 'Kosakenkniebeuge': 'kf', 'Rucksack tragen': 'slf'
+};
+const SLASTK = Object.fromEntries(Object.entries(SLAST).map(([n, v]) => [n.toLowerCase(), v]));
+// Belastet diese Übung die Stelle k? Bibliothek nach Liste, Calisthenics nach ihren Angaben, eigene Übungen nach dem Namen (im Zweifel ja)
+function belastet(k, ex) {
+  if (!SCHM[k] || !ex) return false; const n = String(ex.name || '').trim(), v = SLASTK[n.toLowerCase()]; if (v != null) return v.includes(k);
+  const c = calKey(ex), l = c ? null : libOf(n); return SCHM[k][1].test(n) || !!(c && CX[c][3].includes(k)) || !!(l && (SLAST[l.n] || '').includes(k));
+}
+// Belastet alles von heute die Stelle, stehen diese schonenden Übungen bereit
+const schonend = (k, no) => ['Kniebeugen', 'Beckenheben', 'Dead Bug', 'Crunches', 'Seitliches Beinheben'].filter(n => !belastet(k, { name: n }) && !(no || []).includes(grpOf({ x: '', n }))).slice(0, 3);
 const schmerzTage = k => { let n = 0; const t = today(); for (let i = 0; i < 10; i++) if (((S.cfg.chk || {})[addDays(t, -i)] || {}).p === k) n++; return n; };
 function readiness() {
   const c = cache(); if (!c.all.length && !(S.cfg.runs || []).length && !hkHat()) return null;
@@ -3372,6 +3389,9 @@ function zoomClose() {
 })();
 
 /* ---------- 4: monthly max test ---------- */
+/* unter 18 kein Maximalversuch, sondern ein sauberer Satz mit Reserve */
+const resTxt = time => time ? 'Hör auf, solange du noch ein paar Sekunden sauber halten könntest.' : 'Hör auf, wenn noch 1 bis 2 saubere Wiederholungen gehen.';
+const testWie = time => calJung() ? (time ? 'Halte sauber. ' : 'Mach saubere Wiederholungen am Stück. ') + resTxt(time) : time ? 'Halte so lange du sauber kannst.' : 'So viele saubere Wiederholungen wie möglich am Stück.';
 const testsOf = x => (S.cfg.tests || []).filter(r => r.x === x).sort((a, b) => a.d < b.d ? -1 : 1);
 function testCard() {
   const t = today(), exs = activeEx().filter(x => S.cfg.ex.length && (Object.values(S.cfg.plan).some(a => a.some(it => it.x === x.id)) || testsOf(x.id).length));
@@ -3380,7 +3400,7 @@ function testCard() {
     const diff = l && prev ? Math.round((l.v - prev.v) / prev.v * 100) : null;
     const mx = Math.max(1, ...ts.map(r => r.v)), spark = ts.length > 1 ? `<svg viewBox="0 0 80 22" width="80" height="22" aria-hidden="true"><path d="${ts.slice(-8).map((r, i, a) => (i ? 'L' : 'M') + (2 + i * 76 / Math.max(1, a.length - 1)).toFixed(1) + ' ' + (20 - r.v / mx * 18).toFixed(1)).join(' ')}" fill="none" stroke="${exPal(x.id)[0]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '';
     return `<button data-a="testStart" data-x="${x.id}" style="${exStyle(x.id)}"><span style="flex:1;min-width:0"><b style="display:block;font-weight:600">${esc(x.name)}</b><span class="muted" style="font-size:13px">${l ? `Zuletzt ${fmt(x, l.v)} am ${dm(l.d)}${diff != null ? ` · ${diff >= 0 ? '+' : ''}${diff} %` : ''}` : 'Noch kein Test'}</span></span>${spark}<span class="st ${due ? 'almost' : ''}">${due ? 'Fällig' : `in ${28 - dayDiff(l.d, t)} T.`}</span></button>`; }).join('');
-  return `<h2>Bestwert-Test</h2><article class="card glass rec"><p>Einmal im Monat: so viele Wiederholungen wie möglich am Stück, oder so lange halten wie möglich. So siehst du deinen echten Fortschritt.</p><div class="list">${rows}</div></article>`;
+  return `<h2>Bestwert-Test</h2><article class="card glass rec"><p>${calJung() ? 'Einmal im Monat ein sauberer Satz am Stück. Hör auf, wenn noch 1 bis 2 Wiederholungen oder ein paar Sekunden gehen.' : 'Einmal im Monat: so viele Wiederholungen wie möglich am Stück, oder so lange halten wie möglich.'} So siehst du deinen echten Fortschritt.</p><div class="list">${rows}</div></article>`;
 }
 
 /* ---------- 5: move a training ---------- */
@@ -3405,7 +3425,7 @@ function libFiltered() {
   return r.sort((a, b) => (L.mu ? (b.mu[L.mu] - a.mu[L.mu]) || (a.lv - b.lv) : 0) || a.n.localeCompare(b.n, 'de'));
 }
 function libRows() {
-  const have = new Set(activeEx().map(x => x.name.trim().toLowerCase())), r = libFiltered();
+  const have = new Set(Object.values(S.cfg.plan).flat().map(it => exBy(it.x).name.trim().toLowerCase())), r = libFiltered();
   if (!r.length) return '<p class="muted center" style="padding:14px 0">Keine Übung gefunden. Ändere die Filter oder zeige alle Übungen.</p>';
   return `<div class="list">${r.map(l => { const main = MUS.filter(m => l.mu[m[0]] === 1).map(m => m[1]).join(', ');
     return `<button data-a="libOpen" data-n="${esc(l.n)}"><span style="flex:1;min-width:0;text-align:left"><b style="display:block;font-weight:600">${esc(l.n)}</b><span class="muted" style="font-size:13px">${esc(main)} · ${LVL[l.lv]}${l.eq !== 'kein' ? ' · ' + EQ[l.eq] : ''}${l.t ? ' · Zeit' : ''}</span></span>${have.has(l.n.toLowerCase()) ? '<span class="st good">Im Plan</span>' : '<span class="muted">›</span>'}</button>`; }).join('')}</div>`;
@@ -3413,7 +3433,7 @@ function libRows() {
 
 /* ---------- adjust today: shorter, easier, without a muscle group ---------- */
 const GRP = { beine: ['Beine', ['vorn', 'hinten', 'gesaess', 'waden']], brust: ['Brust und Arme', ['brust', 'trizeps', 'bizeps', 'schultern', 'unterarm']], ruecken: ['Rücken', ['ruecken', 'unten']], bauch: ['Bauch', ['bauch']] };
-function grpOf(it) { const mu = exMu(exBy(it.x)); let b = '', v = -1; for (const k in mu) if (mu[k] > v) { v = mu[k]; b = k; } for (const g in GRP) if (GRP[g][1].includes(b)) return g; return ''; }
+function grpOf(it) { const mu = exMu(it.n ? { name: it.n } : exBy(it.x)); let b = '', v = -1; for (const k in mu) if (mu[k] > v) { v = mu[k]; b = k; } for (const g in GRP) if (GRP[g][1].includes(b)) return g; return ''; }
 const secOf = it => (exBy(it.x).type === 'time' ? it.target : it.target * 3) + Math.max(+S.cfg.set.rest || 0, it.rest || 0) + 10;
 const estMin = its => Math.max(1, Math.round(its.reduce((a, it) => a + it.sets * secOf(it), 0) / 60));
 const easyOf = it => { const time = exBy(it.x).type === 'time'; return Object.assign({}, it, { sets: it.sets >= 3 ? it.sets - 1 : it.sets, target: time ? Math.max(5, Math.round(it.target * .8 / 5) * 5) : Math.max(1, Math.round(it.target * .8)) }); };
@@ -3427,7 +3447,8 @@ function fitMin(items, m) {
 }
 function adjItems(its, a) {
   if (!a) return its;
-  if (a.no && a.no.length) its = its.filter(it => !a.no.includes(grpOf(it))); if (a.s && SCHM[a.s]) its = its.filter(it => !SCHM[a.s][1].test(exBy(it.x).name));
+  if (a.s && SCHM[a.s]) { const da = its.length; its = its.filter(it => !belastet(a.s, exBy(it.x))); if (da && !its.length && a.er) its = a.er.filter(x => S.cfg.ex.some(e => e.id === x)).map(x => ({ id: 'er-' + x, x, sets: 2, target: exBy(x).type === 'time' ? 20 : 10 })); }
+  if (a.no && a.no.length) its = its.filter(it => !a.no.includes(grpOf(it)));
   if (a.e) its = its.map(easyOf);
   if (a.m) its = fitMin(its, a.m);
   return its.filter(it => it.sets > 0);
@@ -3473,7 +3494,7 @@ function progCheck() {
 }
 function progToday() {
   const p = S.cfg.prog, ex = p && exBy(p.x); if (!ex) return ''; const t = today(), fin = progFinal(p);
-  if (t >= fin) return `<article class="card glass ins"><span class="st almost">Abschlusstest</span><div style="flex:1"><b>${esc(ex.name)}: jetzt der Test</b><span class="muted">${ex.type === 'time' ? 'Halte so lange du sauber kannst.' : 'So viele saubere Wiederholungen wie möglich am Stück.'} Start war ${fmt(ex, p.m)}, Ziel ${fmt(ex, p.g)}. Wärm dich vorher auf.</span><button class="btn primary small" style="margin-top:10px" data-a="testStart" data-x="${p.x}">Test starten</button></div></article>`;
+  if (t >= fin) return `<article class="card glass ins"><span class="st almost">Abschlusstest</span><div style="flex:1"><b>${esc(ex.name)}: jetzt der Test</b><span class="muted">${testWie(ex.type === 'time')} Start war ${fmt(ex, p.m)}, Ziel ${fmt(ex, p.g)}. Wärm dich vorher auf.</span><button class="btn primary small" style="margin-top:10px" data-a="testStart" data-x="${p.x}">Test starten</button></div></article>`;
   if (t < p.start) return '';
   const a = (movedFrom(t) || {}).a ? null : progAt(t, p), w = Math.max(1, Math.min(8, Math.floor(dayDiff(p.mon, t) / 7) + 1)); let line = '';
   if (a) { const it = progItem(p, a); line = `Heute ${it.sets} × ${fmt(ex, it.target)}`; }
@@ -3536,6 +3557,8 @@ function planFromProp(p) {
   }
   return plan;
 }
+/* "Vorherigen Plan wiederherstellen" gilt nur für den Plan, der ersetzt wurde */
+const undoDa = () => !!ui.undoPlan && ui.undoPlan.id === S.cfg.activePlan && ui.undoPlan.u === ((FB.user || {}).uid || '');
 function planCard() {
   const p = ui.prop;
   const body = ui.propBusy ? `<span class="think" aria-label="Der Coach erstellt den Plan"><i></i><i></i><i></i></span><p>Der Coach stellt deinen Plan zusammen …</p>`
@@ -3543,7 +3566,7 @@ function planCard() {
       <div class="list">${Object.keys(p.days).sort().map(d => `<div style="align-items:flex-start"><b style="flex:none;width:34px">${DAYS[d]}</b><span class="muted" style="text-align:left;flex:1">${p.days[d].map(it => esc(it.name) + ' ' + it.sets + ' × ' + fmt(it, it.target)).join('<br>')}</span></div>`).join('')}</div>
       <p style="font-size:13px">Speichere den Vorschlag als weiteren Plan oder ersetze damit deinen aktuellen Plan${(S.cfg.plans.find(x => x.id === S.cfg.activePlan) || {}).name ? ' „' + esc(S.cfg.plans.find(x => x.id === S.cfg.activePlan).name) + '“' : ''}. Deine Einträge und Statistiken bleiben in beiden Fällen erhalten.</p>
       <button class="btn primary block" data-a="planAdd">${S.cfg.plans.length >= 2 ? 'Als weiteren Plan hinzufügen' : 'Als 2. Plan hinzufügen'}</button><button class="btn block" data-a="planApply">Aktuellen Plan ersetzen</button><button class="btn block" data-a="planDrop">Verwerfen</button>`
-    : `<p>Der Coach erstellt dir einen kompletten Wochenplan, passend zu deinen Tagen, deiner Zeit und deinem aktuellen Niveau. Du bekommst genau einen Vorschlag und entscheidest, ob du ihn übernimmst.</p><button class="btn primary" data-a="planAsk">Plan vorschlagen lassen</button>${ui.undoPlan ? '<button class="btn" data-a="planUndo">Vorherigen Plan wiederherstellen</button>' : ''}`;
+    : `<p>Der Coach erstellt dir einen kompletten Wochenplan, passend zu deinen Tagen, deiner Zeit und deinem aktuellen Niveau. Du bekommst genau einen Vorschlag und entscheidest, ob du ihn übernimmst.</p><button class="btn primary" data-a="planAsk">Plan vorschlagen lassen</button>${undoDa() ? '<button class="btn" data-a="planUndo">Vorherigen Plan wiederherstellen</button>' : ''}`;
   return `<h2>Plan vom Coach</h2><article class="card glass rec">${body}</article>`;
 }
 
@@ -3600,7 +3623,7 @@ function holdReason(ex) {
   const A = acwr(), sa = sleepAvg(7), lo = sleepRec()[0], ck = (S.cfg.chk || {})[today()] || {}, lp = ex && pauseVon([...new Set(cache().all.filter(e => e.x === ex.id && e.d <= today()).map(e => e.d))]);
   if (ck.k) return 'Du bist gerade krank.';
   if (lp) return `Nach ${lp.g} Tagen Pause mit dieser Übung steigst du erst wieder leichter ein.`;
-  if (ck.p && SCHM[ck.p] && ex && SCHM[ck.p][1].test(ex.name)) return `Du hast heute Schmerzen eingetragen (${SCHM[ck.p][0]}).`;
+  if (ck.p && ex && belastet(ck.p, ex)) return `Du hast heute Schmerzen eingetragen (${SCHM[ck.p][0]}).`;
   if (warnzeichen()) return 'Mehrere Körperwerte sind heute anders als sonst.';
   if (ck.st >= 5) return 'Du hast heute extremen Stress eingetragen.';
   if (A.ratio > 1.5) return `Deine Belastung ist diese Woche das ${dnum(A.ratio)}-Fache deines Schnitts.`;
@@ -3621,11 +3644,11 @@ function insights() {
   const c0 = cache(), ky = (S.cfg.u || 0) + '|' + (S.hk.u || 0) + today() + new Date().getHours(); if (c0.ins && c0.ins.ky === ky) return c0.ins.out;
   const out = [], { all, byDay } = c0, t = today(); if (!all.length && !hkHat()) return out;
   const add = (s, tone, tag, title, text, act) => out.push({ s, tone, tag, title, text, act: act || '' });
-  const first = all.length ? all[0].d : t, w = wd(t), items = effItems(t), planned = items.reduce((a, it) => a + it.sets, 0), ck = chkOf(t), r = readiness(), A = acwr(), X = recCtx(), jung = cautious(), minor = prof().age && prof().age < 18, voll = has('coachFull');
+  const first = all.length ? all[0].d : t, w = wd(t), items = effItems(t), planned = items.reduce((a, it) => a + it.sets, 0), ck = chkOf(t), r = readiness(), A = acwr(), X = recCtx(), jung = cautious() || calJung(), minor = prof().age && prof().age < 18, voll = has('coachFull');
   const doneT = items.reduce((a, it) => a + Math.min(it.sets, (byDay[t] || []).filter(e => e.p === it.id).length), 0), schon = S.cfg.adj && S.cfg.adj[t], leicht = planned && !schon && !doneT ? btnK('adjEasy', 'Heute leichter machen') : '';
   // Gesundheit zuerst
   if (ck.k) add(100, 'warn', 'Gesundheit', 'Krank: lieber Pause', 'Mit Erkältung oder Fieber solltest du nicht trainieren. Steig erst wieder ein, wenn du 1 bis 2 Tage ohne Beschwerden bist, und dann leichter.');
-  if (ck.p && SCHM[ck.p]) { const P = SCHM[ck.p], n = schmerzTage(ck.p), be = items.filter(it => P[1].test(exBy(it.x).name)); add(96, 'warn', 'Schmerzen', `${P[0]}: heute schonen`, `${be.length ? `${be.length === 1 ? 'Eine Übung' : be.length + ' Übungen'} von heute ${be.length === 1 ? 'belastet' : 'belasten'} diese Stelle.` : 'Dein Training heute belastet diese Stelle kaum.'} ${n >= 4 ? `Du hast das an ${n} der letzten 10 Tage eingetragen. Lass es ärztlich anschauen.` : 'Trainiere nur, was nicht wehtut. Bleibt es länger als eine Woche, lass es anschauen.'}`, be.length && !(schon && schon.s) ? btnK('adjSchm', 'Diese Übungen heute weglassen', ` data-k="${ck.p}"`) : ''); }
+  if (ck.p && SCHM[ck.p]) { const P = SCHM[ck.p], n = schmerzTage(ck.p), be = items.filter(it => belastet(ck.p, exBy(it.x))); add(96, 'warn', 'Schmerzen', `${P[0]}: heute schonen`, `${be.length ? `${be.length === 1 ? 'Eine Übung' : be.length + ' Übungen'} von heute ${be.length === 1 ? 'belastet' : 'belasten'} diese Stelle.` : 'Dein Training heute belastet diese Stelle kaum.'} ${n >= 4 ? `Du hast das an ${n} der letzten 10 Tage eingetragen. Lass es ärztlich anschauen.` : 'Trainiere nur, was nicht wehtut. Bleibt es länger als eine Woche, lass es anschauen.'}`, be.length && !(schon && schon.s) ? btnK('adjSchm', 'Diese Übungen heute weglassen', ` data-k="${ck.p}"`) : ''); }
   const W = warnzeichen(); if (W && !ck.k) add(94, 'warn', 'Körpersignale', 'Dein Körper arbeitet mehr als sonst', W.map(o => `${VT[o.k][0]} ${nf(+o.v.toFixed(VT[o.k][2]))} statt etwa ${nf(+o.m.toFixed(VT[o.k][2]))}`).join(', ') + '. Das kann an wenig Schlaf, Stress oder einem harten Tag liegen. Mach heute locker. Fühlst du dich krank, trainiere nicht.', leicht);
   // heute
   if (r && r.lp && !ck.k && !W) add(83, 'warn', 'Wiedereinstieg', 'Nach der Pause langsam einsteigen', `${r.lp.k ? `Nach ${r.lp.g} Tagen Pause hast du wieder ein Training gemacht.` : `Du hast ${r.lp.g} Tage nicht trainiert.`} Mach weniger Sätze als früher und lass bei jedem Satz etwa 3 Wiederholungen übrig. Nach zwei Trainings geht es normal weiter.`, r.lvl <= 1 ? leicht : '');
@@ -3677,7 +3700,7 @@ const fCol = v => v >= 70 ? '#30d158' : v >= 45 ? '#ffd60a' : '#ff453a';
 const schonL = r => { const P = SCHM[r.pain]; return P ? [...new Set(effItems(today()).map(it => exBy(it.x).name).filter(n => P[1].test(n)))] : []; };
 const schonTxt = r => { const L = schonL(r); return `Du hast Schmerzen eingetragen${SCHM[r.pain] ? ' (' + SCHM[r.pain][0] + ')' : ''}. ${L.length ? `Lass heute weg: ${L.join(', ')}. ` : ''}Mach nur, was nicht wehtut. Bleibt es länger als eine Woche, lass es anschauen.`; };
 function readyCard() {
-  const r = readiness(); if (!r) return ''; const weh = !r.sick && !!r.pain, R = weh && r.lvl > 1 ? ['Schonen', 'warn'] : RDY[r.lvl], z = tagesZiel(r), jung = cautious(), schon = S.cfg.adj && S.cfg.adj[today()], easy = !r.sick && r.planned && !schon && (r.lvl <= 1 || z && z.s < z.sets - 1) && !(z && z.tun) ? `<button class="btn small" data-a="adjEasy">Heute leichter machen</button>` : '';
+  const r = readiness(); if (!r) return ''; const weh = !r.sick && !!r.pain, R = weh && r.lvl > 1 ? ['Schonen', 'warn'] : RDY[r.lvl], z = tagesZiel(r), jung = cautious() || calJung(), schon = S.cfg.adj && S.cfg.adj[today()], easy = !r.sick && r.planned && !schon && (r.lvl <= 1 || z && z.s < z.sets - 1) && !(z && z.tun) ? `<button class="btn small" data-a="adjEasy">Heute leichter machen</button>` : '';
   const txt = r.sick ? 'Du bist krank: heute kein Training. Erst wieder einsteigen, wenn du 1 bis 2 Tage ohne Beschwerden bist.' : weh ? schonTxt(r) : r.lvl === 3 && (jung || prof().age && prof().age < 18) ? 'Volles Training möglich. Achte auf saubere Technik und lass 1 bis 2 Wiederholungen übrig.' : R[2];
   const ziel = !z || z.tun || weh ? '' : z.s < z.sets ? ` Heute passen etwa <b>${z.s} von ${z.sets} Sätzen</b>${z.kappe ? ', weil die letzten Tage schon viel waren' : ''}.` : z.s > z.sets + 1 && r.lvl === 3 && !jung ? ` Dein Plan mit ${z.sets} Sätzen passt, ein bis zwei mehr wären auch drin.` : ` Dein Plan mit <b>${z.sets} Sätzen</b> passt heute.`;
   return `<article class="card glass rec" style="gap:8px"><div class="row between"><p class="label" style="margin:0">Bereitschaft heute</p><span class="st ${R[1]}">${R[0]}</span></div>${gaugeSvg(r.score)}
@@ -4297,6 +4320,9 @@ let closeT;
 function openSheet(state) { const w = $('#sheetwrap'); clearTimeout(closeT); w.classList.remove('closing'); if (sh && sh.swI) clearInterval(sh.swI); sh = state; drawSheet(); w.hidden = false; $('#sheet').scrollTop = 0; document.body.classList.add('sheet-open'); }
 function closeSheet() {  try { scanStop(); } catch (e) {} const w = $('#sheetwrap'); if (sh && sh.swI) clearInterval(sh.swI); sh = null; document.body.classList.remove('sheet-open'); if (w.hidden) return; w.classList.add('closing'); clearTimeout(closeT); closeT = setTimeout(() => { w.hidden = true; w.classList.remove('closing'); }, 210); }
 const bump = el => { if (el && el.animate) el.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' }); };
+/* Grenzen für einen Satz: liefert eine Meldung oder nichts */
+const satzMax = time => time ? 7200 : 999;
+const satzZu = (v, time) => v < 1 ? (time ? 'Bitte mindestens 1 Sekunde eintragen.' : 'Bitte mindestens 1 Wiederholung eintragen.') : v > satzMax(time) ? (time ? 'Das ist sehr lang. Mehr als 7200 Sekunden (2 Stunden) gehen nicht.' : 'Das ist sehr viel. Mehr als 999 Wiederholungen gehen nicht.') : '';
 const stepper = (v, label) => `<div class="stepper"><button data-a="shStep" data-d="-1" aria-label="Weniger">−</button><input id="sh-v" type="number" inputmode="numeric" min="0" value="${v}" data-f="v" aria-label="${label}"><button data-a="shStep" data-d="1" aria-label="Mehr">+</button></div><p class="muted center">${label}</p>`;
 const SHX = { pay: () => paySheet(), cancel: () => cancelSheet(), supp: () => suppSheet(), fadd: () => faddSheet(), fitem: () => fitemSheet(), fown: () => (sh.back ? `<p class="warnbox">${esc(sh.back)}</p>` : '') + fownSheet(), scan: () => scanSheet(), kamok: () => kamokSheet(), lauf: () => laufSheet(), laufrett: () => rettSheet(), photo: () => photoSheet(), nutgoal: () => nutgoalSheet(), frname: () => `<h2>Spitzname</h2><label class="field">Spitzname<input class="inp" data-f="v" maxlength="20" value="${esc(sh.v || '')}"></label><button class="btn primary block" data-a="frNameSave">Speichern</button>` };
 function drawSheet() {
@@ -4323,7 +4349,7 @@ function drawSheet() {
   } else if (sh.kind === 'day') {
     const es = cache().byDay[sh.d] || [];
     const sh_ = sleepOf(sh.d), slRow = sh.d > today() ? '' : `<div class="field">Schlaf in dieser Nacht<span class="row" style="gap:10px;flex-wrap:nowrap"><span class="mini"><button data-a="dayH" data-d="-1" aria-label="Weniger Schlaf">−</button><b>${sh_ != null ? nf(sh_) + ' h' : '–'}</b><button data-a="dayH" data-d="1" aria-label="Mehr Schlaf">+</button></span>${sh_ != null && !uhrSchlaf(sh.d) ? '<button class="icon" data-a="dayHx" aria-label="Schlaf-Eintrag entfernen">✕</button>' : ''}</span></div>${(() => { const u = hkDay(sh.d); return u ? `<p class="muted" style="font-size:14px">Von der Uhr: ${[u.sb != null && u.sw != null ? `geschlafen ${uhrz(u.sb)} bis ${uhrz(u.sw)}` : '', u.hv ? 'HRV ' + Math.round(u.hv) + ' ms' : '', u.rp ? 'Ruhepuls ' + Math.round(u.rp) : '', u.st ? de(u.st) + ' Schritte' : '', u.tm ? u.tm + ' aktive Minuten' : ''].filter(Boolean).join(', ')}.</p>` : ''; })()}`;
-    h = `<h2>${longDate(sh.d)}</h2>${slRow}${es.length ? `<div class="list">${es.map(e => `<button data-a="edit" data-id="${e.id}"><span>${esc(exBy(e.x).name)}</span><span class="muted">${fmt(exBy(e.x), e.v)} ›</span></button>`).join('')}</div>` : '<p class="muted">Keine Einträge an diesem Tag.</p>'}<button class="btn primary block" data-a="logFree" data-d="${sh.d}">Satz nachtragen</button>`;
+    h = `<h2>${longDate(sh.d)}</h2>${slRow}${es.length ? `<div class="list">${es.map(e => `<button data-a="edit" data-id="${e.id}"><span>${esc(exBy(e.x).name)}</span><span class="muted">${fmt(exBy(e.x), e.v)} ›</span></button>`).join('')}</div>` : sh.d > today() ? '' : '<p class="muted">Keine Einträge an diesem Tag.</p>'}${sh.d > today() ? '<p class="muted">Dieser Tag kommt noch. Sätze trägst du ein, wenn es so weit ist.</p>' : `<button class="btn primary block" data-a="logFree" data-d="${sh.d}">Satz nachtragen</button>`}`;
   } else if (sh.kind === 'weight') {
     const ws = S.cfg.weight.slice().sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 6);
     h = `<h2>Körpergewicht</h2><label class="field">Gewicht heute in kg<input id="sh-kg" type="text" inputmode="decimal" autocomplete="off" data-f="kg" value="${String(sh.kg).replace('.', ',')}" placeholder="z. B. 67,5"></label><button class="btn primary block" data-a="weightSave">Speichern</button>
@@ -4347,7 +4373,7 @@ function drawSheet() {
   } else if (sh.kind === 'test') {
     const ex = exBy(sh.x), ts = testsOf(sh.x);
     const sw = ex.type === 'time' ? `<button class="btn block" data-a="shSw">${sh.swStart ? 'Stoppuhr anhalten' : 'Stoppuhr starten'}</button>` : '';
-    h = `<div><h2>Bestwert-Test: ${esc(ex.name)}</h2><p class="muted">${ex.type === 'time' ? 'Halte so lange du sauber kannst.' : 'So viele saubere Wiederholungen wie möglich am Stück.'} Wärm dich vorher auf.</p></div>${stepper(sh.v, unit(ex))}${sw}
+    h = `<div><h2>Bestwert-Test: ${esc(ex.name)}</h2><p class="muted">${testWie(ex.type === 'time')} Wärm dich vorher auf.</p></div>${stepper(sh.v, unit(ex))}${sw}
       <button class="btn primary block" data-a="testSave">Ergebnis speichern</button>
       ${ts.length ? `<div><p class="label">Bisherige Tests</p><div class="list">${ts.slice().reverse().slice(0, 6).map(r => `<div><span>${dm(r.d)}</span><span class="row" style="gap:10px"><b class="num">${fmt(ex, r.v)}</b><button class="icon" data-a="testDel" data-d="${r.d}" aria-label="Test vom ${dm(r.d)} löschen">✕</button></span></div>`).join('')}</div></div>` : ''}`;
   } else if (sh.kind === 'planName') {
@@ -4474,7 +4500,7 @@ function woClose() {
   clearInterval(woI); try { W && W.lock && W.lock.release(); } catch (e) {} try { W && W.ac && W.ac.close(); } catch (e) {}
   W = null; wo.className = ''; wo.innerHTML = ''; document.body.classList.remove('wo-open'); render();
 }
-function woFinish() { if (W.kind === 'routine') { W.phase = 'done'; confetti(); return drawWo(); } W.phase = 'done'; W.dur = Date.now() - W.t0; if (W.i >= W.q.length) { confetti(); beep(880, .5); } drawWo(); }
+function woFinish() { if (W.kind === 'routine') { W.phase = 'done'; confetti(); return drawWo(); } W.phase = 'done'; W.dur = Date.now() - W.t0; if (W.i >= W.q.length && W.log.length) { confetti(); beep(880, .5); } drawWo(); }
 function woNext(rest) {
   W.i++; if (W.i >= W.q.length) return woFinish();
   W.v = W.q[W.i].target; W.last = null; const r = satzPause(W.q[W.i - 1].p);
@@ -4505,11 +4531,11 @@ function drawWo() {
   wo.classList.toggle('resting', W.phase === 'rest');
   { const cc = W.q[Math.min(W.i, W.q.length - 1)], pc = exPal(cc.x); wo.style.setProperty('--c', pc[0]); wo.style.setProperty('--c2', pc[1]); }
   if (W.phase === 'done') {
-    const full = W.i >= W.q.length, reps = W.log.filter(l => exBy(l.x).type !== 'time').reduce((a, l) => a + l.v, 0), secs = W.log.filter(l => exBy(l.x).type === 'time').reduce((a, l) => a + l.v, 0), m = Math.max(1, Math.round(W.dur / 60000));
-    wo.innerHTML = `<div class="wo-mid"><p class="eyebrow">${full ? 'Training geschafft' : 'Training beendet'}</p><h1>${full ? 'Stark!' : 'Bis hierhin gut'}</h1>
+    const leer = !W.log.length, full = W.i >= W.q.length, reps = W.log.filter(l => exBy(l.x).type !== 'time').reduce((a, l) => a + l.v, 0), secs = W.log.filter(l => exBy(l.x).type === 'time').reduce((a, l) => a + l.v, 0), m = Math.max(1, Math.round(W.dur / 60000));
+    wo.innerHTML = `<div class="wo-mid"><p class="eyebrow">${full && !leer ? 'Training geschafft' : 'Training beendet'}</p><h1>${leer ? 'Kein Satz gemacht' : full ? 'Stark!' : 'Bis hierhin gut'}</h1>
       <div class="wo-sum"><div class="card glass tile"><p class="label">Dauer</p><div class="big">${m}<small>Min</small></div></div><div class="card glass tile"><p class="label">Sätze</p><div class="big">${W.log.length}</div></div><div class="card glass tile"><p class="label">Wiederholungen</p><div class="big">${reps}</div></div><div class="card glass tile"><p class="label">Gehalten</p><div class="big">${secs ? fmt({ type: 'time' }, secs).replace(' min', '<small>Min</small>').replace(' s', '<small>s</small>') : '–'}</div></div></div>
       ${W.recs.length ? `<div class="card glass" style="width:100%;text-align:left"><p class="label">Neue Bestwerte</p>${W.recs.map(r => `<p><b>${esc(exBy(r.x).name)}</b> <span class="muted">${fmt(exBy(r.x), r.v)} in einem Satz</span></p>`).join('')}</div>` : ''}
-      ${full ? '' : `<p class="muted">Noch ${W.q.length - W.i} ${W.q.length - W.i === 1 ? 'Satz' : 'Sätze'} offen. Du kannst später weitermachen.</p>`}</div>
+      ${full ? (leer ? '<p class="muted">Du hast alles übersprungen. Du kannst das Training heute jederzeit neu starten.</p>' : '') : `<p class="muted">Noch ${W.q.length - W.i} ${W.q.length - W.i === 1 ? 'Satz' : 'Sätze'} offen. Du kannst später weitermachen.</p>`}</div>
       <div class="wo-bot"><button class="btn primary" data-a="woClose">Fertig</button></div>`;
     return;
   }
@@ -4574,17 +4600,17 @@ const A = {
     const n = (cache().byDay[today()] || []).filter(e => e.p === d.p).length;
     openSheet({ kind: 'log', x: it.x, p: d.p, d: today(), v: it.target, sub: n < it.sets ? `Satz ${n + 1} von ${it.sets}` : 'Zusatzsatz' });
   },
-  logFree(d) { const x = activeEx()[0]; if (!x) return toast('Lege zuerst eine Übung an.'); openSheet({ kind: 'log', free: true, x: x.id, d: d.d || today(), v: lastVal(x.id), sub: 'Freier Satz' }); },
+  logFree(d) { if (d.d > today()) return toast('Nachtragen geht nur bis heute.'); const x = activeEx()[0]; if (!x) return toast('Lege zuerst eine Übung an.'); openSheet({ kind: 'log', free: true, x: x.id, d: d.d || today(), v: lastVal(x.id), sub: 'Freier Satz' }); },
   edit(d) { const f = findEntry(d.id); if (!f) return; openSheet({ kind: 'log', id: d.id, x: f.e.x, d: f.e.d, v: f.e.v, f: f.e.f || 0, sub: 'Eintrag ändern' }); },
   shEx(d) { sh.x = d.x; sh.v = lastVal(d.x); if (sh.swI) clearInterval(sh.swI); sh.swStart = 0; drawSheet(); },
-  shStep(d) { const step = exBy(sh.x).type === 'time' ? 5 : 1; sh.v = Math.max(0, (+sh.v || 0) + step * +d.d); $('#sh-v').value = sh.v; bump($('#sh-v')); },
+  shStep(d) { const step = exBy(sh.x).type === 'time' ? 5 : 1; sh.v = Math.max(0, Math.min(Math.max(satzMax(step === 5), +sh.v || 0), (+sh.v || 0) + step * +d.d)); $('#sh-v').value = sh.v; bump($('#sh-v')); },
   shSw() {
     if (sh.swStart) { clearInterval(sh.swI); sh.v = Math.max(1, Math.round((Date.now() - sh.swStart) / 1000)); sh.swStart = 0; drawSheet(); }
     else { sh.swStart = Date.now(); sh.swI = setInterval(() => { const i = $('#sh-v'); if (i && sh) i.value = sh.v = Math.round((Date.now() - sh.swStart) / 1000); }, 250); drawSheet(); $('#sh-v').value = sh.v = 0; }
   },
   logSave() {
     if (sh.swStart) A.shSw();
-    const v = Math.round((+sh.v || 0) * 10) / 10; if (v <= 0) return toast('Bitte einen Wert größer als 0 eintragen.');
+    const v = Math.round((+sh.v || 0) * 10) / 10, alt = sh.id && findEntry(sh.id), zu = alt && alt.e.v === v ? '' : satzZu(v, exBy(sh.x).type === 'time'); if (zu) return toast(zu); if (!sh.id && sh.d > today()) return toast('Nachtragen geht nur bis heute.');
     const s = sh; closeSheet();
     if (s.id) return setEntry(s.id, v, s.f || 0);
     if (!s.p && s.d < today()) { const da = cache().byDay[s.d] || [], q = effItems(s.d).find(it => it.x === s.x && da.filter(e => e.p === it.id).length < it.sets); if (q) s.p = q.id; }   // nachgetragen: füllt zuerst offene Sätze aus dem Plan
@@ -4612,14 +4638,14 @@ const A = {
   shType(d) { sh.type = d.v; drawSheet(); },
   exSave() {
     const name = String(sh.name || '').trim(); if (!name) return toast('Bitte einen Namen eingeben.');
-    const goal = Math.max(0, +sh.goal || 0);
+    const goal = Math.max(0, +sh.goal || 0), gm = satzMax(sh.type === 'time'); if (goal > gm && !(sh.id && goal === exBy(sh.id).goal)) return toast(`Das Ziel ist zu hoch. Bis ${gm} ${sh.type === 'time' ? 'Sekunden' : 'Wiederholungen'} geht.`);
     const mu = Object.keys(sh.mu).length ? sh.mu : null;
     if (sh.id) { const x = exBy(sh.id); x.name = name; x.type = sh.type; x.goal = goal; if (mu) x.mu = mu; else delete x.mu; }
     else { const x = { id: newId(), name, type: sh.type, goal }; if (mu) x.mu = mu; S.cfg.ex.push(x); if (sh.toPlan) S.cfg.plan[ui.planDay].push({ id: newId(), x: x.id, sets: 3, target: x.type === 'time' ? 30 : 10 }); }
     closeSheet(); touchCfg();
   },
-  exDel() { const id = sh.id; openSheet({ kind: 'confirm', title: 'Übung entfernen?', msg: 'Die Übung verschwindet aus dem Plan. Bereits eingetragene Sätze bleiben in der Statistik.', yes: 'exDelDo', yesLabel: 'Entfernen', id }); },
-  exDelDo() { const x = exBy(sh.id); x.arch = true; for (let d = 0; d < 7; d++) S.cfg.plan[d] = S.cfg.plan[d].filter(it => it.x !== x.id); closeSheet(); touchCfg(); },
+  exDel() { const id = sh.id; openSheet({ kind: 'confirm', title: 'Übung entfernen?', msg: (S.cfg.plans.length > 1 ? 'Die Übung verschwindet aus allen deinen Plänen.' : 'Die Übung verschwindet aus dem Plan.') + (S.cfg.prog && S.cfg.prog.x === id ? ' Dein laufendes 8-Wochen-Programm mit dieser Übung wird beendet.' : '') + ' Bereits eingetragene Sätze bleiben in der Statistik.', yes: 'exDelDo', yesLabel: 'Entfernen', id }); },
+  exDelDo() { const x = exBy(sh.id); x.arch = true; for (const p of [S.cfg.plan].concat(S.cfg.plans.map(q => q.plan))) for (const d in p) p[d] = p[d].filter(it => it.x !== x.id); if (S.cfg.prog && S.cfg.prog.x === x.id) S.cfg.prog = null; closeSheet(); touchCfg(); },
   range(d) { ui.range = +d.v; ui.sel = null; render(); },
   metric(d) { ui.metric = d.v; render(); },
   statEx(d) { ui.statEx = d.x; ui.sel = null; render(); },
@@ -4631,7 +4657,7 @@ const A = {
   day(d) { openSheet({ kind: 'day', d: d.d }); },
   weight() { const ws = S.cfg.weight; openSheet({ kind: 'weight', kg: ws.length ? ws.slice().sort((a, b) => a.d < b.d ? -1 : 1)[ws.length - 1].kg : '' }); },
   weightDel(d) { S.cfg.weight = S.cfg.weight.filter(w => w.d !== d.d); touchCfg(); drawSheet(); toast('Eintrag gelöscht.'); },
-  weightSave() { const kg = Math.round((+String(sh.kg).replace(',', '.') || 0) * 10) / 10; if (kg <= 0) return toast('Bitte ein Gewicht eingeben.'); const t = today(); S.cfg.weight = S.cfg.weight.filter(w => w.d !== t); S.cfg.weight.push({ d: t, kg }); closeSheet(); touchCfg(); },
+  weightSave() { const kg = Math.round((+String(sh.kg).replace(',', '.') || 0) * 10) / 10; if (kg <= 0) return toast('Bitte ein Gewicht eingeben.'); if (kg < 20 || kg > 400) return toast('Bitte ein Gewicht zwischen 20 und 400 kg eingeben.'); const t = today(); S.cfg.weight = S.cfg.weight.filter(w => w.d !== t); S.cfg.weight.push({ d: t, kg }); closeSheet(); touchCfg(); },
   info(d) { if (window.HT_SITE && RECHT[d.k]) return rechtAuf(d.k); openSheet({ kind: 'info', k: d.k }); },
   newsOpen() { openSheet({ kind: 'news', from: 5 }); },
   runNew() { openSheet({ kind: 'run', d: today(), km: '', min: '', sec: '' }); },
@@ -4678,7 +4704,7 @@ const A = {
   importDo() {
     let p; try { p = JSON.parse(sh.txt); } catch (e) { return toast('Der Text ist keine gültige Sicherung.'); }
     if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Der Text ist keine gültige Sicherung.');
-    p = rein(p); S.cfg = cfgEin(p.cfg); S.cfg.u = Date.now();
+    p = rein(p); S.cfg = cfgEin(p.cfg); S.cfg.u = Date.now(); ui.undoPlan = null;
     const ids = [];
     for (const k in (p.m || {})) { if (!/^\d{4}-\d{2}$/.test(k)) continue; const r = mergeMonth(S.m[k] || normMonth(), normMonth(p.m[k])); S.m[k] = r.doc; S.m[k].u = Date.now(); ids.push('m-' + k); }
     C = null; closeSheet(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); render(); toast('Sicherung importiert.');
@@ -4702,7 +4728,7 @@ const A = {
   planDrop() { ui.prop = null; render(); },
   planApply() {
     const p = ui.prop; if (!p) return;
-    ui.undoPlan = JSON.stringify(S.cfg.plan);
+    ensurePlans(); ui.undoPlan = { id: S.cfg.activePlan, u: (FB.user || {}).uid || '', plan: JSON.stringify(S.cfg.plan) };
     S.cfg.plan = planFromProp(p); ui.prop = null; touchCfg(); toast('Aktueller Plan ersetzt.'); confetti();
   },
   planAdd() { if ((S.cfg.plans || []).length >= 1 && !need('plans', 'Mehrere Pläne')) return;
@@ -4712,14 +4738,14 @@ const A = {
     S.cfg.plans.push(np); S.cfg.activePlan = np.id; S.cfg.plan = np.plan; ui.prop = null; ui.undoPlan = null;
     touchCfg(); toast(`„${name}“ hinzugefügt und aktiv. „${old ? old.name : 'Dein Plan'}“ bleibt erhalten.`); confetti();
   },
-  planUndo() { if (!ui.undoPlan) return; S.cfg.plan = normCfg({ plan: JSON.parse(ui.undoPlan) }).plan; ui.undoPlan = null; touchCfg(); toast('Vorheriger Plan wiederhergestellt.'); },
+  planUndo() { if (!undoDa()) return bleib(); const alt = normCfg({ plan: JSON.parse(ui.undoPlan.plan) }).plan; for (const k in alt) alt[k] = alt[k].filter(it => !exBy(it.x).arch); S.cfg.plan = alt; ui.undoPlan = null; touchCfg(); toast('Vorheriger Plan wiederhergestellt.'); },
   profile() { const p = prof(); openSheet({ kind: 'profile', age: p.age || '', h: p.h || '', sex: p.sex || '', kg: lastWeight() || '', kg0: lastWeight() || '' }); },
   profileSave() {
     const age = Math.round(+sh.age || 0), h = Math.round(+String(sh.h).replace(',', '.') || 0);
     if (age >= 1 && age < 13) return toast(AB13); if (age && (age < 13 || age > 99)) return toast('Bitte ein Alter zwischen 13 und 99 eingeben.');
     if (h && (h < 100 || h > 230)) return toast('Bitte eine Größe zwischen 100 und 230 cm eingeben.');
     const kg = Math.round((+String(sh.kg || '').replace(',', '.') || 0) * 10) / 10;
-    if (String(sh.kg || '').trim() && (kg < 20 || kg > 300)) return toast('Bitte ein Gewicht zwischen 20 und 300 kg eingeben.');
+    if (String(sh.kg || '').trim() && kg !== sh.kg0 && (kg < 20 || kg > 400)) return toast('Bitte ein Gewicht zwischen 20 und 400 kg eingeben.');
     if (kg && kg !== sh.kg0) { const t = today(); S.cfg.weight = S.cfg.weight.filter(w => w.d !== t); S.cfg.weight.push({ d: t, kg }); }
     const hs = (prof().hs || []).slice(), t0 = today(); if (h && !hs.length && prof().h && prof().h !== h) hs.push([addDays(t0, -60), prof().h]); if (h && (!hs.length || hs[hs.length - 1][1] !== h || dayDiff(hs[hs.length - 1][0], t0) >= 28)) { if (hs.length && hs[hs.length - 1][0] === t0) hs.pop(); hs.push([t0, h]); }
     S.cfg.prof = { age, h, sex: sh.sex === 'm' || sh.sex === 'w' ? sh.sex : '', hs: hs.slice(-12) }; closeSheet(); touchCfg(); toast('Profil gespeichert.');
@@ -4739,18 +4765,18 @@ const A = {
   libLv(d) { ui.lib.lv = +d.v; drawSheet(); },
   libAll(d) { ui.lib.all = d.v === '1'; drawSheet(); },
   libEq(d) { const a = Array.isArray(S.cfg.eq) ? S.cfg.eq.slice() : [], i = a.indexOf(d.k); i >= 0 ? a.splice(i, 1) : a.push(d.k); S.cfg.eq = a; touchCfg(); drawSheet(); },
-  adjEasy() { const t = today(); S.cfg.adj = normAdj(S.cfg.adj); const s0 = (S.cfg.adj[t] || {}).s; S.cfg.adj[t] = Object.assign({ m: 0, e: 1, no: [] }, s0 ? { s: s0 } : {}); touchCfg(); toast('Das heutige Training ist leichter eingestellt.'); },
+  adjEasy() { const t = today(); S.cfg.adj = normAdj(S.cfg.adj); const { s: s0, er } = S.cfg.adj[t] || {}; S.cfg.adj[t] = Object.assign({ m: 0, e: 1, no: [] }, s0 ? Object.assign({ s: s0 }, er ? { er } : {}) : {}); touchCfg(); toast('Das heutige Training ist leichter eingestellt.'); },
   adjOpen() { const a = (S.cfg.adj || {})[today()] || {}; openSheet({ kind: 'adj', m: a.m || 0, e: a.e ? 1 : 0, no: (a.no || []).slice() }); },
   adjM(d) { sh.m = +d.v; drawSheet(); },
   adjE(d) { sh.e = +d.v; drawSheet(); },
   adjNo(d) { const i = sh.no.indexOf(d.k); i >= 0 ? sh.no.splice(i, 1) : sh.no.push(d.k); drawSheet(); },
-  adjSave() { const t = today(); S.cfg.adj = normAdj(S.cfg.adj); const s0 = (S.cfg.adj[t] || {}).s; if (!sh.m && !sh.e && !sh.no.length && !s0) delete S.cfg.adj[t]; else S.cfg.adj[t] = Object.assign({ m: sh.m, e: sh.e ? 1 : 0, no: sh.no.slice() }, s0 ? { s: s0 } : {}); closeSheet(); touchCfg(); toast(S.cfg.adj[t] ? 'Das Training für heute ist angepasst.' : 'Heute wie geplant.'); },
+  adjSave() { const t = today(); S.cfg.adj = normAdj(S.cfg.adj); const { s: s0, er } = S.cfg.adj[t] || {}; if (!sh.m && !sh.e && !sh.no.length && !s0) delete S.cfg.adj[t]; else S.cfg.adj[t] = Object.assign({ m: sh.m, e: sh.e ? 1 : 0, no: sh.no.slice() }, s0 ? Object.assign({ s: s0 }, er ? { er } : {}) : {}); closeSheet(); touchCfg(); toast(S.cfg.adj[t] ? 'Das Training für heute ist angepasst.' : 'Heute wie geplant.'); },
   adjReset() { if (S.cfg.adj) delete S.cfg.adj[today()]; touchCfg(); toast('Heute wieder wie geplant.'); },
   progPick(d) { const ex = S.cfg.ex.find(e => !e.arch && e.name.trim().toLowerCase() === PROGS[d.k].ex.toLowerCase()), ts = ex ? testsOf(ex.id) : []; openSheet({ kind: 'progStart', k: d.k, v: ts.length ? ts[ts.length - 1].v : (PROGS[d.k].type === 'time' ? 30 : 10), days: [0, 2, 4] }); },
-  progStep(d) { sh.v = Math.max(1, (+sh.v || 0) + (PROGS[sh.k].type === 'time' ? 5 : 1) * +d.d); drawSheet(); },
+  progStep(d) { sh.v = Math.max(1, Math.min(satzMax(PROGS[sh.k].type === 'time'), (+sh.v || 0) + (PROGS[sh.k].type === 'time' ? 5 : 1) * +d.d)); drawSheet(); },
   progDay(d) { const i = +d.d, k = sh.days.indexOf(i); if (k >= 0) sh.days.splice(k, 1); else if (sh.days.length >= 5) return toast('Mehr als 5 Tage pro Woche sind zu viel.'); else sh.days.push(i); sh.days.sort((a, b) => a - b); drawSheet(); },
   progGo() {
-    const m = Math.round(+sh.v || 0); if (m < 1) return toast('Bitte dein Testergebnis eintragen.'); if (sh.days.length < 2) return toast('Wähle mindestens 2 Trainingstage.');
+    const m = Math.round(+sh.v || 0); if (m < 1) return toast('Bitte dein Testergebnis eintragen.'); { const zu = satzZu(m, PROGS[sh.k].type === 'time'); if (zu) return toast(zu); } if (sh.days.length < 2) return toast('Wähle mindestens 2 Trainingstage.');
     const x = progEx(sh.k), t = today(), days = sh.days.slice().sort((a, b) => a - b); let mon = addDays(t, -wd(t)); if (days.filter(q => addDays(mon, q) >= t).length < 2) mon = addDays(mon, 7);
     S.cfg.tests = (S.cfg.tests || []).filter(r => !(r.x === x.id && r.d === t)).concat({ d: t, x: x.id, v: m });
     S.cfg.prog = { id: newId(), k: sh.k, x: x.id, start: t, mon, days, m, g: progGoal(sh.k, m) }; closeSheet(); touchCfg(); toast('Programm gestartet. Die Einheiten stehen bei Heute.');
@@ -4761,7 +4787,7 @@ const A = {
   testStart(d) { const ts = testsOf(d.x), x = exBy(d.x); openSheet({ kind: 'test', x: d.x, v: ts.length ? ts[ts.length - 1].v : lastVal(d.x) }); },
   testSave() {
     if (sh.swStart) A.shSw();
-    const v = Math.round(+sh.v || 0); if (v <= 0) return toast('Bitte einen Wert größer als 0 eintragen.');
+    const v = Math.round(+sh.v || 0), zu = satzZu(v, exBy(sh.x).type === 'time'); if (zu) return toast(zu);
     const x = sh.x, ts = testsOf(x), prev = ts[ts.length - 1], t = today();
     S.cfg.tests = (S.cfg.tests || []).filter(r => !(r.x === x && r.d === t)).concat({ d: t, x, v }); const pd = progCheck(); closeSheet(); touchCfg();
     if (pd) { const r = S.cfg.progDone[S.cfg.progDone.length - 1]; toast(`Programm geschafft: von ${fmt(exBy(x), r.from)} auf ${fmt(exBy(x), r.to)}`); confetti(); } else if (prev && v > prev.v) { toast(`Neuer Testrekord: ${fmt(exBy(x), v)}`); confetti(); } else toast('Test gespeichert.');
@@ -4789,7 +4815,7 @@ const A = {
   woStart() { woStart(); },
   woClose() { woClose(); },
   woExit() { if (!W) return; if (W.phase === 'done' || !W.log.length) return woClose(); woFinish(); },
-  woStep(d) { W.v = Math.max(1, (+W.v || 0) + +d.d); const el = $('#wo-v'); el.textContent = W.v; bump(el); const c = $('#wo-c'); if (c) c.style.strokeDashoffset = WCIRC * (1 - Math.min(1, W.v / W.q[W.i].target)); },
+  woStep(d) { W.v = Math.max(1, Math.min(999, (+W.v || 0) + +d.d)); const el = $('#wo-v'); el.textContent = W.v; bump(el); const c = $('#wo-c'); if (c) c.style.strokeDashoffset = WCIRC * (1 - Math.min(1, W.v / W.q[W.i].target)); },
   woRate(d) { if (W.phase !== 'rate') return; woLog(W.held, +d.v); },
   woDone(d) { const r = $('#wo-c'); if (r) burstAt(r, getComputedStyle(wo).getPropertyValue('--c'), 30); woLog(W.v, +d.v || 0); },
   woSkip() { woNext(false); },
@@ -4819,17 +4845,25 @@ const A = {
   },
   kiUrlWeg() { ui.kiU = APPC.c.ki; APPC.c.ki = ''; ui.pOpen.kie = false; bleib(); },
   wipeAsk() { openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge und Einstellungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
-  wipeDo() { KC.L = []; kiMerk(); (S.cfg.runs || []).forEach(x => x.rt && rtWeg(x.id));
+  wipeDo() { KC.L = []; ui.undoPlan = null; kiMerk(); (S.cfg.runs || []).forEach(x => x.rt && rtWeg(x.id));
     const ids = [];
     for (const k in S.m) { const m = S.m[k]; m.del.push(...m.e.map(e => e.id)); m.e = []; m.u = Date.now(); ids.push('m-' + k); }
     uhrZu(); S.hk = normHk(); S.hk.u = S.hk.w0 = Date.now(); ids.push('hk'); const okA = S.cfg.ok; socWeg((S.cfg.soc || {}).code); S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Date.now(); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
   }
 };
+// Doppeltipp-Sperre: heikle Knöpfe reagieren nicht, wenn der Finger gerade eben an derselben Stelle etwas ausgelöst hat. Plus und Minus sind nicht dabei
+const HEIKEL = /(Do|Del|Weg|Apply)$|^(wo(Done|Rate|Skip|Go|Cancel|Close|Exit|Early|Timer)|rtSkip|planAdd|planUndo|dayHx)$/, TIPP = { t: -9999, x: 0, y: 0, a: '' };
+function doppelt(ev, a) {
+  if (!ev.detail) return false; /* Tastatur und Vorlesehilfe */
+  const nah = ev.timeStamp - TIPP.t < 500 && Math.hypot(ev.clientX - TIPP.x, ev.clientY - TIPP.y) < 40, zu = nah && (HEIKEL.test(a) || (a === 'woPlus' && TIPP.a !== a));
+  TIPP.t = ev.timeStamp; TIPP.x = ev.clientX; TIPP.y = ev.clientY; if (!zu) TIPP.a = a; return zu;
+}
 document.addEventListener('click', ev => {
   if (ev.target.id === 'sheetwrap') return sh && sh.kind === 'laufrett' ? 0 : closeSheet();
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
   if (!sh && el.closest('#sheetwrap')) return;
-  const fn = A[el.dataset.a]; if (fn) fn(el.dataset, el);
+  if (doppelt(ev, el.dataset.a)) return;
+  const fn = A[el.dataset.a]; if (fn) try { fn(el.dataset, el); } finally { TIPP.t = performance.now(); } /* auf langsamen Geräten zählt, wann der neue Stand da war */
 });
 document.addEventListener('pointerdown', ev => {
   const b = ev.target.closest && ev.target.closest('.btn,.set,.icon,.ghost,.stepper button,.mini button,.chips button,.seg button,.cal button,.list > button');
@@ -5492,7 +5526,10 @@ Object.assign(A, {
     const z = [0, 1, 2, 3, 4, 5, 6].filter(i => !hat.includes(i) && ab(i) >= 2).sort((a, b) => ((P[b] || []).length > 0) - ((P[a] || []).length > 0) || ab(b) - ab(a) || (P[a] || []).length - (P[b] || []).length)[0]; if (z == null) return toast('Es ist kein passender Tag frei. Ändere es im Plan.');
     P[z] = (P[z] || []).concat({ id: newId(), x: src.x, sets: src.sets, target: src.target, ch: Date.now() }); touchCfg(); toast(`${exBy(d.x).name} jetzt auch am ${DAYS_L[z]}.`);
   },
-  adjSchm(d) { const t = today(), a = Object.assign({ m: 0, e: 0, no: [] }, (S.cfg.adj || {})[t], { s: d.k }); S.cfg.adj = normAdj(S.cfg.adj); S.cfg.adj[t] = a; touchCfg(); toast('Übungen, die dort belasten, sind heute ausgeblendet.'); },
+  adjSchm(d) { const t = today(), a = Object.assign({ m: 0, e: 0, no: [] }, (S.cfg.adj || {})[t], { s: d.k }); delete a.er; S.cfg.adj = normAdj(S.cfg.adj); S.cfg.adj[t] = a;
+    const B = baseItems(t), leer = B.length && B.every(it => belastet(d.k, exBy(it.x)));
+    if (leer) a.er = schonend(d.k, a.no).map(n => { const l = LIB.find(q => q.n === n); let x = S.cfg.ex.find(q => q.name.trim().toLowerCase() === n.toLowerCase()); if (x) delete x.arch; else { x = { id: newId(), name: n, type: l.t || 'reps', goal: 0, mu: Object.assign({}, l.mu) }; S.cfg.ex.push(x); } return x.id; });
+    touchCfg(); toast(leer && a.er.length ? 'Heute stehen schonende Übungen in deinem Plan.' : 'Übungen, die dort belasten, sind heute ausgeblendet.'); },
   chkP(d) { const t = today(); S.cfg.chk = S.cfg.chk || {}; const c = Object.assign({}, S.cfg.chk[t]); if (!d.k || c.p === d.k) delete c.p; else c.p = d.k; ui.chkP = !!d.k && !c.p; if (d.k) ui.chkP = false; S.cfg.chk[t] = c; touchCfg(); },
   chkPA() { ui.chkP = !ui.chkP; render(); }
 });
