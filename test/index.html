@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-j5E+EtXE9x6SmyrGwZ8OTQ7itbQmaic/dwFxGzyMqao=' 'sha256-Q5ZIoQbkFflWaVMo7/Z+Ime0V786bIHbIYzF33turfk=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-j5E+EtXE9x6SmyrGwZ8OTQ7itbQmaic/dwFxGzyMqao=' 'sha256-cfhz3GZ1eMsOOrCac8PFNAMljwTQ7HBfhO3H0qfGzJc=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1589,9 +1589,14 @@ function hkMerge(a, b) {
 }
 const hkDay = d => (S.hk && S.hk.d[d]) || null, hkHat = () => !!S.hk && Object.keys(S.hk.d).length > 0;
 const hkWerte = (k, n, bis) => { const t = bis || today(), o = []; for (let i = n - 1; i >= 0; i--) { const d = addDays(t, -i), r = hkDay(d); if (r && r[k] != null) o.push([d, r[k]]); } return o; };
+// Geht die Uhr dieses Geräts falsch, hält normHk gute Tage für zu alt oder für die Zukunft. In der Wolke bleiben sie: 200 Tage bis zum neuesten Tag dort
+function hkRest(roh, m) {
+  if (m.w0 > (+roh.u || 0)) return m; const T = Object.keys(roh.d || {}).filter(d => HKD.test(d)).sort(), n = T[T.length - 1]; if (!n) return m; const o = Object.assign({}, m, { d: Object.assign({}, m.d), w: Object.assign({}, m.w) }), lim = addDays(n, -HK_TAGE);
+  for (const d of T) if (d >= lim && !o.d[d]) o.d[d] = roh.d[d]; for (const k in roh.w || {}) if (roh.w[k] && roh.w[k].d >= lim && !o.w[k]) o.w[k] = roh.w[k]; return o;
+}
 function hkRein(neu) {
-  const n = normHk(Object.assign({ u: Date.now() }, neu)), tage = Object.keys(n.d).length, tr = Object.keys(n.w).length; if (!tage && !tr) return null;
-  const vor = hkKey(S.hk); n.w0 = S.hk.w0; const m = hkMerge(S.hk, n); m.u = Date.now(); S.hk = normHk(m); if (hkKey(S.hk) !== vor) { C = null; persist(); markDirty('hk'); } else persist();
+  const n = normHk(Object.assign({}, neu, { u: Math.max(Date.now(), S.hk.u + 1) })), tage = Object.keys(n.d).length, tr = Object.keys(n.w).length; if (!tage && !tr) return null;
+  const vor = hkKey(S.hk); n.w0 = S.hk.w0; const m = hkMerge(S.hk, n); S.hk = normHk(m); if (hkKey(S.hk) !== vor) { C = null; persist(); markDirty('hk'); } else persist();
   return { tage, tr, neu: hkKey(S.hk) !== vor };
 }
 // Der Kurzbefehl schickt nur die neuesten Werte, weil Apple höchstens 100 je Lauf erlaubt. Ein angeschnittener Tag darf keinen vollständigen ersetzen.
@@ -1767,11 +1772,13 @@ const merkB = (f, u) => { const h = {}; for (const [p, s] of f.m) h[p] = kurzH(s
 const gleichM = (a, b) => { if (a.size !== b.size) return false; for (const [k, v] of a) if (b.get(k) !== v) return false; return true; };
 // So alt, dass die App es ohnehin wegräumt (fPrune, Tagescheck, normAdj, moveDo)
 function zuAlt(p) { const x = /^(food|water|suppLog|chk|adj|moves)\/(\d{4}-\d\d-\d\d)/.exec(p); return !!x && x[2] < addDays(today(), -({ chk: 180, adj: 400, moves: 400 }[x[1]] || 120)); }
+// Gelöscht, aber Version 30 schickt es noch mit: ihr alter Stand. Nur was sich leicht neu eintragen lässt (heute, eigene Lebensmittel), darf wiederkommen. d = Tag des Löschens
+const nieNeu = (p, d) => { const x = /^(?:weight|tests|meas|chk|suppLog|adj|moves)\/(\d{4})-(\d\d)-(\d\d)/.exec(p); return CZUF.test(p) || (p.startsWith('ex/') && idZeit(p.slice(3)) > 0) || (!!x && x[1] + x[2] + x[3] < d); };
 // L = dieses Gerät, R = Wolke, B = letzter gemeinsamer Stand. cfg = Ergebnis, ch = hier ändert sich etwas, push = die Wolke braucht es noch
 function cfgMerge(L, R, B) {
-  const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu);
-  if (lw > rw) { r.m = new Map([...r0].filter(([p, s]) => !alt && ru > lw && kurzH(s) !== h[p])); r.weg = new Map(); h = {}; neu = false; }
-  else if (rw > lw && !(B && B.gast)) { l.m = new Map([...l0].filter(([p, s]) => lu > rw && kurzH(s) !== h[p])); l.weg = new Map(); h = {}; neu = false; }
+  const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu), vs = (B && B.v) || {};
+  if (lw > rw) { r.m = new Map([...r0].filter(([p, s]) => !alt && ru > lw && kurzH(s) !== h[p])); r.weg = new Map(); h = vs = {}; neu = false; }
+  else if (rw > lw && !(B && B.gast)) { l.m = new Map([...l0].filter(([p, s]) => lu > rw && kurzH(s) !== h[p])); l.weg = new Map(); h = vs = {}; neu = false; }
   // Erster Abgleich dieses Geräts seit dem Update (h ist nur der Stand beim Öffnen) oder ein Stand von Version 30: Die Uhrzeit des Stands sagt wenig,
   // ein Gerät mit wochenaltem Plan kann als letztes geschrieben haben. Einträge kommen zusammen, ein Plan kommt ganz von der Seite mit der neuesten Übung darin.
   const h0 = h, erst = neu && B.u0 > 0; let lz = lu, u0 = (B && B.u0) || 0;
@@ -1784,7 +1791,7 @@ function cfgMerge(L, R, B) {
     if (!l0.has('plans/' + pid) || !r0.has('plans/' + pid) || !(erst || (alt && !neu && H.length && hat(r0) && !H.some(p => r0.has(p))))) return seiten[pid] = '';
     const x = plZ(l0, a, erst ? h0 : null), y = plZ(r0, a); return seiten[pid] = !hat(l0) ? 'r' : !hat(r0) ? 'l' : (x !== y ? x > y : erst && u0 > ru) ? 'l' : 'r';
   };
-  const leer = leerM(), M = new Map(), weg = new Map(), n = {}, tag = today().replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
+  const leer = leerM(), M = new Map(), weg = new Map(), n = {}, tag = ymd(new Date(Math.max(Date.now(), ru))).replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
   const kapp = p => { const k = liste(p), c = CVOLL[k.startsWith('cal/lv') ? 'cal/lv' : k]; return !!c && n[k] >= c; };
   for (const p of new Set([...l.m.keys(), ...r.m.keys(), ...Object.keys(h), ...l.weg.keys(), ...r.weg.keys()])) {
     const sp = /^#?pl\//.test(p) && seite(p.split('/')[1]);
@@ -1793,8 +1800,8 @@ function cfgMerge(L, R, B) {
       if (x === undefined ? p in h0 && h0[p] !== WEGX : !(p in h0) || (y !== undefined && kurzH(x) !== h0[p])) x === undefined ? weg.set(p, tag) : M.set(p, x); // hier seither geändert
       else if (y !== undefined) M.set(p, y); else if (!erst) weg.set(p, tag); continue;
     }
-    const b = h[p]; let x = l.m.has(p) ? l.m.get(p) : l.weg.has(p) || (b !== undefined && b !== WEGX && p[0] !== '#' && !kapp(p)) ? WEGX : null, y = r.m.has(p) ? r.m.get(p) : r.weg.has(p) ? WEGX : null, z;
-    if (alt && y !== null && x !== null && y !== WEGX) { if (x === WEGX && CZUF.test(p)) y = WEGX; else if (x !== WEGX && x !== y && p.startsWith('runs/')) { const a = JSON.parse(x), q = JSON.parse(y); for (const k of ['rt', 'hm', 'sp']) if (a[k] !== undefined && q[k] === undefined) q[k] = a[k]; y = kan(q); } }
+    const b = h[p] === undefined && !l.m.has(p) && p in vs && r.m.has(p) && kurzH(r.m.get(p)) === vs[p] ? vs[p] : h[p]; let x = l.m.has(p) ? l.m.get(p) : l.weg.has(p) || (b !== undefined && b !== WEGX && p[0] !== '#' && !kapp(p)) ? WEGX : null, y = r.m.has(p) ? r.m.get(p) : r.weg.has(p) ? WEGX : null, z;
+    if (alt && y !== null && x !== null && y !== WEGX) { if (x === WEGX && nieNeu(p, l.weg.get(p) || r.weg.get(p) || tag)) y = WEGX; else if (x !== WEGX && x !== y && p.startsWith('runs/')) { const a = JSON.parse(x), q = JSON.parse(y); for (const k of ['rt', 'hm', 'sp']) if (a[k] !== undefined && q[k] === undefined) q[k] = a[k]; y = kan(q); } }
     if ((x === null || y === null || x === WEGX || y === WEGX) && zuAlt(p)) continue;
     if (x === y || y === null) z = x; else if (x === null) z = y;
     else if ((erst || alt) && CLEER.test(p) && x !== WEGX && y !== WEGX && (x === leer.get(p)) !== (y === leer.get(p)) && !(x === leer.get(p) && p in h0 && kurzH(x) !== h0[p])) { z = x === leer.get(p) ? y : x; if (p === 'prog' && [l0, r0].some(m => m.has('progDone/' + JSON.parse(z).id))) z = 'null'; } // leer gegen eingetragen: eingetragen
@@ -1808,32 +1815,57 @@ function cfgMerge(L, R, B) {
     }
     if (z === WEGX) weg.set(p, l.weg.get(p) || r.weg.get(p) || tag); else if (z !== null) M.set(p, z);
   }
-  const lim = addDays(today(), -400).replace(/-/g, ''), W = [...weg].filter(([p, d]) => d >= lim).sort((a, b) => a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : a[0] < b[0] ? -1 : 1).slice(0, 1200);
-  const cfg = normCfg(falte(M)); cfg.weg = W.map(([p, d]) => p + ' ' + d); cfg.wipe = Math.max(lw, rw); const f = flach(cfg, cfg), push = !gleichM(f.m, vollst(r0, f.m)) || lw > rw || W.some(([p]) => !rweg0.has(p));
-  cfg.u = push ? Math.max(lu, ru + 1) : Math.max(lu, ru); return { cfg, f, ch: !gleichM(f.m, vollst(l0, f.m)), push };
+  const zur = !!B && !neu && ru < (B.u || 0), W = [...weg].sort((a, b) => a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : a[0] < b[0] ? -1 : 1).slice(0, 1200);
+  const cfg = normCfg(falte(M)); cfg.weg = W.map(([p, d]) => p + ' ' + d); cfg.wipe = Math.max(lw, rw); const f = flach(cfg, cfg), push = !gleichM(f.m, vollst(r0, f.m)) || lw > rw || zur || W.some(([p]) => !rweg0.has(p)); // zur: Version 30 hat die Uhrzeit in der Wolke zurückgedreht, der nächste Stand muss für alle wieder neuer sein
+  cfg.u = Math.max(lu, push ? ru + 1 : ru, zur ? B.u + 1 : 0); return { cfg, f, ch: !gleichM(f.m, vollst(l0, f.m)), push };
 }
 // Felder, die im rohen Stand fehlten und im Ergebnis nur den Leerwert haben, sind kein Unterschied
 const leerM = () => vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m);
+// Was gerade zum ersten Mal zum Server geht (b.v). Kommt die Antwort nie an und du löschst es gleich danach, weiß cfgMerge so, dass es weg soll
+function vorm(b, L) { if (!b || b.neu) return; for (const [p, s] of L.m) if (p[0] !== '#' && !(p in b.h)) (b.v = b.v || {})[p] = kurzH(s); }
 function vollst(m, f) { let o = m; const leer = leerM(); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
-// Beim Laden einer Sicherung bleiben Einträge, die es nur auf diesem Gerät gibt
-function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
+// Beim Laden einer Sicherung kommen Einträge dazu. Gibt es einen schon, gilt der auf diesem Gerät, er ist der neuere (Übungen, Supplemente und Wasser siehe unten)
+function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (CLOG.test(p) && (!n.m.has(p) || !/^(ex|supp)\//.test(p))) n.m.set(p, p.startsWith('water/') && n.m.has(p) ? kan(Math.max(+s || 0, +n.m.get(p) || 0)) : s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
 
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
+// Version 30 konnte einen Stand mit Größe oder Lernplan nie hochladen. Kam beim Öffnen ein neuerer aus dem Konto, hat sie den eigenen damit überschrieben.
+// Vorher hat sie ihn aber beiseitegelegt (:pre, :snap). Beim ersten Start nach dem Update kommt er einmal wieder dazu
+function rettV30(key, st) {
+  if (key === LS0) return; const hat = c => [...flach(c, c).m.keys()].some(p => /^(prof\/hs|cal\/lv)\//.test(p)); let z = null;
+  try {
+    if (!localStorage.getItem(key) || hat(st.cfg)) return; const L = [JSON.parse(localStorage.getItem(key + ':pre') || 'null')].concat(JSON.parse(localStorage.getItem(key + ':snap') || '[]'));
+    for (const x of L) { if (!x || dayDiff(x.d, today()) > 60) continue; const c = normCfg((JSON.parse(x.data) || {}).cfg); if (hat(c) && c.u > st.cfg.wipe && (!z || c.u > z.u)) z = c; }
+    if (z) st.cfg = cfgMerge(z, Object.assign({}, st.cfg, { weg: undefined }), Object.assign(merkB(flach(z, z)), { neu: 1, u0: z.u })).cfg;
+  } catch (e) {}
+}
 function loadLocal(key) {
   const st = { cfg: defCfg(), m: {}, hk: normHk() };
-  try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); st.hk = normHk(p.hk); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); if (p.b && p.b.h) st.b = p.b; if (+p.off) st.off = +p.off; } } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); st.hk = normHk(p.hk); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); if (p.b && p.b.h) st.b = p.b; if (+p.off) st.off = +p.off; if (p.duenn) st.duenn = 1; } } catch (e) {}
   // b = letzter gemeinsamer Stand mit der Wolke. Fehlt er noch (neu), gilt zum Vergleich der Stand beim Öffnen.
+  if (!st.b) rettV30(key, st);
   if (!st.b) st.b = Object.assign(merkB(flach(st.cfg, st.cfg)), { neu: 1, u0: st.cfg.u || 0 });
   return st;
 }
 S = loadLocal(LS);
 let persistT;
 function persist() { try { frPush(); if (NAT()) natNach(); } catch (e) {} clearTimeout(persistT); persistT = setTimeout(persistJetzt, 200); }
-// Wartet noch etwas, wird es sofort geschrieben (App geht zu, Konto wechselt). Ist der Speicher voll, machen alte Strecken und automatische Stände Platz.
+// Wartet noch etwas, wird es sofort geschrieben (App geht zu, Konto wechselt).
 function persistJetzt() {
-  if (!persistT) return; clearTimeout(persistT); persistT = 0; const s = JSON.stringify(S); const setz = () => { try { localStorage.setItem(LS, s); return true; } catch (e) { return false; } };
-  if (setz()) return; rtPutz(); if (setz()) return; for (const k of [':snap', ':pre']) { try { localStorage.removeItem(LS + k); } catch (e) {} if (setz()) return; } toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
+  if (!persistT) return; clearTimeout(persistT); persistT = 0; if (legeS(LS, JSON.stringify(S))) return;
+  const d = duenn(); if (d && legeS(LS, d)) return; toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
 }
+// Ist der Speicher voll, machen alte Strecken und automatische Stände Platz, auch die aus der Zeit ohne Konto
+function legeS(k, s) {
+  const setz = () => { try { localStorage.setItem(k, s); return true; } catch (e) { return false; } }; if (setz()) return true; rtPutz(); if (setz()) return true;
+  let L = []; try { L = Object.keys(localStorage).filter(q => q.startsWith(LS0) && /:(snap|pre)$/.test(q)).sort((a, b) => a.endsWith(':snap') === b.endsWith(':snap') ? 0 : a.endsWith(':snap') ? -1 : 1); } catch (e) {}
+  for (const q of L) { try { localStorage.removeItem(q); } catch (e) {} if (setz()) return true; } return false;
+}
+// Reicht auch das nicht: Monate, die schon im Konto sind, liegen nur noch dort. Beim nächsten Öffnen kommen sie von selbst zurück
+function duenn() {
+  if (!FB.user || !gesehen) return null; const lim = addDays(today(), -62).slice(0, 7), m = {}; for (const k in S.m) if (k >= lim || dirty['m-' + k] || busy['m-' + k]) m[k] = S.m[k];
+  return Object.keys(m).length < Object.keys(S.m).length ? JSON.stringify(Object.assign({}, S, { m, duenn: 1 })) : null;
+}
+const fehltAlt = () => !!S.duenn && (toast('Ältere Monate liegen gerade nur im Konto. Geh kurz online und versuch es noch einmal.'), true);
 // Dieselbe App in einem zweiten Tab: beide schreiben in denselben Speicher. Ohne Konto gilt, was dort steht, mit Konto wird es zusammengeführt.
 addEventListener('storage', e => {
   if (e.key !== LS || !e.newValue) return; const N = loadLocal(LS); if (!FB.user) { if (persistT) return; S = N; C = null; applyTheme(); return render(); }
@@ -1884,7 +1916,7 @@ function addEntry(d, x, v, p, f) {
   S.m[k].e.push(e); ui.pop = e.id; touchM(k); checkBadges(); return e;
 }
 function findEntry(id) { for (const k in S.m) { const i = S.m[k].e.findIndex(e => e.id === id); if (i >= 0) return { k, i, e: S.m[k].e[i] }; } return null; }
-function setEntry(id, v, eff) { const f = findEntry(id); if (!f) return; f.e.v = v; if (eff !== undefined) { if (eff) f.e.f = eff; else delete f.e.f; } f.e.m = Date.now(); touchM(f.k); }
+function setEntry(id, v, eff) { const f = findEntry(id); if (!f) return; f.e.v = v; if (eff !== undefined) { if (eff) f.e.f = eff; else delete f.e.f; } f.e.m = Math.max(Date.now(), (f.e.m || f.e.t || 0) + 1); /* ein anderes Gerät kann vorgehen */ touchM(f.k); }
 function delEntry(id) { const f = findEntry(id); if (!f) return; S.m[f.k].e.splice(f.i, 1); S.m[f.k].del.push(id); touchM(f.k); }
 
 /* ---------- deload: a lighter week that leaves the plan itself untouched ---------- */
@@ -4780,15 +4812,11 @@ const A = {
   accent(d) { if (!need('themes', 'Akzentfarben')) return; S.cfg.set.accent = d.v; if (d.v === 'black') S.cfg.set.theme = 'dark'; applyTheme(); touchCfg(); },
   circuit(d) { S.cfg.set.circuit = d.v === '1'; touchCfg(); },
   restInc(d) { S.cfg.set.rest = Math.min(300, Math.max(0, (S.cfg.set.rest || 0) + +d.d)); touchCfg(); },
-  export() { const txt = backup(); const fail = () => openSheet({ kind: 'export', txt }); try { navigator.clipboard.writeText(txt).then(() => toast('Sicherung in die Zwischenablage kopiert.'), fail); } catch (e) { fail(); } },
+  export() { if (fehltAlt()) return; const txt = backup(); const fail = () => openSheet({ kind: 'export', txt }); try { navigator.clipboard.writeText(txt).then(() => toast('Sicherung in die Zwischenablage kopiert.'), fail); } catch (e) { fail(); } },
   import() { openSheet({ kind: 'import', txt: '' }); },
   importDo() {
-    let p; try { p = JSON.parse(sh.txt); } catch (e) { return toast('Der Text ist keine gültige Sicherung.'); }
-    if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Der Text ist keine gültige Sicherung.');
-    p = rein(p); S.cfg = cfgEin(p.cfg); S.cfg.u = Date.now(); ui.undoPlan = null;
-    const ids = [];
-    for (const k in (p.m || {})) { if (!/^\d{4}-\d{2}$/.test(k)) continue; const r = mergeMonth(S.m[k] || normMonth(), normMonth(p.m[k])); S.m[k] = r.doc; S.m[k].u = Date.now(); ids.push('m-' + k); }
-    C = null; closeSheet(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); render(); toast('Sicherung importiert.');
+    let p; try { p = bkForm(JSON.parse(sh.txt)); } catch (e) {} if (!p) return toast('Der Text ist keine gültige Sicherung.');
+    ui.bkP = p; A.bkLoadDo();
   },
   mus(d) { ui.mSel = ui.mSel === d.m ? null : d.m; render(); },
   mMode(d) { ui.mMode = d.v; render(); },
@@ -4925,12 +4953,12 @@ const A = {
     ui.kiUb = false; bleib();
   },
   kiUrlWeg() { ui.kiU = APPC.c.ki; APPC.c.ki = ''; ui.pOpen.kie = false; bleib(); },
-  wipeAsk() { openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge und Einstellungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
+  wipeAsk() { if (fehltAlt()) return; openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge und Einstellungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
   wipeDo() { KC.L = []; ui.undoPlan = null; kiMerk(); (S.cfg.runs || []).forEach(x => x.rt && rtWeg(x.id));
     if (NAT()) NAT().lauf.vergiss(true); else try { for (const k of Object.keys(localStorage)) if (k === LS + ':lauf' || k.startsWith(LS + ':lauf:')) localStorage.removeItem(k); } catch (e) {} // auch unterbrochene Läufe
     const ids = [];
     for (const k in S.m) { const m = S.m[k]; m.del.push(...m.e.map(e => e.id)); m.e = []; m.u = Date.now(); ids.push('m-' + k); }
-    uhrZu(); S.hk = normHk(); S.hk.u = S.hk.w0 = Date.now(); ids.push('hk'); const okA = S.cfg.ok; socWeg((S.cfg.soc || {}).code); S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Date.now(); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
+    uhrZu(); const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; ids.push('hk'); const okA = S.cfg.ok; socWeg((S.cfg.soc || {}).code); const w0 = S.cfg.wipe || 0; S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Math.max(Date.now(), w0 + 1); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
   }
 };
 // Doppeltipp-Sperre: heikle Knöpfe reagieren nicht, wenn der Finger gerade eben an derselben Stelle etwas ausgelöst hat. Plus und Minus sind nicht dabei
@@ -4964,7 +4992,7 @@ document.addEventListener('visibilitychange', () => { try { if (!document.hidden
 
 /* ---------- sync (per-person data in the artifact's database) ---------- */
 let col = null, loadT;
-const dirty = {}, busy = {}, tries = {}, timers = {}, letzt = {}; let fahrt = null; // fahrt: was gerade zum Server unterwegs ist und der Stand davor
+const dirty = {}, busy = {}, tries = {}, timers = {}, letzt = {}; let fahrt = null, gross = false; // fahrt: was gerade zum Server unterwegs ist und der Stand davor. gross: cfg ist über der Grenze von Firestore (1 MiB)
 let gesehen = false, WEGT = 0, wegT, syncToast = false; // gesehen: der erste Stand vom Server ist da, vorher wird nichts geschrieben
 function setSync(s) { if (syncState === s) return; syncState = s; if (s === 'error' && !syncToast) { syncToast = true; toast('Speichern im Konto klappt gerade nicht. Auf diesem Gerät ist alles sicher.'); } if (!sh || ui.tab === 'more') render(); else render(); }
 function norm(m) { return JSON.stringify([m.e.slice().sort((a, b) => a.id < b.id ? -1 : 1).map(e => [e.id, e.d, e.x, e.v, e.t, e.m || 0, e.p || '', e.f || 0]), m.del.slice().sort()]); }
@@ -4985,7 +5013,7 @@ function fertigSync() { if (!idle() || !gesehen || WEGT) return; if (S.off) { de
 // Was in die Wolke soll: der Stand dort (roh, null = gibt es nicht) und der auf diesem Gerät, zusammengeführt. null = nichts zu tun
 function zuSchreiben(id, roh) {
   if (id === 'cfg') { if (!roh) { if (S.b && !S.b.neu) throw { code: 'konto-weg' }; const c = normCfg(S.cfg); return { doc: c, f: flach(c, c) }; } const r = cfgMerge(S.cfg, roh, S.b); return r.push ? { doc: Object.assign({}, roh, r.cfg), f: r.f } : null; }
-  if (id === 'hk') { if (!S.hk || !S.hk.u) return null; if (!roh) return { doc: S.hk }; const q = normHk(roh), m = hkMerge(S.hk, q); return hkKey(m) !== hkKey(q) || m.w0 !== q.w0 ? { doc: m } : null; }
+  if (id === 'hk') { if (!S.hk || !S.hk.u) return null; if (!roh) return { doc: S.hk }; const q = normHk(roh), m = hkMerge(S.hk, q); return hkKey(m) !== hkKey(q) || m.w0 !== q.w0 ? { doc: hkRest(roh, m) } : null; }
   const m = S.m[id.slice(2)]; if (!m) return null; const r = mergeMonth(normMonth(m), normMonth(roh)); return r.needPush || !roh ? { doc: r.doc } : null;
 }
 function uebernimm(id, z, L) {
@@ -5001,13 +5029,13 @@ function uebernimm(id, z, L) {
 async function flush(id) {
   if (!col || busy[id] || !dirty[id] || !gesehen || WEGT) return;
   clearTimeout(timers[id]); busy[id] = true; dirty[id] = false; const c0 = col, S0 = S, ref = col.doc(id), db = FB.db; let z = null, L = null, uhr;
-  const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); if (id === 'cfg') fahrt = z && { z, L }; return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
+  const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); if (id === 'cfg') { fahrt = z && { z, L }; if (z) { vorm(S.b, L); persist(); } } return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
   try {
     if (window.HT_SITE && db && db.runTransaction) await Promise.race([db.runTransaction(async t => { const d = await t.get(ref), neu = mach(d.exists ? d.data() : null); if (neu) t.set(ref, neu); }), new Promise((ok, no) => { uhr = setTimeout(() => no({ code: 'unavailable' }), 25000); })]);
     else { const neu = mach(letzt[id] || null); if (neu) await ref.set(neu); }
     clearTimeout(uhr); if (col !== c0 || S !== S0) return; tries[id] = 0;
   } catch (e) {
-    clearTimeout(uhr); if (col !== c0 || S !== S0) return; busy[id] = false; dirty[id] = true; const code = String((e && e.code) || ''); if (code === 'konto-weg') return kontoWeg();
+    clearTimeout(uhr); if (col !== c0 || S !== S0) return; busy[id] = false; dirty[id] = true; const code = String((e && e.code) || ''); if (code === 'konto-weg') return kontoWeg(); if (id === 'cfg') gross = !!z && /invalid|exhausted/.test(code) && JSON.stringify(z.doc).length > 8e5;
     tries[id] = (tries[id] || 0) + 1; const kurz = !code || /unavailable|exhausted|aborted|deadline|cancelled|precondition|internal|unknown/.test(code);
     clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), kurz ? Math.min(60000, 4000 * tries[id]) : 60000); if (!kurz) setSync('error'); else if (tries[id] > 3) setSync(/exhausted|internal|unknown/.test(code) ? 'error' : 'offline');
     return;
@@ -5018,7 +5046,7 @@ async function flush(id) {
 const allesLos = () => { for (const id in dirty) if (dirty[id]) { clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), 300); } };
 window.addEventListener('online', allesLos);
 // Klappt das Speichern im Konto nicht, steht es oben auf der Startseite
-const syncHinw = () => !FB.user || !col || !(syncState === 'error' || (S.off && Date.now() - S.off > 864e5 && syncState !== 'ok')) ? '' : `<article class="card glass" id="synchinw" role="alert"><h3>Noch nicht im Konto gespeichert</h3><p class="muted" style="margin:6px 0 12px">Deine letzten Einträge sind auf diesem Gerät sicher, kommen aber gerade nicht in dein Konto. Die App versucht es weiter.</p><button class="btn small" data-a="syncNeu">Jetzt versuchen</button></article>`;
+const syncHinw = () => !FB.user || !col || !(syncState === 'error' || (S.off && Date.now() - S.off > 864e5 && syncState !== 'ok')) ? '' : `<article class="card glass" id="synchinw" role="alert"><h3>Noch nicht im Konto gespeichert</h3><p class="muted" style="margin:6px 0 12px">Deine letzten Einträge sind auf diesem Gerät sicher, kommen aber gerade nicht in dein Konto. ${gross ? 'Der Platz dort ist voll. Mach unter Mehr eine Sicherung als Datei und melde dich bei uns.' : 'Die App versucht es weiter.'}</p><button class="btn small" data-a="syncNeu">Jetzt versuchen</button></article>`;
 Object.assign(A, { syncNeu() { for (const k in tries) tries[k] = 0; if (navigator.onLine === false) return toast('Du bist gerade ohne Internet.'); syncToast = false; toast('Wird versucht …'); if (!gesehen && FB.user) return fbStartSync(FB.user.uid); allesLos(); } });
 /* Das Konto wurde vielleicht auf einem anderen Gerät gelöscht: Die Einstellungen waren schon in der Wolke und sind jetzt weg. Dann wird nichts hochgeladen, bis klar ist, ob es das Konto noch gibt. */
 async function kontoWeg() {
@@ -5046,7 +5074,7 @@ function onSnap(snap) {
     const id = d.id, data = fsAuf(JSON.parse(JSON.stringify(d.data() || {}))), pending = d.metadata && d.metadata.hasPendingWrites;
     seen.add(id); if (pending) continue; letzt[id] = data;
     if (id === 'cfg') {
-      if (Array.isArray(data.weg) && S.b && !S.b.neu && ((data.u || 0) < S.b.u || (gesehen && data.u === S.b.u))) continue; // kennt dieses Gerät schon oder ist älter
+      if (Array.isArray(data.weg) && S.b && !S.b.neu && ((data.u || 0) < S.b.u || (gesehen && data.u === S.b.u))) { if (def && data.u < S.b.u && !busy.cfg) dirty.cfg = true; continue; } // kennt dieses Gerät schon oder ist älter. Wirklich älter oder von Version 30 zurückgedreht? Das klärt flush direkt am Server
       const fd = flach(data, data); if (fahrt && fahrt.z.doc.u === data.u && gleichM(fahrt.z.f.m, fd.m)) { const x = fahrt; fahrt = null; if (uebernimm('cfg', x.z, x.L)) ch = true; continue; } // der eigene Stand kommt zurück, oft bevor flush ihn bestätigt hat
       const r = cfgMerge(S.cfg, data, S.b); S.b = merkB(fd, data.u);
       if (r.ch) { S.cfg = r.cfg; C = null; ch = true; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (r.push && !busy.cfg) dirty.cfg = true;
@@ -5060,7 +5088,7 @@ function onSnap(snap) {
     }
   }
   if (def) {
-    clearTimeout(loadT);
+    clearTimeout(loadT); delete S.duenn;
     if (!seen.has('cfg') && S.b && !S.b.neu && FB.user) { gesehen = true; return kontoWeg(); }
     if (WEGT) { WEGT = 0; clearTimeout(wegT); }
     if (!seen.has('cfg') && S.cfg.u > 0) dirty.cfg = true; if (!seen.has('hk') && S.hk.u > 0) dirty.hk = true;
@@ -5131,10 +5159,10 @@ function useAccount(uid) {
   // each account keeps its own copy on this device; the very first account takes over what was here before
   const key = LS0 + ':' + uid;
   let owner = null; try { owner = localStorage.getItem(LS0 + ':owner'); } catch (e) {}
-  let gast = false; persistJetzt();
-  if (!owner) { try { localStorage.setItem(LS0 + ':owner', uid); if (!localStorage.getItem(key) && localStorage.getItem(LS0)) { localStorage.setItem(key, localStorage.getItem(LS0)); gast = true; } } catch (e) {} }
+  let gast = false, ohne = false; persistJetzt(); // ohne: kein Platz für eine zweite Kopie, dann geht es direkt mit den Gastdaten weiter
+  if (!owner) { try { localStorage.setItem(LS0 + ':owner', uid); const g = localStorage.getItem(LS0); if (!localStorage.getItem(key) && g) { gast = true; ohne = !legeS(key, g); } } catch (e) {} }
   try { localStorage.setItem(LS0 + ':last', uid); } catch (e) {}
-  LS = key; S = loadLocal(key); if (gast && S.b) S.b.gast = 1; C = null; snapEarly();
+  LS = key; S = loadLocal(ohne ? LS0 : key); if (gast && S.b) S.b.gast = 1; C = null; snapEarly();
   for (const k in dirty) dirty[k] = false;
   applyTheme(); try { checkBadges(true); } catch (e) {} ui.enter = true; render();
 }
@@ -5729,7 +5757,7 @@ Object.assign(A, {
   uhrHol() { UHR.warte = Date.now(); UHR.err = UHR.msg = ''; if (S.cfg.uhr && !S.cfg.uhr.an) { S.cfg.uhr.an = Date.now(); S.cfg.u = Date.now(); persist(); markDirty('cfg'); } uhrHoer(); const w = UHR.warte; setTimeout(() => { if (UHR.warte === w) { UHR.warte = 0; if (ui.tab === 'uhr') { UHR.err = 'Nach einer Minute kam nichts an. Öffne den Kurzbefehl, starte ihn dort und schau, bei welcher Aktion er stehen bleibt.'; render(); } } }, 60000); setTimeout(render, 400); },
   uhrEin() { const x = ($('#uhr-t') || {}).value || ''; if (!x.trim()) return toast('Füge zuerst den Text ein.'); uhrText(x, false); },
   uhrWegFrag() { openSheet({ kind: 'confirm', title: 'Uhr-Daten löschen?', msg: 'Alle Werte von der Uhr werden auf allen Geräten gelöscht und die Verbindung wird getrennt. Dein Training und dein Tagescheck bleiben.', yes: 'uhrWeg', yesLabel: 'Löschen' }); },
-  uhrWeg() { closeSheet(); if (NAT()) { hcMerk({ an: 0, w: 0, t: 0 }); HC.msg = HC.err = ''; } uhrZu(); S.cfg.uhr = null; S.hk = normHk(); S.hk.u = S.hk.w0 = Date.now(); C = null; UHR.err = UHR.msg = ''; markDirty('hk'); touchCfg(); toast('Uhr-Daten gelöscht.'); },
+  uhrWeg() { closeSheet(); if (NAT()) { hcMerk({ an: 0, w: 0, t: 0 }); HC.msg = HC.err = ''; } uhrZu(); S.cfg.uhr = null; const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; C = null; UHR.err = UHR.msg = ''; markDirty('hk'); touchCfg(); toast('Uhr-Daten gelöscht.'); },
   // Coach
   coFrage(d) { ui.coF = ui.coF === d.k ? '' : d.k; bleib(); },
   coWake(d) { const s = S.cfg.set; if (d.k === 'wakeF') s.wakeF = clamp((s.wakeF || Math.max(s.wake || 0, 510)) + +d.d, 300, 780); else s.wake = s.wake ? clamp(s.wake + +d.d, 240, 660) : 405; touchCfg(); },
@@ -5918,9 +5946,9 @@ INFO.agb = () => ['AGB', [['', 'Die AGB gelten nur für die Website und die Andr
 /* ---------- backup: file, text, automatic snapshots ---------- */
 const SNAP = () => LS + ':snap';
 function snapList() { try { return JSON.parse(localStorage.getItem(SNAP()) || '[]'); } catch (e) { return []; } }
-function snapEarly() { try { if (cfgScore(S.cfg) > 0 || cache().all.length) { const k = LS + ':pre', old = JSON.parse(localStorage.getItem(k) || 'null'), os = old ? cfgScore((JSON.parse(old.data) || {}).cfg) : -1; if (!old || cfgScore(S.cfg) >= os || dayDiff(old.d, today()) > 30) localStorage.setItem(k, JSON.stringify({ d: today(), t: Date.now(), data: backup() })); } } catch (e) {} }
-function snapMaybe() {
-  if (!S.cfg || (!cache().all.length && planEmpty())) return; const t = today(), L = snapList(); if (L.length && L[0].d === t) return;
+function snapEarly() { try { if (!S.duenn && (cfgScore(S.cfg) > 0 || cache().all.length)) { const k = LS + ':pre', old = JSON.parse(localStorage.getItem(k) || 'null'), os = old ? cfgScore((JSON.parse(old.data) || {}).cfg) : -1; if (!old || cfgScore(S.cfg) >= os || dayDiff(old.d, today()) > 30) localStorage.setItem(k, JSON.stringify({ d: today(), t: Date.now(), data: backup() })); } } catch (e) {} }
+function snapMaybe(immer) {
+  if (!S.cfg || S.duenn || (!cache().all.length && planEmpty())) return; const t = today(), L = snapList(); if (!immer && L.length && L[0].d === t) return;
   const nx = [{ d: t, n: cache().all.length, data: backup() }].concat(L).slice(0, 3);
   try { localStorage.setItem(SNAP(), JSON.stringify(nx)); } catch (e) { try { localStorage.setItem(SNAP(), JSON.stringify(nx.slice(0, 1))); } catch (e2) {} }
 }
@@ -5930,20 +5958,34 @@ function rein(v) {
   if (typeof v === 'string') return BOES.test(v) ? v.replace(/[<>"'`]/g, ' ') : v; if (Array.isArray(v)) return v.map(rein); if (!v || typeof v !== 'object') return v;
   const o = {}; for (const k of Object.keys(v)) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && !/[<>"'`]/.test(k)) o[k] = rein(v[k]); return o;
 }
+// Kaputte oder veränderte Datei: Was keine richtige Form hat, bleibt draußen, sonst ließe sich die App danach auf keinem Gerät mehr öffnen. null = keine Sicherung
+function bkForm(p) {
+  const ob = v => !!v && typeof v === 'object' && !Array.isArray(v), tx = v => typeof v === 'string' && v !== '', D = v => tx(v) && HKD.test(v) && ymd(parse(v)) === v, za = v => v != null && v !== '' && isFinite(+v), L = (v, f) => Array.isArray(v) ? v.filter(x => ob(x) && f(x)) : [], O = (v, f) => ob(v) ? Object.fromEntries(Object.entries(v).filter(([k, x]) => f(k, x))) : {};
+  if (!ob(p) || p.app !== 'heimtraining' || !ob(p.cfg) || !Array.isArray(p.cfg.ex) || !ob(p.cfg.plan)) return null;
+  const c = Object.assign({}, p.cfg), plan = v => Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, L((ob(v) ? v : {})[d], x => (x.id == null || tx(x.id)) && tx(x.x) && +x.sets > 0 && za(x.target))]));
+  c.plan = plan(c.plan); c.plans = L(c.plans, x => tx(x.id)).map(x => Object.assign({}, x, { name: String(x.name || 'Plan'), plan: plan(x.plan) })); c.ex = L(c.ex, x => tx(x.id) && tx(x.name)); c.supp = L(c.supp, x => tx(x.id) && tx(x.name));
+  c.runs = L(c.runs, x => D(x.d)); c.weight = L(c.weight, x => D(x.d) && +x.kg > 0); c.tests = L(c.tests, x => D(x.d) && tx(x.x) && za(x.v)); c.moves = L(c.moves, x => D(x.from) && D(x.to)); c.deloads = L(c.deloads, x => D(x.a) && D(x.b)); c.progDone = L(c.progDone, x => tx(x.x)); c.myFood = L(c.myFood, x => tx(x.n)); c.fr = L(c.fr, x => tx(x.uid)); c.seenB = (Array.isArray(c.seenB) ? c.seenB : []).filter(tx);
+  c.water = O(c.water, (d, x) => D(d) && za(x)); for (const n of ['fsum', 'adj', 'chk', 'meas', 'suppLog']) c[n] = O(c[n], (d, x) => D(d) && ob(x)); c.food = O(c.food, (d, x) => D(d) && Array.isArray(x)); for (const d in c.food) c.food[d] = L(c.food[d], x => (x.id == null || tx(x.id)) && typeof x.n === 'string'); c.ch = O(c.ch, (k, x) => Array.isArray(x));
+  c.set = ob(c.set) ? Object.assign({}, c.set) : {}; const t = c.set.tage; if (t !== undefined && !(ob(t) && ob(t.p) && ob(t.t) && Object.values(t.t).every(ob))) delete c.set.tage; if (!ob(c.cal)) c.cal = null; if (!ob(c.prog)) c.prog = null;
+  const m = {}; for (const k in ob(p.m) ? p.m : {}) if (ob(p.m[k])) m[k] = { u: 0, e: L(p.m[k].e, e => tx(e.id) && D(e.d) && e.d.slice(0, 7) === k && tx(e.x) && za(e.v)).map(e => Object.assign({}, e, { v: +e.v })), del: [] };
+  return Object.assign({}, p, { cfg: c, m });
+}
 function restoreData(p) {
   p = rein(p);
   const okA = S.cfg.ok; S.cfg = cfgEin(p.cfg); S.cfg.ok = okA || S.cfg.ok; S.cfg.u = Date.now(); const ids = [];
   for (const k in (p.m || {})) {
-    if (!/^\d{4}-\d{2}$/.test(k)) continue; const cur = S.m[k] || normMonth(), dels = new Set(cur.del || []), inc = normMonth(p.m[k]);
-    inc.e = inc.e.map(e => dels.has(e.id) ? Object.assign({}, e, { id: newId() }) : e); inc.del = [];
+    if (!/^\d{4}-\d{2}$/.test(k)) continue; const cur = S.m[k] || normMonth(), dels = new Set(cur.del || []), da = new Set(cur.e.map(e => e.d + e.x + e.t)), inc = normMonth(p.m[k]);
+    // Gelöschtes aus der Datei kommt unter neuer Kennung zurück. Sie hängt an der alten, damit zweimal Laden nichts verdoppelt
+    inc.e = inc.e.filter(e => e && !(dels.has(e.id) && da.has(e.d + e.x + e.t))).map(e => { let id = e.id; while (dels.has(id)) id += 'r'; return id === e.id ? e : Object.assign({}, e, { id }); }); inc.del = [];
     const r = mergeMonth(cur, inc); S.m[k] = r.doc; S.m[k].u = Date.now(); ids.push('m-' + k);
   }
-  if (p.hk) { const h = normHk(p.hk); if (Object.keys(h.d).length || Object.keys(h.w).length) { h.u = Date.now(); S.hk = hkMerge(h, Object.assign({}, S.hk, { u: h.u + 1 })); ids.push('hk'); } }
+  if (p.hk) { const h = normHk(p.hk); if (Object.keys(h.d).length || Object.keys(h.w).length) { h.u = Math.max(Date.now(), S.hk.u + 1); S.hk = hkMerge(h, Object.assign({}, S.hk, { u: h.u + 1 })); ids.push('hk'); } }
   if (p.rt && typeof p.rt === 'object') for (const r of S.cfg.runs) { const w = p.rt[r.id]; if (!r.rt || typeof w !== 'string' || w.length > 2e5) continue; try { if (localStorage.getItem(RTK(r.id)) || RTE.auf(w).length < 2) continue; } catch (e) { continue; } rtLege(r.id, w); }
   C = null; closeSheet(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); render();
 }
 // Die Datei nimmt die Strecken der Läufe mit (rt: { Lauf: Strecke }). Was nur in der Wolke liegt, wird kurz geholt. Ältere Versionen überlesen rt einfach.
 async function bkMitWegen() {
+  if (fehltAlt()) return '';
   const o = JSON.parse(backup()), rt = {}, fehlt = []; for (const r of S.cfg.runs) if (r.rt) { let w = null; try { w = localStorage.getItem(RTK(r.id)); } catch (e) {} if (w) rt[r.id] = w; else fehlt.push(r.id); }
   if (fehlt.length && FB.user) { toast('Strecken werden geholt …'); await Promise.race([Promise.all(fehlt.map(async id => { try { const d = await rtRef(id).get(), w = d.exists && d.data().p; if (w) rt[id] = w; } catch (e) {} })), new Promise(r => setTimeout(r, 8000))]); }
   if (Object.keys(rt).length) o.rt = Object.assign({}, rt); return JSON.stringify(o);
@@ -5951,13 +5993,13 @@ async function bkMitWegen() {
 const bkName = () => 'Heimtraining-Sicherung-' + today() + '.json';
 Object.assign(A, {
   async bkFile() {
-    const txt = await bkMitWegen(); let ok = false; if (NAT()) { try { await NAT().speichern(bkName(), new Blob([txt], { type: 'application/json' })); } catch (e) { return e && e.code === 'abbruch' ? 0 : toast((e && e.message) || 'Das hat nicht geklappt.'); } S.cfg.bk = today(); touchCfg(); return toast('Sicherung gespeichert.'); }
+    const txt = await bkMitWegen(); let ok = false; if (!txt) return; if (NAT()) { try { await NAT().speichern(bkName(), new Blob([txt], { type: 'application/json' })); } catch (e) { return e && e.code === 'abbruch' ? 0 : toast((e && e.message) || 'Das hat nicht geklappt.'); } S.cfg.bk = today(); touchCfg(); return toast('Sicherung gespeichert.'); }
     try { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename: bkName(), data: txt }); ok = true; } } catch (e) { if (e && e.code === 'declined') return; }
     if (!ok) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = bkName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); ok = true; } catch (e) {} }
     if (ok) { S.cfg.bk = today(); touchCfg(); toast('Sicherung gespeichert.'); } else A.export();
   },
-  bkLoad() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json,text/plain'; i.onchange = () => { const f = i.files && i.files[0]; if (!f) return; if (f.size > 3e7) return toast('Die Datei ist zu groß für eine Sicherung.'); const r = new FileReader(); r.onload = () => { let p; try { p = JSON.parse(r.result); } catch (e) { return toast('Die Datei ist keine gültige Sicherung.'); } if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Die Datei ist keine gültige Sicherung.'); openSheet({ kind: 'confirm', title: 'Sicherung laden?', msg: 'Plan und Einstellungen werden durch die Sicherung ersetzt. Trainingseinträge aus der Sicherung kommen dazu, auch gelöschte.', yes: 'bkLoadDo', yesLabel: 'Sicherung laden' }); ui.bkP = p; }; r.readAsText(f); }; i.click(); },
-  bkLoadDo() { if (ui.bkP) { restoreData(ui.bkP); ui.bkP = null; toast('Sicherung geladen.'); } },
+  bkLoad() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json,text/plain'; i.onchange = () => { const f = i.files && i.files[0]; if (!f) return; if (f.size > 3e7) return toast('Die Datei ist zu groß für eine Sicherung.'); const r = new FileReader(); r.onload = () => { let p; try { p = bkForm(JSON.parse(r.result)); } catch (e) {} if (!p) return toast('Die Datei ist keine gültige Sicherung.'); openSheet({ kind: 'confirm', title: 'Sicherung laden?', msg: 'Plan und Einstellungen werden durch die Sicherung ersetzt. Einträge aus der Sicherung kommen dazu, auch gelöschte. Neuere bleiben. Den Stand von jetzt findest du danach unter „Automatisch auf diesem Gerät“.', yes: 'bkLoadDo', yesLabel: 'Sicherung laden' }); ui.bkP = p; }; r.readAsText(f); }; i.click(); },
+  bkLoadDo() { const p = ui.bkP; ui.bkP = null; if (!p) return; snapMaybe(true); /* der Stand von eben, falls es die falsche Datei war */ ui.undoPlan = null; restoreData(p); toast('Sicherung geladen.'); },
   snapPre() { try { const pr = JSON.parse(localStorage.getItem(LS + ':pre')); ui.bkP = JSON.parse(pr.data); const c = ui.bkP.cfg || {}, n = Object.values(ui.bkP.m || {}).reduce((a, m) => a + ((m && m.e) || []).length, 0); openSheet({ kind: 'confirm', title: 'Diesen Stand laden?', msg: `Darin: ${n} Sätze, ${(c.weight || []).length} Gewichtseinträge, ${Object.keys(c.chk || {}).length} Tageschecks, Plan mit ${[0, 1, 2, 3, 4, 5, 6].reduce((a, d) => a + ((c.plan || {})[d] || []).length, 0)} Übungen${(c.prof || {}).h ? ', Größe ' + c.prof.h + ' cm' : ''}. Plan und Einstellungen werden ersetzt, Einträge kommen dazu.`, yes: 'bkLoadDo', yesLabel: 'Wiederherstellen' }); } catch (e) { toast('Nicht lesbar.'); } },
   snapRes(d) { const s = snapList()[+d.i]; if (!s) return; ui.bkP = JSON.parse(s.data); openSheet({ kind: 'confirm', title: 'Stand vom ' + dm(s.d) + ' laden?', msg: 'Plan und Einstellungen werden auf diesen Stand gesetzt. Trainingseinträge von damals kommen zurück.', yes: 'bkLoadDo', yesLabel: 'Wiederherstellen' }); }
 });
@@ -7528,7 +7570,7 @@ const RTE = {
 };
 /* ---------- Strecken: liegen einzeln, damit die App beim Start schnell bleibt ---------- */
 const RTK = id => LS + ':rt:' + id, rtRef = id => window.HT_SITE && FB.db && FB.user ? FB.db.collection(IS_TEST ? 'test_users' : 'users').doc(FB.user.uid).collection('routes').doc(id) : null;
-function rtLege(id, enc) { try { localStorage.setItem(RTK(id), enc); } catch (e) { rtPutz(); try { localStorage.setItem(RTK(id), enc); } catch (e2) {} } rtHoch(id, enc); }
+function rtLege(id, enc) { legeS(RTK(id), enc); rtHoch(id, enc); }
 // Offene Strecken merkt sich das Gerät, bis der Server sie hat. So fehlt keine, wenn die App vorher zugeht.
 const RTO = () => LS + ':rto', rtOffen = () => { try { return JSON.parse(localStorage.getItem(RTO()) || '[]'); } catch (e) { return []; } }, rtOffenS = L => { try { L.length ? localStorage.setItem(RTO(), JSON.stringify(L)) : localStorage.removeItem(RTO()); } catch (e) {} };
 function rtHoch(id, enc) { const r = rtRef(id), k = LS; rtOffenS([...new Set(rtOffen().concat(id))]); if (r) r.set({ p: enc, u: Date.now() }).then(() => { if (LS === k) rtOffenS(rtOffen().filter(x => x !== id)); }, () => {}); }
@@ -7615,7 +7657,7 @@ function laufSag() {
 }
 // jeder Lauf hat seinen eigenen Platz. So überschreibt ein neuer keinen unterbrochenen
 const LSICH = () => LAUF.sk = LAUF.sk || LS + ':lauf:' + LAUF.start, LALT = 7 * 864e5;
-function laufSich() { if (NAT()) return; LAUF.sich = Date.now(); try { localStorage.setItem(LSICH(), JSON.stringify({ L: LAUF.L, start: LAUF.start, ziel: LAUF.ziel, km: LAUF.km, half: LAUF.half, ph: LAUF.ph, u: Date.now() })); } catch (e) {} }
+function laufSich() { if (NAT()) return; LAUF.sich = Date.now(); try { legeS(LSICH(), JSON.stringify({ L: LAUF.L, start: LAUF.start, ziel: LAUF.ziel, km: LAUF.km, half: LAUF.half, ph: LAUF.ph, u: Date.now() })); } catch (e) {} }
 const laufSichWeg = () => { try { if (LAUF.sk) localStorage.removeItem(LAUF.sk); } catch (e) {} LAUF.sk = ''; };
 function laufRett() {
   if (!window.HT_SITE || NAT()) return; const g = gate(); if ((window.firebase && !FB.auth) || (g && !g.hidden) || LAUF.an || sh || W || EIN.d || TOUR.an || $('#onb') || $('#zust')) return setTimeout(laufRett, 1000); // erst nach der Anmeldung: vorher ist der Speicherplatz ein anderer
