@@ -41,8 +41,18 @@ with sync_playwright() as p:
         ok(n + 'Training: Name frei, Plus und Minus nebeneinander und sichtbar', all(r.values()), r); tu(u, 'woClose'); tu(u, 'delAccAsk'); u.pg.fill('#del-pw', 'richtig1'); u.k('#sheet [data-a=delAccDo]', 900)
         r = u.ev("()=>{const t=document.querySelector('#toast'),a=document.querySelector('#auth');a.scrollTop=0;const l=a.querySelector('.authbox').getBoundingClientRect();return {text:t.textContent,vorn:+getComputedStyle(t).zIndex>+getComputedStyle(a).zIndex,oben:l.top>=0,da:!a.hidden}}")
         ok(n + 'nach dem Löschen: Meldung liegt vor der Anmeldung, Anmeldung ist bis oben erreichbar', 'gelöscht' in r['text'] and r['vorn'] and r['oben'] and r['da'], r); ok(n + 'keine Programmfehler', not u.ev("window.__fehler.splice(0)")); u.zu()
+    # Zahnrad trifft beim Scrollen nie auf Punkt und Rang. Freunde bei großer Schrift: Namen lesbar, Code ganz da, „⋯“ bleibt rund
+    STF = json.loads(json.dumps(ST)); c = STF['test_users/u1/docs/cfg']; c['soc'] = {'on': 1, 'name': 'Max', 'code': 'MWMWMW'}; c['fr'] = [{'uid': 'u2', 'name': 'Eva', 'code': 'EVAEVA'}]
+    STF['test_pub/u2'] = {'name': 'Eva', 'code': 'EVAEVA', 'wk': '2026-12-21', 'pts': 2150, 'lvl': 6, 'streak': 5, 'rank': 'Silber I', 'u': 1}; STF['test_zugang/u1/von/u2'] = {'code': 'MWMWMW', 'name': 'Eva', 'at': 5}
+    for w, h, z in ((390, 844, 1), (320, 568, 1), (320, 568, 1.5)):
+        u = Nutzer(p, 'o', '2026-12-23', w=w, h=h, store=json.loads(json.dumps(STF)), csp=z == 1); z != 1 and gross(u.ctx, z); u.heute('2026-12-23'); n = f'{w} Pixel, Schrift {z * 100:g} %: '; tu(u, 'tab', t='friends', w=1200)
+        r = [u.ev("y=>{document.querySelector('#scr').scrollTop=y;const g=document.querySelector('#gear').getBoundingClientRect();return [...document.querySelectorAll('#top .sdot,#top .rankbtn')].filter(e=>{const r=e.getBoundingClientRect();return r.right>g.left||r.left<0}).length}", y) for y in (0, 20, 40, 60, 100)]
+        ok(n + 'Zahnrad liegt nie auf Punkt oder Rang', u.da('#top .rankbtn') == 1 and not any(r), r)
+        r = u.ev("()=>{const b=[...document.querySelectorAll('.bmehr')].map(e=>Math.round(e.getBoundingClientRect().width)),n=[...document.querySelectorAll('.brow span b')].find(e=>e.textContent=='Eva').getBoundingClientRect(),c=document.querySelector('.frcode'),g=document.createRange();g.selectNodeContents(c);return {mehr:b.length&&b.every(x=>x==44),name:n.width>60,code:g.getBoundingClientRect().right<=c.getBoundingClientRect().right+8,feld:document.querySelector('#fr-code').getBoundingClientRect().width>120}}")
+        ok(n + 'Freunde: Name, Code, Feld und „⋯“ haben Platz', all(r.values()), r); u.zu()
     # Android: alles kostenlos, also auch kein geschenkter Monat; Überschrift mit Leerzeichen
     os.chdir(T); sys.path[:0] = [os.path.join(T, 'nativ')]; from basis2 import Handy
     u = Handy(p, 'a', '2026-12-23', store=json.loads(json.dumps(ST))); u.heute('2026-12-23'); tu(u, 'tab', t='friends'); t = u.text('#page'); ok('Android: Einladung verspricht keinen Monat Plus', 'Freunde einladen' in t and 'Monat Plus' not in t, t[:200])
+    tu(u, 'tab', t='more'); ok('Android: Sicherung nennt nicht iCloud', 'iCloud' not in u.text('#page') and 'Google Drive' in u.text('#page'))
     tu(u, 'aboOpen'); r = u.ev("()=>{const s=[...document.querySelectorAll('#view h1 span')];return s.map(e=>e.offsetWidth)}"); ok('Android: Leerzeichen in der Überschrift', len(r) == 10 and min(r) > 3, r); u.zu()
 sys.exit(1 if schlecht else 0)
