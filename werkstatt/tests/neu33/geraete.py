@@ -96,6 +96,8 @@ class Geraet:
         FB=os.path.join(WURZEL,'android-app','www','fb',''); kopf={'access-control-allow-origin':'*'}
         for f in ('app','firestore','auth'): s.ctx.route(f'**/firebase-{f}-compat.js',(lambda f:lambda r:r.fulfill(path=FB+f'firebase-{f}-compat.js',content_type='text/javascript',headers=kopf) if EMU and f!='auth' else r.fulfill(body='',content_type='text/javascript',headers=kopf))(f))
         s.html=seite(alt or open(os.path.join(WURZEL,'test','index.html'),encoding='utf-8').read(),W,not alt); s.ctx.route('**/test/',lambda r:r.fulfill(body=s.html,content_type='text/html'))
+        # ohne Glas-Grafik und Endlos-Animationen: Hier zählen nur die Daten, das spart die halbe Zeit
+        s.ctx.add_init_script("{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}}")
         s.ctx.add_init_script("window.__fehler=[];addEventListener('error',e=>__fehler.push(String(e.message)));addEventListener('unhandledrejection',e=>__fehler.push('Promise: '+(e.reason&&(e.reason.message||e.reason.code)||e.reason)))")
         s.pg=s.ctx.new_page(); s.F=[]; s.pg.goto(SITE+'v.txt'); s.ev("u=>{localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999');if(u)localStorage.setItem('__u',u);else localStorage.setItem('heimtraining-v1:guest','1')}",uid); s.offen=False
     def ev(s,js,*a): return s.pg.evaluate(js,*a)

@@ -25,7 +25,7 @@ G0=[None]
 def neu(b,W,n,**k): g=Geraet(b,W,n,**k); G0[0]=g; return g
 
 def t_liste(b,W):
-    W.lege('u1','cfg',cfg()); A=neu(b,W,'A'); A.bereit()
+    W.lege('u1','cfg',cfg()); A=neu(b,W,'A'); A.bereit(); c=A.cfg(); ok('Frisches Gerät bekommt den Plan aus der Wolke',[i['id'] for d in c['plan'].values() for i in d]==['a0','a2'],c['plan'])
     A.ev("()=>{__t.S.cfg.prof={age:20,h:180,sex:'m',hs:[['2026-01-05',179],['2026-06-05',180]]};__t.S.cfg.cal={from:__t.today(),goals:['hs'],days:[0,3],dur:30,mode:'solo',bar:1,lv:{hs:[['2026-02-01',0],['2026-03-01',1]]},pain:{},fertig:{},up:[],off:0};__t.touchCfg()}"); A.ev(LAUF,'l1')
     ok('Größe und Lernplan (Listen in Listen) kommen in die Wolke',A.ruhe() and ids(W.lies('u1','cfg'))==['l1'] and W.lies('u1','cfg')['prof']['h']==180,(A.ev('__t.sync()'),W.lies('u1','cfg').get('prof')))
     B=neu(b,W,'B'); B.bereit(); c=B.cfg(); ok('... und auf dem zweiten Gerät wieder heraus',c['prof'].get('hs')==[['2026-01-05',179],['2026-06-05',180]] and c['cal'] and c['cal']['lv']=={'hs':[['2026-02-01',0],['2026-03-01',1]]},(c['prof'],c.get('cal'))); A.zu(); B.zu()

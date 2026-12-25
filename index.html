@@ -1719,7 +1719,7 @@ function cfgMerge(L, R, B) {
   if (neu) {
     // Erster Abgleich dieses Geräts seit dem Update: h ist nur der Stand beim Öffnen. Einträge kommen zusammen, der Plan kommt ganz vom neueren Stand.
     const pp = p => /^#?pl\//.test(p), diff = [...l0].some(([p, s]) => pp(p) && kurzH(s) !== h[p]) || Object.keys(h).some(p => pp(p) && !l0.has(p)), voll = m => [...m.keys()].some(p => p[0] === 'p' && pp(p)); seite = (diff ? lu : B.u0) > ru ? 'l' : 'r'; if (!voll(seite === 'l' ? l0 : r0)) seite = seite === 'l' ? 'r' : 'l';
-    if (!B.u0) l.m = new Map([...l0].filter(([p, s]) => kurzH(s) !== h[p])); else if (B.u0 > ru) h = Object.fromEntries(Object.entries(h).filter(([p]) => !l0.has(p)));
+    if (!B.u0) l.m = new Map([...l0].filter(([p, s]) => kurzH(s) !== h[p])); if (!B.u0 || B.u0 > ru) h = Object.fromEntries(Object.entries(h).filter(([p]) => !l0.has(p)));
   }
   const M = new Map(), weg = new Map(), n = {}, tag = today().replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
   const kapp = p => { const k = liste(p), c = CVOLL[k.startsWith('cal/lv') ? 'cal/lv' : k]; return !!c && n[k] >= c; };
