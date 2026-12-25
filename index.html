@@ -254,7 +254,7 @@ button.ex-name{text-align:left;color:inherit}
 .sheet{overscroll-behavior:contain;width:min(540px,100%);max-height:88%;overflow-y:auto;border-radius:30px 30px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));background:var(--sheet);box-shadow:0 -10px 50px rgba(0,0,0,.3),inset 0 .5px 0 var(--edge);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);display:flex;flex-direction:column;gap:16px;animation:up .6s var(--soft)}
 .sheet::before{content:"";align-self:center;width:38px;height:5px;border-radius:9px;background:var(--ink-3);flex:none}
 .sheet h2{padding:0}
-.sheet>*{flex-shrink:0}
+.sheet>*{flex-shrink:0}#sheet:focus{outline:none}
 @keyframes up{from{transform:translateY(100%)}}
 @media (min-width:700px){.sheet-wrap{align-items:center}.sheet{border-radius:30px}}
 .stepper{display:flex;align-items:center;justify-content:center;gap:16px}
@@ -1071,7 +1071,7 @@ button.ex-name{min-height:44px}.pikopf{flex-wrap:nowrap}.pikopf h3{flex:1;min-wi
   <button data-t="coach"><svg viewBox="0 0 24 24"><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path d="M19 16.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg>Coach</button>
   <button data-t="stats"><svg viewBox="0 0 24 24"><path d="M6 20v-7M12 20V5M18 20v-10"/></svg>Fortschritt</button>
 </nav>
-<div id="sheetwrap" class="sheet-wrap" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="sheetwrap" class="sheet-wrap" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="hxG" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#e6cc92"/><stop offset=".7" stop-color="#b8945a"/><stop offset="1" stop-color="#7d6135"/></radialGradient>
 <radialGradient id="hxS" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#d4d7dc"/><stop offset="1" stop-color="#7c8088"/></radialGradient>
@@ -1979,7 +1979,7 @@ const syncLabels = { init:['busy','Verbinde'], ok:['ok','Synchron'], saving:['bu
 let syncState = 'init';
 const syncChip = () => { const [c, l] = syncLabels[syncState]; return `<button class="chip glass sdot" data-a="tab" data-t="more" aria-label="${l}" title="${l}"><i class="dot ${c}"></i></button>`; };
 const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc-2)"/><stop offset="1" style="stop-color:var(--acc)"/></linearGradient></defs><rect width="64" height="64" rx="15" class="lt"/><path d="M-6 50L30 -6M6 70L48 4" class="ls"/><g transform="translate(32 32) rotate(-24) translate(-32 -32)" fill="url(#lg)"><rect x="17" y="28.5" width="30" height="7" rx="3.5"/><rect x="15" y="17" width="8" height="30" rx="4"/><rect x="41" y="17" width="8" height="30" rx="4"/><rect x="7.5" y="23" width="6" height="18" rx="3"/><rect x="50.5" y="23" width="6" height="18" rx="3"/></g></svg>';
-const head = (title, eyebrow) => `<header class="top" id="top"><div style="min-width:0"><p class="eyebrow"><svg class="motif" viewBox="0 0 120 120" aria-hidden="true">${MOTIF[areaOf()]}</svg>${eyebrow}</p><h1 aria-label="${title}">${[...title].map((c, i) => `<span aria-hidden="true" style="animation-delay:${.12 + i * .055}s,${1.5 + i * .055}s">${c}</span>`).join('')}</h1></div><div class="row" style="gap:8px;flex-wrap:nowrap">${syncChip()}${rankBtn()}</div></header>`;
+const head = (title, eyebrow) => `<header class="top" id="top"><div style="min-width:0"><p class="eyebrow"><svg class="motif" viewBox="0 0 120 120" aria-hidden="true">${MOTIF[areaOf()]}</svg>${eyebrow}</p><h1 aria-label="${title}">${[...title].map((c, i) => `<span aria-hidden="true" style="animation-delay:${.12 + i * .055}s,${1.5 + i * .055}s">${c === ' ' ? '\u00a0' : c}</span>`).join('')}</h1></div><div class="row" style="gap:8px;flex-wrap:nowrap">${syncChip()}${rankBtn()}</div></header>`;
 const TITLES = { today: 'Heute', plan: 'Plan', coach: 'Coach', stats: 'Statistik', more: 'Einstellungen' };
 /* one colour pair per exercise, like the rings in Apple Fitness */
 const PAL = [['#fa114f', '#ff5f8c'], ['#5ad700', '#b8f55a'], ['#00b4fe', '#7df3ff'], ['#ff9f0a', '#ffd60a'], ['#8e5cff', '#c9a8ff'], ['#ff2d95', '#ff9ad0'], ['#00c7a5', '#66f0d0'], ['#ff6a3d', '#ffb38a']];
@@ -2165,7 +2165,7 @@ function vStats() {
 
 function vMore() {
   const s = S.cfg.set;
-  const syncTxt = { ok: window.HT_SITE ? 'Deine Daten liegen in deinem Heimtraining-Konto. Melde dich auf Handy und iPad mit derselben E-Mail an, dann siehst du überall denselben Stand.' : 'Deine Daten liegen in deinem Claude-Konto. Öffne die App auf Handy und iPad mit demselben Konto, dann siehst du überall denselben Stand.', saving:'Änderungen werden gerade gespeichert.', init:'Verbindung wird aufgebaut.', local:window.HT_SITE ? 'Auf der Website bleiben deine Daten auf diesem Gerät. Willst du sie auf ein anderes Gerät bringen, nutze unten „Daten kopieren“ und „Sicherung einfügen“.' : 'Die Synchronisation ist in dieser Ansicht nicht verfügbar. Deine Daten bleiben auf diesem Gerät gespeichert.', offline:'Der Speicher ist gerade nicht erreichbar. Änderungen bleiben auf diesem Gerät und werden später übertragen.', error:'Beim Speichern ist ein Fehler aufgetreten. Deine Daten sind auf diesem Gerät gesichert. Lade die Seite neu, um es erneut zu versuchen.' }[syncState];
+  const syncTxt = { ok: window.HT_SITE ? 'Deine Daten liegen in deinem Heimtraining-Konto. Melde dich auf allen Geräten mit derselben E-Mail an, dann siehst du überall denselben Stand.' : 'Deine Daten liegen in deinem Claude-Konto. Öffne die App auf Handy und iPad mit demselben Konto, dann siehst du überall denselben Stand.', saving:'Änderungen werden gerade gespeichert.', init:'Verbindung wird aufgebaut.', local:window.HT_SITE ? 'Auf der Website bleiben deine Daten auf diesem Gerät. Willst du sie auf ein anderes Gerät bringen, nutze unten „Daten kopieren“ und „Sicherung einfügen“.' : 'Die Synchronisation ist in dieser Ansicht nicht verfügbar. Deine Daten bleiben auf diesem Gerät gespeichert.', offline:'Der Speicher ist gerade nicht erreichbar. Änderungen bleiben auf diesem Gerät und werden später übertragen.', error:'Beim Speichern ist ein Fehler aufgetreten. Deine Daten sind auf diesem Gerät gesichert. Lade die Seite neu, um es erneut zu versuchen.' }[syncState];
   return `<div class="wrap">${head('Mehr', natFrei() ? 'Einstellungen' : 'Einstellungen und Abo')}
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Abo</p><p class="muted">${natFrei() ? 'Alle Funktionen sind frei.' : `Heimtraining ${TIER_N[tier()]}${window.HT_SITE && APPC.admin ? ' (Admin)' : ''}`}</p></div><button class="btn small" data-a="aboOpen">${tier() === 'pro' ? 'Ansehen' : 'Upgrade'}</button></div></article>
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Profil</p><p class="muted">${prof().age || prof().h ? [prof().age ? prof().age + ' Jahre' : '', prof().h ? prof().h + ' cm' : ''].filter(Boolean).join(' · ') : 'Alter und Größe eintragen, damit der Coach besser zu dir passt.'}</p></div><button class="btn small" data-a="profile">${prof().age || prof().h ? 'Ändern' : 'Eintragen'}</button></div></article>
@@ -4344,7 +4344,7 @@ function tickRest() {
 
 /* ---------- sheets ---------- */
 let closeT;
-function openSheet(state) { const w = $('#sheetwrap'); clearTimeout(closeT); w.classList.remove('closing'); if (sh && sh.swI) clearInterval(sh.swI); sh = state; drawSheet(); w.hidden = false; $('#sheet').scrollTop = 0; document.body.classList.add('sheet-open'); }
+function openSheet(state) { const w = $('#sheetwrap'); clearTimeout(closeT); w.classList.remove('closing'); if (sh && sh.swI) clearInterval(sh.swI); sh = state; drawSheet(); w.hidden = false; const el = $('#sheet'), t = el.querySelector('h2'); el.scrollTop = 0; el.setAttribute('aria-label', t ? t.textContent : 'Fenster'); if (!el.contains(document.activeElement)) el.focus({ preventScroll: true }); document.body.classList.add('sheet-open'); }
 function closeSheet() {  try { scanStop(); } catch (e) {} const w = $('#sheetwrap'); if (sh && sh.swI) clearInterval(sh.swI); sh = null; document.body.classList.remove('sheet-open'); if (w.hidden) return; w.classList.add('closing'); clearTimeout(closeT); closeT = setTimeout(() => { w.hidden = true; w.classList.remove('closing'); }, 210); }
 const bump = el => { if (el && el.animate) el.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' }); };
 /* Grenzen für einen Satz: liefert eine Meldung oder nichts */
@@ -6860,7 +6860,7 @@ async function refRun() {
       const d = await FB.db.collection(RTN('fcodes')).doc(code).get();
       if (d.exists && d.data().uid !== me) {
         const by = d.data().uid, it = FB.db.collection(RTN('rewards')).doc(by).collection('items').doc(me);
-        await refGrant({ refEin: code }, b => b.set(it, { from: me, name: S.cfg.soc && S.cfg.soc.name ? frNam(S.cfg.soc.name) : '', at: Date.now() }), 'Willkommen! Du und dein Freund bekommt je einen Monat Plus geschenkt.');
+        await refGrant({ refEin: code }, b => b.set(it, { from: me, name: S.cfg.soc && S.cfg.soc.name ? frNam(S.cfg.soc.name) : '', at: Date.now() }), 'Willkommen! ' + (natFrei() ? 'Du bist über die Einladung eines Freundes hier.' : 'Du und dein Freund bekommt je einen Monat Plus geschenkt.'));
         const p = await FB.db.collection(RTN('pub')).doc(by).get(); const nm = p.exists ? frNam(p.data().name) : 'Freund'; if (p.exists) FR.pubs[by] = frRein(p.data());
         if (!(S.cfg.fr || []).some(f => f.uid === by)) S.cfg.fr = (S.cfg.fr || []).concat({ uid: by, name: nm, code }); S.cfg.set.refBy = by; /* damit Konto löschen den Eintrag dort findet */
       }
@@ -6871,7 +6871,7 @@ async function refRun() {
   // 2. someone followed your invitation
   try {
     const snap = await FB.db.collection(RTN('rewards')).doc(me).collection('items').get();
-    for (const d of snap.docs) { const it = d.data(); if (await refGrant({ refVon: d.id }, b => b.delete(d.ref), (it.name ? frNam(it.name) : 'Ein Freund') + ' ist deiner Einladung gefolgt. Du bekommst einen Monat Plus.')) { S.cfg.refN = (S.cfg.refN || 0) + 1; touchCfg(); } }
+    for (const d of snap.docs) { const it = d.data(); if (await refGrant({ refVon: d.id }, b => b.delete(d.ref), (it.name ? frNam(it.name) : 'Ein Freund') + ' ist deiner Einladung gefolgt.' + (natFrei() ? '' : ' Du bekommst einen Monat Plus.'))) { S.cfg.refN = (S.cfg.refN || 0) + 1; touchCfg(); } }
   } catch (e) {}
   refAn = false;
 }
@@ -6888,7 +6888,7 @@ function inviteCard() {
   if (!window.HT_SITE) return '';
   const n = S.cfg.refN || 0;
   return `<article class="card glass invite"><div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap"><span class="invic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span>
-    <div style="min-width:0"><b>Freunde einladen</b><p class="muted" style="font-size:14px">Für jeden Freund, der mit deinem Link startet, bekommt ihr beide einen Monat Plus.${n ? ` Schon ${n} ${n === 1 ? 'Freund' : 'Freunde'} eingeladen.` : ''}</p></div></div>
+    <div style="min-width:0"><b>Freunde einladen</b><p class="muted" style="font-size:14px">${natFrei() ? 'Schick deinen Link und trainiert zusammen.' : 'Für jeden Freund, der mit deinem Link startet, bekommt ihr beide einen Monat Plus.'}${n ? ` Schon ${n} ${n === 1 ? 'Freund' : 'Freunde'} eingeladen.` : ''}</p></div></div>
     ${frOn() ? `<button class="btn primary block" style="margin-top:12px" data-a="inviteShare">Einladung schicken</button>` : `<p class="muted" style="font-size:13px;margin-top:10px">Schalte dafür unten Freunde ein und wähl einen Spitznamen.</p>`}</article>`;
 }
 
@@ -6930,7 +6930,7 @@ function shareWeekData() {
     stats: [[w.days, 'Trainingstage'], [st.cur, 'Tage Serie'], ['Level ' + x.L, x.name]], share: `Meine letzten 7 Tage: ${w.sets} Sätze an ${w.days} Tagen. ${frOn() && window.HT_SITE ? inviteLink() : SITE_URL}` };
 }
 Object.assign(A, {
-  inviteShare() { const txt = `Trainier mit mir bei Heimtraining! Mit meinem Link bekommen wir beide einen Monat Plus geschenkt: ${inviteLink()}`; try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Einladung kopiert. Schick sie an deine Freunde.')); } catch (e) {} },
+  inviteShare() { const txt = `Trainier mit mir bei Heimtraining! ${natFrei() ? 'Hier ist mein Link:' : 'Mit meinem Link bekommen wir beide einen Monat Plus geschenkt:'} ${inviteLink()}`; try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Einladung kopiert. Schick sie an deine Freunde.')); } catch (e) {} },
   shareRec(d) { const o = shareRecData(d.x); if (o) shareImage(o, 'Rekord-' + d.x + '.png'); },
   shareWeek() { shareImage(shareWeekData(), 'Meine-Woche.png'); }
 });
@@ -7602,6 +7602,11 @@ Object.assign(A, {
   tourAb(d) { TOUR.los(0, false, d.k || ''); }, hiAuf() { closeSheet(); ui.tab = 'hilfe'; ui.enter = true; render(); scr.scrollTop = 0; }, hiFr(d) { ui.hiF = ui.hiF === d.i ? '' : d.i; bleib(); }
 });
 addEventListener('resize', () => { if (TOUR.an && !document.querySelector('#tour .mitte')) TOUR.zeig(); });
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Tab' || TOUR.an || KAM) return; const el = $('#unlock').classList.contains('on') ? $('#unlock') : sh ? $('#sheet') : $('#zoom').classList.contains('on') ? $('#zoom') : $('#lauf') || (W ? wo : null); if (!el) return;
+  const L = [...el.querySelectorAll('button,input,select,textarea,a[href]')].filter(b => !b.disabled && b.getClientRects().length); if (!L.length) return;
+  const i = L.indexOf(document.activeElement); if (i < 0 || i === (ev.shiftKey ? 0 : L.length - 1)) { ev.preventDefault(); L[ev.shiftKey ? L.length - 1 : 0].focus(); }
+});
 document.addEventListener('keydown', ev => { if (!TOUR.an) return; if (ev.key === 'Escape') { ev.preventDefault(); TOUR.ende(false); } else if (ev.key === 'Tab') { const L = [...document.querySelectorAll('#tour button')]; if (L.length) { ev.preventDefault(); const i = L.indexOf(document.activeElement); L[(i + (ev.shiftKey ? -1 : 1) + L.length) % L.length].focus(); } } });
 
 /* ---------- Hilfe: Führungen und häufige Fragen ---------- */

@@ -26,7 +26,9 @@ with sync_playwright() as p:
     f = u.ev("()=>[...document.querySelectorAll('#barg stop')].map(e=>getComputedStyle(e).stopColor)"); ok('Balken im Verlauf haben die Farbe der Übung', len(f) == 2 and f[0] != f[1] and 'rgb(0, 0, 0)' not in f, f)
     g = u.ev("()=>{const c=[...document.querySelectorAll('.two>.card')].map(e=>e.getBoundingClientRect());return c[1].top-c[0].bottom}"); ok('Ziel und Körpergewicht kleben nicht aneinander', g >= 10, g)
     tu(u, 'planNew'); ok('Einzahl und Mehrzahl beim Abo-Hinweis', 'Mehrere Pläne gehören' in u.text('#toast'), u.text('#toast')); tu(u, 'calQ'); ok('Quellen: der Knopf heißt Schließen', 'Schließen' in u.text('#sheet'), u.text('#sheet')[-40:]); tu(u, 'close')
-    tu(u, 'profile'); ok('Profil behauptet nicht, die Angaben lägen nur in der App', 'nur in deiner App' not in u.text('#sheet')); tu(u, 'close'); tu(u, 'tab', t='coach'); u.k('[data-a=ctab][data-k=koerper]'); ok('Leichte Woche statt Deload', 'Deload' not in u.text('#page') and 'Leichte Woche' in u.text('#page')); u.zu()
+    tu(u, 'profile'); r = [u.ev("()=>document.querySelector('#sheet').contains(document.activeElement)")]
+    for _ in range(9): u.pg.keyboard.press('Tab'); r.append(u.ev("()=>{const e=document.activeElement;return e.id!=='sheet'&&document.querySelector('#sheet').contains(e)}"))
+    ok('Tastatur bleibt im offenen Fenster', all(r), r); ok('Profil behauptet nicht, die Angaben lägen nur in der App', 'nur in deiner App' not in u.text('#sheet')); tu(u, 'close'); tu(u, 'tab', t='coach'); u.k('[data-a=ctab][data-k=koerper]'); ok('Leichte Woche statt Deload', 'Deload' not in u.text('#page') and 'Leichte Woche' in u.text('#page')); u.zu()
     for w, h, z in ((320, 568, 1), (390, 844, 2)):
         u = neu(p, w, h, z); n = f'{w} Pixel, Schrift {z * 100} %: '; L = []
         for t in ('today', 'plan', 'cal', 'stats', 'more'): tu(u, 'tab', t=t); L += [t + ': ' + x for x in u.ev(RAUS)]
@@ -37,4 +39,8 @@ with sync_playwright() as p:
             u.k('#wo [data-a=woSkip]', 250, False)
         r = u.ev("()=>{const q=s=>document.querySelector('#wo '+s).getBoundingClientRect(),b=q('.wo-bot'),t=q('.wo-bar'),h=q('h1'),p=q('[data-a=woStep][data-d=\"1\"]'),m=q('[data-a=woStep][data-d=\"-1\"]');return {name:h.top>=t.bottom,plus:p.bottom<=b.top&&p.right<=innerWidth,reihe:Math.abs(p.top-m.top)<2,knopf:b.bottom<=innerHeight}}")
         ok(n + 'Training: Name frei, Plus und Minus nebeneinander und sichtbar', all(r.values()), r); ok(n + 'keine Programmfehler', not u.ev("window.__fehler.splice(0)")); u.zu()
+    # Android: alles kostenlos, also auch kein geschenkter Monat; Überschrift mit Leerzeichen
+    os.chdir(T); sys.path[:0] = [os.path.join(T, 'nativ')]; from basis2 import Handy
+    u = Handy(p, 'a', '2026-12-23', store=json.loads(json.dumps(ST))); u.heute('2026-12-23'); tu(u, 'tab', t='friends'); t = u.text('#page'); ok('Android: Einladung verspricht keinen Monat Plus', 'Freunde einladen' in t and 'Monat Plus' not in t, t[:200])
+    tu(u, 'aboOpen'); r = u.ev("()=>{const s=[...document.querySelectorAll('#view h1 span')];return s.map(e=>e.offsetWidth)}"); ok('Android: Leerzeichen in der Überschrift', len(r) == 10 and min(r) > 3, r); u.zu()
 sys.exit(1 if schlecht else 0)
