@@ -1,9 +1,8 @@
 """Nimmt die App auf: Vorschau mit Beispieldaten, Bild für Bild mit eigener Uhr (uhr.js).
 Es geht nichts ins Netz: Der Browser erreicht nur den kleinen Server auf diesem Rechner."""
-import base64, datetime, functools, http.server, os, re, subprocess, threading
+import base64, datetime, functools, http.server, os, re, threading
 
 HIER = os.path.dirname(os.path.abspath(__file__)); WURZEL = os.path.dirname(os.path.dirname(HIER))
-VORSCHAU = os.path.join(WURZEL, 'werkstatt', 'tests', 'prev.html')
 B, H, SCHARF, FPS = 390, 720, 2.4, 30
 
 # Beispieldaten für die Videos: heute ist immer ein normaler Trainingstag, keine Markennamen
@@ -16,15 +15,16 @@ TAUSCH = [
 ]
 
 def vorschau_text():
-    """Die Vorschau aus dem Testordner, bei Bedarf neu gebaut."""
-    idx = os.path.join(WURZEL, 'index.html')
-    if not os.path.exists(VORSCHAU):
-        subprocess.run(['python3', os.path.join(WURZEL, 'werkstatt', 'bauen.py')], check=True, stdout=subprocess.DEVNULL)
-    s = open(VORSCHAU, encoding='utf-8').read()
+    """Die App aus index.html mit erfundenen Beispieldaten, ohne Netz und ohne Konto. Nur im Speicher, index.html bleibt unberührt."""
+    s = open(os.path.join(WURZEL, 'index.html'), encoding='utf-8').read()
+    # wie in bauen.py: ohne Schutzregel und ohne Firebase, dafür mit Beispieldaten
+    s = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', s)
+    s = re.sub(r'<script src="https://www\.gstatic\.com/firebasejs/[^>]*></script>', '', s).replace('window.HT_SITE = true;', '')
+    s = s.replace('<script>', '<script>window.HT_DEMO = true;</script>\n<script>', 1)
     for alt, neu in TAUSCH:
         if alt not in s: print('Hinweis: Beispieldaten passen nicht mehr ganz, bitte TAUSCH in aufnahme.py prüfen:', alt[:50])
         s = s.replace(alt, neu)
-    return re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', s)  # nur in dieser Kopie, sonst stimmt die Prüfsumme nicht
+    return s
 
 def server(ordner=WURZEL):
     class Still(http.server.SimpleHTTPRequestHandler):

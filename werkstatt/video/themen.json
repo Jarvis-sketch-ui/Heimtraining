@@ -1,0 +1,15 @@
+{"themen":[
+{"id":"wasser","format":"app","farbe":"blau","name":"Trinken eintragen","szenen":[
+ {"art":"einstieg","titel":"Hast du heute *genug* getrunken?","dauer":3,"app":{"vor":[["seite","food"]],"tun":[]}},
+ {"titel":"Ein Tipp, und das *Glas* füllt sich","dauer":4.2,"app":{"tun":[["warte",1],["tipp","button|+ 250 ml"],["warte",1],["tipp","button|+ 500 ml"]]}},
+ {"titel":"Ring","zeigt":"ring","zahl":"1,5","einheit":"Liter am Tag","anteil":0.8,"quelle":"Deutsche Gesellschaft für Ernährung, Empfehlungen","dauer":4}
+],"text":"x","youtube":"y","tags":[],"quellen":[]},
+{"id":"fig","format":"uebung","farbe":"gruen","name":"Hollow","szenen":[
+ {"art":"einstieg","titel":"Diese Bauchübung sieht *leicht* aus","figur":"hollow","dauer":3,"kette":"a"},
+ {"nr":"1","titel":"Unteren Rücken fest in den *Boden* drücken","figur":"hollow","dauer":3,"kette":"a","halten":20},
+ {"titel":"Liste","zeigt":"liste","punkte":["Eins zwei drei vier","Eins zwei drei vier","Eins zwei"],"dauer":4},
+ {"titel":"Woche","zeigt":"woche","tage":[1,0,1,0,1,0,0],"dauer":4},
+ {"titel":"Kurve hier so ein Satz","reihe":"Liegestütze","einheit":"Liegestütze am Stück","beispiel":true,"dauer":5},
+ {"titel":"Balken","zeigt":"balken","balken":[{"name":"Eins","wert":3,"text":"30"},{"name":"Zwei","wert":6,"text":"60"}],"dauer":4}
+],"text":"x","youtube":"y","tags":[],"quellen":[]}
+]}

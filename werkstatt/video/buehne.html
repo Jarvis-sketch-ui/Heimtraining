@@ -9,8 +9,10 @@ body{position:relative;color:#fff;font-family:"Inter Display",Inter,"SF Pro Disp
 .bg i{inset:auto;width:1500px;height:1500px;border-radius:50%;will-change:transform}
 .korn{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay}
 .saum{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,5,10,.5),transparent 18%,transparent 66%,rgba(4,5,10,.62))}
-.werb{position:absolute;left:76px;top:172px;font:600 29px/1 Inter,sans-serif;letter-spacing:0;color:rgba(255,255,255,.8)}
-.txt{position:absolute;left:76px;top:236px;width:900px}
+.werb{position:absolute;left:100px;top:228px;font:600 30px/1 Inter,sans-serif;letter-spacing:0;color:rgba(255,255,255,.8)}
+.txt{position:absolute;left:100px;top:290px;width:840px}
+/* Karten sind für 900 Pixel gezeichnet und werden in die sichere Mitte gerückt (100 bis 940) */
+.skal{position:absolute;inset:0;transform-origin:540px 1035px;transform:translateX(-20px) scale(.9333)}
 .txt .nr{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;font:700 46px/1 "Inter Display",Inter;margin-bottom:20px}
 .txt h1{font-weight:800;letter-spacing:-.038em;line-height:1.04;text-wrap:balance}
 .txt p{font-weight:500;letter-spacing:-.015em;line-height:1.24;color:rgba(255,255,255,.86);margin-top:20px;text-wrap:balance}
@@ -19,7 +21,7 @@ body{position:relative;color:#fff;font-family:"Inter Display",Inter,"SF Pro Disp
 .obj{position:absolute;left:0;top:0;width:1080px;height:1920px;will-change:transform}
 .glas{position:absolute;border-radius:64px;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.055) 45%,rgba(255,255,255,.09));box-shadow:0 40px 110px rgba(0,0,0,.42),inset 2.5px 3px 2px -1px rgba(255,255,255,.5),inset -2px -2px 2px -1px rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 60px rgba(255,255,255,.05)}
 .nr.glas{position:static;border-radius:50%;box-shadow:inset 2px 2px 1.5px -1px rgba(255,255,255,.55),inset -1.5px -1.5px 1.5px -1px rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.12)}
-.tel{position:absolute;left:196px;top:600px;width:688px;height:1246px;border-radius:92px;background:#07080c;transform-origin:50% 40%;box-shadow:0 60px 150px rgba(0,0,0,.6),0 0 120px var(--schein),inset 0 0 0 2px rgba(255,255,255,.28),inset 0 0 0 7px #15161d}
+.tel{position:absolute;left:176px;top:640px;width:688px;height:1246px;border-radius:92px;background:#07080c;transform-origin:50% 40%;box-shadow:0 60px 150px rgba(0,0,0,.6),0 0 120px var(--schein),inset 0 0 0 2px rgba(255,255,255,.28),inset 0 0 0 7px #15161d}
 .tel .sch{position:absolute;left:14px;top:14px;width:660px;height:1218px;border-radius:78px;overflow:hidden;background:#0a0b12}
 .tel img{position:absolute;left:0;top:0;width:660px;height:1218px;display:block}
 .tel .loch{position:absolute;left:50%;top:34px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#000;box-shadow:0 0 0 1.5px rgba(255,255,255,.09)}
@@ -34,7 +36,7 @@ body{position:relative;color:#fff;font-family:"Inter Display",Inter,"SF Pro Disp
 .mitte{position:absolute;left:0;right:0;text-align:center}
 .zeile{position:absolute;left:90px;width:900px;border-radius:52px;display:flex;align-items:center;gap:34px;padding:0 60px 0 40px;font:600 48px/1.16 "Inter Display",Inter}
 .zeile b{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font:800 44px/1 "Inter Display",Inter;color:#06070c}
-.quelle{position:absolute;left:76px;width:860px;top:1462px;font:500 30px/1.3 Inter,sans-serif;letter-spacing:0;color:rgba(255,255,255,.78)}
+.quelle{position:absolute;left:100px;width:840px;top:1422px;font:500 31px/1.28 Inter,sans-serif;letter-spacing:0;color:rgba(255,255,255,.78)}
 .bspl{position:absolute;font:600 29px/1 Inter;letter-spacing:0;color:rgba(255,255,255,.78)}
 .figur{display:block;width:100%;height:100%;overflow:visible}
 .figur .fg0{fill:#dfe5fa;opacity:.4}.figur .fg0 path[d*="V"]:not([d$="Z"]){fill:none;stroke:#dfe5fa;stroke-width:3;stroke-linecap:round}
@@ -60,10 +62,10 @@ const worte = s => esc(s).split(/\s+/).map(w => { const f = /^\*.*\*[.,!?:]?$/.t
 
 function text(s, i) {
   const e = $(`<div class="txt">${s.nr ? `<div class="nr glas">${esc(s.nr)}</div>` : ''}<h1>${worte(s.titel)}</h1>${s.unter ? `<p>${worte(s.unter)}</p>` : ''}</div>`); document.querySelector('#buehne').append(e);
-  const h = e.querySelector('h1'), p = e.querySelector('p'), gross = s.art === 'einstieg', max = s.hoehe || (gross ? 440 : 330); let g = gross ? 112 : 78;
-  const passt = () => e.offsetHeight <= max && [...e.querySelectorAll('span')].every(w => w.offsetWidth <= 900);
+  const h = e.querySelector('h1'), p = e.querySelector('p'), gross = s.art === 'einstieg', max = s.hoehe || (gross && !s.zeigt ? 440 : 345); let g = gross ? 112 : 80;
+  const passt = () => e.offsetHeight <= max && [...e.querySelectorAll('span')].every(w => w.offsetWidth <= 840);
   for (; g > 40; g -= 2) { h.style.fontSize = g + 'px'; if (p) p.style.fontSize = Math.round(gross ? Math.max(46, g * .48) : Math.max(42, g * .6)) + 'px'; if (passt()) break; }
-  s.schrift = g; s.textUnten = 236 + e.offsetHeight; const W = [...e.querySelectorAll('.nr,h1 span,p span')];
+  s.schrift = g; s.textUnten = 290 + e.offsetHeight; const W = [...e.querySelectorAll('.nr,h1 span,p span')];
   return t => {
     const d = s.bis - s.von, x = t - s.von, aus = s.letzte ? 0 : rein((x - (d - .26)) / .26), sicht = x >= -.001 && x < d + .001; e.style.display = sicht ? '' : 'none'; if (!sicht) return;
     e.style.opacity = 1 - aus; e.style.transform = `translateY(${-34 * aus}px)`; e.style.filter = aus > .02 ? `blur(${(aus * 12).toFixed(1)}px)` : '';
@@ -90,12 +92,12 @@ function telefon(L) {   // L = aufeinanderfolgende Szenen mit Aufnahme aus der A
     if (f) { const d = x - f[0], ein = raus((d + .34) / .28), weg = weich((d - .16) / .3), dr = d > -.05 && d < .14 ? .8 : 1; for (const o of [fi, we]) { o.style.left = 14 + f[1] * M + 'px'; o.style.top = 14 + f[2] * M + 'px'; } fi.style.opacity = ein * (1 - weg); fi.style.transform = `scale(${(misch(1.7, 1, ein) * dr).toFixed(3)})`; we.style.opacity = d > 0 ? .9 * (1 - klemm(d / .45)) : 0; we.style.transform = `scale(${(1 + Math.max(0, d) * 3.4).toFixed(3)})`; }
     const R = lz && (s.clip.rechtecke[klemm(i, 0, s.clip.n - 1)] || null); lu.style.display = l > .004 && R ? '' : 'none';
     if (l > .004 && R) {
-      await laden(li, datei(s, i)); const box = tel.getBoundingClientRect(), m = box.width / 688 * M, x0 = box.left + (14 + R.x * M) * box.width / 688, y0 = box.top + (14 + R.y * M) * box.height / 1246, zs = Math.min(924 / R.w, (lz.hoch || 800) / R.h), x1 = 540 - R.w * zs / 2, y1 = (lz.mitte || 1030) - R.h * zs / 2;
+      await laden(li, datei(s, i)); const box = tel.getBoundingClientRect(), m = box.width / 688 * M, x0 = box.left + (14 + R.x * M) * box.width / 688, y0 = box.top + (14 + R.y * M) * box.height / 1246, zs = Math.min(840 / R.w, (lz.hoch || 780) / R.h), x1 = 520 - R.w * zs / 2, y1 = (lz.mitte || 1050) - R.h * zs / 2;
       const S = misch(m, zs, l), X = misch(x0, x1, l), Y = misch(y0, y1, l); Object.assign(lu.style, { left: X + 'px', top: Y + 'px', width: R.w * S + 'px', height: R.h * S + 'px', borderRadius: Math.max(R.r, 20) * S + 'px', opacity: klemm(l * 8) * (1 - ab) }); Object.assign(li.style, { width: 390 * S + 'px', height: 720 * S + 'px', left: -R.x * S + 'px', top: -R.y * S + 'px' });
     }
   };
 }
-const huelle = (html, s, nr) => { const e = $(`<div class="obj">${html}</div>`); document.querySelector('#buehne').append(e); return [e, t => { const x = t - s.von, d = s.bis - s.von, an = nr === 0 ? raus((x + .3) / .6) : feder((x - .02) / .7), ab = s.letzte ? 0 : weich((x - d + .1) / .32), da = x > -.001 && x < d + .23; e.style.display = da ? '' : 'none'; if (da) { e.style.transform = `translateY(${((1 - an) * 170 - ab * 60).toFixed(1)}px) scale(${(misch(.93, 1, an) * (1 - ab * .05)).toFixed(4)})`; e.style.opacity = klemm(an * 1.8) * (1 - ab); e.style.filter = ab > .02 ? `blur(${(ab * 16).toFixed(1)}px)` : ''; } return da ? x : null; }]; };
+const huelle = (html, s, nr) => { const e = $(`<div class="obj"><div class="skal">${html}</div></div>`); document.querySelector('#buehne').append(e); return [e, t => { const x = t - s.von, d = s.bis - s.von, an = nr === 0 ? raus((x + .3) / .6) : feder((x - .02) / .7), ab = s.letzte ? 0 : weich((x - d + .1) / .32), da = x > -.001 && x < d + .23; e.style.display = da ? '' : 'none'; if (da) { e.style.transform = `translateY(${((1 - an) * 170 - ab * 60).toFixed(1)}px) scale(${(misch(.93, 1, an) * (1 - ab * .05)).toFixed(4)})`; e.style.opacity = klemm(an * 1.8) * (1 - ab); e.style.filter = ab > .02 ? `blur(${(ab * 16).toFixed(1)}px)` : ''; } return da ? x : null; }]; };
 const zahlDe = (v, k = 0) => v.toFixed(k).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, k ? '' : '.');
 
 const OBJEKTE = {
@@ -132,7 +134,7 @@ const OBJEKTE = {
     return t => { const x = tick(t); if (x == null) return; const d = s.bis - s.von, q = weich((x - .25) / (d - 1.3)), tag = misch(a, z, q), px = X(tag); let i = 0; while (i < G.length - 2 && G[i + 1][0] < px) i++; const A = G[i], C = G[Math.min(i + 1, G.length - 1)], w = weich2((px - A[0]) / Math.max(1, C[0] - A[0])); cl.setAttribute('width', px); ko.setAttribute('cx', px); ko.setAttribute('cy', misch(A[1], C[1], w)); ta.textContent = q >= 1 ? 'Tag 30' : 'Tag ' + Math.round(tag); const L2 = P.filter(p => p[0] <= tag + .01), bis = L2.length ? Math.max(...L2.map(p => p[1])) : P[0][1]; bi.textContent = bis; };
   },
   schluss(L) {
-    const s = L[0], [e, tick] = huelle(`<div class="glas" style="left:90px;top:640px;width:900px;height:760px"></div><img class="icon" style="top:710px" src="${D.symbol}"><div class="mitte" style="top:1012px;font:800 ${D.name.length > 14 ? 84 : 104}px/1.1 Inter Display,Inter;letter-spacing:-.04em">${esc(D.name)}</div><div class="mitte" style="top:1196px"><span class="pille" style="background:linear-gradient(120deg,${F[1]},#fff)">${esc(D.store)}</span></div>`, s, s.nummer), ic = e.querySelector('.icon');
+    const s = L[0], [e, tick] = huelle(`<div class="glas" style="left:90px;top:640px;width:900px;height:790px"></div><img class="icon" style="top:704px" src="${D.symbol}"><div class="mitte" style="top:998px;font:800 ${D.name.length > 14 ? 84 : 104}px/1.1 Inter Display,Inter;letter-spacing:-.04em">${esc(D.name)}</div><div class="mitte" style="top:1130px;font:600 ${D.adresse.length > 34 ? 38 : 46}px/1.2 Inter Display,Inter;color:rgba(255,255,255,.9)">${esc(D.adresse)}</div><div class="mitte" style="top:1252px"><span class="pille" style="background:linear-gradient(120deg,${F[1]},#fff)">${esc(D.store)}</span></div>`, s, s.nummer), ic = e.querySelector('.icon');
     return t => { const x = tick(t); if (x == null) return; ic.style.transform = `scale(${misch(.7, 1, feder((x - .12) / .7)).toFixed(4)})`; };
   }
 };
