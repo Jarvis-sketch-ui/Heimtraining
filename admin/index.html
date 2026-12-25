@@ -14,9 +14,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
 <style>
+html{color-scheme:dark}
 :root{--bg:#101114;--card:#1b1d22;--well:#272a31;--ink:#f2f3f5;--ink2:#9aa0aa;--acc:#3d8bff;--good:#30d158;--bad:#ff453a;--warn:#ffd60a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4;padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4;padding:env(safe-area-inset-top) 0 calc(130px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wrap{max-width:720px;margin:0 auto;padding:16px}
 h1{font-size:28px;letter-spacing:-.02em}h2{font-size:20px;margin:22px 0 10px}h3{font-size:16px}
@@ -24,7 +25,7 @@ h1{font-size:28px;letter-spacing:-.02em}h2{font-size:20px;margin:22px 0 10px}h3{
 .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
 .btn{min-height:40px;padding:0 16px;border-radius:12px;background:var(--well);font-weight:600}
-.btn.p{background:var(--acc);color:#fff}.btn.d{color:var(--bad)}.btn.s{min-height:32px;padding:0 12px;font-size:14px}
+.btn.p{background:var(--acc);color:#fff}.btn.d{color:var(--bad)}.btn.s{min-height:40px;padding:0 12px;font-size:14px}
 input,select,textarea{width:100%;min-height:42px;border-radius:12px;background:var(--well);color:var(--ink);border:0;padding:0 12px;font:inherit}
 textarea{padding:10px 12px;min-height:80px}
 label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--ink2);flex:1;min-width:140px}
@@ -32,18 +33,18 @@ label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;
 .stat b{display:block;font-size:28px;font-weight:700;overflow-wrap:anywhere}
 .zu [data-a]{opacity:.6}
 .seg{display:flex;background:var(--well);border-radius:11px;padding:3px;gap:2px}
-.seg button{flex:1;min-height:32px;border-radius:8px;font-size:14px;font-weight:600}
+.seg button{flex:1;min-height:40px;border-radius:8px;font-size:14px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .kopf{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:2;text-align:center;pointer-events:none}.kopf .env{display:inline-block;box-shadow:0 2px 10px rgba(0,0,0,.5)}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(16,17,20,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid #2c2f36;display:flex;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.tabs button{flex:1 0 auto;padding:8px 10px;font-size:13px;font-weight:600;color:var(--ink2);border-radius:10px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(16,17,20,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid #2c2f36;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
+.tabs button{flex:1 0 auto;min-height:40px;padding:4px 10px;font-size:13px;font-weight:600;color:var(--ink2);border-radius:10px}
 .tabs button[aria-current]{color:var(--acc);background:var(--well)}
 .li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:.5px solid #2c2f36}.li:last-child{border:0}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--well)}
 .tag.plus{color:var(--acc)}.tag.pro{color:var(--warn)}.tag.off{color:var(--bad)}
 .env{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
 .env.t{background:#3a3000;color:var(--warn)}.env.l{background:#3a0d0b;color:var(--bad)}
-#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;overflow-wrap:anywhere;transform:translateX(-50%);background:#2c2f36;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));width:max-content;overflow-wrap:anywhere;transform:translateX(-50%);background:#2c2f36;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 code{font-size:13px;color:var(--ink2);word-break:break-all}
 </style>
@@ -138,10 +139,10 @@ function vHome() {
     <div class="card stat"><span class="muted">Aktiv (7 Tage)</span><b>${a7}</b></div>
     <div class="card stat"><span class="muted">Plus</span><b>${act.filter(s => s.tier === 'plus').length}</b></div>
     <div class="card stat"><span class="muted">Pro</span><b>${act.filter(s => s.tier === 'pro').length}</b></div>
-    <div class="card stat"><span class="muted">In Testphase</span><b>${act.filter(s => s.trial).length}</b></div>
+    <div class="card stat"><span class="muted">Testen gratis</span><b>${act.filter(s => s.trial).length}</b></div>
     <div class="card stat"><span class="muted">Umsatz pro Monat</span><b>${eur(mrr)}</b></div></div>
-    <p class="muted">${st.env === 't' ? 'Testseite: alle Zahlen sind Testdaten, es fließt kein Geld.' : st.cfg.test ? 'Echte Seite, Testmodus ist an: Abos kosten nichts, darum zählt hier nur, was bei Google Play gekauft wurde.' : 'Echte Seite, Testmodus ist aus.'}</p>
-    <h2>Rabattcodes</h2><div class="card">${st.promo.length ? st.promo.slice(0, 5).map(p => `<div class="li"><span><b>${esc(p.id)}</b> <span class="muted">${pTxt(p)}</span></span><span class="muted">${p.used}${p.max ? ' / ' + p.max : ''} eingelöst</span></div>`).join('') : '<p class="muted">Noch keine.</p>'}</div>` + vMeld();
+    <p class="muted">${st.env === 't' ? 'Testseite: alle Zahlen sind Testdaten, es fließt kein Geld.' : st.cfg.test ? 'Echte Seite, Testmodus ist an: Abos kosten nichts, darum zählt hier nur, was bei Google Play gekauft wurde.' : 'Echte Seite, Testmodus ist aus.'}</p>${vMeld()}
+    <h2>Rabattcodes</h2><div class="card">${st.promo.length ? st.promo.slice(0, 5).map(p => `<div class="li"><span><b>${esc(p.id)}</b> <span class="muted">${pTxt(p)}</span></span><span class="muted">${p.used}${p.max ? ' / ' + p.max : ''} eingelöst</span></div>`).join('') : '<p class="muted">Noch keine.</p>'}</div>`;
 }
 const pTxt = p => p.months ? `${p.months} Monat${p.months > 1 ? 'e' : ''} ${TN[p.tier || 'plus']} gratis` : `${p.pct} % Rabatt${p.tier ? ' auf ' + TN[p.tier] : ''}`;
 const pAus = p => !p.on ? 'aus' : p.exp && p.exp < heute() ? 'abgelaufen' : p.max && p.used >= p.max ? 'aufgebraucht' : '';
@@ -152,7 +153,7 @@ function vPromo() {
     <div class="seg" style="margin:12px 0"><button data-a="pKind" data-v="pct" aria-pressed="${f.kind === 'pct'}">Prozent Rabatt</button><button data-a="pKind" data-v="months" aria-pressed="${f.kind === 'months'}">Gratis-Monate</button></div>
     <div class="row"><label>${f.kind === 'pct' ? 'Rabatt in %' : 'Anzahl Monate'}<input id="pv" inputmode="numeric" value="${esc(f.val)}"></label>
     <label>Gilt für<select id="pt"><option value="" ${!f.tier ? 'selected' : ''}>${f.kind === 'pct' ? 'Plus und Pro' : 'Plus'}</option><option value="plus" ${f.tier === 'plus' ? 'selected' : ''}>nur Plus</option><option value="pro" ${f.tier === 'pro' ? 'selected' : ''}>nur Pro</option></select></label></div>
-    <div class="row" style="margin-top:10px"><label>Wie oft einlösbar? (leer = egal)<input id="pm" inputmode="numeric" value="${esc(f.max)}"></label><label>Gültig bis (optional)<input id="pe" type="date" min="${heute()}" value="${esc(f.exp)}"></label></div>
+    <div class="row" style="margin-top:10px"><label>Wie oft? (leer = egal)<input id="pm" inputmode="numeric" value="${esc(f.max)}"></label><label>Gültig bis (optional)<input id="pe" type="date" min="${heute()}" value="${esc(f.exp)}"></label></div>
     <button class="btn p" data-a="pAdd" style="margin-top:14px;width:100%">Code anlegen</button></div>
     <h2>Alle Codes</h2><div class="card">${st.promo.length ? st.promo.map(p => `<div class="li" style="flex-wrap:wrap"><span style="min-width:0"><b style="overflow-wrap:anywhere">${esc(p.id)}</b> ${pAus(p) ? `<span class="tag off">${pAus(p)}</span>` : ''}<br><span class="muted">${pTxt(p)} · ${p.used}${p.max ? ' / ' + p.max : ''} eingelöst${p.exp ? ' · bis ' + p.exp.split('-').reverse().map(Number).join('.') : ''}</span></span><span class="row" style="justify-content:flex-end;flex:0 1 auto"><button class="btn s" data-a="pTog" data-id="${esc(p.id)}">${p.on ? 'Ausschalten' : 'Einschalten'}</button><button class="btn s" data-a="pCopy" data-id="${esc(p.id)}">Kopieren</button><button class="btn s d" data-a="pDel" data-id="${esc(p.id)}">Löschen</button></span></div>`).join('') : '<p class="muted">Noch keine Codes.</p>'}</div>`;
 }
@@ -190,7 +191,7 @@ async function meldLad() {
 }
 function vMeld() {
   const L = st.meld; if (L === undefined) return '';
-  return `<h2>Meldungen${L && L.length ? ` (${L.length})` : ''}</h2><div class="card">${!L ? '<p class="muted">' + (L === null ? 'Lassen sich nicht laden. In Firebase fehlen noch die neuen Regeln.' : 'Lassen sich gerade nicht laden. Tippe oben auf „Neu laden“.') + '</p>' : L.length ? L.slice(0, 50).map(m => `<div class="li" style="align-items:flex-start"><span style="min-width:0;overflow-wrap:anywhere"><span class="tag">${esc(m.grund)}</span> <span class="muted">${esc(m.art)} · ${fmtD(m.at)}</span>${m.wen ? `<br><b>Spitzname:</b> ${esc(m.name)}${m.zu === m.name ? ' <span class="tag off">gesperrt</span>' : ''}${m.jetzt != null && m.jetzt !== m.name ? `<br><span class="muted">Heißt jetzt: ${esc(m.jetzt)}</span>` : ''}<br><code>${esc(m.wen)}</code></span><span class="row" style="flex-direction:column;align-items:stretch;flex:none">${m.zu === m.name ? '' : `<button class="btn s d" data-a="nameZu" data-id="${esc(m.id)}">Namen sperren</button>`}` : `${m.frage ? `<br><b>Frage:</b> <span style="white-space:pre-wrap">${esc(m.frage)}</span>` : ''}<br><b>Antwort:</b> <span style="white-space:pre-wrap">${esc(m.antwort)}</span></span><span class="row" style="flex:none">`}<button class="btn s d" data-a="meldDel" data-id="${esc(m.id)}">Löschen</button></span></div>`).join('') + (L.length > 50 ? `<p class="muted" style="padding-top:10px">Das sind die ersten 50 von ${L.length}. Lösche, was du erledigt hast, dann kommen die nächsten.</p>` : '') : '<p class="muted">Keine. Schau etwa einmal in der Woche hier nach.</p>'}</div>`;
+  return `<h2>Meldungen${L && L.length ? ` (${L.length})` : ''}</h2><div class="card">${!L ? '<p class="muted">' + (L === null ? 'Lassen sich nicht laden. In Firebase fehlen noch die neuen Regeln.' : 'Lassen sich gerade nicht laden. Tippe oben auf „Neu laden“.') + '</p>' : L.length ? L.slice(0, 50).map(m => `<div class="li" style="flex-wrap:wrap"><span style="min-width:0;flex:1 1 230px;overflow-wrap:anywhere"><span class="tag">${esc(m.grund)}</span> <span class="muted">${esc(m.art)} · ${fmtD(m.at)}</span>${m.wen ? `<br><b>Spitzname:</b> ${esc(m.name)}${m.zu === m.name ? ' <span class="tag off">gesperrt</span>' : ''}${m.jetzt != null && m.jetzt !== m.name ? `<br><span class="muted">Heißt jetzt: ${esc(m.jetzt)}</span>` : ''}<br><code>${esc(m.wen)}</code></span><span class="row">${m.zu === m.name ? '' : `<button class="btn s d" data-a="nameZu" data-id="${esc(m.id)}">Namen sperren</button>`}` : `${m.frage ? `<br><b>Frage:</b> <span style="white-space:pre-wrap">${esc(m.frage)}</span>` : ''}<br><b>Antwort:</b> <span style="white-space:pre-wrap">${esc(m.antwort)}</span></span><span class="row" style="flex:none">`}<button class="btn s d" data-a="meldDel" data-id="${esc(m.id)}">Löschen</button></span></div>`).join('') + (L.length > 50 ? `<p class="muted" style="padding-top:10px">Das sind die ersten 50 von ${L.length}. Lösche, was du erledigt hast, dann kommen die nächsten.</p>` : '') : '<p class="muted">Keine. Schau etwa einmal in der Woche hier nach.</p>'}</div>`;
 }
 /* ---------- Bezahlen in der Android-App: config/app, Feld droid = { pruef: Adresse des Kauf-Dienstes, kauf: an oder aus } ---------- */
 const droid = () => Object.assign({ pruef: '', kauf: false }, st.cfg.droid || {});
@@ -200,7 +201,7 @@ function vDroid() {
   const d = droid(), basis = droidAdr(d.pruef || ''), an = d.kauf === true, wo = st.env === 't' ? 'Testversion der App' : 'echte App', P = st.dp;
   const zeile = (k, gut, schlecht) => `<li style="color:var(${P[k] ? '--good' : '--bad'})">${P[k] ? '✓ ' + gut : '✗ ' + schlecht}</li>`;
   return `<h2>Bezahlen in der Android-App</h2><div class="card" id="droid"><div class="row between"><b>${an ? 'Bezahlen ist an' : 'Bezahlen ist aus'}</b><span class="env" style="background:${an ? '#0c3318' : 'var(--well)'};color:var(${an ? '--good' : '--ink2'})">${an ? 'an' : 'aus'}</span></div>
-    <p class="muted" style="margin:6px 0 12px">${an ? `Die ${wo} verkauft Plus und Pro über Google Play.` : `In der Android-App ist alles kostenlos. Schalte es erst ein, wenn alle Schritte der Anleitung fertig sind (server/kauf/README.md).`}</p>
+    <p class="muted" style="margin:6px 0 12px">${an ? `Die ${wo} verkauft Plus und Pro über Google Play.` : `In der Android-App ist alles kostenlos. Schalte es erst ein, wenn alle Schritte der Anleitung „Bezahlen einschalten“ fertig sind.`}</p>
     <label>Adresse des Kauf-Dienstes<input id="dadr" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….workers.dev" value="${esc(st.dadr != null ? st.dadr : basis || d.pruef || '')}"></label>
     ${st.derr ? `<p role="alert" style="color:var(--bad);font-size:14px;margin-top:8px">${esc(st.derr)}</p>` : ''}
     <div class="row" style="margin-top:12px"><button class="btn" data-a="dSave" style="flex:1" ${st.dbusy ? 'disabled' : ''}>Speichern</button><button class="btn" data-a="dPruef" style="flex:1" ${st.dbusy || !basis ? 'disabled' : ''}>${st.dbusy ? 'Prüft…' : 'Prüfen'}</button></div>
