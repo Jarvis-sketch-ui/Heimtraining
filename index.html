@@ -1752,7 +1752,7 @@ function cfgMerge(L, R, B) {
 // Felder, die im rohen Stand fehlten und im Ergebnis nur den Leerwert haben, sind kein Unterschied
 function vollst(m, f) { let o = m; const leer = vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
 // Beim Laden einer Sicherung bleiben Einträge, die es nur auf diesem Gerät gibt
-function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) c.soc = Object.assign({}, S.cfg.soc, { name: S.cfg.soc.name || c.soc.name || '' }); /* der Code in der Datei gilt vielleicht nicht mehr */ return c; }
+function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); } /* der Code in der Datei gilt vielleicht nicht mehr */ return c; }
 
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
 function loadLocal(key) {
@@ -6777,7 +6777,7 @@ Object.assign(A, {
   async frFreiDo(d) {
     if (navigator.onLine === false) return toast('Dafür brauchst du Internet.'); const n = gesperrte()[d.id], p = zgP(FB.user.uid, d.id);
     try { frNachX(p); await wegOk(frDoc(p).delete()); } catch (e) { return toast('Das hat nicht geklappt. Versuch es später noch einmal.'); }
-    const sp = Object.assign({}, S.cfg.soc.sp); delete sp[d.id]; S.cfg.soc = Object.assign({}, S.cfg.soc, { sp }); if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.uid !== d.id); touchCfg(); toast((n || 'Die Person') + ' ist nicht mehr gesperrt.');
+    const soc = normSoc(S.cfg.soc), sp = Object.assign({}, soc.sp); delete sp[d.id]; S.cfg.soc = Object.assign({}, soc, { sp }); if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.uid !== d.id); touchCfg(); toast((n || 'Die Person') + ' ist nicht mehr gesperrt.');
   },
   frNeu() { openSheet({ kind: 'confirm', title: 'Neuer Code?', msg: 'Dein alter Code und dein alter Einladungslink gelten dann nicht mehr. Wer ihn benutzt hat, sieht dich nicht mehr, bis er deinen neuen Code eingibt.', yes: 'frNeuDo', yesLabel: 'Neuen Code machen' }); },
   // Reihenfolge: neuer Code, dann das Profil damit, erst dann gilt er hier und der alte verschwindet

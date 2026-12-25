@@ -6,7 +6,7 @@
 - **Daten:** `S.cfg` (Plan, Einstellungen, Läufe, Essen), `S.m` (Trainingssätze je Monat), `S.hk` (Uhr-Werte). Lokal in `localStorage`, mit Konto in Firestore. `persist()` speichert lokal, `markDirty()` merkt für die Cloud vor, `touchCfg()` macht beides und zeichnet neu.
 - **Vergangene Tage:** `S.cfg.set.tage` hält je Tag fest, was geplant war (`p` = Listen `id:übung:sätze`, `t` = Monat, Tag, Kürzel; `0` nichts geplant, `!` krank, `-` vor der Einrichtung). `tageFest()` schreibt fehlende Tage fest, bevor etwas den Plan ändert, beim Abgleich zählt jeder Tag einzeln (`tag/…` in `flach`). Serie, Kalender, Abzeichen und Punkte rechnen für alte Tage nur damit.
 - **Knöpfe:** `data-a="name"` ruft `A.name(d)` auf. Seiten stehen in `views`, Fenster von unten in `openSheet({kind})` und `SHX`.
-- **Firebase** (`heimtraining-d3218`, Frankfurt): Anmeldung mit E-Mail, Firestore. Sammlungen: `users/{uid}/docs` (cfg, m-JJJJ-MM, hk), `users/{uid}/routes`, `config`, `subs`, `promo`, `pub`, `fcodes`, `rewards`, `watch`, `meta`, `meldungen` (gemeldete KI-Antworten, ohne Konto-Kennung, liest nur der Admin). Die Testseite nutzt dieselben mit `test_` davor. Der Web-Schlüssel im Code ist öffentlich und das ist richtig so, geschützt wird über die Regeln.
+- **Firebase** (`heimtraining-d3218`, Frankfurt): Anmeldung mit E-Mail, Firestore. Sammlungen: `users/{uid}/docs` (cfg, m-JJJJ-MM, hk), `users/{uid}/routes`, `config`, `subs`, `promo`, `pub`, `fcodes`, `rewards`, `watch`, `meta`, `zugang/{besitzer}/von/{gast}` (wer wessen Freunde-Profil sieht, dazu Sperren), `namen` (gesperrte Spitznamen, schreibt der Admin), `meldungen` (gemeldete KI-Antworten und Spitznamen, ohne den, der meldet, liest nur der Admin). Die Testseite nutzt dieselben mit `test_` davor. Der Web-Schlüssel im Code ist öffentlich und das ist richtig so, geschützt wird über die Regeln.
 - **Abo-Eintrag** (`subs/{uid}`): Das eigentliche Abo steht in `tier`, `until`, `test`. Geschenke vom Admin stehen zusätzlich in `gTier` und `gBis`, Einladungs-Monate in `refBis` (dazu `refVon`, `refEin`). Nur diese gelten nach dem Testmodus weiter, die Regeln schützen sie. `aboGilt()` in index.html rechnet aus, was gerade gilt, `darf()` in server/ki rechnet genauso.
 - **Admin:** `admin/index.html`, wer Admin ist, entscheidet nur die Regel in Firestore.
 - **KI-Coach:** `server/ki` (Cloudflare Worker mit Workers AI). Er prüft Anmeldung und Pro, begrenzt Fragen und hilft bei Krisenwörtern mit Notrufnummern. Die Android-App (Herkunft `https://localhost`) ist erlaubt, angezeigt wird der Chat dort erst mit `config/app.droid.ki` (Admin-App, Preise). Solange `droid.kauf` aus ist, braucht es dort kein Pro. Die Liste der Krisensätze steht wortgleich in `server/ki/src/krise.js` und `index.html` (`node werkstatt/ki-dienst/krise.mjs`).
@@ -15,6 +15,15 @@
 - **Rechtstexte:** `werkstatt/recht/texte.py` ist die Quelle, `recht/*.html` das Ergebnis, die App zeigt dieselben Seiten. Name und Anschrift kommen aus der Admin-App (`config/app`, Feld `imp`).
 - **Fassungen:** Website (`HT_SITE`), private Artifact-Fassung (alles frei, ohne Firebase), Vorschau (`HT_DEMO`, Beispieldaten), Android (`HTNativ`).
 - **Schutz:** CSP mit Prüfsummen, SRI, `esc()` für alle Eingaben, `rein()` für Sicherungen, `frRein()` für Daten von Freunden.
+
+## Freunde
+- `fcodes/{CODE}` nennt die Konto-Kennung, `pub/{uid}` ist das Profil mit Punkten. Wer einen Code benutzt, legt zuerst `zugang/{besitzer}/von/{gast}` mit `{ code, name, at }` an (`zgEin`), erst dann erlauben die Regeln das Lesen von `pub`. Passt der Code nicht mehr zu dem in `pub`, ist der Zugang wertlos. So wirkt „Neuer Code“ sofort.
+- Eine Sperre ist derselbe Eintrag als `{ sperr: true, at }`, ohne Namen. Den Namen kennt nur `cfg.soc.sp` der Person, die gesperrt hat. Im Abgleich hat jede Sperre einen eigenen Pfad (`sperr/uid`).
+- `frHol` liest ein Profil. Wird es abgelehnt, trägt es den Zugang einmal je Sitzung ein (Freunde aus älteren Versionen) und liest noch einmal, sonst steht da „Nicht mehr sichtbar“.
+- Was ohne Netz nicht gelöscht oder gesperrt werden konnte, steht in `localStorage` unter `…:frnach` (`frNach`).
+- Mit den alten Regeln (Version 30) wird `zugang` abgelehnt und `pub` ist für alle mit Konto lesbar: Dann läuft alles wie früher, nur ohne „Diese Leute sehen dich“.
+- Gemeldeter Spitzname: „Namen sperren“ in der Admin-App schreibt `namen/{uid}` und löscht `pub/{uid}`. Mit genau diesem Namen lehnen die Regeln das Profil ab, die App fragt dann einmal nach einem anderen (`frNein`).
+- Test: `werkstatt/tests/neu33/freunde.py`, die Regeln in `werkstatt/regeln/t2.mjs`.
 
 ## Abgleich zwischen Geräten
 - Jedes Schreiben ist eine Transaktion: Stand vom Server lesen, zusammenführen, schreiben (`flush`). Vor dem ersten Stand vom Server wird nichts geschrieben (`gesehen`), auf dem Gerät wird immer sofort gespeichert.
