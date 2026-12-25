@@ -21,10 +21,12 @@
   function colRef(path) {
     const docs = () => Object.keys(store).filter(k => k.startsWith(path + '/') && k.split('/').length === path.split('/').length + 1).map(k => docRef(k));
     return { doc: id => docRef(path + '/' + id),
+      where: (f, op, v) => ({ async get() { const d = await Promise.all(docs().map(r => r.get())); return { docs: d.filter(x => (x.data() || {})[f] === v) }; } }),
       async get() { const d = await Promise.all(docs().map(r => r.get())); return { docs: d }; },
       onSnapshot(a, b, c) { const cb = typeof a === 'function' ? a : b; const f = async () => { const d = await Promise.all(docs().map(r => r.get())); cb({ metadata: { hasPendingWrites: false, fromCache: false }, docs: d }); }; (listeners[path] = listeners[path] || []).push(f); setTimeout(f, 10); return () => {}; } };
   }
-  const fs = { collection: p => colRef(p), async runTransaction(f) { const W = []; const r = await f({ get: ref => ref.get(), set(ref, d, o) { pruef(d); W.push(() => ref.set(d, o)); }, delete(ref) { W.push(() => ref.delete()); } }); for (const w of W) await w(); return r; } };
+  const batch = () => { const L = [], b = { set(r, d, o) { pruef(d); L.push(() => r.set(d, o)); return b; }, delete(r) { L.push(() => r.delete()); return b; }, async commit() { for (const f of L) await f(); } }; return b; };
+  const fs = { collection: p => colRef(p), batch, async runTransaction(f) { const W = []; const r = await f({ get: ref => ref.get(), set(ref, d, o) { pruef(d); W.push(() => ref.set(d, o)); }, delete(ref) { W.push(() => ref.delete()); } }); for (const w of W) await w(); return r; } };
   const fsFn = () => fs; fsFn.FieldValue = { increment: n => ({ __inc: n }) };
   const authFn = () => ({ languageCode: 'de', currentUser: user, onAuthStateChanged(cb) { setTimeout(() => cb(user), 20); }, async signOut() {} }); authFn.EmailAuthProvider = { credential: (mail, pw) => ({ mail, pw }) }; window.firebase = { initializeApp() {}, auth: authFn, firestore: fsFn };
   window.__fbstore = store;

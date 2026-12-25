@@ -68,7 +68,9 @@ async function darf(tok, uid, test, env) {
   if (await hol('config/admin')) return true; if (test) return false; // Testseite: nur der Admin
   const [c, a] = await Promise.all([hol('config/app'), hol('subs/' + encodeURIComponent(uid))]), v = f => f && (f.stringValue ?? f.booleanValue ?? (f.integerValue != null ? +f.integerValue : f.doubleValue));
   const noetig = v(c && c.feat && c.feat.mapValue && (c.feat.mapValue.fields || {}).aiCoach) || 'pro', testAn = v(c && c.test) !== false; if (!RANG[noetig]) return true;
-  const bis = v(a && a.until), gilt = a && v(a.tier) && (!bis || bis > Date.now()) && (!v(a.test) || testAn || v(a.gift) || v(a.ref)); return !!gilt && (RANG[v(a.tier)] || 0) >= RANG[noetig];
+  // Gleiche Rechnung wie aboGilt() in index.html: Abo, Geschenk vom Admin (gTier, gBis) und Einladungs-Monat (refBis) stehen getrennt
+  if (!a) return false; const n = Date.now(), bis = v(a.until), rang = t => RANG[t] || 0, abo = (!bis || bis > n) && (!v(a.test) || testAn || (v(a.gift) && !v(a.gBis))) ? rang(v(a.tier)) : 0;
+  return Math.max(abo, v(a.gBis) > n ? rang(v(a.gTier)) : 0, v(a.refBis) > n ? RANG.plus : 0) >= RANG[noetig];
 }
 
 // ---- Zähler: nur Kennung, Tag und Anzahl, alte Tage werden gelöscht

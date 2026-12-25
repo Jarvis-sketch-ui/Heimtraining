@@ -72,6 +72,9 @@ const fmtD = ms => ms ? new Date(ms).toLocaleDateString('de-DE') : '–', eur = 
 // Abos und Besuche schreiben die Nutzer selbst. Darum hier alles prüfen, bevor es angezeigt wird
 const zahl = v => { v = +v; return isFinite(v) && v > 0 ? Math.min(v, 9e15) : 0; }, wort = v => typeof v === 'string' ? v.slice(0, 40) : '';
 const subRein = (id, d) => ({ id, uid: id, tier: Object.prototype.hasOwnProperty.call(TN, d.tier) ? d.tier : 'free', per: d.per === 'y' ? 'y' : 'm', price: Math.min(zahl(d.price), 9999), since: Math.min(zahl(d.since), 8e15), until: Math.min(zahl(d.until), 8e15), renew: d.renew === false ? false : !!d.renew, trial: !!d.trial, gift: d.gift === true, test: !!d.test, promo: wort(d.promo) });
+// Geschenk (gTier, gBis) und Einladungs-Monat (refBis) stehen getrennt vom Abo, siehe aboGilt in index.html. Angezeigt wird, was gerade gilt
+const aboJetzt = d => { const n = Date.now(), R3 = { plus: 1, pro: 2 }; if (d.test && !st.cfg.test && !(d.gift && !d.gBis) && zahl(d.until) > n) d = Object.assign({}, d, { until: n }); /* Test-Abo nach Ende des Testmodus */
+  const L = [[d.tier, zahl(d.until) || (R3[d.tier] ? 8e15 : 0), {}], [d.gTier, zahl(d.gBis), { gift: true, trial: false, renew: false, price: 0 }], ['plus', zahl(d.refBis), { gift: true, trial: false, renew: false, price: 0 }]].filter(x => R3[x[0]] && x[1] > n).sort((a, b) => R3[b[0]] - R3[a[0]] || b[1] - a[1])[0]; return L && L[2].gift ? Object.assign({}, d, L[2], { tier: L[0], until: L[1] }) : d; };
 async function load() {
   st.busy = true; draw();
   try {
@@ -81,7 +84,7 @@ async function load() {
     st.cfg.imp = Object.assign({}, DEF.imp, st.cfg.imp || {}); st.cfg.price = Object.assign({}, DEF.price, st.cfg.price || {});
     const [p, s, m] = await Promise.all([db.collection(R('promo')).get(), db.collection(R('subs')).get(), db.collection(R('meta')).get()]);
     st.promo = p.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.c || 0) - (a.c || 0));
-    st.subs = s.docs.map(d => subRein(d.id, d.data())); st.meta = m.docs.map(d => ({ id: d.id, last: Math.min(zahl(d.data().last), 8e15) }));
+    st.subs = s.docs.map(d => subRein(d.id, aboJetzt(d.data()))); st.meta = m.docs.map(d => ({ id: d.id, last: Math.min(zahl(d.data().last), 8e15) }));
     st.err = '';
   } catch (e) { st.ok = false; st.err = 'Kein Admin-Zugriff. Prüfe, ob die Firebase-Regeln eingetragen sind und ob du mit deiner Admin-E-Mail angemeldet bist.'; }
   st.busy = false; draw();
@@ -184,11 +187,13 @@ const A = {
   async gift() {
     let id = $('#gid').value.trim(); const t = $('#gt').value, m = Math.max(1, +$('#gm').value || 1); if (!id) return toast('Bitte Code oder ID eingeben.');
     if (/^[A-Za-z0-9]{6}$/.test(id)) { const c = await db.collection(R('fcodes')).doc(id.toUpperCase()).get(); if (c.exists) id = c.data().uid; }
-    try { if (t === 'free') await db.collection(R('subs')).doc(id).set({ tier: 'free', until: Date.now(), renew: false, u: Date.now() }, { merge: true });
-      else await db.collection(R('subs')).doc(id).set({ uid: id, tier: t, gift: true, trial: false, renew: false, since: Date.now(), until: Date.now() + m * 30.44 * 864e5, price: 0, u: Date.now() }, { merge: true });
+    try { const s = await db.collection(R('subs')).doc(id).get(), a = s.exists ? subRein(id, aboJetzt(s.data())) : null, bis = Date.now() + m * 30.44 * 864e5;
+      if (t === 'free') await db.collection(R('subs')).doc(id).set({ tier: 'free', until: Date.now(), renew: false, gBis: 0, refBis: 0, u: Date.now() }, { merge: true });
+      else if (a && active(a) && (a.tier === 'pro' && t === 'plus' || a.tier === t && (!a.until || a.until > bis))) return toast('Hat schon ' + TN[a.tier] + (a.until ? ' bis ' + fmtD(a.until) : '') + '.');
+      else await db.collection(R('subs')).doc(id).set({ uid: id, tier: t, gift: true, trial: false, renew: false, since: Date.now(), until: bis, gTier: t, gBis: bis, price: 0, u: Date.now() }, { merge: true });
       toast('Erledigt.'); load(); } catch (e) { toast('Fehlgeschlagen. Stimmt die ID?'); }
   },
-  async subEnd(d) { if (!confirm('Abo sofort beenden?')) return; await db.collection(R('subs')).doc(d.id).set({ until: Date.now(), renew: false, u: Date.now() }, { merge: true }); load(); }
+  async subEnd(d) { if (!confirm('Abo sofort beenden?')) return; await db.collection(R('subs')).doc(d.id).set({ until: Date.now(), renew: false, gBis: 0, refBis: 0, u: Date.now() }, { merge: true }); load(); }
 };
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
 auth.onAuthStateChanged(u => { st.user = u; st.ok = false; st.cfg = null; if (u) load(); else draw(); });

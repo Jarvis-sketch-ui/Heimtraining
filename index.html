@@ -2159,7 +2159,7 @@ function vMore() {
     <button data-a="info" data-k="priv"><span>Datenschutz</span><span class="muted">›</span></button>
     <button data-a="info" data-k="imp"><span>Impressum</span><span class="muted">›</span></button>
     <button data-a="info" data-k="agb"><span>AGB</span><span class="muted">›</span></button>
-    <button data-a="info" data-k="wid"><span>Widerrufsbelehrung</span><span class="muted">›</span></button>${window.HT_SITE && FB.user && APPC.sub && APPC.sub.renew ? '<button data-a="aboCancel"><span>Verträge hier kündigen</span><span class="muted">›</span></button>' : ''}
+    <button data-a="info" data-k="wid"><span>Widerrufsbelehrung</span><span class="muted">›</span></button>${window.HT_SITE && FB.user && APPC.sub && APPC.sub.renew && APPC.sub.until > Date.now() ? '<button data-a="aboCancel"><span>Verträge hier kündigen</span><span class="muted">›</span></button>' : ''}
     <button data-a="info" data-k="med"><span>Hinweise zur Gesundheit</span><span class="muted">›</span></button>
     <button data-a="info" data-k="lic"><span>Dienste und Lizenzen</span><span class="muted">›</span></button></div></article>
   <article class="card glass"><p class="label">Synchronisation</p><div class="row" style="gap:8px;margin-bottom:6px"><i class="dot ${syncLabels[syncState][0]}"></i><b>${syncLabels[syncState][1]}</b></div><p class="muted">${syncTxt}</p></article>
@@ -4257,7 +4257,7 @@ function drawSheet() {
     h = `<h2>${esc(sh.n)} in den Plan</h2><p class="muted">An welchen Tagen? Start mit ${sh.t === 'time' ? '3 × 30 s' : '3 × 10'}, anpassen kannst du es danach im Plan.</p><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${DAYS.map((n, i) => `<button data-a="copyT" data-d="${i}" aria-pressed="${sh.days.includes(i)}">${DAYS_L[i]}</button>`).join('')}</div><button class="btn primary block" data-a="addToDo">Hinzufügen</button>`;
   } else if (sh.kind === 'profile') {
     h = `<h2>Dein Profil</h2><p class="muted">Der Coach nutzt die Angaben für Erholungszeiten, Steigerungsschritte und Empfehlungen. Sie werden nur in deiner App gespeichert.</p>
-      <label class="field">Alter in Jahren<input id="sh-age" type="number" inputmode="numeric" min="8" max="99" data-f="age" value="${sh.age || ''}" placeholder="z. B. 25"></label>
+      <label class="field">Alter in Jahren<input id="sh-age" type="number" inputmode="numeric" min="13" max="99" data-f="age" value="${sh.age || ''}" placeholder="z. B. 25"></label>
       <label class="field">Größe in cm<input id="sh-h" type="number" inputmode="numeric" min="100" max="230" data-f="h" value="${sh.h || ''}" placeholder="z. B. 178"></label>
       <label class="field">Gewicht in kg<input id="sh-kg" type="text" inputmode="decimal" autocomplete="off" data-f="kg" value="${sh.kg ? String(sh.kg).replace('.', ',') : ''}" placeholder="z. B. 67,5"></label>
       <div class="field">Geschlecht (nur für die BMI-Einordnung unter 18)<div class="seg">${[['m', 'Männlich'], ['w', 'Weiblich'], ['', 'Keine Angabe']].map(([v, l]) => `<button data-a="shSet" data-k="sex" data-v="${v}" aria-pressed="${(sh.sex || '') === v}">${l}</button>`).join('')}</div></div>
@@ -4637,7 +4637,7 @@ const A = {
   profile() { const p = prof(); openSheet({ kind: 'profile', age: p.age || '', h: p.h || '', sex: p.sex || '', kg: lastWeight() || '', kg0: lastWeight() || '' }); },
   profileSave() {
     const age = Math.round(+sh.age || 0), h = Math.round(+String(sh.h).replace(',', '.') || 0);
-    if (age && (age < 8 || age > 99)) return toast('Bitte ein Alter zwischen 8 und 99 eingeben.');
+    if (age >= 1 && age < 13) return toast(AB13); if (age && (age < 13 || age > 99)) return toast('Bitte ein Alter zwischen 13 und 99 eingeben.');
     if (h && (h < 100 || h > 230)) return toast('Bitte eine Größe zwischen 100 und 230 cm eingeben.');
     const kg = Math.round((+String(sh.kg || '').replace(',', '.') || 0) * 10) / 10;
     if (String(sh.kg || '').trim() && (kg < 20 || kg > 300)) return toast('Bitte ein Gewicht zwischen 20 und 300 kg eingeben.');
@@ -4737,7 +4737,7 @@ const A = {
   wipeDo() { KC.L = []; kiMerk(); (S.cfg.runs || []).forEach(x => x.rt && rtWeg(x.id));
     const ids = [];
     for (const k in S.m) { const m = S.m[k]; m.del.push(...m.e.map(e => e.id)); m.e = []; m.u = Date.now(); ids.push('m-' + k); }
-    uhrZu(); S.hk = normHk(); S.hk.u = S.hk.w0 = Date.now(); ids.push('hk'); const okA = S.cfg.ok; S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Date.now(); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
+    uhrZu(); S.hk = normHk(); S.hk.u = S.hk.w0 = Date.now(); ids.push('hk'); const okA = S.cfg.ok; socWeg((S.cfg.soc || {}).code); S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Date.now(); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
   }
 };
 document.addEventListener('click', ev => {
@@ -4886,7 +4886,7 @@ async function initSync() {
 /* ---------- website: accounts with Firebase (e-mail, password, confirmation link) ---------- */
 const FB = { user: null, auth: null, db: null, unsub: null, mode: 'login', busy: false, msg: '', err: '' };
 const FB_CFG = { apiKey: 'AIzaSyAZ5xSx2ZcSBqvkRq9O9ZK9lT1W8QEl53Y', authDomain: 'heimtraining-d3218.firebaseapp.com', projectId: 'heimtraining-d3218', storageBucket: 'heimtraining-d3218.firebasestorage.app', messagingSenderId: '188469733897', appId: '1:188469733897:web:bda5a0c49713e8df2ce6d8' };
-const AUTH_ERR = { 'auth/invalid-email': 'Diese E-Mail-Adresse ist ungültig.', 'auth/email-already-in-use': 'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.', 'auth/weak-password': 'Das Passwort braucht mindestens 8 Zeichen.', 'auth/invalid-credential': 'E-Mail oder Passwort stimmt nicht.', 'auth/wrong-password': 'E-Mail oder Passwort stimmt nicht.', 'auth/user-not-found': 'Mit dieser E-Mail gibt es kein Konto.', 'auth/too-many-requests': 'Zu viele Versuche. Warte kurz und versuche es dann noch einmal.', 'auth/network-request-failed': 'Keine Internetverbindung. Prüfe dein Netz und versuche es erneut.', 'auth/requires-recent-login': 'Aus Sicherheitsgründen: Melde dich ab und wieder an, dann noch einmal löschen.', 'auth/missing-password': 'Bitte gib ein Passwort ein.', 'auth/operation-not-allowed': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.', 'auth/configuration-not-found': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.' };
+const AUTH_ERR = { 'auth/invalid-email': 'Diese E-Mail-Adresse ist ungültig.', 'auth/email-already-in-use': 'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.', 'auth/weak-password': 'Das Passwort braucht mindestens 8 Zeichen.', 'auth/invalid-credential': 'E-Mail oder Passwort stimmt nicht.', 'auth/wrong-password': 'E-Mail oder Passwort stimmt nicht.', 'auth/user-not-found': 'Mit dieser E-Mail gibt es kein Konto.', 'auth/too-many-requests': 'Zu viele Versuche. Warte kurz und versuche es dann noch einmal.', 'unavailable': 'Keine Internetverbindung. Prüfe dein Netz und versuche es erneut.', 'auth/network-request-failed': 'Keine Internetverbindung. Prüfe dein Netz und versuche es erneut.', 'auth/requires-recent-login': 'Aus Sicherheitsgründen: Melde dich ab und wieder an, dann noch einmal löschen.', 'auth/missing-password': 'Bitte gib ein Passwort ein.', 'auth/operation-not-allowed': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.', 'auth/configuration-not-found': 'Die Anmeldung ist noch nicht eingeschaltet. Nutze die App solange ohne Konto.' };
 const authErr = e => AUTH_ERR[e && e.code] || 'Das hat nicht geklappt. Versuche es noch einmal.';
 const gate = () => $('#auth');
 function drawGate() {
@@ -4948,6 +4948,15 @@ function fbInit() {
     FB.err = FB.msg = ''; try { localStorage.removeItem(LS0 + ':guest'); } catch (e) {} useAccount(u.uid); fbStartSync(u.uid); hideGate();
   });
 }
+// Ohne Netz antwortet Firestore nie, darum gibt jeder Schritt nach 20 Sekunden auf
+const frist = (p, ms) => { let t; return Promise.race([p, new Promise((_, n) => { t = setTimeout(() => n({ code: 'unavailable' }), ms || 20000); })]).finally(() => clearTimeout(t)); };
+const wegOk = p => frist(p).catch(e => { if (!e || e.code !== 'permission-denied') throw e; }); // was es nicht mehr gibt, lehnen die Regeln ab
+// Alle eigenen Einträge in fcodes oder watch, auch solche, die nur ein anderes Gerät angelegt hat
+async function meineIds(n, L) {
+  try { L = L.concat((await frist(FB.db.collection(n).where('uid', '==', FB.user.uid).get({ source: 'server' }))).docs.map(d => d.id)); } catch (e) { if (!e || e.code !== 'permission-denied') throw e; }
+  return [...new Set(L.filter(x => typeof x === 'string' && /^[A-Za-z0-9]{6,64}$/.test(x)))];
+}
+async function pubWeg(v, L) { await wegOk(FB.db.collection(v + 'pub').doc(FB.user.uid).delete()); await Promise.all((await meineIds(v + 'fcodes', L)).map(id => wegOk(FB.db.collection(v + 'fcodes').doc(id).delete()))); }
 Object.assign(A, {
   fbGuest() { try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; ui.enter = true; render(); hideGate(); },
   fbLogin() { FB.wantLogin = true; FB.mode = 'login'; FB.err = FB.msg = ''; drawGate(); },
@@ -4972,23 +4981,31 @@ Object.assign(A, {
   async fbReset() { const mail = ($('#fb-mail').value || '').trim(); FB.mail = mail; FB.err = FB.msg = ''; if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); } FB.busy = true; drawGate(); try { await FB.auth.sendPasswordResetEmail(mail); FB.msg = 'Falls es ein Konto mit dieser E-Mail gibt, ist der Link unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
   async logout() { closeSheet(); stopRest(); persistJetzt(); FB.mode = 'login'; FB.err = FB.msg = ''; try { await FB.auth.signOut(); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); drawGate(); },
   delAccAsk() { if (!FB.user) return; openSheet({ kind: 'delacc', err: '', busy: false }); },
-  // Reihenfolge ist wichtig: erst Passwort prüfen, dann Daten löschen, dann das Konto. So geht nie nur die Hälfte weg.
+  // Reihenfolge ist wichtig: erst Passwort prüfen, dann alle Daten (cfg zuletzt, dort stehen die Codes), dann das Konto.
+  // Bricht es ab, bleibt das Konto bestehen und der nächste Versuch fängt vorne an.
   async delAccDo() {
     const u = FB.user, S0 = sh, pw = ($('#del-pw') || {}).value || ''; if (!u || !S0 || S0.busy) return; if (!pw) { S0.err = 'Bitte gib dein Passwort ein.'; return drawSheet(); }
     S0.busy = true; S0.err = ''; drawSheet();
-    try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw)); } catch (e) { S0.busy = false; S0.err = authErr(e); return sh === S0 && drawSheet(); }
-    const uid = u.uid, db = FB.db, weg = async f => { try { await f(); } catch (e) {} };
+    try { await frist(u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw))); } catch (e) { S0.busy = false; S0.err = authErr(e); return sh === S0 && drawSheet(); }
+    const uid = u.uid, db = FB.db, hol = async q => (await frist(q.get({ source: 'server' }))).docs, weg = L => Promise.all(L.map(d => wegOk(d.ref.delete())));
     try {
-      await uhrZu(); if (FB.unsub) { FB.unsub(); FB.unsub = null; } if (APPC.unsub) { APPC.unsub(); APPC.unsub = null; } clearTimeout(FR.pushT);
-      const quelle = col; col = null; const code = S.cfg.soc && S.cfg.soc.code; if (code) await weg(() => db.collection(RTN('fcodes')).doc(code).delete());
-      for (const n of ['pub', 'subs', 'meta']) await weg(() => db.collection(RTN(n)).doc(uid).delete());
-      await weg(async () => { const L = await db.collection(RTN('rewards')).doc(uid).collection('items').get(); for (const d of L.docs) await d.ref.delete(); });
-      await weg(async () => { const L = await db.collection(IS_TEST ? 'test_users' : 'users').doc(uid).collection('routes').get(); for (const d of L.docs) await d.ref.delete(); });
-      const snap = await quelle.get(); for (const d of snap.docs) await d.ref.delete(); await u.delete();
+      if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; } UHR.tok = ''; if (FB.unsub) { FB.unsub(); FB.unsub = null; } if (APPC.unsub) { APPC.unsub(); APPC.unsub = null; } clearTimeout(FR.pushT); col = null;
+      for (const v of IS_TEST ? ['', 'test_'] : ['test_', '']) { // Website und Testseite haben dasselbe Konto
+        const ich = db.collection(v + 'users').doc(uid), L = await hol(ich.collection('docs')), c = L.find(d => d.id === 'cfg'), C0 = [c && c.data(), v === RTN('') && S.cfg].filter(Boolean);
+        for (const x of C0) if (x.refUsed) { // Eintrag beim Freund, der mich eingeladen hat
+          let von = (x.set || {}).refBy || ((Array.isArray(x.fr) ? x.fr : []).find(f => f && f.code === x.refUsed) || {}).uid; if (!von && /^[A-Z0-9]{6}$/.test(x.refUsed)) { const d = await frist(db.collection(v + 'fcodes').doc(x.refUsed).get()); von = d.exists && d.data().uid; }
+          if (von && von !== uid) await wegOk(db.collection(v + 'rewards').doc(von).collection('items').doc(uid).delete());
+        }
+        await Promise.all((await meineIds(v + 'watch', C0.map(x => (x.uhr || {}).tok))).map(id => wegOk(db.collection(v + 'watch').doc(id).delete())));
+        await pubWeg(v, C0.map(x => (x.soc || {}).code)); for (const n of ['subs', 'meta']) await wegOk(db.collection(v + n).doc(uid).delete());
+        await weg(await hol(db.collection(v + 'rewards').doc(uid).collection('items'))); await weg(await hol(ich.collection('routes')));
+        await weg(L.filter(d => d.id !== 'cfg')); await weg(L.filter(d => d.id === 'cfg'));
+      }
+      await frist(u.delete()); clearTimeout(persistT); if (NAT()) hcMerk({ an: 0, w: 0, t: 0 }); KC.L = []; KC.fuer = null;
       geraetLeer(uid);
       if (NAT()) { NAT().lauf.vergiss(true); for (const k of ['hc', 'hcw', 'hckg']) natL.set(k, {}); }
       closeSheet(); LS = LS0; S = loadLocal('__none__'); C = null; FB.user = null; APPC.sub = null; FB.mode = 'login'; render(); drawGate(); toast('Dein Konto und alle Daten sind gelöscht.');
-    } catch (e) { S0.busy = false; S0.err = authErr(e) + ' Deine Daten in der Cloud sind vielleicht schon gelöscht. Versuch es gleich noch einmal, damit auch das Konto weg ist.'; if (sh === S0) drawSheet(); }
+    } catch (e) { S0.busy = false; S0.err = authErr(e) + ' Dein Konto gibt es noch. Versuch es gleich noch einmal, dann geht es weiter.'; if (FB.user && !col) fbStartSync(uid); if (sh === S0) drawSheet(); else toast(S0.err); }
   }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && gate() && !gate().hidden && ev.target.closest && ev.target.closest('#auth')) { const b = $('#auth .btn.primary'); if (b) b.click(); } });
@@ -5316,7 +5333,7 @@ function uhrHoer() {
   const c = S.cfg.uhr, tok = uhrKann() && c && c.tok && has('watch') ? c.tok : ''; if (UHR.tok === tok && (UHR.unsub || !tok)) return; if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; } UHR.tok = tok; if (!tok) return;
   UHR.unsub = uhrDoc().onSnapshot(d => { const x = d.exists ? d.data() : null; if (x && x.t) uhrText(x.t, true); }, () => { UHR.unsub = null; });
 }
-async function uhrZu() { const c = S.cfg.uhr; if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; } UHR.tok = ''; if (c && c.tok && uhrKann()) try { await uhrDoc().delete(); } catch (e) {} }
+async function uhrZu() { const c = S.cfg.uhr; if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; } UHR.tok = ''; if (c && c.tok && window.HT_SITE && FB.user && FB.db) try { await uhrDoc().delete(); } catch (e) {} }
 const uhrTeile = T => Object.entries({ schlaf: 'Schlaf', hv: 'HRV', rp: 'Ruhepuls', at: 'Atmung', te: 'Temperatur', sa: 'Sauerstoff', st: 'Schritte', ka: 'Energie', tm: 'Minuten', vo: 'VO2max' }).filter(([k]) => T[k] != null).map(([k, n]) => [n, T[k]]);
 function uhrText(txt, vonFern) {
   let r = null; try { r = hkText(txt); } catch (e) {} UHR.warte = 0; UHR.roh = r ? uhrTeile(r.teile) : null;
@@ -5395,6 +5412,7 @@ Object.assign(A, {
   chkPA() { ui.chkP = !ui.chkP; render(); }
 });
 /* ================= v17: subscriptions, legal, backup, records ================= */
+const AB13 = 'Heimtraining ist ab 13 Jahren. Frag bitte deine Eltern, was für dich passt.';
 const IS_TEST = window.HT_APPTEST === true || /\/test\//.test(location.pathname || '');
 const TIER_N = { free: 'Kostenlos', plus: 'Plus', pro: 'Pro' }, TIER_R = { free: 0, plus: 1, pro: 2 };
 // which subscription a feature needs (the admin app can change this)
@@ -5416,9 +5434,20 @@ function tier() {
   if (natFrei()) return 'pro';
   if (!window.HT_SITE) return 'pro';              // private Claude version: everything unlocked
   if (APPC.admin) return 'pro';                    // the owner always gets everything
-  const s = APPC.sub; if (s && s.tier && TIER_R[s.tier] && (!s.until || s.until > Date.now()) && (!s.test || APPC.c.test || s.gift || s.ref)) return s.tier;
-  return 'free';
+  const g = aboGilt(APPC.sub); return g ? g.t : 'free';
 }
+// Was gerade gilt: { t: Abo, b: Ende, a: Art }. Ein Test-Abo zählt nur im Testmodus. Geschenke vom Admin (gTier, gBis) und
+// Einladungs-Monate (refBis) stehen getrennt, die Regeln schützen sie, darum gelten sie immer. Ältere Geschenke haben nur gift.
+function aboGilt(s) {
+  const n = Date.now(), L = []; if (!s) return null;
+  if (TIER_R[s.tier] && (!s.until || s.until > n) && (!s.test || APPC.c.test || (s.gift && !s.gBis))) L.push({ t: s.tier, b: s.until || 0, a: 'abo' });
+  if (TIER_R[s.gTier] && s.gBis > n) L.push({ t: s.gTier, b: s.gBis, a: 'gift' }); if (s.refBis > n) L.push({ t: 'plus', b: s.refBis, a: 'ref' });
+  return L.sort((x, y) => TIER_R[y.t] - TIER_R[x.t] || (y.b || 9e15) - (x.b || 9e15))[0] || null;
+}
+// Letzter bekannter Stand vom Server, damit ohne Netz nichts gesperrt wird. Gilt 7 Tage
+const ABOK = () => LS0 + (IS_TEST ? ':abot:' : ':abo:') + FB.user.uid;
+function aboHol() { try { const m = JSON.parse(localStorage.getItem(ABOK()) || 'null'); return m && Math.abs(Date.now() - m.t) < 7 * 864e5 ? m : null; } catch (e) { return null; } }
+function aboMerk(o) { if (FB.user) try { localStorage.setItem(ABOK(), JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(ABOK()) || '{}'), o))); } catch (e) {} }
 const has = k => TIER_R[tier()] >= TIER_R[featTier(k)];
 const eur = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
 const LOCK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -5432,19 +5461,19 @@ const need = (k, title) => { if (has(k)) return true; toast(title + ' gehört zu
 function appcLoad() {
   if (!window.HT_SITE || !FB.db) return;
   const root = IS_TEST ? 'test_' : '';
-  FB.db.collection(root + 'config').doc('app').get().then(d => { if (d.exists) APPC.c = Object.assign(JSON.parse(JSON.stringify(APPDEF)), d.data()); APPC.loaded = true; render(); }, () => {});
+  FB.db.collection(root + 'config').doc('app').get().then(d => { if (d.exists) APPC.c = Object.assign(JSON.parse(JSON.stringify(APPDEF)), d.data()); APPC.loaded = true; aboMerk({ c: APPC.c }); render(); }, () => {});
   if (APPC.unsub) { APPC.unsub(); APPC.unsub = null; } APPC.sub = null; APPC.admin = false;
-  const u = FB.user; if (!u) return;
-  APPC.unsub = FB.db.collection(root + 'subs').doc(u.uid).onSnapshot(d => { APPC.sub = d.exists ? d.data() : null; render(); }, () => {});
-  FB.db.collection(root + 'config').doc('admin').get().then(() => { APPC.admin = true; render(); }, () => {});
+  const u = FB.user; if (!u) return; const alt = aboHol(); if (alt) { APPC.sub = alt.s || null; APPC.admin = !!alt.a; if (!APPC.loaded && alt.c) APPC.c = Object.assign(JSON.parse(JSON.stringify(APPDEF)), alt.c); render(); }
+  APPC.unsub = FB.db.collection(root + 'subs').doc(u.uid).onSnapshot(d => { const vomServer = !(d.metadata && d.metadata.fromCache); if (!d.exists && !vomServer) return; APPC.sub = d.exists ? d.data() : null; if (vomServer) aboMerk({ t: Date.now(), s: APPC.sub }); render(); }, () => {});
+  FB.db.collection(root + 'config').doc('admin').get().then(() => { APPC.admin = true; aboMerk({ a: 1 }); render(); }, e => { if (e && e.code === 'permission-denied' && FB.user === u) { APPC.admin = false; aboMerk({ a: 0 }); render(); } });
   try { FB.db.collection(root + 'meta').doc(u.uid).set({ last: Date.now(), ver: APP_VER, tier: tier() }, { merge: true }); } catch (e) {}
-  whenSynced(() => { uhrHoer(); setTimeout(refRun, 1500); });
+  whenSynced(() => { uhrHoer(); try { if (localStorage.getItem(SOCW())) frOn() ? localStorage.removeItem(SOCW()) : socWeg(); } catch (e) {} setTimeout(refRun, 1500); });
 }
 const RTN = n => (IS_TEST ? 'test_' : '') + n;
 
 function vAbo() {
   if (NAT()) return vAboNat();
-  const cur = tier(), s = APPC.sub, P = APPC.c.price, yr = !!ui.yr, site = !!window.HT_SITE;
+  const cur = tier(), s = APPC.sub, P = APPC.c.price, yr = !!ui.yr, site = !!window.HT_SITE, gilt = aboGilt(s), dTxt = t => new Date(t).toLocaleDateString('de-DE');
   const promo = ui.promo; const pr = (t) => { const b = P[t][yr ? 1 : 0]; return promo && promo.pct && (!promo.tier || promo.tier === t) ? b * (1 - promo.pct / 100) : b; };
   const card = (t) => {
     const feats = t === 'free' ? FREE_LIST : FEAT.filter(f => featTier(f[0]) === t).map(f => f[1]);
@@ -5459,7 +5488,9 @@ function vAbo() {
   const status = !site ? `<article class="card glass"><p class="muted">In deiner privaten Version ist alles freigeschaltet. Abos gibt es nur auf der Website.</p></article>`
     : APPC.admin ? `<article class="card glass"><p class="muted">Du bist Admin: alles ist für dich kostenlos freigeschaltet.</p></article>`
     : !FB.user ? `<article class="card glass"><p class="muted">Melde dich an, um ein Abo abzuschließen.</p><button class="btn small" data-a="fbLogin" style="margin-top:10px">Anmelden</button></article>`
-    : s && s.tier && TIER_R[s.tier] ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>${s.trial ? ' (Testphase)' : ''}, ${s.renew ? 'verlängert sich am' : 'endet am'} ${new Date(s.until).toLocaleDateString('de-DE')}.</p>${s.renew ? `<button class="btn small" style="margin-top:12px" data-a="aboCancel">Verträge hier kündigen</button>` : '<p class="muted" style="margin-top:6px">Gekündigt. Bis dahin kannst du alles weiter nutzen.</p>'}</article>` : '';
+    : gilt && gilt.a !== 'abo' ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[gilt.t]}</b> geschenkt, endet am ${dTxt(gilt.b)}.</p><p class="muted" style="margin-top:6px">Es kostet nichts und verlängert sich nicht.</p></article>`
+    : gilt ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>${s.trial ? ' (Testphase)' : ''}${s.until ? `, ${s.renew ? 'verlängert sich am' : 'endet am'} ${dTxt(s.until)}` : ''}.</p>${s.renew ? `<button class="btn small" style="margin-top:12px" data-a="aboCancel">Verträge hier kündigen</button>` : `<p class="muted" style="margin-top:6px">${s.cancelled > (s.since || 0) ? 'Gekündigt. ' : ''}Bis dahin kannst du alles weiter nutzen.</p>`}</article>`
+    : s && TIER_R[s.tier] ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>, ${s.until > Date.now() ? 'war nur zum Testen und gilt nicht mehr' : 'abgelaufen am ' + dTxt(s.until)}.</p></article>` : '';
   return `<div class="wrap">${head('Abo', 'Heimtraining')}
     <button class="btn small back" data-a="tab" data-t="more">‹ Zurück</button>
     ${site && APPC.c.test ? '<p class="testbar">Testmodus: Es wird kein echtes Geld abgebucht.</p>' : ''}
@@ -5471,6 +5502,13 @@ function vAbo() {
 }
 const promoTxt = p => p.months ? `${p.months} ${p.months === 1 ? 'Monat' : 'Monate'} ${TIER_N[p.tier || 'plus']} geschenkt.` : `${p.pct} % Rabatt${p.tier ? ' auf ' + TIER_N[p.tier] : ''}${p.once ? ' im ersten Zeitraum' : ''}.`;
 const months = n => n * 30.44 * 864e5;
+const rabatt = t => { const p = ui.promo; return p && p.pct && (!p.tier || p.tier === t) ? p : null; };
+// Ein Geschenkcode macht nie etwas schlechter: gleiches Abo wird länger, neben einem höheren oder längeren bleibt der Code für später
+function gutschein(p) {
+  const t = p.tier || 'plus', s = APPC.sub || {}, g = aboGilt(s), lz = months(p.months), nein = (k, b) => ({ nein: `Du hast schon ${TIER_N[k]}${b ? ' bis ' + new Date(b).toLocaleDateString('de-DE') : ''}. Löse den Code danach ein.` });
+  if (g && (TIER_R[g.t] > TIER_R[t] || (g.t === t && !g.b))) return nein(g.t, g.b); const mehr = !!g && g.t === t, until = (mehr ? g.b : Date.now()) + lz;
+  if (g && s.tier !== t && TIER_R[s.tier] && (!s.until || s.until > until)) return nein(s.tier, s.until); return { until, mehr, dazu: mehr && g.a === 'abo' };
+}
 async function subWrite(data) {
   const u = FB.user; if (!u || !FB.db) throw new Error('nologin');
   await FB.db.collection(RTN('subs')).doc(u.uid).set(Object.assign({ uid: u.uid, u: Date.now(), test: !!APPC.c.test }, data), { merge: true });
@@ -5485,40 +5523,41 @@ Object.assign(A, {
       const d = await FB.db.collection(RTN('promo')).doc(code).get(); const p = d.exists ? d.data() : null;
       if (!p || p.on === false) { ui.promo = null; render(); return toast('Diesen Code gibt es nicht.'); }
       if (p.exp && p.exp < today()) return toast('Der Code ist abgelaufen.');
-      if (p.max && (p.used || 0) >= p.max) return toast('Der Code wurde schon zu oft eingelöst.');
+      if (p.max && (p.used || 0) >= p.max) return toast('Der Code wurde schon zu oft eingelöst.'); const g = p.months ? gutschein(p) : {}; if (g.nein) { ui.promo = null; render(); return toast(g.nein); }
       ui.promo = Object.assign({ code }, p); render();
       if (p.months) openSheet({ kind: 'pay', t: p.tier || 'plus', gift: true }); else toast('Code gilt: ' + promoTxt(p));
     } catch (e) { toast('Der Code konnte nicht geprüft werden.'); }
   },
-  aboBuy(d) { if (!FB.user) return toast('Bitte melde dich zuerst an.'); openSheet({ kind: 'pay', t: d.k, agb: false, wid: false, par: false }); },
+  aboBuy(d) { if (!FB.user) return toast('Bitte melde dich zuerst an.'); const s = APPC.sub || {}; if (s.gift && !s.gBis && s.until > Date.now()) return toast('Dein Geschenk läuft noch. Danach kannst du ein Abo abschließen.'); openSheet({ kind: 'pay', t: d.k, agb: false, wid: false, par: false }); },
   payTog(d) { sh[d.k] = !sh[d.k]; drawSheet(); },
   async payDo() {
-    const t = sh.t, yr = !!ui.yr, p = ui.promo, minor = prof().age && prof().age < 18, s = APPC.sub || {};
+    const t = sh.t, yr = !!ui.yr, p = sh.gift ? ui.promo : rabatt(t), minor = prof().age && prof().age < 18, s = APPC.sub || {};
     if (!sh.agb) return toast('Bitte stimme den AGB zu.');
     if (!sh.gift && !sh.wid) return toast('Bitte bestätige den Hinweis zum Widerrufsrecht.');
     if (minor && !sh.par) return toast('Bitte bestätige, dass deine Eltern einverstanden sind.');
+    const g = sh.gift ? gutschein(p) : null; if (g && g.nein) { ui.promo = null; closeSheet(); return toast(g.nein); }
     sh.busy = true; drawSheet();
     const trial = !sh.gift && TIER_R[tier()] === 0 && APPC.c.trial && !s.trialUsed;
-    const base = APPC.c.price[t][yr ? 1 : 0], price = p && p.pct && (!p.tier || p.tier === t) ? Math.round(base * (1 - p.pct / 100) * 100) / 100 : base;
-    const until = Date.now() + (sh.gift ? months(p.months) : trial ? APPC.c.trial * 864e5 : yr ? months(12) : months(1));
+    const base = APPC.c.price[t][yr ? 1 : 0], price = p && p.pct ? Math.round(base * (1 - p.pct / 100) * 100) / 100 : base;
+    const until = g ? g.until : Date.now() + (trial ? APPC.c.trial * 864e5 : yr ? months(12) : months(1));
     try {
-      await subWrite({ tier: t, per: yr ? 'y' : 'm', price, since: Date.now(), until, renew: !sh.gift, trial: !!trial, trialUsed: s.trialUsed || !!trial, promo: p ? p.code : '', minorOk: minor ? 1 : 0 });
+      await subWrite(g && g.dazu ? { until, trial: false, promo: p.code } : { tier: t, per: yr ? 'y' : 'm', price, since: Date.now(), until, renew: !sh.gift, trial: !!trial, trialUsed: s.trialUsed || !!trial, promo: p ? p.code : '', minorOk: minor ? 1 : 0 });
       if (p) try { await FB.db.collection(RTN('promo')).doc(p.code).update({ used: firebase.firestore.FieldValue.increment(1) }); } catch (e) {}
-      const gift = !!sh.gift; ui.promo = null; closeSheet(); toast(gift ? 'Geschenk eingelöst. Viel Spaß mit ' + TIER_N[t] + '!' : trial ? 'Deine Testphase läuft. Viel Spaß mit ' + TIER_N[t] + '!' : 'Danke! ' + TIER_N[t] + ' ist jetzt aktiv.');
+      const gift = !!sh.gift; if (p) ui.promo = null; closeSheet(); toast(gift ? 'Geschenk eingelöst. Viel Spaß mit ' + TIER_N[t] + '!' : trial ? 'Deine Testphase läuft. Viel Spaß mit ' + TIER_N[t] + '!' : 'Danke! ' + TIER_N[t] + ' ist jetzt aktiv.');
     } catch (e) { sh.busy = false; drawSheet(); toast('Das hat nicht geklappt. Versuch es später noch einmal.'); }
   },
   aboCancel() { openSheet({ kind: 'cancel' }); },
-  async aboCancelDo() { try { await subWrite({ renew: false, cancelled: Date.now() }); closeSheet(); toast('Gekündigt. Bestätigung: Dein Abo endet am ' + new Date(APPC.sub.until).toLocaleDateString('de-DE') + '.'); } catch (e) { toast('Kündigung hat nicht geklappt. Bitte erneut versuchen.'); } }
+  async aboCancelDo() { try { await FB.db.collection(RTN('subs')).doc(FB.user.uid).set({ uid: FB.user.uid, u: Date.now(), renew: false, cancelled: Date.now() }, { merge: true }); closeSheet(); toast('Gekündigt. Bestätigung: Dein Abo endet am ' + new Date(APPC.sub.until).toLocaleDateString('de-DE') + '.'); } catch (e) { toast('Kündigung hat nicht geklappt. Bitte erneut versuchen.'); } }
 });
 function paySheet() {
-  const t = sh.t, yr = !!ui.yr, p = ui.promo, minor = prof().age && prof().age < 18, s = APPC.sub || {};
-  const base = APPC.c.price[t][yr ? 1 : 0], price = p && p.pct && (!p.tier || p.tier === t) ? base * (1 - p.pct / 100) : base;
+  const t = sh.t, yr = !!ui.yr, p = sh.gift ? ui.promo : rabatt(t), minor = prof().age && prof().age < 18, s = APPC.sub || {};
+  const base = APPC.c.price[t][yr ? 1 : 0], price = p && p.pct ? base * (1 - p.pct / 100) : base;
   const trial = !sh.gift && TIER_R[tier()] === 0 && APPC.c.trial && !s.trialUsed;
   const box = (k, txt) => `<button class="chkrow" data-a="payTog" data-k="${k}" aria-pressed="${!!sh[k]}"><i>${sh[k] ? '✓' : ''}</i><span>${txt}</span></button>`;
   return `<h2>${sh.gift ? 'Geschenk einlösen' : 'Heimtraining ' + TIER_N[t]}</h2>
     ${APPC.c.test ? '<p class="testbar">Testmodus: Es wird kein echtes Geld abgebucht.</p>' : ''}
     <div class="list"><div><span>Abo</span><b>${TIER_N[t]}</b></div>
-    ${sh.gift ? `<div><span>Laufzeit</span><b>${p.months} ${p.months === 1 ? 'Monat' : 'Monate'}, endet von selbst</b></div><div><span>Preis</span><b>0,00 €</b></div>` : `
+    ${sh.gift ? `<div><span>Laufzeit</span><b>${p.months} ${p.months === 1 ? 'Monat' : 'Monate'}${(g => g.mehr ? ' mehr, bis ' + new Date(g.until).toLocaleDateString('de-DE') : ', endet von selbst')(gutschein(p))}</b></div><div><span>Preis</span><b>0,00 €</b></div>` : `
     ${trial ? `<div><span>Heute</span><b>0,00 € (${APPC.c.trial} Tage gratis)</b></div>` : ''}
     <div><span>${trial ? 'Danach' : 'Preis'}</span><b>${eur(price)} / ${yr ? 'Jahr' : 'Monat'}</b></div>
     <div><span>Laufzeit</span><b>${yr ? '12 Monate' : '1 Monat'}, verlängert sich automatisch</b></div>
@@ -6450,13 +6489,20 @@ function weekPts(mon) {
   const chk = Object.keys(S.cfg.chk || {}).filter(d => d >= mon && d <= end).length, rs = (S.cfg.runs || []).filter(r => r.d >= mon && r.d <= end), km = rs.reduce((a, r) => a + r.km, 0);
   return { pts: sets * 10 + days * 5 + chk * 5 + rs.length * 15 + Math.floor(km) * 5, sets, days };
 }
-function pubDoc() {
+function pubDoc(soc = S.cfg.soc) {
   const mon = monOf(today()), w = weekPts(mon), lw = weekPts(addDays(mon, -7)), x = xpInfo(), st = streaks();
-  return { name: S.cfg.soc.name, code: S.cfg.soc.code, wk: mon, pts: w.pts, sets: w.sets, days: w.days, lwk: addDays(mon, -7), lpts: lw.pts, lvl: x.L, rank: x.name, ri: x.ri, streak: st.cur, u: Date.now() };
+  return { name: frNam(soc.name), code: soc.code, wk: mon, pts: w.pts, sets: w.sets, days: w.days, lwk: addDays(mon, -7), lpts: lw.pts, lvl: x.L, rank: x.name, ri: x.ri, streak: st.cur, u: Date.now() };
 }
 function frPush() {
   if (!frOn() || !FB.db || !FB.user || WEGT) return; clearTimeout(FR.pushT);
-  FR.pushT = setTimeout(() => { if (WEGT || !FB.user) return; try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
+  FR.pushT = setTimeout(() => { if (WEGT || !FB.user) return; try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d).catch(() => {}); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
+}
+const nameFehler = n => n.length < 2 ? 'Bitte einen Spitznamen mit mindestens 2 Zeichen.' : /@/.test(n) ? 'Bitte keine E-Mail-Adresse als Spitznamen.' : /[<>]/.test(n) ? 'Die Zeichen < und > gehen im Spitznamen nicht.' : '';
+// Öffentliches Profil und alle eigenen Codes löschen. Klappt es nicht (kein Netz), holt der nächste Start es nach
+const SOCW = () => LS + ':socweg';
+async function socWeg(code) {
+  clearTimeout(FR.pushT); if (!FB.db || !FB.user) return; const k = SOCW(); let alt = ''; try { alt = localStorage.getItem(k) || ''; localStorage.setItem(k, code || alt || '-'); } catch (e) {}
+  try { await pubWeg(RTN(''), [code, alt]); localStorage.removeItem(k); } catch (e) {}
 }
 async function frLoad(force) {
   if (!frOn() || !FB.db || !FB.user || FR.loading) return; if (!force && Date.now() - FR.at < 60000) return; FR.loading = true;
@@ -6497,13 +6543,12 @@ function vFriends() {
 Object.assign(A, {
   frKey(d) { ui.frk = d.k; render(); },
   async frStart() {
-    const name = (($('#fr-name') || {}).value || '').trim().slice(0, 20); if (name.length < 2) return toast('Bitte einen Spitznamen mit mindestens 2 Zeichen.');
-    if (/@/.test(name)) return toast('Bitte keine E-Mail-Adresse als Spitznamen.');
-    try { let code = ''; for (let i = 0; i < 5 && !code; i++) { const c = mkCode(), d = await FB.db.collection(RTN('fcodes')).doc(c).get(); if (!d.exists) code = c; }
+    const name = (($('#fr-name') || {}).value || '').trim().slice(0, 20), nf = nameFehler(name); if (nf) return toast(nf); if (FR.start) return; FR.start = true; const soc = { on: 1, name, code: '' };
+    try { let code = ''; for (let i = 0; i < 5 && !code; i++) { const c = mkCode(), d = await frist(FB.db.collection(RTN('fcodes')).doc(c).get()); if (!d.exists) code = c; }
       if (!code) return toast('Bitte noch einmal versuchen.');
-      await FB.db.collection(RTN('fcodes')).doc(code).set({ uid: FB.user.uid });
-      S.cfg.soc = { on: 1, name, code }; S.cfg.fr = S.cfg.fr || []; touchCfg(); await FB.db.collection(RTN('pub')).doc(FB.user.uid).set(pubDoc()); toast('Freunde sind an. Dein Code: ' + code);
-    } catch (e) { toast('Das hat nicht geklappt. Versuch es später noch einmal.'); }
+      soc.code = code; await frist(FB.db.collection(RTN('fcodes')).doc(code).set({ uid: FB.user.uid })); await frist(FB.db.collection(RTN('pub')).doc(FB.user.uid).set(pubDoc(soc)));
+      try { localStorage.removeItem(SOCW()); } catch (e) {} S.cfg.soc = soc; S.cfg.fr = S.cfg.fr || []; touchCfg(); toast('Freunde sind an. Dein Code: ' + code);
+    } catch (e) { if (soc.code) socWeg(soc.code); toast('Das hat nicht geklappt. Versuch es später noch einmal.'); } finally { FR.start = false; }
   },
   async frAdd() {
     const code = (($('#fr-code') || {}).value || '').trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code)) return toast('Der Code hat 6 Zeichen.');
@@ -6518,9 +6563,9 @@ Object.assign(A, {
   frDel(d) { S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== d.id); touchCfg(); },
   frShare() { const txt = 'Trainier mit mir bei Heimtraining! Mein Freundescode: ' + S.cfg.soc.code + '\n' + siteUrl(); try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Kopiert.')); } catch (e) {} },
   frName() { openSheet({ kind: 'frname', v: S.cfg.soc.name }); },
-  frNameSave() { const v = String(sh.v || '').trim().slice(0, 20); if (v.length < 2 || /@/.test(v)) return toast('Bitte einen Spitznamen mit mindestens 2 Zeichen.'); S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); },
+  frNameSave() { const v = String(sh.v || '').trim().slice(0, 20); const nf = nameFehler(v); if (nf) return toast(nf); S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); },
   frOff() { openSheet({ kind: 'confirm', title: 'Freunde ausschalten?', msg: 'Dein Spitzname und deine Punkte werden gelöscht, dein Code gilt nicht mehr. Deine Freundesliste bleibt gespeichert.', yes: 'frOffDo', yesLabel: 'Ausschalten' }); },
-  async frOffDo() { closeSheet(); try { await FB.db.collection(RTN('pub')).doc(FB.user.uid).delete(); await FB.db.collection(RTN('fcodes')).doc(S.cfg.soc.code).delete(); } catch (e) {} S.cfg.soc = { on: 0, name: S.cfg.soc.name, code: '' }; touchCfg(); toast('Freunde sind aus.'); }
+  frOffDo() { closeSheet(); socWeg(S.cfg.soc.code); S.cfg.soc = { on: 0, name: S.cfg.soc.name, code: '' }; touchCfg(); toast('Freunde sind aus.'); }
 });
 
 
@@ -6656,19 +6701,19 @@ const siteUrl = () => window.HT_SITE && !NAT() ? location.origin + location.path
 try { const q = new URLSearchParams(location.search), r = (q.get('r') || '').toUpperCase(); if (/^[A-Z0-9]{6}$/.test(r)) { localStorage.setItem('ht-ref', r); history.replaceState(null, '', location.pathname); } } catch (e) {}
 const inviteLink = () => siteUrl() + '?r=' + (S.cfg.soc && S.cfg.soc.code || '');
 const whenSynced = fn => { const go = () => syncState === 'ok' ? fn() : setTimeout(go, 1200); setTimeout(go, 800); };
+let refAn = false;
 async function refRun() {
-  if (!window.HT_SITE || !FB.db || !FB.user) return; const me = FB.user.uid;
+  if (!window.HT_SITE || !FB.db || !FB.user || refAn) return; refAn = true; const me = FB.user.uid; // appcLoad läuft beim Start zweimal
   // 1. you were invited: both get a month of Plus
   try {
     const code = localStorage.getItem('ht-ref'), created = FB.user.metadata && Date.parse(FB.user.metadata.creationTime);
     if (code && !S.cfg.refUsed && created && Date.now() - created < 14 * 864e5) {
       const d = await FB.db.collection(RTN('fcodes')).doc(code).get();
       if (d.exists && d.data().uid !== me) {
-        const by = d.data().uid;
-        await FB.db.collection(RTN('rewards')).doc(by).collection('items').doc(me).set({ from: me, name: (S.cfg.soc && S.cfg.soc.name) || '', at: Date.now() });
-        await refGrant('Willkommen! Du und dein Freund bekommt je einen Monat Plus geschenkt.');
+        const by = d.data().uid, it = FB.db.collection(RTN('rewards')).doc(by).collection('items').doc(me);
+        await refGrant({ refEin: code }, b => b.set(it, { from: me, name: S.cfg.soc && S.cfg.soc.name ? frNam(S.cfg.soc.name) : '', at: Date.now() }), 'Willkommen! Du und dein Freund bekommt je einen Monat Plus geschenkt.');
         const p = await FB.db.collection(RTN('pub')).doc(by).get(); const nm = p.exists ? frNam(p.data().name) : 'Freund'; if (p.exists) FR.pubs[by] = frRein(p.data());
-        if (!(S.cfg.fr || []).some(f => f.uid === by)) S.cfg.fr = (S.cfg.fr || []).concat({ uid: by, name: nm, code });
+        if (!(S.cfg.fr || []).some(f => f.uid === by)) S.cfg.fr = (S.cfg.fr || []).concat({ uid: by, name: nm, code }); S.cfg.set.refBy = by; /* damit Konto löschen den Eintrag dort findet */
       }
       S.cfg.refUsed = code; touchCfg();
     }
@@ -6677,13 +6722,18 @@ async function refRun() {
   // 2. someone followed your invitation
   try {
     const snap = await FB.db.collection(RTN('rewards')).doc(me).collection('items').get();
-    for (const d of snap.docs) { const it = d.data(); await d.ref.delete(); await refGrant((it.name ? frNam(it.name) : 'Ein Freund') + ' ist deiner Einladung gefolgt. Du bekommst einen Monat Plus.'); S.cfg.refN = (S.cfg.refN || 0) + 1; touchCfg(); }
+    for (const d of snap.docs) { const it = d.data(); if (await refGrant({ refVon: d.id }, b => b.delete(d.ref), (it.name ? frNam(it.name) : 'Ein Freund') + ' ist deiner Einladung gefolgt. Du bekommst einen Monat Plus.')) { S.cfg.refN = (S.cfg.refN || 0) + 1; touchCfg(); } }
   } catch (e) {}
+  refAn = false;
 }
-async function refGrant(msg) {
-  const s = APPC.sub || {}, now = Date.now(), act = s.tier && TIER_R[s.tier] && s.until > now;
-  const data = act ? { until: s.until + months(1) } : { tier: 'plus', since: now, until: now + months(1), renew: false, price: 0, per: 'm', trial: false };
-  await subWrite(Object.assign(data, { ref: true, test: true })); toast(msg);
+// Ein Monat Plus. Der Eintrag in rewards und der Monat werden zusammen geschrieben, so prüfen es auch die Regeln: nie doppelt, nie verloren
+async function refGrant(wer, dazu, msg) {
+  const me = FB.user.uid, ref = FB.db.collection(RTN('subs')).doc(me), d0 = await ref.get(), s = d0.exists ? d0.data() : {}, now = Date.now(), b = FB.db.batch();
+  if (wer.refEin && s.refEin) return false; if (wer.refVon && s.refVon === wer.refVon) { dazu(b); await b.commit(); return false; }
+  const rang = TIER_R[s.tier], act = rang && (!s.until || s.until > now), haupt = APPC.c.test && !s.play && !(act && (s.test === false || !s.until));
+  if (wer.refVon && !haupt && !(s.refBis > now) && tier() !== 'free') return false; // wartet, bis das andere Abo endet, sonst wäre der Monat verschenkt
+  const data = !haupt ? {} : Object.assign(act ? { until: s.until + months(1) } : { tier: 'plus', since: now, until: now + months(1), renew: false, price: 0, per: 'm', trial: false }, { ref: true, test: true }); // so sehen es auch ältere Versionen
+  dazu(b); b.set(ref, Object.assign(data, wer, { uid: me, u: now, refBis: Math.round(Math.max(now, s.refBis || 0) + months(1)) }), { merge: true }); await b.commit(); toast(msg); return true;
 }
 function inviteCard() {
   if (!window.HT_SITE) return '';
@@ -7301,7 +7351,7 @@ Object.assign(A, {
   einBack() { if (EIN.i) { EIN.i--; EIN.err = ''; einMal(1); } },
   einNext() {
     const d = EIN.d, i = EIN.i; EIN.err = '';
-    if (i === 0) { const a = Math.round(einZahl(d.age)), h = Math.round(einZahl(d.h)), kg = einZahl(d.kg); if (!a) EIN.err = 'Bitte gib dein Alter ein.'; else if (a < 13) EIN.err = 'Heimtraining ist ab 13 Jahren. Frag bitte deine Eltern, was für dich passt.'; else if (a > 99) EIN.err = 'Bitte prüf dein Alter.'; else if (h && (h < 100 || h > 230)) EIN.err = 'Bitte prüf deine Größe. Sie wird in Zentimetern eingetragen.'; else if (kg && (kg < 20 || kg > 300)) EIN.err = 'Bitte prüf dein Gewicht. Es wird in Kilogramm eingetragen.'; }
+    if (i === 0) { const a = Math.round(einZahl(d.age)), h = Math.round(einZahl(d.h)), kg = einZahl(d.kg); if (!a) EIN.err = 'Bitte gib dein Alter ein.'; else if (a < 13) EIN.err = AB13; else if (a > 99) EIN.err = 'Bitte prüf dein Alter.'; else if (h && (h < 100 || h > 230)) EIN.err = 'Bitte prüf deine Größe. Sie wird in Zentimetern eingetragen.'; else if (kg && (kg < 20 || kg > 300)) EIN.err = 'Bitte prüf dein Gewicht. Es wird in Kilogramm eingetragen.'; }
     if (i === 1 && d.pu == null) EIN.err = 'Wähl aus, was am besten passt.'; if (i === 3 && !d.days.length) EIN.err = 'Wähl mindestens einen Tag.';
     if (EIN.err) return einMal(); if (i === 4) einPlan(); EIN.i++; einMal(1);
   },
