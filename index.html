@@ -4597,7 +4597,7 @@ const A = {
   }
 };
 document.addEventListener('click', ev => {
-  if (ev.target.id === 'sheetwrap') return closeSheet();
+  if (ev.target.id === 'sheetwrap') return sh && sh.kind === 'laufrett' ? 0 : closeSheet();
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
   if (!sh && el.closest('#sheetwrap')) return;
   const fn = A[el.dataset.a]; if (fn) fn(el.dataset, el);
@@ -6948,6 +6948,13 @@ function pbWahl(p, L, v, eq, schon) {
   for (let l = L; l >= 1; l--) { let k = PBAU[p][l - 1].filter(x => (!x[2] || eq.includes(x[2])) && !schon.has(x[0])); if ((p === 'z' || p === 's') && k.some(x => x[2])) k = k.filter(x => x[2]); if (k.length) return [k[v % k.length], l]; }
   return null;
 }
+// Dauer an die gewählte Zeit anpassen: erst Sätze ab der letzten Übung, dann ganze Übungen weg. Ist noch viel Platz, kommen Sätze dazu
+function pbZeit(L, dur, sets) {
+  const min = Math.min(...L.map(x => x.sets), 2), letzte = f => { for (let i = L.length - 1; i >= 0; i--) if (f(L[i])) return L[i]; };
+  while (planMin(L) > dur * 1.1) { const mx = Math.max(...L.map(x => x.sets)); if (mx > min) letzte(x => x.sets === mx).sets--; else if (L.length > 3) L.pop(); else if (mx > 1) letzte(x => x.sets === mx).sets--; else break; }
+  for (;;) { const mn = Math.min(...L.map(x => x.sets)), x = mn < Math.max(sets, 3) && L.find(q => q.sets === mn); if (!x || planMin(L) >= dur * .85) break; x.sets++; if (planMin(L) > dur * 1.1) { x.sets--; break; } }
+  return L;
+}
 function planBau(o) {
   const days = o.days.slice().sort((a, b) => a - b), m = days.length, eq = (o.eq || S.cfg.eq || []).concat(o.bar ? ['stange'] : []), L0 = klemmZ(Math.round(o.stufe || pbStand()), 1, 5), alt = (o.age || prof().age || 0) >= 55, L = alt ? Math.min(L0, 4) : L0, mix = o.mix || 0;
   const dicht = days.some((d, i) => m > 1 && ((days[(i + 1) % m] - d + 7) % 7) === 1), art = m <= 3 && !dicht ? 'AB' : m <= 4 ? 'OU' : 'PLZ';
@@ -6959,7 +6966,7 @@ function planBau(o) {
       const t = lib.t || 'reps', x = S.cfg.ex.find(q => q.name.trim().toLowerCase() === name.toLowerCase()), hat = x && cache().all.some(e => e.x === x.id); let g = g0 * f * (1 + .35 * (L - l)); if (p === 'k' && (alt || L === 1)) g = g0;
       g = hat ? lastVal(x.id) : t === 'time' ? Math.max(10, Math.round(g / 5) * 5) : Math.max(3, Math.round(g)); L1.push({ name, type: t, sets: sets + (o.dur > 30 && L >= 3 && (o.goal === 'kraft' || L1.length < 3) ? 1 : 0), target: t === 'time' ? Math.max(10, Math.round(g / 5) * 5) : Math.round(g) });
     }
-    out[d] = L1; namen[d] = PBNAME[typ];
+    out[d] = pbZeit(L1, o.dur, sets); namen[d] = PBNAME[typ];
   });
   const wie = art === 'AB' ? (m === 1 ? 'Ein Training für den ganzen Körper.' : 'Jedes Training fordert den ganzen Körper. Dazwischen liegt immer Pause.') : art === 'OU' ? 'Oberkörper und Beine wechseln sich ab. So erholt sich ein Teil, während der andere arbeitet.' : 'Jeder Tag hat einen Schwerpunkt. So bekommt jeder Muskel genug Pause.';
   return { summary: wie + (L <= 2 ? ' Die Übungen sind so gewählt, dass du sie sauber schaffst.' : ''), days: out, namen, src: 'app' };
@@ -7238,7 +7245,7 @@ Object.assign(SHX, { mel() {
 const NATZ = { uhr: 'coach', hilfe: 'more', abo: 'more', cal: 'plan', recs: 'stats', friends: 'stats', supp: 'food' };
 function natZurueck() {
   if ($('#ltasche')) return true; const g = document.querySelector('.glas-panel.offen'); if (g) { window.Glas.schliessen(g); return true; } if (TOUR.an) { TOUR.ende(false); return true; }
-  if (KAM) { A.kamZu(); return true; } if (sh) { closeSheet(); return true; } if ($('#unlock').classList.contains('on')) { unlockClose(); return true; } if ($('#zoom').classList.contains('on')) { zoomClose(); return true; }
+  if (KAM) { A.kamZu(); return true; } if (sh) { if (sh.kind === 'laufrett') return true; closeSheet(); return true; } if ($('#unlock').classList.contains('on')) { unlockClose(); return true; } if ($('#zoom').classList.contains('on')) { zoomClose(); return true; }
   if (LAUF.an) { if (LAUF.ph === 'bereit') { A.lfZu(); return true; } if (LAUF.ph === 'fertig') { A.lfWegFrag(); return true; } return false; }
   if ($('#zust')) { if (!ZU.k) return false; A.zuZur(); return true; }
   if (EIN.d) { if (!EIN.i) return false; A.einBack(); return true; } if (W) { if (W.phase === 'done' || !W.log || !W.log.length || confirmZwei('zurueck')) W.kind === 'routine' || W.phase === 'done' ? woClose() : A.woExit(); else toast('Noch einmal zurück beendet dein Training.'); return true; }
