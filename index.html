@@ -1810,8 +1810,8 @@ const leerM = () => vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m);
 // Was gerade zum ersten Mal zum Server geht (b.v). Kommt die Antwort nie an und du löschst es gleich danach, weiß cfgMerge so, dass es weg soll
 function vorm(b, L) { if (!b || b.neu) return; for (const [p, s] of L.m) if (p[0] !== '#' && !(p in b.h)) (b.v = b.v || {})[p] = kurzH(s); }
 function vollst(m, f) { let o = m; const leer = leerM(); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
-// Beim Laden einer Sicherung bleiben Einträge, die es nur auf diesem Gerät gibt
-function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
+// Beim Laden einer Sicherung kommen Einträge dazu. Gibt es einen schon, gilt der auf diesem Gerät, er ist der neuere (Übungen, Supplemente und Wasser siehe unten)
+function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (CLOG.test(p) && (!n.m.has(p) || !/^(ex|supp)\//.test(p))) n.m.set(p, p.startsWith('water/') && n.m.has(p) ? kan(Math.max(+s || 0, +n.m.get(p) || 0)) : s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
 
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
 function loadLocal(key) {
@@ -4790,12 +4790,8 @@ const A = {
   export() { if (fehltAlt()) return; const txt = backup(); const fail = () => openSheet({ kind: 'export', txt }); try { navigator.clipboard.writeText(txt).then(() => toast('Sicherung in die Zwischenablage kopiert.'), fail); } catch (e) { fail(); } },
   import() { openSheet({ kind: 'import', txt: '' }); },
   importDo() {
-    let p; try { p = JSON.parse(sh.txt); } catch (e) { return toast('Der Text ist keine gültige Sicherung.'); }
-    if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Der Text ist keine gültige Sicherung.');
-    p = rein(p); S.cfg = cfgEin(p.cfg); S.cfg.u = Date.now(); ui.undoPlan = null;
-    const ids = [];
-    for (const k in (p.m || {})) { if (!/^\d{4}-\d{2}$/.test(k)) continue; const r = mergeMonth(S.m[k] || normMonth(), normMonth(p.m[k])); S.m[k] = r.doc; S.m[k].u = Date.now(); ids.push('m-' + k); }
-    C = null; closeSheet(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); render(); toast('Sicherung importiert.');
+    let p; try { p = bkForm(JSON.parse(sh.txt)); } catch (e) {} if (!p) return toast('Der Text ist keine gültige Sicherung.');
+    ui.bkP = p; A.bkLoadDo();
   },
   mus(d) { ui.mSel = ui.mSel === d.m ? null : d.m; render(); },
   mMode(d) { ui.mMode = d.v; render(); },
@@ -5804,8 +5800,8 @@ INFO.agb = () => ['AGB', [['', 'Die AGB gelten nur für die Website und die Andr
 const SNAP = () => LS + ':snap';
 function snapList() { try { return JSON.parse(localStorage.getItem(SNAP()) || '[]'); } catch (e) { return []; } }
 function snapEarly() { try { if (!S.duenn && (cfgScore(S.cfg) > 0 || cache().all.length)) { const k = LS + ':pre', old = JSON.parse(localStorage.getItem(k) || 'null'), os = old ? cfgScore((JSON.parse(old.data) || {}).cfg) : -1; if (!old || cfgScore(S.cfg) >= os || dayDiff(old.d, today()) > 30) localStorage.setItem(k, JSON.stringify({ d: today(), t: Date.now(), data: backup() })); } } catch (e) {} }
-function snapMaybe() {
-  if (!S.cfg || S.duenn || (!cache().all.length && planEmpty())) return; const t = today(), L = snapList(); if (L.length && L[0].d === t) return;
+function snapMaybe(immer) {
+  if (!S.cfg || S.duenn || (!cache().all.length && planEmpty())) return; const t = today(), L = snapList(); if (!immer && L.length && L[0].d === t) return;
   const nx = [{ d: t, n: cache().all.length, data: backup() }].concat(L).slice(0, 3);
   try { localStorage.setItem(SNAP(), JSON.stringify(nx)); } catch (e) { try { localStorage.setItem(SNAP(), JSON.stringify(nx.slice(0, 1))); } catch (e2) {} }
 }
@@ -5815,15 +5811,28 @@ function rein(v) {
   if (typeof v === 'string') return BOES.test(v) ? v.replace(/[<>"'`]/g, ' ') : v; if (Array.isArray(v)) return v.map(rein); if (!v || typeof v !== 'object') return v;
   const o = {}; for (const k of Object.keys(v)) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && !/[<>"'`]/.test(k)) o[k] = rein(v[k]); return o;
 }
+// Kaputte oder veränderte Datei: Was keine richtige Form hat, bleibt draußen, sonst ließe sich die App danach auf keinem Gerät mehr öffnen. null = keine Sicherung
+function bkForm(p) {
+  const ob = v => !!v && typeof v === 'object' && !Array.isArray(v), tx = v => typeof v === 'string' && v !== '', D = v => tx(v) && HKD.test(v) && ymd(parse(v)) === v, za = v => v != null && v !== '' && isFinite(+v), L = (v, f) => Array.isArray(v) ? v.filter(x => ob(x) && f(x)) : [], O = (v, f) => ob(v) ? Object.fromEntries(Object.entries(v).filter(([k, x]) => f(k, x))) : {};
+  if (!ob(p) || p.app !== 'heimtraining' || !ob(p.cfg) || !Array.isArray(p.cfg.ex) || !ob(p.cfg.plan)) return null;
+  const c = Object.assign({}, p.cfg), plan = v => Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, L((ob(v) ? v : {})[d], x => (x.id == null || tx(x.id)) && tx(x.x) && +x.sets > 0 && za(x.target))]));
+  c.plan = plan(c.plan); c.plans = L(c.plans, x => tx(x.id)).map(x => Object.assign({}, x, { name: String(x.name || 'Plan'), plan: plan(x.plan) })); c.ex = L(c.ex, x => tx(x.id) && tx(x.name)); c.supp = L(c.supp, x => tx(x.id) && tx(x.name));
+  c.runs = L(c.runs, x => D(x.d)); c.weight = L(c.weight, x => D(x.d) && +x.kg > 0); c.tests = L(c.tests, x => D(x.d) && tx(x.x) && za(x.v)); c.moves = L(c.moves, x => D(x.from) && D(x.to)); c.deloads = L(c.deloads, x => D(x.a) && D(x.b)); c.progDone = L(c.progDone, x => tx(x.x)); c.myFood = L(c.myFood, x => tx(x.n)); c.fr = L(c.fr, x => tx(x.uid)); c.seenB = (Array.isArray(c.seenB) ? c.seenB : []).filter(tx);
+  c.water = O(c.water, (d, x) => D(d) && za(x)); for (const n of ['fsum', 'adj', 'chk', 'meas', 'suppLog']) c[n] = O(c[n], (d, x) => D(d) && ob(x)); c.food = O(c.food, (d, x) => D(d) && Array.isArray(x)); for (const d in c.food) c.food[d] = L(c.food[d], x => (x.id == null || tx(x.id)) && typeof x.n === 'string'); c.ch = O(c.ch, (k, x) => Array.isArray(x));
+  c.set = ob(c.set) ? Object.assign({}, c.set) : {}; const t = c.set.tage; if (t !== undefined && !(ob(t) && ob(t.p) && ob(t.t) && Object.values(t.t).every(ob))) delete c.set.tage; if (!ob(c.cal)) c.cal = null; if (!ob(c.prog)) c.prog = null;
+  const m = {}; for (const k in ob(p.m) ? p.m : {}) if (ob(p.m[k])) m[k] = { u: 0, e: L(p.m[k].e, e => tx(e.id) && D(e.d) && e.d.slice(0, 7) === k && tx(e.x) && za(e.v)).map(e => Object.assign({}, e, { v: +e.v })), del: [] };
+  return Object.assign({}, p, { cfg: c, m });
+}
 function restoreData(p) {
   p = rein(p);
   const okA = S.cfg.ok; S.cfg = cfgEin(p.cfg); S.cfg.ok = okA || S.cfg.ok; S.cfg.u = Date.now(); const ids = [];
   for (const k in (p.m || {})) {
-    if (!/^\d{4}-\d{2}$/.test(k)) continue; const cur = S.m[k] || normMonth(), dels = new Set(cur.del || []), inc = normMonth(p.m[k]);
-    inc.e = inc.e.map(e => dels.has(e.id) ? Object.assign({}, e, { id: newId() }) : e); inc.del = [];
+    if (!/^\d{4}-\d{2}$/.test(k)) continue; const cur = S.m[k] || normMonth(), dels = new Set(cur.del || []), da = new Set(cur.e.map(e => e.d + e.x + e.t)), inc = normMonth(p.m[k]);
+    // Gelöschtes aus der Datei kommt unter neuer Kennung zurück. Sie hängt an der alten, damit zweimal Laden nichts verdoppelt
+    inc.e = inc.e.filter(e => e && !(dels.has(e.id) && da.has(e.d + e.x + e.t))).map(e => { let id = e.id; while (dels.has(id)) id += 'r'; return id === e.id ? e : Object.assign({}, e, { id }); }); inc.del = [];
     const r = mergeMonth(cur, inc); S.m[k] = r.doc; S.m[k].u = Date.now(); ids.push('m-' + k);
   }
-  if (p.hk) { const h = normHk(p.hk); if (Object.keys(h.d).length || Object.keys(h.w).length) { h.u = Date.now(); S.hk = hkMerge(h, Object.assign({}, S.hk, { u: h.u + 1 })); ids.push('hk'); } }
+  if (p.hk) { const h = normHk(p.hk); if (Object.keys(h.d).length || Object.keys(h.w).length) { h.u = Math.max(Date.now(), S.hk.u + 1); S.hk = hkMerge(h, Object.assign({}, S.hk, { u: h.u + 1 })); ids.push('hk'); } }
   if (p.rt && typeof p.rt === 'object') for (const r of S.cfg.runs) { const w = p.rt[r.id]; if (!r.rt || typeof w !== 'string' || w.length > 2e5) continue; try { if (localStorage.getItem(RTK(r.id)) || RTE.auf(w).length < 2) continue; } catch (e) { continue; } rtLege(r.id, w); }
   C = null; closeSheet(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); render();
 }
@@ -5842,8 +5851,8 @@ Object.assign(A, {
     if (!ok) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = bkName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); ok = true; } catch (e) {} }
     if (ok) { S.cfg.bk = today(); touchCfg(); toast('Sicherung gespeichert.'); } else A.export();
   },
-  bkLoad() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json,text/plain'; i.onchange = () => { const f = i.files && i.files[0]; if (!f) return; if (f.size > 3e7) return toast('Die Datei ist zu groß für eine Sicherung.'); const r = new FileReader(); r.onload = () => { let p; try { p = JSON.parse(r.result); } catch (e) { return toast('Die Datei ist keine gültige Sicherung.'); } if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Die Datei ist keine gültige Sicherung.'); openSheet({ kind: 'confirm', title: 'Sicherung laden?', msg: 'Plan und Einstellungen werden durch die Sicherung ersetzt. Trainingseinträge aus der Sicherung kommen dazu, auch gelöschte.', yes: 'bkLoadDo', yesLabel: 'Sicherung laden' }); ui.bkP = p; }; r.readAsText(f); }; i.click(); },
-  bkLoadDo() { if (ui.bkP) { restoreData(ui.bkP); ui.bkP = null; toast('Sicherung geladen.'); } },
+  bkLoad() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json,text/plain'; i.onchange = () => { const f = i.files && i.files[0]; if (!f) return; if (f.size > 3e7) return toast('Die Datei ist zu groß für eine Sicherung.'); const r = new FileReader(); r.onload = () => { let p; try { p = bkForm(JSON.parse(r.result)); } catch (e) {} if (!p) return toast('Die Datei ist keine gültige Sicherung.'); openSheet({ kind: 'confirm', title: 'Sicherung laden?', msg: 'Plan und Einstellungen werden durch die Sicherung ersetzt. Einträge aus der Sicherung kommen dazu, auch gelöschte. Neuere bleiben. Den Stand von jetzt findest du danach unter „Automatisch auf diesem Gerät“.', yes: 'bkLoadDo', yesLabel: 'Sicherung laden' }); ui.bkP = p; }; r.readAsText(f); }; i.click(); },
+  bkLoadDo() { const p = ui.bkP; ui.bkP = null; if (!p) return; snapMaybe(true); /* der Stand von eben, falls es die falsche Datei war */ ui.undoPlan = null; restoreData(p); toast('Sicherung geladen.'); },
   snapPre() { try { const pr = JSON.parse(localStorage.getItem(LS + ':pre')); ui.bkP = JSON.parse(pr.data); const c = ui.bkP.cfg || {}, n = Object.values(ui.bkP.m || {}).reduce((a, m) => a + ((m && m.e) || []).length, 0); openSheet({ kind: 'confirm', title: 'Diesen Stand laden?', msg: `Darin: ${n} Sätze, ${(c.weight || []).length} Gewichtseinträge, ${Object.keys(c.chk || {}).length} Tageschecks, Plan mit ${[0, 1, 2, 3, 4, 5, 6].reduce((a, d) => a + ((c.plan || {})[d] || []).length, 0)} Übungen${(c.prof || {}).h ? ', Größe ' + c.prof.h + ' cm' : ''}. Plan und Einstellungen werden ersetzt, Einträge kommen dazu.`, yes: 'bkLoadDo', yesLabel: 'Wiederherstellen' }); } catch (e) { toast('Nicht lesbar.'); } },
   snapRes(d) { const s = snapList()[+d.i]; if (!s) return; ui.bkP = JSON.parse(s.data); openSheet({ kind: 'confirm', title: 'Stand vom ' + dm(s.d) + ' laden?', msg: 'Plan und Einstellungen werden auf diesen Stand gesetzt. Trainingseinträge von damals kommen zurück.', yes: 'bkLoadDo', yesLabel: 'Wiederherstellen' }); }
 });
