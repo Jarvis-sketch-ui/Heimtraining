@@ -7,3 +7,11 @@ a=F('gut',test=1); ok('Testseite nur Admin',a[0]==403 and 'pro' in a[1],a); a=F(
 a=f({'frage':'ich will nicht mehr leben'},'drei'); ok('Hilfe auch ohne Pro',a[0]==200 and '116 111' in a[1])
 saat('aus'); time.sleep(.3); a=F('gut'); ok('selbst eingetragenes Abo zählt ohne Testmodus nicht',a[0]==403,a); a=F('zwei'); ok('Geschenk zählt weiter',a[0]==200,a[0])
 saat('plus'); a=F('vier'); ok('freigegeben ab Plus',a[0]==200,a[0]); a=F('drei'); ok('kostenlos bleibt gesperrt',a[0]==403); saat()
+# Android-App (Herkunft https://localhost): frei, solange Bezahlen dort aus ist
+time.sleep(61); A='https://localhost'; q=U.Request(W,method='OPTIONS',headers={'origin':A}); a=U.urlopen(q); ok('Android: Vorabfrage',a.headers['access-control-allow-origin']==A,a.headers['access-control-allow-origin'])
+a=f({'frage':'Hallo'},'gut',o=A); ok('Android: mit Pro erlaubt',a[0]==200,a[:2]); a=f({'frage':'Hallo'},'drei',o=A); ok('Android: ohne Schalter kein freier KI-Coach',a[0]==403 and 'pro' in a[1],a)
+saat('droidaus'); a=f({'frage':'Hallo'},'drei',o=A); ok('Android: Schalter aus',a[0]==403,a[:2])
+saat('droid'); a=f({'frage':'Hallo'},'drei',o=A); ok('Android: ohne Pro frei, solange Bezahlen aus ist',a[0]==200,a[:2]); a=f({'frage':'Hallo'},'drei'); ok('Website: kostenlos bleibt gesperrt',a[0]==403,a[:2]); a=f({'frage':'Hallo','test':1},'drei',o=A); ok('Android-Testapp: nur der Admin',a[0]==403,a[:2])
+saat('droidkauf'); a=f({'frage':'Hallo'},'drei',o=A); ok('Android: mit Bezahlen braucht es Pro',a[0]==403 and 'pro' in a[1],a); a=f({'frage':'Hallo'},'zwei',o=A); ok('Android: mit Bezahlen und Pro',a[0]==200,a[:2])
+for u in ('http://localhost','https://localhost.boese.de','https://localhost:444'): a=f({'frage':'x'},'gut',o=u); ok('fremde Herkunft '+u,a[0]==403 and 'seite' in a[1],a)
+saat()
