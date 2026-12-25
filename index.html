@@ -1498,7 +1498,7 @@ function normCfg(c) {
     ch: c.ch && typeof c.ch === 'object' && !Array.isArray(c.ch) ? c.ch : {},
     eq: Array.isArray(c.eq) ? c.eq.filter(k => ['stuhl', 'stange', 'rucksack', 'band', 'hantel', 'handtuch'].includes(k)) : [],
     adj: normAdj(c.adj), prog: normProg(c.prog), progDone: Array.isArray(c.progDone) ? c.progDone.filter(r => r && r.x).slice(-30) : [],
-    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), ok: c.ok && +c.ok.v ? { v: +c.ok.v, t: +c.ok.t || 0 } : null, ki: c.ki && +c.ki.ok ? { ok: +c.ki.ok, w: c.ki.w ? 1 : 0 } : null, demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, refUsed: c.refUsed || '', refN: +c.refN || 0,
+    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), ok: c.ok && +c.ok.v ? { v: +c.ok.v, t: +c.ok.t || 0 } : null, ki: c.ki && +c.ki.ok ? { ok: +c.ki.ok, w: c.ki.w ? 1 : 0 } : null, demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, weg: Array.isArray(c.weg) ? c.weg.filter(z => typeof z === 'string' && z.lastIndexOf(' ') > 0) : [], refUsed: c.refUsed || '', refN: +c.refN || 0,
     set: Object.assign(d.set, c.set || {}) };
 }
 const normUhr = u => u && typeof u === 'object' && +u.ok ? { ok: +u.ok, tok: /^[a-z0-9]{32,64}$/.test(u.tok || '') ? u.tok : '', an: +u.an || 0 } : null;
@@ -1665,15 +1665,102 @@ async function hkExport(f, fort) {
   }
   ende(); if (!sah && !S0.anzahl()) throw new Error('leer'); return Object.assign({ n: S0.anzahl() }, S0.fertig());
 }
+/* ---------- Abgleich der Einstellungen (cfg): Eintrag für Eintrag statt „der Neuere gewinnt ganz“ ---------- */
+// Firestore lehnt Listen in Listen ab. In der Wolke steht so eine innere Liste als {_l:[...]}, beim Laden gehen beide Formen.
+const fsZu = (v, in1) => Array.isArray(v) ? (in1 ? { _l: v.map(x => fsZu(x, 1)) } : v.map(x => fsZu(x, 1))) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).map(k => [k, fsZu(v[k])])) : v;
+const fsAuf = v => Array.isArray(v) ? v.map(fsAuf) : v && typeof v === 'object' ? (Array.isArray(v._l) && Object.keys(v).length === 1 ? v._l.map(fsAuf) : Object.fromEntries(Object.keys(v).map(k => [k, fsAuf(v[k])]))) : v;
+// Jeder Eintrag bekommt einen Pfad, zum Beispiel runs/abc oder chk/2026-12-24/e. Verglichen wird mit dem letzten gemeinsamen Stand (S.b):
+// Wer etwas geändert hat, gewinnt. Haben beide geändert, zählt der neuere Stand. Gelöscht ist nur, was einen Löschvermerk hat (cfg.weg).
+// cfg.weg zeigt auch, wer geschrieben hat: Version 30 kennt es nicht und lässt es weg.
+const CLI = { ex: x => x.id, supp: x => x.id, runs: x => x.id, fr: x => x.uid, weight: x => x.d, tests: x => x.d + '|' + x.x, deloads: x => x.a, moves: x => x.from, progDone: x => x.id || x.d + '|' + x.x, myFood: x => x.b ? 'b' + x.b : 'n' + String(x.n || '').trim().toLowerCase(), seenB: x => x, eq: x => x };
+const CORD = ['ex', 'supp', 'fr', 'myFood'], CREG = ['goal', 'rem', 'nut', 'soc', 'uhr', 'ok', 'ki', 'prog', 'bk', 'demo', 'b2', 'refUsed', 'refN', 'photoN'], CVOLL = { progDone: 30, 'prof/hs': 12, 'cal/up': 100, 'cal/lv': 40, myFood: 200, deloads: 12 };
+const CZUF = /^(runs|food|pl|plans|supp|fr)\//, CLOG = /^(runs|food|water|fsum|weight|meas|chk|tests|suppLog|progDone|seenB|ch|ex|prof\/hs|cal\/(lv|up|fertig))\//, WEGX = '-';
+function kan(v) { if (Array.isArray(v)) return '[' + v.map(x => x === undefined ? 'null' : kan(x)).join(',') + ']'; if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + kan(v[k])).join(',') + '}'; const s = JSON.stringify(v); return s === undefined ? 'null' : s; }
+function kurzH(s) { if (s.length < 12) return s; let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return 'h' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
+// roh = der Stand, wie er ankam: Was dort ganz fehlt, ist nicht „leer“, sondern unbekannt
+function flach(c0, roh) {
+  roh = roh || {}; const c = normCfg(c0), m = new Map(), set = (p, v) => { while (m.has(p)) p += '~'; m.set(p, kan(v)); }, obj = (n, o) => { for (const k in o || {}) set(n + '/' + k, o[k]); };
+  for (const n in CLI) { const L = c[n].filter(x => x != null); L.forEach(x => set(n + '/' + CLI[n](x), x)); if (CORD.includes(n)) set('#' + n, L.map(CLI[n])); }
+  for (const n of CREG) if (n in roh) set(n, c[n]);
+  for (const k in roh.set || {}) set('set/' + k, roh.set[k]);
+  if (roh.prof) { for (const k of ['age', 'h', 'sex']) if (k in roh.prof) set('prof/' + k, c.prof[k]); c.prof.hs.forEach(x => set('prof/hs/' + x[0], x[1])); }
+  for (const n of ['water', 'fsum', 'adj']) obj(n, c[n]); for (const n of ['chk', 'meas', 'suppLog']) for (const d in c[n]) obj(n + '/' + d, c[n][d]);
+  for (const d in c.food) (Array.isArray(c.food[d]) ? c.food[d] : []).forEach(x => x && set('food/' + d + '/' + (x.id || kurzH(kan(x))), x)); for (const d in c.ch) (Array.isArray(c.ch[d]) ? c.ch[d] : []).forEach(x => set('ch/' + d + '/' + x, x));
+  if ('cal' in roh) { const q = c.cal; set('cal', q && { from: q.from, goals: q.goals, days: q.days, dur: q.dur, mode: q.mode, bar: q.bar, off: q.off }); if (q) { for (const s in q.lv) q.lv[s].forEach(r => set('cal/lv/' + s + '/' + r[0], r[1])); obj('cal/pain', q.pain); obj('cal/fertig', q.fertig); q.up.forEach(u => set('cal/up/' + u.d + '|' + u.s + '|' + u.k, u)); } }
+  // Pläne: gibt es nur einen, heißt er wie in ensurePlans p1. Vom aktiven Plan gilt immer cfg.plan.
+  const P = c.plans.filter(p => p && p.id), Q = P.length ? P : [{ id: 'p1', name: 'Normal' }], ak = Q.some(p => p.id === c.activePlan) ? c.activePlan : Q[0].id; if (P.length) set('mehrPl', 1); set('activePlan', ak); set('#plans', Q.map(p => p.id));
+  for (const p of Q) { set('plans/' + p.id, Object.assign({}, p, { plan: undefined })); const pl = p.id === ak ? c.plan : p.plan || {}; for (let d = 0; d < 7; d++) { const L = Array.isArray(pl[d]) ? pl[d].filter(Boolean) : [], k = L.map(it => it.id || kurzH(kan(it))); L.forEach((it, i) => set(`pl/${p.id}/${d}/${k[i]}`, it)); set(`#pl/${p.id}/${d}`, k); } }
+  const weg = new Map(); c.weg.forEach(z => { const i = z.lastIndexOf(' '); weg.set(z.slice(0, i), z.slice(i + 1)); }); return { m, weg };
+}
+function falte(M) {
+  const c = { plans: [], cal: null, prof: { hs: [] }, set: {} }, O = {}, P = {}, K = { lv: {}, pain: {}, fertig: {}, up: [] }; for (const n in CLI) c[n] = []; for (const n of ['water', 'fsum', 'adj', 'chk', 'meas', 'suppLog', 'food', 'ch']) c[n] = {};
+  const reihe = (L, o) => { const ix = new Map((o || []).map((k, i) => [k, i])); return L.map((x, i) => [ix.has(x[0]) ? ix.get(x[0]) : 1e6 + i, x[1]]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }, nach = k => (a, b) => a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : (a.t || 0) - (b.t || 0);
+  for (const [p, s] of M) {
+    const v = JSON.parse(s); if (p[0] === '#') { O[p.slice(1)] = v; continue; } const i = p.indexOf('/'); if (i < 0) { c[p] = v; continue; }
+    const n = p.slice(0, i), q = p.slice(i + 1), j = q.indexOf('/'), d = q.slice(0, j), e = q.slice(j + 1);
+    if (CLI[n]) c[n].push([q, v]); else if (n === 'plans') c.plans.push([q, v]); else if (n === 'food' || n === 'ch') (c[n][d] = c[n][d] || []).push(v); else if (n === 'chk' || n === 'meas' || n === 'suppLog') (c[n][d] = c[n][d] || {})[e] = v;
+    else if (n === 'prof') { if (d === 'hs') c.prof.hs.push([e, v]); else c.prof[q] = v; } else if (n === 'cal') { if (d === 'up') K.up.push(v); else if (d === 'lv') { const x = e.lastIndexOf('/'), sk = e.slice(0, x); (K.lv[sk] = K.lv[sk] || []).push([e.slice(x + 1), v]); } else K[d][e] = v; }
+    else if (n === 'pl') { const [, a, t, k] = p.match(/^pl\/([^/]*)\/(\d)\/(.*)$/s); ((P[a] = P[a] || {})[t] = P[a][t] || []).push([k, v]); } else c[n][q] = v;
+  }
+  for (const n in CLI) c[n] = CORD.includes(n) ? reihe(c[n], O[n]) : c[n].map(x => x[1]); for (const [n, k] of [['runs', 'd'], ['weight', 'd'], ['tests', 'd'], ['progDone', 'd'], ['deloads', 'a'], ['moves', 'from']]) c[n].sort(nach(k)); for (const d in c.food) c.food[d].sort((a, b) => (a.t || 0) - (b.t || 0));
+  c.prof.hs.sort(nach(0)); K.up.sort(nach('d')); for (const s in K.lv) K.lv[s].sort(nach(0)); if (c.cal) Object.assign(c.cal, K);
+  c.plans = reihe(c.plans, O.plans); for (const p of c.plans) { p.plan = {}; for (let d = 0; d < 7; d++) p.plan[d] = reihe((P[p.id] || {})[d] || [], O[`pl/${p.id}/${d}`]); }
+  const a = c.plans.find(p => p.id === c.activePlan) || c.plans[0]; c.plan = a ? a.plan : {}; c.activePlan = a ? a.id : ''; if (!c.mehrPl && c.plans.length < 2) { c.plans = []; c.activePlan = ''; } delete c.mehrPl; return c;
+}
+const merkB = (f, u) => { const h = {}; for (const [p, s] of f.m) h[p] = kurzH(s); for (const p of f.weg.keys()) if (!f.m.has(p)) h[p] = WEGX; return { u: u || 0, h }; };
+const gleichM = (a, b) => { if (a.size !== b.size) return false; for (const [k, v] of a) if (b.get(k) !== v) return false; return true; };
+// So alt, dass die App es ohnehin wegräumt (fPrune, Tagescheck, normAdj, moveDo)
+function zuAlt(p) { const x = /^(food|water|suppLog|chk|adj|moves)\/(\d{4}-\d\d-\d\d)/.exec(p); return !!x && x[2] < addDays(today(), -({ chk: 180, adj: 7, moves: 30 }[x[1]] || 120)); }
+// L = dieses Gerät, R = Wolke, B = letzter gemeinsamer Stand. cfg = Ergebnis, ch = hier ändert sich etwas, push = die Wolke braucht es noch
+function cfgMerge(L, R, B) {
+  const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu), seite = '';
+  if (lw > rw) { r.m = new Map([...r0].filter(([p, s]) => !alt && ru > lw && kurzH(s) !== h[p])); r.weg = new Map(); h = {}; neu = false; }
+  else if (rw > lw && !(B && B.gast)) { l.m = new Map([...l0].filter(([p, s]) => lu > rw && kurzH(s) !== h[p])); l.weg = new Map(); h = {}; neu = false; }
+  if (neu) {
+    // Erster Abgleich dieses Geräts seit dem Update: h ist nur der Stand beim Öffnen. Einträge kommen zusammen, der Plan kommt ganz vom neueren Stand.
+    const pp = p => /^#?pl\//.test(p), diff = [...l0].some(([p, s]) => pp(p) && kurzH(s) !== h[p]) || Object.keys(h).some(p => pp(p) && !l0.has(p)), voll = m => [...m.keys()].some(p => p[0] === 'p' && pp(p)); seite = (diff ? lu : B.u0) > ru ? 'l' : 'r'; if (!voll(seite === 'l' ? l0 : r0)) seite = seite === 'l' ? 'r' : 'l';
+    if (!B.u0) l.m = new Map([...l0].filter(([p, s]) => kurzH(s) !== h[p])); else if (B.u0 > ru) h = Object.fromEntries(Object.entries(h).filter(([p]) => !l0.has(p)));
+  }
+  const M = new Map(), weg = new Map(), n = {}, tag = today().replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
+  const kapp = p => { const k = liste(p), c = CVOLL[k.startsWith('cal/lv') ? 'cal/lv' : k]; return !!c && n[k] >= c; };
+  for (const p of new Set([...l.m.keys(), ...r.m.keys(), ...Object.keys(h), ...l.weg.keys(), ...r.weg.keys()])) {
+    if (seite && /^#?pl\//.test(p)) { const pid = p.split('/')[1]; if (l0.has('plans/' + pid) && r0.has('plans/' + pid)) { const s = (seite === 'l' ? l0 : r0).get(p); if (s !== undefined) M.set(p, s); continue; } }
+    const b = h[p]; let x = l.m.has(p) ? l.m.get(p) : l.weg.has(p) || (b !== undefined && b !== WEGX && p[0] !== '#' && !kapp(p)) ? WEGX : null, y = r.m.has(p) ? r.m.get(p) : r.weg.has(p) ? WEGX : null, z;
+    if (alt && y !== null && x !== null && y !== WEGX) { if (x === WEGX && CZUF.test(p)) y = WEGX; else if (x !== WEGX && x !== y && p.startsWith('runs/')) { const a = JSON.parse(x), q = JSON.parse(y); for (const k of ['rt', 'hm', 'sp']) if (a[k] !== undefined && q[k] === undefined) q[k] = a[k]; y = kan(q); } }
+    if ((x === null || y === null || x === WEGX || y === WEGX) && zuAlt(p)) continue;
+    if (x === y || y === null) z = x; else if (x === null) z = y; else {
+      const xn = kurzH(x) !== b, yn = kurzH(y) !== b;
+      if (xn !== yn) z = xn ? x : y; else if (/^(water\/|refN$)/.test(p) && x !== WEGX && y !== WEGX) z = kan(b === undefined || b === WEGX ? Math.max(+x || 0, +y || 0) : Math.max(0, (+x || 0) + (+y || 0) - (+b || 0)));
+      else z = b === undefined && y === WEGX && CZUF.test(p) ? y : lu > ru ? x : y;
+    }
+    if (z === WEGX) weg.set(p, l.weg.get(p) || r.weg.get(p) || tag); else if (z !== null) M.set(p, z);
+  }
+  const lim = addDays(today(), -400).replace(/-/g, ''), W = [...weg].filter(([p, d]) => d >= lim).sort((a, b) => a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : a[0] < b[0] ? -1 : 1).slice(0, 1200);
+  const cfg = normCfg(falte(M)); cfg.weg = W.map(([p, d]) => p + ' ' + d); cfg.wipe = Math.max(lw, rw); const f = flach(cfg, cfg), push = !gleichM(f.m, vollst(r0, f.m)) || lw > rw || W.some(([p]) => !rweg0.has(p));
+  cfg.u = push ? Math.max(lu, ru + 1) : Math.max(lu, ru); return { cfg, f, ch: !gleichM(f.m, vollst(l0, f.m)), push };
+}
+// Felder, die im rohen Stand fehlten und im Ergebnis nur den Leerwert haben, sind kein Unterschied
+function vollst(m, f) { let o = m; const leer = vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
+// Beim Laden einer Sicherung bleiben Einträge, die es nur auf diesem Gerät gibt
+function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; return c; }
+
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
 function loadLocal(key) {
   const st = { cfg: defCfg(), m: {}, hk: normHk() };
-  try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); st.hk = normHk(p.hk); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); } } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); st.hk = normHk(p.hk); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); if (p.b && p.b.h) st.b = p.b; if (+p.off) st.off = +p.off; } } catch (e) {}
+  // b = letzter gemeinsamer Stand mit der Wolke. Fehlt er noch (neu), gilt zum Vergleich der Stand beim Öffnen.
+  if (!st.b) st.b = Object.assign(merkB(flach(st.cfg, st.cfg)), { neu: 1, u0: st.cfg.u || 0 });
   return st;
 }
 S = loadLocal(LS);
 let persistT;
-function persist() { try { frPush(); if (NAT()) natNach(); } catch (e) {} clearTimeout(persistT); persistT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }, 200); }
+function persist() { try { frPush(); if (NAT()) natNach(); } catch (e) {} clearTimeout(persistT); persistT = setTimeout(persistJetzt, 200); }
+// Wartet noch etwas, wird es sofort geschrieben (App geht zu, Konto wechselt). Ist der Speicher voll, machen alte Strecken und automatische Stände Platz.
+function persistJetzt() {
+  if (!persistT) return; clearTimeout(persistT); persistT = 0; const s = JSON.stringify(S); const setz = () => { try { localStorage.setItem(LS, s); return true; } catch (e) { return false; } };
+  if (setz()) return; rtPutz(); if (setz()) return; try { localStorage.removeItem(LS + ':snap'); } catch (e) {} if (!setz()) toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
+}
+addEventListener('pagehide', persistJetzt); document.addEventListener('visibilitychange', () => { if (document.hidden) { persistJetzt(); for (const id in dirty) if (dirty[id]) flush(id); } });
 
 const ui = { rp:[0,0,0], odo:{}, pOpen:{}, wk:0, guides:{}, guideBusy:false, pp:{ days:[0,2,4], dur:30, goal:'all', bar:false }, lib:{ q:'', mu:'', lv:0, all:false }, ct:'heute', recOpen:{}, prop:null, propBusy:false, undoPlan:null, mSel:null, mMode:'done', aiQ:'', aiA:'', aiBusy:false, enter:true, pop:null, tab:'today', planDay: wd(today()), statEx: null, range: 30, metric: 'sum', sel: null, cal: today().slice(0, 7) };
 let sh = null;           // open sheet state
@@ -1875,7 +1962,7 @@ function vToday() {
   const wk7 = last14.slice(7).reduce((a, v) => a + v, 0);
   const freeCard = !free.length ? `<button class="ghost" data-a="logFree">+ Freien Satz eintragen</button>` : `<article class="card glass"><div class="ex-head"><h3>Zusätzlich</h3><span class="muted">außerhalb des Plans</span></div><div class="sets">${free.map(e => `<button class="set done" style="${exStyle(e.x)};max-width:none" data-a="edit" data-id="${e.id}">${esc(exBy(e.x).name)} · ${fmt(exBy(e.x), e.v)}</button>`).join('')}<button class="set add" data-a="logFree" aria-label="Freien Satz eintragen">+</button></div></article>`;
   const onboarding = `<article class="card glass"><h3>Dein Plan ist noch leer</h3><p class="muted" style="margin:6px 0 14px">Lege fest, an welchen Tagen du welche Übungen machst. Danach hakst du hier nur noch ab.</p><div class="row"><button class="btn primary" data-a="tab" data-t="plan">Plan anlegen</button><button class="btn" data-a="sample">Beispielplan laden</button></div></article>`;
-  return `<div class="wrap">${head('Heute', DAYS[w] + ', ' + parse(t).getDate() + '. ' + MON_L[parse(t).getMonth()])}
+  return `<div class="wrap">${head('Heute', DAYS[w] + ', ' + parse(t).getDate() + '. ' + MON_L[parse(t).getMonth()])}${syncHinw()}
   <section class="widgets">
     ${ringsCard}
     <div class="card glass tap" data-a="zoom" data-k="streak" role="button" tabindex="0" aria-label="Details zur Serie"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label" style="display:flex;gap:6px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ff9f0a" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg>Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div><p class="muted" style="margin-top:8px">Rekord: ${st.max}</p></div>
@@ -3034,9 +3121,9 @@ function checkBadges(quiet) {
   BCATS.forEach(c => { const k = tierOf(c, bs); for (let j = 0; j < k; j++) got.push(c[0] + ':' + j); });
   const seen = S.cfg.seenB || [], fresh = got.filter(id => !seen.includes(id));
   const real = cfgScore(S.cfg) > 0;   // an empty settings document must never be pushed over a real one
-  if (!S.cfg.b2) { S.cfg.b2 = 1; quiet = true; if (!fresh.length) { if (real) { S.cfg.u = Date.now(); markDirty('cfg'); } persist(); return; } }
+  if (!S.cfg.b2) { S.cfg.b2 = 1; quiet = true; if (!fresh.length) { persist(); return; } }
   if (!fresh.length) return;
-  S.cfg.seenB = seen.concat(fresh); if (real) { S.cfg.u = Date.now(); markDirty('cfg'); } persist();
+  S.cfg.seenB = seen.concat(fresh); if (real && !quiet) { S.cfg.u = Date.now(); markDirty('cfg'); } persist(); // still beim Öffnen: kommt mit der nächsten Änderung in die Wolke
   if (quiet) return;
   const [id, j] = fresh[fresh.length - 1].split(':');
   setTimeout(() => showUnlock(BCATS.findIndex(c => c[0] === id), +j, fresh.length), 1300);
@@ -4454,7 +4541,7 @@ const A = {
   importDo() {
     let p; try { p = JSON.parse(sh.txt); } catch (e) { return toast('Der Text ist keine gültige Sicherung.'); }
     if (!p || p.app !== 'heimtraining' || !p.cfg) return toast('Der Text ist keine gültige Sicherung.');
-    p = rein(p); S.cfg = normCfg(p.cfg); S.cfg.u = Date.now();
+    p = rein(p); S.cfg = cfgEin(p.cfg); S.cfg.u = Date.now();
     const ids = [];
     for (const k in (p.m || {})) { if (!/^\d{4}-\d{2}$/.test(k)) continue; const r = mergeMonth(S.m[k] || normMonth(), normMonth(p.m[k])); S.m[k] = r.doc; S.m[k].u = Date.now(); ids.push('m-' + k); }
     C = null; closeSheet(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); render(); toast('Sicherung importiert.');
@@ -4618,8 +4705,9 @@ document.addEventListener('visibilitychange', () => { try { if (!document.hidden
 
 /* ---------- sync (per-person data in the artifact's database) ---------- */
 let col = null, loadT;
-const dirty = {}, busy = {}, tries = {}, timers = {};
-function setSync(s) { if (syncState === s) return; syncState = s; if (!sh || ui.tab === 'more') render(); else render(); }
+const dirty = {}, busy = {}, tries = {}, timers = {}, letzt = {};
+let gesehen = false, WEGT = 0, wegT, syncToast = false; // gesehen: der erste Stand vom Server ist da, vorher wird nichts geschrieben
+function setSync(s) { if (syncState === s) return; syncState = s; if (s === 'error' && !syncToast) { syncToast = true; toast('Speichern im Konto klappt gerade nicht. Auf diesem Gerät ist alles sicher.'); } if (!sh || ui.tab === 'more') render(); else render(); }
 function norm(m) { return JSON.stringify([m.e.slice().sort((a, b) => a.id < b.id ? -1 : 1).map(e => [e.id, e.d, e.x, e.v, e.t, e.m || 0, e.p || '', e.f || 0]), m.del.slice().sort()]); }
 function mergeMonth(loc, rem) {
   const del = new Set([...loc.del, ...rem.del]), map = new Map();
@@ -4629,57 +4717,99 @@ function mergeMonth(loc, rem) {
   const doc = { u: Math.max(loc.u || 0, rem.u || 0), e: [...map.values()], del: [...del] }, n = norm(doc);
   return { doc, localChanged: n !== norm(loc), needPush: n !== norm(rem) };
 }
-function markDirty(id) { dirty[id] = true; if (!col) return; setSync('saving'); clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), 900); }
-function docData(id) { if (id === 'cfg') return S.cfg; if (id === 'hk') return S.hk && S.hk.u ? S.hk : null; const m = S.m[id.slice(2)]; return m ? { u: m.u || 0, e: m.e, del: m.del } : null; }
+function markDirty(id) {
+  dirty[id] = true; if ((col || FB.user) && !S.off) S.off = Date.now(); if (!col || !gesehen) return;
+  if (syncState !== 'error') setSync('saving'); clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), 900);
+}
 const idle = () => !Object.values(dirty).some(Boolean) && !Object.values(busy).some(Boolean);
+function fertigSync() { if (!idle() || !gesehen || WEGT) return; if (S.off) { delete S.off; persist(); } setSync('ok'); }
+// Was in die Wolke soll: der Stand dort (roh, null = gibt es nicht) und der auf diesem Gerät, zusammengeführt. null = nichts zu tun
+function zuSchreiben(id, roh) {
+  if (id === 'cfg') { if (!roh) { if (S.b && !S.b.neu) throw { code: 'konto-weg' }; const c = normCfg(S.cfg); return { doc: c, f: flach(c, c) }; } const r = cfgMerge(S.cfg, roh, S.b); return r.push ? { doc: Object.assign({}, roh, r.cfg), f: r.f } : null; }
+  if (id === 'hk') { if (!S.hk || !S.hk.u) return null; if (!roh) return { doc: S.hk }; const q = normHk(roh), m = hkMerge(S.hk, q); return hkKey(m) !== hkKey(q) || m.w0 !== q.w0 ? { doc: m } : null; }
+  const m = S.m[id.slice(2)]; if (!m) return null; const r = mergeMonth(normMonth(m), normMonth(roh)); return r.needPush || !roh ? { doc: r.doc } : null;
+}
+function uebernimm(id, z, L) {
+  if (id === 'cfg') {
+    if (S.b && !S.b.neu && S.b.u > z.doc.u) return false; const jetzt = flach(S.cfg, S.cfg), gleich = gleichM(jetzt.m, L.m);
+    const r = gleich ? { cfg: normCfg(z.doc), ch: !gleichM(L.m, z.f.m) } : cfgMerge(S.cfg, z.doc, merkB(L, 0)); S.b = merkB(z.f, z.doc.u);
+    if (r.ch) { S.cfg = r.cfg; C = null; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } return r.ch;
+  }
+  if (id === 'hk') { const vor = hkKey(S.hk); S.hk = hkMerge(S.hk, normHk(z.doc)); if (hkKey(S.hk) === vor) return false; C = null; return true; }
+  const k = id.slice(2), r = mergeMonth(S.m[k] || normMonth(), normMonth(z.doc)); if (!r.localChanged) return false; S.m[k] = r.doc; C = null; return true;
+}
+// Schreiben heißt: Stand vom Server lesen, zusammenführen, schreiben, alles in einem Zug. Ohne Netz bleibt es liegen und kommt später dran.
 async function flush(id) {
-  if (!col || busy[id] || !dirty[id]) return;
-  const data = docData(id); if (!data) { dirty[id] = false; return; }
-  if (id === 'cfg' && cfgScore(data) === 0 && remoteCfgScore > 0) { dirty[id] = false; return; }
-  busy[id] = true; dirty[id] = false;
-  try { await col.doc(id).set(JSON.parse(JSON.stringify(data))); tries[id] = 0; }
-  catch (e) {
-    busy[id] = false; dirty[id] = true; tries[id] = (tries[id] || 0) + 1;
-    const code = e && e.code;
-    if (tries[id] <= 3 && (!code || code === 'unavailable' || code === 'resource_exhausted')) timers[id] = setTimeout(() => flush(id), 4000 * tries[id]);
-    else setSync('error');
+  if (!col || busy[id] || !dirty[id] || !gesehen || WEGT) return;
+  clearTimeout(timers[id]); busy[id] = true; dirty[id] = false; const c0 = col, S0 = S, ref = col.doc(id), db = FB.db; let z = null, L = null, uhr;
+  const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
+  try {
+    if (window.HT_SITE && db && db.runTransaction) await Promise.race([db.runTransaction(async t => { const d = await t.get(ref), neu = mach(d.exists ? d.data() : null); if (neu) t.set(ref, neu); }), new Promise((ok, no) => { uhr = setTimeout(() => no({ code: 'unavailable' }), 25000); })]);
+    else { const neu = mach(letzt[id] || null); if (neu) await ref.set(neu); }
+    clearTimeout(uhr); if (col !== c0 || S !== S0) return; tries[id] = 0;
+  } catch (e) {
+    clearTimeout(uhr); if (col !== c0 || S !== S0) return; busy[id] = false; dirty[id] = true; const code = String((e && e.code) || ''); if (code === 'konto-weg') return kontoWeg();
+    tries[id] = (tries[id] || 0) + 1; const kurz = !code || /unavailable|exhausted|aborted|deadline|cancelled|precondition|internal|unknown/.test(code);
+    clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), kurz ? Math.min(60000, 4000 * tries[id]) : 60000); if (!kurz) setSync('error'); else if (tries[id] > 3) setSync(/exhausted|internal|unknown/.test(code) ? 'error' : 'offline');
     return;
   }
-  busy[id] = false;
-  if (dirty[id]) timers[id] = setTimeout(() => flush(id), 900); else if (idle()) setSync('ok');
+  busy[id] = false; const ch = z ? uebernimm(id, z, L) : false; persist(); if (ch) { applyTheme(); render(); }
+  if (dirty[id]) timers[id] = setTimeout(() => flush(id), 900); else fertigSync();
 }
-let remoteCfgScore = 0;
+const allesLos = () => { for (const id in dirty) if (dirty[id]) { clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), 300); } };
+window.addEventListener('online', allesLos);
+// Klappt das Speichern im Konto nicht, steht es oben auf der Startseite
+const syncHinw = () => !FB.user || !col || !(syncState === 'error' || (S.off && Date.now() - S.off > 864e5 && syncState !== 'ok')) ? '' : `<article class="card glass" id="synchinw" role="alert"><h3>Noch nicht im Konto gespeichert</h3><p class="muted" style="margin:6px 0 12px">Deine letzten Einträge sind auf diesem Gerät sicher, kommen aber gerade nicht in dein Konto. Die App versucht es weiter.</p><button class="btn small" data-a="syncNeu">Jetzt versuchen</button></article>`;
+Object.assign(A, { syncNeu() { for (const k in tries) tries[k] = 0; if (navigator.onLine === false) return toast('Du bist gerade ohne Internet.'); syncToast = false; toast('Wird versucht …'); if (!gesehen && FB.user) return fbStartSync(FB.user.uid); allesLos(); } });
+/* Das Konto wurde vielleicht auf einem anderen Gerät gelöscht: Die Einstellungen waren schon in der Wolke und sind jetzt weg. Dann wird nichts hochgeladen, bis klar ist, ob es das Konto noch gibt. */
+async function kontoWeg() {
+  const u = FB.user; clearTimeout(wegT); if (!u) return; if (!WEGT) WEGT = Date.now(); let tot = false; try { await u.reload(); } catch (e) { tot = /user-token-expired|user-not-found/.test((e && e.code) || ''); if (!tot) WEGT = Date.now(); } if (FB.user !== u && !tot) return;
+  if (tot) {
+    if (FB.unsub) { FB.unsub(); FB.unsub = null; } if (APPC.unsub) { APPC.unsub(); APPC.unsub = null; } col = null; clearTimeout(FR.pushT); geraetLeer(u.uid); LS = LS0; S = loadLocal('__none__'); C = null; WEGT = 0; closeSheet(); stopRest();
+    try { await FB.auth.signOut(); } catch (e) {} FB.user = null; FB.mode = 'login'; FB.msg = ''; FB.err = 'Dieses Konto wurde auf einem anderen Gerät gelöscht.'; render(); return drawGate();
+  }
+  if (Date.now() - WEGT > 120000) { WEGT = 0; S.b = null; dirty.cfg = true; for (const k in S.m) dirty['m-' + k] = true; if (S.hk.u) dirty.hk = true; return allesLos(); }
+  wegT = setTimeout(kontoWeg, 5000);
+}
+// Alles von diesem Konto vom Gerät nehmen. Gastdaten gehen mit, wenn sie schon im Konto waren, sonst landen sie im nächsten neuen Konto.
+function geraetLeer(uid) {
+  clearTimeout(persistT); persistT = 0; const key = LS0 + ':' + uid;
+  try {
+    let gast = false; if (localStorage.getItem(LS0 + ':owner') === uid && localStorage.getItem(LS0)) { const K = S, G = loadLocal(LS0), da = new Set(), a = flach(K.cfg, K.cfg), g = flach(G.cfg, G.cfg); for (const k in K.m) { K.m[k].e.forEach(e => da.add(e.id)); K.m[k].del.forEach(i => da.add(i)); } gast = K.cfg.wipe > (G.cfg.u || 0) || (Object.values(G.m).every(m => m.e.every(e => da.has(e.id))) && [...g.m.keys()].every(p => !/^(runs|food|weight|meas|tests)\//.test(p) || a.m.has(p) || a.weg.has(p) || zuAlt(p))); }
+    for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key + ':') || k.includes(uid) || localStorage.getItem(k) === uid || (gast && (k === LS0 || /^:(rt:.*|snap|pre|ki|lauf)$/.test(k.slice(LS0.length)) && k.startsWith(LS0)))) localStorage.removeItem(k);
+  } catch (e) {}
+}
 function onSnap(snap) {
   const def = !snap.metadata.fromCache, seen = new Set(); let ch = false;
   for (const d of snap.docs) {
     if (!d.exists) continue;
-    const id = d.id, data = JSON.parse(JSON.stringify(d.data() || {})), pending = d.metadata && d.metadata.hasPendingWrites;
-    seen.add(id);
+    const id = d.id, data = fsAuf(JSON.parse(JSON.stringify(d.data() || {}))), pending = d.metadata && d.metadata.hasPendingWrites;
+    seen.add(id); if (pending) continue; letzt[id] = data;
     if (id === 'cfg') {
-      if (!pending) remoteCfgScore = cfgScore(data);
-      if (pending) continue;
-      if (dirty.cfg || busy.cfg) { if (dirty.cfg && !busy.cfg && def && cfgScore(S.cfg) > 0) markDirty('cfg'); if (!(cfgScore(S.cfg) === 0 && cfgScore(data) > 0)) continue; }
-      const ru = data.u || 0, lu = S.cfg.u || 0, rs = cfgScore(data), ls = cfgScore(S.cfg);
-      if (rs === 0 && ls > 0) { if (def) { S.cfg.u = Math.max(lu, ru) + 1; markDirty('cfg'); persist(); } }
-      else if (ls === 0 && rs > 0) { S.cfg = normCfg(data); ch = true; }
-      else if (ru > lu) { S.cfg = normCfg(data); ch = true; } else if (lu > ru && def) markDirty('cfg');
+      if (Array.isArray(data.weg) && S.b && !S.b.neu && (data.u || 0) < S.b.u) continue; // älter als das, was dieses Gerät schon kennt
+      const r = cfgMerge(S.cfg, data, S.b); S.b = merkB(flach(data, data), data.u);
+      if (r.ch) { S.cfg = r.cfg; C = null; ch = true; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (r.push && !busy.cfg) dirty.cfg = true;
     } else if (id === 'hk') {
-      if (pending) continue; const r = normHk(data), m = hkMerge(S.hk, r), k = hkKey(m); if (k !== hkKey(S.hk) || m.w0 !== S.hk.w0) { S.hk = m; C = null; ch = true; } else S.hk.u = m.u;
-      if (def && (k !== hkKey(r) || m.w0 !== r.w0)) markDirty('hk');
+      const r = normHk(data), m = hkMerge(S.hk, r), k = hkKey(m); if (k !== hkKey(S.hk) || m.w0 !== S.hk.w0) { S.hk = m; C = null; ch = true; } else S.hk.u = m.u;
+      if (def && (k !== hkKey(r) || m.w0 !== r.w0) && !busy.hk) dirty.hk = true;
     } else if (/^m-\d{4}-\d{2}$/.test(id)) {
       const k = id.slice(2), r = mergeMonth(S.m[k] || normMonth(), normMonth(data));
       if (r.localChanged || !S.m[k]) { S.m[k] = r.doc; C = null; ch = true; }
-      if (r.needPush && def && !pending) markDirty(id);
+      if (r.needPush && def && !busy[id]) dirty[id] = true;
     }
   }
   if (def) {
     clearTimeout(loadT);
-    if (!seen.has('cfg') && S.cfg.u > 0) markDirty('cfg'); if (!seen.has('hk') && S.hk.u > 0) markDirty('hk');
-    for (const k in S.m) if (!seen.has('m-' + k) && (S.m[k].e.length || S.m[k].del.length)) markDirty('m-' + k);
-    if (idle()) setSync('ok');
+    if (!seen.has('cfg') && S.b && !S.b.neu && FB.user) { gesehen = true; return kontoWeg(); }
+    if (WEGT) { WEGT = 0; clearTimeout(wegT); }
+    if (!seen.has('cfg') && S.cfg.u > 0) dirty.cfg = true; if (!seen.has('hk') && S.hk.u > 0) dirty.hk = true;
+    for (const k in S.m) if (!seen.has('m-' + k) && (S.m[k].e.length || S.m[k].del.length)) dirty['m-' + k] = true;
+    if (!gesehen) { gesehen = true; setTimeout(rtNach, 1500); }
+    for (const id in dirty) if (dirty[id] && !busy[id]) markDirty(id);
+    fertigSync();
   }
   if (def) try { uhrHoer(); } catch (e) {}
-  if (ch) { persist(); applyTheme(); render(); }
+  persist(); if (ch) { applyTheme(); render(); }
 }
 async function initSync() {
   if (window.HT_SITE) return fbInit();
@@ -4733,19 +4863,20 @@ function useAccount(uid) {
   // each account keeps its own copy on this device; the very first account takes over what was here before
   const key = LS0 + ':' + uid;
   let owner = null; try { owner = localStorage.getItem(LS0 + ':owner'); } catch (e) {}
-  if (!owner) { try { localStorage.setItem(LS0 + ':owner', uid); if (!localStorage.getItem(key) && localStorage.getItem(LS0)) localStorage.setItem(key, localStorage.getItem(LS0)); } catch (e) {} }
+  let gast = false; persistJetzt();
+  if (!owner) { try { localStorage.setItem(LS0 + ':owner', uid); if (!localStorage.getItem(key) && localStorage.getItem(LS0)) { localStorage.setItem(key, localStorage.getItem(LS0)); gast = true; } } catch (e) {} }
   try { localStorage.setItem(LS0 + ':last', uid); } catch (e) {}
-  LS = key; S = loadLocal(key); C = null; snapEarly();
+  LS = key; S = loadLocal(key); if (gast && S.b) S.b.gast = 1; C = null; snapEarly();
   for (const k in dirty) dirty[k] = false;
   applyTheme(); try { checkBadges(true); } catch (e) {} ui.enter = true; render();
 }
 function fbStartSync(uid) {
   setTimeout(appcLoad, 0);
   if (FB.unsub) FB.unsub();
-  col = FB.db.collection(IS_TEST ? 'test_users' : 'users').doc(uid).collection('docs');
+  col = FB.db.collection(IS_TEST ? 'test_users' : 'users').doc(uid).collection('docs'); gesehen = false; WEGT = 0; clearTimeout(wegT); for (const k in busy) busy[k] = false; for (const k in timers) clearTimeout(timers[k]); for (const k in letzt) delete letzt[k];
   setSync('init'); clearTimeout(loadT);
   loadT = setTimeout(() => { if (syncState === 'init') setSync('offline'); }, 10000);
-  FB.unsub = col.onSnapshot({ includeMetadataChanges: false }, snap => onSnap({ metadata: snap.metadata, docs: snap.docs.map(d => ({ id: d.id, exists: d.exists, data: () => d.data(), metadata: d.metadata })) }), () => { clearTimeout(loadT); setSync('error'); });
+  const c0 = col; FB.unsub = col.onSnapshot({ includeMetadataChanges: true }, snap => onSnap({ metadata: snap.metadata, docs: snap.docs.map(d => ({ id: d.id, exists: d.exists, data: () => d.data(), metadata: d.metadata })) }), () => { clearTimeout(loadT); setSync('error'); setTimeout(() => { if (col === c0 && FB.user) fbStartSync(uid); }, 60000); });
 }
 function fbInit() {
   if (!window.firebase || !firebase.initializeApp) { let last = null; try { last = localStorage.getItem(LS0 + ':last'); } catch (e) {} if (last) { LS = LS0 + ':' + last; S = loadLocal(LS); C = null; render(); } setSync('local'); return; }
@@ -4760,7 +4891,7 @@ function fbInit() {
   });
 }
 Object.assign(A, {
-  fbGuest() { try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; LS = LS0; S = loadLocal(LS0); C = null; ui.enter = true; render(); hideGate(); },
+  fbGuest() { try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; ui.enter = true; render(); hideGate(); },
   fbLogin() { FB.wantLogin = true; FB.mode = 'login'; FB.err = FB.msg = ''; drawGate(); },
   fbMode(d) { FB.mail = ($('#fb-mail') || {}).value || FB.mail; FB.mode = d.m; FB.err = FB.msg = ''; drawGate(); },
   async fbSubmit() {
@@ -4781,7 +4912,7 @@ Object.assign(A, {
   },
   async fbResend() { FB.busy = true; FB.err = FB.msg = ''; drawGate(); try { await FB.user.sendEmailVerification(); FB.msg = 'E-Mail ist unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
   async fbReset() { const mail = ($('#fb-mail').value || '').trim(); FB.mail = mail; FB.err = FB.msg = ''; if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); } FB.busy = true; drawGate(); try { await FB.auth.sendPasswordResetEmail(mail); FB.msg = 'Falls es ein Konto mit dieser E-Mail gibt, ist der Link unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
-  async logout() { closeSheet(); stopRest(); FB.mode = 'login'; FB.err = FB.msg = ''; try { await FB.auth.signOut(); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); drawGate(); },
+  async logout() { closeSheet(); stopRest(); persistJetzt(); FB.mode = 'login'; FB.err = FB.msg = ''; try { await FB.auth.signOut(); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); drawGate(); },
   delAccAsk() { if (!FB.user) return; openSheet({ kind: 'delacc', err: '', busy: false }); },
   // Reihenfolge ist wichtig: erst Passwort prüfen, dann Daten löschen, dann das Konto. So geht nie nur die Hälfte weg.
   async delAccDo() {
@@ -4796,7 +4927,7 @@ Object.assign(A, {
       await weg(async () => { const L = await db.collection(RTN('rewards')).doc(uid).collection('items').get(); for (const d of L.docs) await d.ref.delete(); });
       await weg(async () => { const L = await db.collection(IS_TEST ? 'test_users' : 'users').doc(uid).collection('routes').get(); for (const d of L.docs) await d.ref.delete(); });
       const snap = await quelle.get(); for (const d of snap.docs) await d.ref.delete(); await u.delete();
-      try { for (const k of Object.keys(localStorage)) if (k === LS || k.startsWith(LS + ':') || k.includes(uid) || localStorage.getItem(k) === uid) localStorage.removeItem(k); } catch (e) {}
+      geraetLeer(uid);
       closeSheet(); LS = LS0; S = loadLocal('__none__'); C = null; FB.user = null; APPC.sub = null; FB.mode = 'login'; render(); drawGate(); toast('Dein Konto und alle Daten sind gelöscht.');
     } catch (e) { S0.busy = false; S0.err = authErr(e) + ' Deine Daten in der Cloud sind vielleicht schon gelöscht. Versuch es gleich noch einmal, damit auch das Konto weg ist.'; if (sh === S0) drawSheet(); }
   }
@@ -5368,19 +5499,26 @@ function rein(v) {
 }
 function restoreData(p) {
   p = rein(p);
-  const okA = S.cfg.ok; S.cfg = normCfg(p.cfg); S.cfg.ok = okA || S.cfg.ok; S.cfg.u = Date.now(); const ids = [];
+  const okA = S.cfg.ok; S.cfg = cfgEin(p.cfg); S.cfg.ok = okA || S.cfg.ok; S.cfg.u = Date.now(); const ids = [];
   for (const k in (p.m || {})) {
     if (!/^\d{4}-\d{2}$/.test(k)) continue; const cur = S.m[k] || normMonth(), dels = new Set(cur.del || []), inc = normMonth(p.m[k]);
     inc.e = inc.e.map(e => dels.has(e.id) ? Object.assign({}, e, { id: newId() }) : e); inc.del = [];
     const r = mergeMonth(cur, inc); S.m[k] = r.doc; S.m[k].u = Date.now(); ids.push('m-' + k);
   }
   if (p.hk) { const h = normHk(p.hk); if (Object.keys(h.d).length || Object.keys(h.w).length) { h.u = Date.now(); S.hk = hkMerge(h, Object.assign({}, S.hk, { u: h.u + 1 })); ids.push('hk'); } }
+  if (p.rt && typeof p.rt === 'object') for (const r of S.cfg.runs) { const w = p.rt[r.id]; if (!r.rt || typeof w !== 'string' || w.length > 2e5) continue; try { if (localStorage.getItem(RTK(r.id)) || RTE.auf(w).length < 2) continue; } catch (e) { continue; } rtLege(r.id, w); }
   C = null; closeSheet(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); render();
+}
+// Die Datei nimmt die Strecken der Läufe mit (rt: { Lauf: Strecke }). Was nur in der Wolke liegt, wird kurz geholt. Ältere Versionen überlesen rt einfach.
+async function bkMitWegen() {
+  const o = JSON.parse(backup()), rt = {}, fehlt = []; for (const r of S.cfg.runs) if (r.rt) { let w = null; try { w = localStorage.getItem(RTK(r.id)); } catch (e) {} if (w) rt[r.id] = w; else fehlt.push(r.id); }
+  if (fehlt.length && FB.user) { toast('Strecken werden geholt …'); await Promise.race([Promise.all(fehlt.map(async id => { try { const d = await rtRef(id).get(), w = d.exists && d.data().p; if (w) rt[id] = w; } catch (e) {} })), new Promise(r => setTimeout(r, 8000))]); }
+  if (Object.keys(rt).length) o.rt = Object.assign({}, rt); return JSON.stringify(o);
 }
 const bkName = () => 'Heimtraining-Sicherung-' + today() + '.json';
 Object.assign(A, {
   async bkFile() {
-    const txt = backup(); let ok = false; if (NAT()) { try { await NAT().speichern(bkName(), new Blob([txt], { type: 'application/json' })); } catch (e) { return e && e.code === 'abbruch' ? 0 : toast((e && e.message) || 'Das hat nicht geklappt.'); } S.cfg.bk = today(); touchCfg(); return toast('Sicherung gespeichert.'); }
+    const txt = await bkMitWegen(); let ok = false; if (NAT()) { try { await NAT().speichern(bkName(), new Blob([txt], { type: 'application/json' })); } catch (e) { return e && e.code === 'abbruch' ? 0 : toast((e && e.message) || 'Das hat nicht geklappt.'); } S.cfg.bk = today(); touchCfg(); return toast('Sicherung gespeichert.'); }
     try { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename: bkName(), data: txt }); ok = true; } } catch (e) { if (e && e.code === 'declined') return; }
     if (!ok) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = bkName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); ok = true; } catch (e) {} }
     if (ok) { S.cfg.bk = today(); touchCfg(); toast('Sicherung gespeichert.'); } else A.export();
@@ -6163,8 +6301,8 @@ function pubDoc() {
   return { name: S.cfg.soc.name, code: S.cfg.soc.code, wk: mon, pts: w.pts, sets: w.sets, days: w.days, lwk: addDays(mon, -7), lpts: lw.pts, lvl: x.L, rank: x.name, ri: x.ri, streak: st.cur, u: Date.now() };
 }
 function frPush() {
-  if (!frOn() || !FB.db || !FB.user) return; clearTimeout(FR.pushT);
-  FR.pushT = setTimeout(() => { try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
+  if (!frOn() || !FB.db || !FB.user || WEGT) return; clearTimeout(FR.pushT);
+  FR.pushT = setTimeout(() => { if (WEGT || !FB.user) return; try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
 }
 async function frLoad(force) {
   if (!frOn() || !FB.db || !FB.user || FR.loading) return; if (!force && Date.now() - FR.at < 60000) return; FR.loading = true;
@@ -6742,11 +6880,21 @@ const RTE = {
 };
 /* ---------- Strecken: liegen einzeln, damit die App beim Start schnell bleibt ---------- */
 const RTK = id => LS + ':rt:' + id, rtRef = id => window.HT_SITE && FB.db && FB.user ? FB.db.collection(IS_TEST ? 'test_users' : 'users').doc(FB.user.uid).collection('routes').doc(id) : null;
-function rtLege(id, enc) { try { localStorage.setItem(RTK(id), enc); } catch (e) { rtPutz(); try { localStorage.setItem(RTK(id), enc); } catch (e2) {} } const r = rtRef(id); if (r) r.set({ p: enc, u: Date.now() }).catch(() => {}); }
+function rtLege(id, enc) { try { localStorage.setItem(RTK(id), enc); } catch (e) { rtPutz(); try { localStorage.setItem(RTK(id), enc); } catch (e2) {} } rtHoch(id, enc); }
+// Offene Strecken merkt sich das Gerät, bis der Server sie hat. So fehlt keine, wenn die App vorher zugeht.
+const RTO = () => LS + ':rto', rtOffen = () => { try { return JSON.parse(localStorage.getItem(RTO()) || '[]'); } catch (e) { return []; } }, rtOffenS = L => { try { L.length ? localStorage.setItem(RTO(), JSON.stringify(L)) : localStorage.removeItem(RTO()); } catch (e) {} };
+function rtHoch(id, enc) { const r = rtRef(id), k = LS; rtOffenS([...new Set(rtOffen().concat(id))]); if (r) r.set({ p: enc, u: Date.now() }).then(() => { if (LS === k) rtOffenS(rtOffen().filter(x => x !== id)); }, () => {}); }
+// Nach dem Anmelden: Strecken aus der Zeit als Gast ins Konto holen, offene hochladen
+function rtNach() {
+  if (!FB.user || LS === LS0) return; try {
+    const g = LS + ':rtg'; if (localStorage.getItem(LS0 + ':owner') === FB.user.uid && !localStorage.getItem(g)) { for (const r of S.cfg.runs) { const w = r.rt && localStorage.getItem(LS0 + ':rt:' + r.id); if (w && !localStorage.getItem(RTK(r.id))) rtLege(r.id, w); } localStorage.setItem(g, '1'); }
+    for (const id of rtOffen()) { const w = localStorage.getItem(RTK(id)); if (w) rtHoch(id, w); else rtOffenS(rtOffen().filter(x => x !== id)); }
+  } catch (e) {}
+}
 async function rtHol(id) { let s = null; try { s = localStorage.getItem(RTK(id)); } catch (e) {} if (!s) { const r = rtRef(id); if (r) try { const d = await r.get(); s = d.exists ? d.data().p : null; if (s) try { localStorage.setItem(RTK(id), s); } catch (e) {} } catch (e) {} } try { return s ? RTE.auf(s) : null; } catch (e) { return null; } }
-function rtWeg(id) { try { localStorage.removeItem(RTK(id)); } catch (e) {} const r = rtRef(id); if (r) r.delete().catch(() => {}); }
+function rtWeg(id) { try { localStorage.removeItem(RTK(id)); rtOffenS(rtOffen().filter(x => x !== id)); } catch (e) {} const r = rtRef(id); if (r) r.delete().catch(() => {}); }
 // Speicher voll: Strecken alter Läufe nur noch in der Cloud lassen
-function rtPutz() { try { const alt = new Set((S.cfg.runs || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(20).map(r => RTK(r.id))); for (const k of Object.keys(localStorage)) if (alt.has(k)) localStorage.removeItem(k); } catch (e) {} }
+function rtPutz() { if (!FB.user) return; try { const offen = new Set(rtOffen()), alt = new Set((S.cfg.runs || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(20).filter(r => !offen.has(r.id)).map(r => RTK(r.id))); for (const k of Object.keys(localStorage)) if (alt.has(k)) localStorage.removeItem(k); } catch (e) {} }
 
 /* ---------- Karte: wird erst geladen, wenn man sie erlaubt. Sonst zeichnet die App nur die Linie ---------- */
 const KARTE = { M: null, an: () => (S.cfg.set || {}).karte === 1, geht: () => !!window.HT_SITE && !!window.WebGL2RenderingContext };
