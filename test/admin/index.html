@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S4Xwt+ZniozmLpBEJrIeImOlRsgQXcvHKcHoIzZhhHY=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4XnoEyM9g7QOHXURPGkBQBJXTTRpFc8rN+0RmfZ0Qio=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,6 +42,9 @@ label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;
 .env.t{background:#3a3000;color:var(--warn)}.env.l{background:#3a0d0b;color:var(--bad)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2c2f36;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
+/* Farben, Rand und Schrift nach den Google-Vorgaben für eigene Knöpfe */
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:44px;padding:6px 16px;border-radius:12px;font:500 16px/1.25 "Google Sans",Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#131314;color:#e3e3e3;border:1px solid #8e918f}.gbtn svg{width:20px;height:20px;flex:none}.gbtn:disabled{opacity:.6}
+.oder{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:13px;color:var(--ink2)}.oder::before,.oder::after{content:"";flex:1;height:1px;background:#2c2f36}
 code{font-size:13px;color:var(--ink2);word-break:break-all}
 </style>
 </head>
@@ -53,6 +56,10 @@ code{font-size:13px;color:var(--ink2);word-break:break-all}
 (() => {
 'use strict';
 const FB_CFG = { apiKey: 'AIzaSyAZ5xSx2ZcSBqvkRq9O9ZK9lT1W8QEl53Y', authDomain: 'heimtraining-d3218.firebaseapp.com', projectId: 'heimtraining-d3218', storageBucket: 'heimtraining-d3218.firebasestorage.app', messagingSenderId: '188469733897', appId: '1:188469733897:web:bda5a0c49713e8df2ce6d8' };
+/* Anmelden mit Google: dieselbe Web-Client-ID wie in index.html. Leer: kein Knopf */
+const GOOGLE_ID = '';
+// Kommt die Seite gerade von Google zurück? Die Antwort sofort aus Adresse und Verlauf nehmen. Sie bleibt nur im Arbeitsspeicher
+let gAntw = null; try { const h = new URLSearchParams(location.hash.slice(1)); if (h.has('state') && (h.has('id_token') || h.has('error'))) { history.replaceState(null, '', location.pathname + location.search); if (GOOGLE_ID) gAntw = { s: h.get('state'), tok: h.get('id_token') || '', err: h.get('error') || '' }; } } catch (e) {}
 const FEAT = [
   ['plans', 'Mehrere Trainingspläne', 'plus'], ['progs', '8-Wochen-Programme', 'plus'], ['gps', 'Laufen mit GPS und Karte', 'plus'],
   ['coachFull', 'Coach: Bereitschaft, Erholung, Zielprognose', 'plus'], ['sleep', 'Schlafanalyse', 'plus'], ['recsAll', 'Alle Rekorde und Verlauf', 'plus'],
@@ -86,7 +93,7 @@ async function load() {
     st.promo = p.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.c || 0) - (a.c || 0));
     st.subs = s.docs.map(d => subRein(d.id, aboJetzt(d.data()))); st.meta = m.docs.map(d => ({ id: d.id, last: Math.min(zahl(d.data().last), 8e15) }));
     st.err = '';
-  } catch (e) { st.ok = false; st.err = 'Kein Admin-Zugriff. Prüfe, ob die Firebase-Regeln eingetragen sind und ob du mit deiner Admin-E-Mail angemeldet bist.'; }
+  } catch (e) { st.ok = false; st.err = 'Kein Admin-Zugriff. Prüfe, ob die Firebase-Regeln eingetragen sind und ob du mit deiner Admin-E-Mail angemeldet bist.' + (GOOGLE_ID && st.user ? ` Gerade angemeldet: ${st.user.email}` : ''); }
   st.busy = false; draw(); if (st.ok) meldLad();
 }
 // Schreibt nur die genannten Felder. Alles andere in config/app bleibt, wie es gerade ist, auch wenn es inzwischen woanders geändert wurde (zum Beispiel die Adresse des KI-Coachs in der App)
@@ -197,9 +204,40 @@ function vMore() {
     <h2>Konto</h2><div class="card"><p class="muted">${esc(st.user ? st.user.email : '')}</p><button class="btn" data-a="out" style="margin-top:10px">Abmelden</button></div>`;
 }
 const TABS = [['home', 'Übersicht', vHome], ['promo', 'Codes', vPromo], ['price', 'Preise', vPrice], ['feat', 'Funktionen', vFeat], ['users', 'Nutzer', vUsers], ['legal', 'Impressum', vLegal], ['more', 'Mehr', vMore]];
+/* ---------- Anmelden mit Google: ganze Seite zu Google und zurück, wie in index.html (gStart, gPruef). Hier entsteht nie ein neues Konto ---------- */
+let gGeht = false, gHalt = !!gAntw;
+const gKnopf = () => GOOGLE_ID ? `<div class="oder">oder</div><button class="gbtn" data-a="gIn" ${gGeht || gHalt ? 'disabled' : ''}><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>${gGeht ? 'Google wird geöffnet …' : gHalt ? 'Bitte warten …' : 'Weiter mit Google'}</span></button>` : '';
+const gHex = a => [...a].map(b => b.toString(16).padStart(2, '0')).join(''), gZuf = n => gHex(crypto.getRandomValues(new Uint8Array(n)));
+const gHash = async t => gHex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))));
+const gLies = t => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))) || {}; } catch (e) { return {}; } };
+async function gStart() {
+  if (gGeht || gHalt) return; st.gmsg = ''; st.err = navigator.onLine === false ? 'Für Google brauchst du Internet.' : ''; if (st.err) return draw(); gGeht = true; draw();
+  try {
+    const d = { s: gZuf(16), n: gZuf(32), t: Date.now() }; localStorage.setItem('ht-admin-g', JSON.stringify(d));
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_ID, redirect_uri: location.origin + location.pathname.replace(/index\.html$/, ''), response_type: 'id_token', scope: 'openid email', nonce: await gHash(d.n), state: d.s, prompt: 'select_account' }));
+    setTimeout(() => { gGeht = false; if (!st.user) draw(); }, 20000);
+  } catch (e) { gGeht = false; st.err = 'Google hat nicht geklappt. Versuch es noch einmal.'; draw(); }
+}
+addEventListener('pageshow', e => { if (e.persisted && gGeht) { gGeht = false; if (!st.user) draw(); } });
+// Antwort prüfen und anmelden. Jede Anfrage gilt einmal und 10 Minuten
+async function gRein(a) {
+  let d = null; try { d = JSON.parse(localStorage.getItem('ht-admin-g')); localStorage.removeItem('ht-admin-g'); } catch (e) {}
+  if (!d || d.s !== a.s) throw 'Die Antwort von Google passt nicht zu deiner Anmeldung. Hast du in einem anderen Fenster angefangen, geh dorthin zurück. Oder versuch es hier noch einmal.';
+  if (a.err === 'access_denied') { st.gmsg = 'Abgebrochen.'; return; } if (a.err) throw 0; const c = gLies(a.tok);
+  if (!(Date.now() - d.t < 6e5)) throw 'Das hat zu lange gedauert. Versuch es noch einmal.';
+  if (!/^(https:\/\/)?accounts\.google\.com$/.test(c.iss) || [].concat(c.aud).join() !== GOOGLE_ID || c.nonce !== await gHash(d.n)) throw 'Die Antwort von Google passt nicht zu deiner Anmeldung. Versuch es noch einmal.';
+  if (!(c.exp * 1000 > Date.now())) throw 'Die Antwort von Google ist abgelaufen. Prüf, ob Datum und Uhrzeit auf deinem Gerät stimmen.';
+  // Ist die App nebenan offen, meldet Firebase sie sofort mit an. Der Merkzettel sagt ihr, dass sie bei einem leeren Konto erst fragt (gOffen in index.html)
+  const merk = v => { try { if (v) localStorage.setItem('ht-gneu', v); else localStorage.removeItem('ht-gneu'); } catch (e) {} }; merk('?'); let r;
+  try { r = await auth.signInWithCredential(new firebase.auth.OAuthProvider('google.com').credential({ idToken: a.tok, rawNonce: d.n })); } catch (e) { merk(''); throw e; }
+  if (!(r.additionalUserInfo && r.additionalUserInfo.isNewUser)) return merk('');
+  merk(r.user.uid); try { await r.user.delete(); merk(''); } catch (e) { await auth.signOut(); } // gerade erst entstanden und leer
+  throw 'Dieses Google-Konto ist noch mit keinem Konto verbunden. Öffne die App, melde dich mit deinem Passwort an, tippe auf das Zahnrad, „Alle Einstellungen“ und bei Google auf „Verbinden“. Danach geht es auch hier. Oder nimm hier dein Passwort.';
+}
+const gFehler = e => typeof e === 'string' ? e : { 'auth/operation-not-allowed': 'Google ist in Firebase noch nicht eingeschaltet. Nimm dein Passwort.', 'auth/account-exists-with-different-credential': 'Zu dieser E-Mail gibt es ein Konto mit Passwort. Nimm hier dein Passwort und verbinde Google in den Einstellungen der App.', 'auth/network-request-failed': 'Keine Internetverbindung. Versuch es noch einmal.', 'auth/user-disabled': 'Dieses Konto ist gesperrt.' }[e && e.code] || 'Google hat nicht geklappt. Versuch es noch einmal.';
 function draw() {
   const app = $('#app'), tabs = $('#tabs');
-  if (!st.user) { tabs.hidden = true; app.innerHTML = `<h1 style="margin:30px 0 6px">Heimtraining Admin</h1><p class="muted" style="margin-bottom:18px">Nur für den Betreiber.</p><div class="card"><label>E-Mail<input id="m" type="email" autocomplete="username"></label><label style="margin-top:10px">Passwort<input id="pw" type="password" autocomplete="current-password"></label><button class="btn p" data-a="in" style="margin-top:14px;width:100%">Anmelden</button>${st.err ? `<p class="muted" style="color:var(--bad);margin-top:10px">${esc(st.err)}</p>` : ''}</div>`; return; }
+  if (!st.user) { tabs.hidden = true; app.innerHTML = `<h1 style="margin:30px 0 6px">Heimtraining Admin</h1><p class="muted" style="margin-bottom:18px">Nur für den Betreiber.</p><div class="card"><label>E-Mail<input id="m" type="email" autocomplete="username"></label><label style="margin-top:10px">Passwort<input id="pw" type="password" autocomplete="current-password"></label><button class="btn p" data-a="in" style="margin-top:14px;width:100%">Anmelden</button>${gKnopf()}${st.err ? `<p class="muted" role="alert" style="color:var(--bad);margin-top:10px">${esc(st.err)}</p>` : ''}${st.gmsg ? `<p class="muted" role="status" style="margin-top:10px">${esc(st.gmsg)}</p>` : ''}</div>`; return; }
   const envBar = `<div class="row between" style="margin-bottom:6px"><h1>Admin</h1><span class="env ${st.env}">${st.env === 't' ? 'Testseite' : 'Echte Seite'}</span></div><div class="seg" style="margin-bottom:6px"><button data-a="env" data-v="t" aria-pressed="${st.env === 't'}">Testseite</button><button data-a="env" data-v="l" aria-pressed="${st.env === 'l'}">Echte Seite</button></div>`;
   if (st.busy && !st.cfg) { app.innerHTML = envBar + '<p class="muted">Lädt…</p>'; return; }
   if (!st.ok) { tabs.hidden = true; app.innerHTML = envBar + `<div class="card"><p>${esc(st.err)}</p><button class="btn" data-a="out" style="margin-top:12px">Abmelden</button></div>`; return; }
@@ -207,8 +245,8 @@ function draw() {
   app.innerHTML = envBar + TABS.find(t => t[0] === st.tab)[2]();
 }
 const A = {
-  async in() { const m = $('#m').value.trim(), p = $('#pw').value; st.err = ''; try { await auth.signInWithEmailAndPassword(m, p); } catch (e) { st.err = 'Anmeldung fehlgeschlagen.'; draw(); } },
-  async out() { await auth.signOut(); },
+  async in() { const m = $('#m').value.trim(), p = $('#pw').value; st.err = st.gmsg = ''; try { await auth.signInWithEmailAndPassword(m, p); } catch (e) { st.err = 'Anmeldung fehlgeschlagen.'; draw(); } },
+  async out() { st.err = ''; await auth.signOut(); }, gIn: gStart,
   tab(d) { st.tab = d.v; dWeg(); draw(); scrollTo(0, 0); },
   async droidKi(d) { const ki = d.v === '1'; try { await db.collection(R('config')).doc('app').set({ droid: { ki } }, { merge: true }); st.cfg.droid = Object.assign({}, st.cfg.droid, { ki }); toast('Gespeichert.'); } catch (e) { toast('Speichern fehlgeschlagen.'); } draw(); },
   async meldDel(d) { if (!confirm('Meldung löschen?')) return; try { await db.collection(R('meldungen')).doc(d.id).delete(); toast('Gelöscht.'); } catch (e) { toast('Löschen fehlgeschlagen.'); } meldLad(); },
@@ -261,7 +299,11 @@ const A = {
   async subEnd(d) { const s = st.subs.find(x => x.id === d.id); if (s && s.play && active(s)) return alert('Dieses Abo hat die Person bei Google Play bezahlt. Beenden und erstatten kannst du es nur in der Play Console unter „Bestellungen“. Hier ändert sich danach alles von selbst.'); if (!confirm('Abo sofort beenden?')) return; await db.collection(R('subs')).doc(d.id).set({ until: Date.now(), renew: false, gBis: 0, refBis: 0, u: Date.now() }, { merge: true }); load(); }
 };
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
-auth.onAuthStateChanged(u => { st.user = u; st.ok = false; st.cfg = null; if (u) load(); else draw(); });
+const da = u => { st.user = u; st.ok = false; st.cfg = null; if (u) load(); else draw(); };
+auth.onAuthStateChanged(async u => {
+  if (!gAntw) return gHalt ? 0 : da(u); const a = gAntw; gAntw = null; // die Antwort von Google zuerst, sonst sähe man kurz ein neues, leeres Konto
+  if (!u) try { await gRein(a); } catch (e) { st.err = gFehler(e); } gHalt = false; da(auth.currentUser);
+});
 draw();
 })();
 </script>
