@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pXX3BVNiIeBAB1/+gvgRqynVVgsU+p4DzTQR/5lQlR0=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S4Xwt+ZniozmLpBEJrIeImOlRsgQXcvHKcHoIzZhhHY=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,18 +22,18 @@ h1{font-size:28px;letter-spacing:-.02em}h2{font-size:20px;margin:22px 0 10px}h3{
 .muted{color:var(--ink2);font-size:14px}
 .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
-.btn{min-height:40px;padding:0 16px;border-radius:12px;background:var(--well);font-weight:600}
-.btn.p{background:var(--acc);color:#fff}.btn.d{color:var(--bad)}.btn.s{min-height:32px;padding:0 12px;font-size:14px}
-input,select,textarea{width:100%;min-height:42px;border-radius:12px;background:var(--well);color:var(--ink);border:0;padding:0 12px;font:inherit}
-textarea{padding:10px 12px;min-height:80px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;background:var(--well);font-weight:600}
+.btn.p{background:var(--acc);color:#fff}.btn.d{color:var(--bad)}.btn.s{min-height:44px;padding:0 12px;font-size:14px}
+input,select,textarea{width:100%;min-height:44px;border-radius:12px;background:var(--well);color:var(--ink);border:0;padding:0 12px;font:inherit}
+textarea{padding:10px 12px;min-height:80px}label :is(input,select,textarea){font-size:16px}
 label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--ink2);flex:1;min-width:140px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .stat b{display:block;font-size:28px;font-weight:700}
 .seg{display:flex;background:var(--well);border-radius:11px;padding:3px;gap:2px}
-.seg button{flex:1;min-height:32px;border-radius:8px;font-size:14px;font-weight:600}
+.seg button{flex:1;min-height:44px;border-radius:8px;font-size:14px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(16,17,20,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid #2c2f36;display:flex;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.tabs button{flex:1 0 auto;padding:8px 10px;font-size:13px;font-weight:600;color:var(--ink2);border-radius:10px}
+.tabs button{flex:1 0 auto;min-height:44px;padding:8px 10px;font-size:13px;font-weight:600;color:var(--ink2);border-radius:10px}
 .tabs button[aria-current]{color:var(--acc);background:var(--well)}
 .li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:.5px solid #2c2f36}.li:last-child{border:0}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--well)}
@@ -143,7 +143,7 @@ async function meldLad() {
 }
 function vMeld() {
   const L = st.meld; if (L === undefined) return '';
-  return `<h2>Meldungen${L && L.length ? ` (${L.length})` : ''}</h2><div class="card">${!L ? '<p class="muted">Lassen sich nicht laden. Sind die neuen Firebase-Regeln eingetragen?</p>' : L.length ? L.slice(0, 50).map(m => `<div class="li" style="align-items:flex-start"><span style="min-width:0;overflow-wrap:anywhere"><span class="tag">${esc(m.grund)}</span> <span class="muted">${esc(m.art)} · ${fmtD(m.at)}</span>${m.wen ? `<br><b>Spitzname:</b> ${esc(m.name)}${m.zu === m.name ? ' <span class="tag off">gesperrt</span>' : ''}${m.jetzt != null && m.jetzt !== m.name ? `<br><span class="muted">Heißt jetzt: ${esc(m.jetzt)}</span>` : ''}<br><code>${esc(m.wen)}</code></span><span class="row" style="flex-direction:column;align-items:stretch;flex:none">${m.zu === m.name ? '' : `<button class="btn s d" data-a="nameZu" data-id="${esc(m.id)}">Namen sperren</button>`}` : `${m.frage ? `<br><b>Frage:</b> <span style="white-space:pre-wrap">${esc(m.frage)}</span>` : ''}<br><b>Antwort:</b> <span style="white-space:pre-wrap">${esc(m.antwort)}</span></span><span class="row" style="flex:none">`}<button class="btn s d" data-a="meldDel" data-id="${esc(m.id)}">Löschen</button></span></div>`).join('') : '<p class="muted">Keine.</p>'}</div>`;
+  return `<h2>Meldungen${L && L.length ? ` (${L.length})` : ''}</h2><div class="card">${!L ? '<p class="muted">Lassen sich nicht laden. Sind die neuen Firebase-Regeln eingetragen?</p>' : L.length ? L.slice(0, 50).map(m => `<div class="li" style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 170px;min-width:0;overflow-wrap:anywhere"><span class="tag">${esc(m.grund)}</span> <span class="muted">${esc(m.art)} · ${fmtD(m.at)}</span>${m.wen ? `<br><b>Spitzname:</b> ${esc(m.name)}${m.zu === m.name ? ' <span class="tag off">gesperrt</span>' : ''}${m.jetzt != null && m.jetzt !== m.name ? `<br><span class="muted">Heißt jetzt: ${esc(m.jetzt)}</span>` : ''}<br><code>${esc(m.wen)}</code></span><span class="row" style="flex-direction:column;align-items:stretch;flex:none">${m.zu === m.name ? '' : `<button class="btn s d" data-a="nameZu" data-id="${esc(m.id)}">Namen sperren</button>`}` : `${m.frage ? `<br><b>Frage:</b> <span style="white-space:pre-wrap">${esc(m.frage)}</span>` : ''}<br><b>Antwort:</b> <span style="white-space:pre-wrap">${esc(m.antwort)}</span></span><span class="row" style="flex:none">`}<button class="btn s d" data-a="meldDel" data-id="${esc(m.id)}">Löschen</button></span></div>`).join('') : '<p class="muted">Keine.</p>'}</div>`;
 }
 /* ---------- Bezahlen in der Android-App: config/app, Feld droid = { pruef: Adresse des Kauf-Dienstes, kauf: an oder aus } ---------- */
 const droid = () => Object.assign({ pruef: '', kauf: false }, st.cfg.droid || {});
