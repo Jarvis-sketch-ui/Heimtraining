@@ -1,0 +1,28 @@
+{
+  "app_name": "Heimtraining",
+  "adresse_kurz": "jarvis-sketch-ui.github.io/Heimtraining",
+  "adresse": "https://jarvis-sketch-ui.github.io/Heimtraining/",
+  "hinweis_store": "Kostenlos im Browser. Bald für Android.",
+  "store_kurz": "Bald für Android",
+  "werbehinweis": "Werbung für die eigene App",
+  "symbol": "icon-512.png",
+  "hashtags": {
+    "tiktok": [
+      "#heimtraining",
+      "#trainingzuhause",
+      "#fitnessapp"
+    ],
+    "instagram": [
+      "#heimtraining",
+      "#trainingzuhause",
+      "#workoutzuhause",
+      "#fitnessapp",
+      "#calisthenics"
+    ],
+    "youtube": [
+      "#shorts",
+      "#heimtraining",
+      "#fitness"
+    ]
+  }
+}
