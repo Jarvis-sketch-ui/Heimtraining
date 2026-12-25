@@ -73,7 +73,8 @@ const fmtD = ms => ms ? new Date(ms).toLocaleDateString('de-DE') : '–', eur = 
 const zahl = v => { v = +v; return isFinite(v) && v > 0 ? Math.min(v, 9e15) : 0; }, wort = v => typeof v === 'string' ? v.slice(0, 40) : '';
 const subRein = (id, d) => ({ id, uid: id, tier: Object.prototype.hasOwnProperty.call(TN, d.tier) ? d.tier : 'free', per: d.per === 'y' ? 'y' : 'm', price: Math.min(zahl(d.price), 9999), since: Math.min(zahl(d.since), 8e15), until: Math.min(zahl(d.until), 8e15), renew: d.renew === false ? false : !!d.renew, trial: !!d.trial, gift: d.gift === true, test: !!d.test, promo: wort(d.promo) });
 // Geschenk (gTier, gBis) und Einladungs-Monat (refBis) stehen getrennt vom Abo, siehe aboGilt in index.html. Angezeigt wird, was gerade gilt
-const aboJetzt = d => { const n = Date.now(), R3 = { plus: 1, pro: 2 }, L = [[d.tier, zahl(d.until) || (R3[d.tier] ? 8e15 : 0), {}], [d.gTier, zahl(d.gBis), { gift: true, trial: false, renew: false, price: 0 }], ['plus', zahl(d.refBis), { gift: true, trial: false, renew: false, price: 0 }]].filter(x => R3[x[0]] && x[1] > n).sort((a, b) => R3[b[0]] - R3[a[0]] || b[1] - a[1])[0]; return L && L[2].gift ? Object.assign({}, d, L[2], { tier: L[0], until: L[1] }) : d; };
+const aboJetzt = d => { const n = Date.now(), R3 = { plus: 1, pro: 2 }; if (d.test && !st.cfg.test && !(d.gift && !d.gBis) && zahl(d.until) > n) d = Object.assign({}, d, { until: n }); /* Test-Abo nach Ende des Testmodus */
+  const L = [[d.tier, zahl(d.until) || (R3[d.tier] ? 8e15 : 0), {}], [d.gTier, zahl(d.gBis), { gift: true, trial: false, renew: false, price: 0 }], ['plus', zahl(d.refBis), { gift: true, trial: false, renew: false, price: 0 }]].filter(x => R3[x[0]] && x[1] > n).sort((a, b) => R3[b[0]] - R3[a[0]] || b[1] - a[1])[0]; return L && L[2].gift ? Object.assign({}, d, L[2], { tier: L[0], until: L[1] }) : d; };
 async function load() {
   st.busy = true; draw();
   try {

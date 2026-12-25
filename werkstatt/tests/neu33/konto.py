@@ -59,8 +59,11 @@ with sync_playwright() as p:
     # 6 Selbst gesetzte Markierung und Geschenk vom Admin
     A = {'uid': 'u1', 'test': True, 'per': 'm', 'price': 0, 'since': ms('2026-12-20'), 'renew': False}; aus = {'test_config/app': {'test': False}}
     neu(grund(**{**aus, 'test_subs/u1': dict(A, tier='pro', until=ms('2028-01-01'), ref=True)})); x = abo().split('Monatlich')[0]; ok('ref:true allein gilt nach dem Testmodus nicht', 'gilt nicht mehr' in x and u.da('.tier-free.cur') == 1, x)
-    neu(grund(**{**aus, 'test_subs/u1': dict(A, tier='plus', until=ms('2028-01-01'), gift=True, gTier='pro', gBis=ms('2027-03-01'))})); x = abo().split('Monatlich')[0]; ok('Geschenk vom Admin gilt weiter', 'Pro geschenkt, endet am 1.3.2027' in x, x)
-    # 7 Abgelaufen, Geschenkcode, Rabattcode
+    live('subs/u1', dict(A, tier='plus', until=ms('2028-01-01'), gift=True, gTier='pro', gBis=ms('2027-03-01'))); x = abo().split('Monatlich')[0]; ok('Geschenk vom Admin gilt weiter', 'Pro geschenkt, endet am 1.3.2027' in x, x)
+    # 7 Ohne Netz und Kündigen ohne Testmodus
+    live('subs/u1', dict(A, test=False, tier='plus', until=ms('2027-12-01'), renew=True)); tu('aboCancelDo', 400); a = sub(); ok('Kündigen ändert nur die Verlängerung', a['renew'] is False and a['test'] is False and a['tier'] == 'plus', a); u.tab('coach'); n = u.da('.lockc'); lade(__netz='0'); u.tab('coach'); ok('ohne Netz bleibt alles offen wie mit Netz', u.da('.lockc') == n, (n, u.text('.lockc'))); ok('Abo ohne Netz noch da', 'endet am 1.12.2027' in abo())
+    lade(tag='2027-01-02'); ok('nach 7 Tagen ohne Netz nicht mehr', 'endet am' not in abo().split('Monatlich')[0] and u.da('.tier-free.cur') == 1)
+    # 8 Abgelaufen, Geschenkcode, Rabattcode
     P = {'test_promo/PLUSMONAT': {'on': True, 'months': 1, 'tier': 'plus', 'used': 0}, 'test_promo/PROMONAT': {'on': True, 'months': 1, 'tier': 'pro', 'used': 0}, 'test_promo/PLUS50': {'on': True, 'pct': 50, 'tier': 'plus', 'used': 0}}
     neu(grund(**{**P, 'test_subs/u1': dict(A, tier='plus', until=ms('2026-11-24'), renew=True)})); x = abo().split('Monatlich')[0]; ok('abgelaufenes Abo heißt abgelaufen', 'abgelaufen am 24.11.2026' in x and 'verlängert' not in x and not u.da('[data-a=aboCancel]'), x)
     def code(c): abo(); wert('#promo-in', c); u.k('[data-a=promoCheck]', 350)
@@ -69,8 +72,5 @@ with sync_playwright() as p:
     code('PLUS50'); u.k('[data-a=aboBuy][data-k=plus]', 350); ok('Rabatt für Plus wird bei Plus gezeigt', '50 %' in u.text('#sheet')); tu('close', 200)
     live('subs/u1', None); code('PLUS50'); u.k('[data-a=aboBuy][data-k=pro]', 350); ok('Rabatt nur für Plus steht nicht bei Pro', '50 %' not in u.text('#sheet'), u.text('#sheet')); zahl(); ok('und wird dort nicht verbraucht', u.store()['test_promo/PLUS50']['used'] == 0 and sub()['promo'] == '' and sub()['tier'] == 'pro', sub())
     live('subs/u1', dict(A, tier='plus', until=ms('2027-12-01'))); code('PROMONAT'); ok('Pro-Monat neben langem Plus: nichts geht verloren', 'schon Plus bis' in toast(), toast())
-    # 8 Ohne Netz und Kündigen ohne Testmodus
-    neu(grund(**{**aus, 'test_subs/u1': dict(A, test=False, tier='plus', until=ms('2027-12-01'), renew=True)})); tu('aboCancelDo', 400); a = sub(); ok('Kündigen ändert nur die Verlängerung', a['renew'] is False and a['test'] is False and a['tier'] == 'plus', a); u.tab('coach'); n = u.da('.lockc'); lade(__netz='0'); u.tab('coach'); ok('ohne Netz bleibt alles offen wie mit Netz', u.da('.lockc') == n, (n, u.text('.lockc'))); ok('Abo ohne Netz noch da', 'endet am 1.12.2027' in abo())
-    lade(tag='2027-01-02'); ok('nach 7 Tagen ohne Netz nicht mehr', 'endet am' not in abo().split('Monatlich')[0] and u.da('.tier-free.cur') == 1)
     f = [x for x in u.ev('__fehler') if 'permission' not in x] + [x for x in u.F if 'dialog' in str(x) or 'JS' in str(x)]; ok('keine Fehler im Programm', not f, f); u.zu()
 print('alles in Ordnung' if not schlecht else f'{len(schlecht)} FEHLER'); sys.exit(1 if schlecht else 0)
