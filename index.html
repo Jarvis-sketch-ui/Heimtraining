@@ -536,6 +536,7 @@ body.zoom-open .navbar,body.ul-open .navbar{opacity:0}
 .scanbox i{position:absolute;left:12%;right:12%;top:35%;bottom:35%;border:2.5px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 .brow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--sep)}
 .brow:last-of-type{border-bottom:0}.brow.me b{color:var(--acc)}
+.brow span b{overflow-wrap:anywhere}.btn.bmehr{flex:none;width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}.btn.bfrei{flex:none;min-height:44px}
 .bpos{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--well);font-size:14px}
 .frcode{font-size:34px;font-weight:700;letter-spacing:.18em;margin:4px 0 12px;font-variant-numeric:tabular-nums}
 .banner{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,transparent),transparent);}
@@ -1500,8 +1501,14 @@ function normCfg(c) {
     ch: c.ch && typeof c.ch === 'object' && !Array.isArray(c.ch) ? c.ch : {},
     eq: Array.isArray(c.eq) ? c.eq.filter(k => ['stuhl', 'stange', 'rucksack', 'band', 'hantel', 'handtuch'].includes(k)) : [],
     adj: normAdj(c.adj), prog: normProg(c.prog), progDone: Array.isArray(c.progDone) ? c.progDone.filter(r => r && r.x).slice(-30) : [],
-    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), ok: c.ok && +c.ok.v ? { v: +c.ok.v, t: +c.ok.t || 0 } : null, ki: c.ki && +c.ki.ok ? { ok: +c.ki.ok, w: c.ki.w ? 1 : 0 } : null, demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, weg: Array.isArray(c.weg) ? c.weg.filter(z => typeof z === 'string' && z.lastIndexOf(' ') > 0) : [], refUsed: c.refUsed || '', refN: +c.refN || 0,
+    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: normSoc(c.soc), fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), ok: c.ok && +c.ok.v ? { v: +c.ok.v, t: +c.ok.t || 0 } : null, ki: c.ki && +c.ki.ok ? { ok: +c.ki.ok, w: c.ki.w ? 1 : 0 } : null, demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, weg: Array.isArray(c.weg) ? c.weg.filter(z => typeof z === 'string' && z.lastIndexOf(' ') > 0) : [], refUsed: c.refUsed || '', refN: +c.refN || 0,
     set: Object.assign(d.set, c.set || {}) };
+}
+// soc.sp = Leute, die ich gesperrt habe: { Kennung: Name }
+const UIDR = /^[A-Za-z0-9_-]{1,128}$/;
+function normSoc(c) {
+  if (!c || typeof c !== 'object') return { on: 0, name: '', code: '' }; if (!c.sp) return c;
+  const sp = {}; for (const u of Object.keys(c.sp)) if (UIDR.test(u) && typeof c.sp[u] === 'string') sp[u] = c.sp[u].slice(0, 20); return Object.assign({}, c, { sp });
 }
 const normUhr = u => u && typeof u === 'object' && +u.ok ? { ok: +u.ok, tok: /^[a-z0-9]{32,64}$/.test(u.tok || '') ? u.tok : '', an: +u.an || 0 } : null;
 function normAdj(a) {
@@ -1683,7 +1690,7 @@ function kurzH(s) { if (s.length < 12) return s; let a = 0xdeadbeef, b = 0x41c6c
 function flach(c0, roh) {
   roh = roh || {}; const c = normCfg(c0), m = new Map(), set = (p, v) => { while (m.has(p)) p += '~'; m.set(p, kan(v)); }, obj = (n, o) => { for (const k in o || {}) set(n + '/' + k, o[k]); };
   for (const n in CLI) { const L = c[n].filter(x => x != null); L.forEach(x => set(n + '/' + CLI[n](x), x)); if (CORD.includes(n)) set('#' + n, L.map(CLI[n])); }
-  for (const n of CREG) if (n in roh) set(n, c[n]);
+  for (const n of CREG) if (n in roh) set(n, n === 'soc' ? Object.assign({}, c.soc, { sp: undefined }) : c[n]); obj('sperr', c.soc.sp); // Gesperrte einzeln, damit zwei Geräte sich nichts wegnehmen
   for (const k in roh.set || {}) if (k !== 'tage') set('set/' + k, roh.set[k]);
   const T = (roh.set || {}).tage; if (T && T.t && T.p) { for (const k in T.t) for (const d in T.t[k]) set('tag/' + k + '-' + d, T.t[k][d]); obj('tagp', T.p); } // festgeschriebene Tage, siehe festT
   if (roh.prof) { for (const k of ['age', 'h', 'sex']) if (k in roh.prof) set('prof/' + k, c.prof[k]); c.prof.hs.forEach(x => set('prof/hs/' + x[0], x[1])); }
@@ -1696,17 +1703,17 @@ function flach(c0, roh) {
   const weg = new Map(); c.weg.forEach(z => { const i = z.lastIndexOf(' '); weg.set(z.slice(0, i), z.slice(i + 1)); }); return { m, weg };
 }
 function falte(M) {
-  const c = { plans: [], cal: null, prof: { hs: [] }, set: {} }, O = {}, P = {}, T = { p: {}, t: {} }, K = { lv: {}, pain: {}, fertig: {}, up: [] }; for (const n in CLI) c[n] = []; for (const n of ['water', 'fsum', 'adj', 'chk', 'meas', 'suppLog', 'food', 'ch']) c[n] = {};
+  const c = { plans: [], cal: null, prof: { hs: [] }, set: {} }, O = {}, P = {}, T = { p: {}, t: {} }, K = { lv: {}, pain: {}, fertig: {}, up: [] }, sp = {}; for (const n in CLI) c[n] = []; for (const n of ['water', 'fsum', 'adj', 'chk', 'meas', 'suppLog', 'food', 'ch']) c[n] = {};
   const reihe = (L, o) => { const ix = new Map((o || []).map((k, i) => [k, i])); return L.map((x, i) => [ix.has(x[0]) ? ix.get(x[0]) : 1e6 + i, x[1]]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }, nach = k => (a, b) => a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : (a.t || 0) - (b.t || 0);
   for (const [p, s] of M) {
     const v = JSON.parse(s); if (p[0] === '#') { O[p.slice(1)] = v; continue; } const i = p.indexOf('/'); if (i < 0) { c[p] = v; continue; }
     const n = p.slice(0, i), q = p.slice(i + 1), j = q.indexOf('/'), d = q.slice(0, j), e = q.slice(j + 1);
-    if (CLI[n]) c[n].push([q, v]); else if (n === 'tag') (T.t[q.slice(0, 7)] = T.t[q.slice(0, 7)] || {})[q.slice(8)] = v; else if (n === 'tagp') T.p[q] = v; else if (n === 'plans') c.plans.push([q, v]); else if (n === 'food' || n === 'ch') (c[n][d] = c[n][d] || []).push(v); else if (n === 'chk' || n === 'meas' || n === 'suppLog') (c[n][d] = c[n][d] || {})[e] = v;
+    if (CLI[n]) c[n].push([q, v]); else if (n === 'tag') (T.t[q.slice(0, 7)] = T.t[q.slice(0, 7)] || {})[q.slice(8)] = v; else if (n === 'tagp') T.p[q] = v; else if (n === 'sperr') sp[q] = v; else if (n === 'plans') c.plans.push([q, v]); else if (n === 'food' || n === 'ch') (c[n][d] = c[n][d] || []).push(v); else if (n === 'chk' || n === 'meas' || n === 'suppLog') (c[n][d] = c[n][d] || {})[e] = v;
     else if (n === 'prof') { if (d === 'hs') c.prof.hs.push([e, v]); else c.prof[q] = v; } else if (n === 'cal') { if (d === 'up') K.up.push(v); else if (d === 'lv') { const x = e.lastIndexOf('/'), sk = e.slice(0, x); (K.lv[sk] = K.lv[sk] || []).push([e.slice(x + 1), v]); } else K[d][e] = v; }
     else if (n === 'pl') { const [, a, t, k] = p.match(/^pl\/([^/]*)\/(\d)\/(.*)$/s); ((P[a] = P[a] || {})[t] = P[a][t] || []).push([k, v]); } else c[n][q] = v;
   }
   for (const n in CLI) c[n] = CORD.includes(n) ? reihe(c[n], O[n]) : c[n].map(x => x[1]); for (const [n, k] of [['runs', 'd'], ['weight', 'd'], ['tests', 'd'], ['progDone', 'd'], ['deloads', 'a']]) c[n].sort(nach(k)); for (const d in c.food) c.food[d].sort((a, b) => (a.t || 0) - (b.t || 0));
-  if (Object.keys(T.t).length) c.set.tage = T; c.prof.hs.sort(nach(0)); K.up.sort(nach('d')); for (const s in K.lv) K.lv[s].sort(nach(0)); if (c.cal) Object.assign(c.cal, K);
+  if (Object.keys(sp).length) c.soc = Object.assign(normSoc(c.soc), { sp }); if (Object.keys(T.t).length) c.set.tage = T; c.prof.hs.sort(nach(0)); K.up.sort(nach('d')); for (const s in K.lv) K.lv[s].sort(nach(0)); if (c.cal) Object.assign(c.cal, K);
   c.plans = reihe(c.plans, O.plans); for (const p of c.plans) { p.plan = {}; for (let d = 0; d < 7; d++) p.plan[d] = reihe((P[p.id] || {})[d] || [], O[`pl/${p.id}/${d}`]); }
   const a = c.plans.find(p => p.id === c.activePlan) || c.plans[0]; c.plan = a ? a.plan : {}; c.activePlan = a ? a.id : ''; if (!c.mehrPl && c.plans.length < 2) { c.plans = []; c.activePlan = ''; } delete c.mehrPl; return c;
 }
@@ -1745,7 +1752,7 @@ function cfgMerge(L, R, B) {
 // Felder, die im rohen Stand fehlten und im Ergebnis nur den Leerwert haben, sind kein Unterschied
 function vollst(m, f) { let o = m; const leer = vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
 // Beim Laden einer Sicherung bleiben Einträge, die es nur auf diesem Gerät gibt
-function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; return c; }
+function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) c.soc = Object.assign({}, S.cfg.soc, { name: S.cfg.soc.name || c.soc.name || '' }); /* der Code in der Datei gilt vielleicht nicht mehr */ return c; }
 
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
 function loadLocal(key) {
@@ -3891,7 +3898,7 @@ const kiDroid = () => !NAT() || !!(APPC.c.droid && APPC.c.droid.ki === true);
 // Letzte Nachrichten für die KI. Sind die Werte aus, bleiben Antworten weg, die mit Werten entstanden sind, samt ihrer Frage
 const kiAlt = (L, mit) => L.filter((m, i) => { const a = m.v === 'ich' ? L[i + 1] : m; return mit || !a || a.v === 'ich' || a.h || a.w === 0; }).slice(-6).map(m => ({ v: m.v, t: m.t.slice(0, 880) + (m.ab ? ' … (abgebrochen)' : '') }));
 /* ---------- Meldungen an den Betreiber, ohne Konto-Kennung ---------- */
-// art: 'ki' = Antwort der KI. Für eine neue Art auch meldungOk() in werkstatt/regeln/firestore.rules.vorlage und die Liste in admin/index.html erweitern
+// art: 'ki' = Antwort der KI, 'name' = Spitzname. Für eine neue Art auch meldungOk() in werkstatt/regeln/firestore.rules.vorlage und die Liste in admin/index.html erweitern
 // Gibt 'ok', 'spaeter' (wird gesendet, sobald Internet da ist), 'netz' oder 'fehler' zurück
 async function melden(art, daten) {
   if (!FB.db || !FB.user || navigator.onLine === false) return 'netz';
@@ -4321,7 +4328,7 @@ const bump = el => { if (el && el.animate) el.animate([{ transform: 'scale(1.14)
 const satzMax = time => time ? 7200 : 999;
 const satzZu = (v, time) => v < 1 ? (time ? 'Bitte mindestens 1 Sekunde eintragen.' : 'Bitte mindestens 1 Wiederholung eintragen.') : v > satzMax(time) ? (time ? 'Das ist sehr lang. Mehr als 7200 Sekunden (2 Stunden) gehen nicht.' : 'Das ist sehr viel. Mehr als 999 Wiederholungen gehen nicht.') : '';
 const stepper = (v, label) => `<div class="stepper"><button data-a="shStep" data-d="-1" aria-label="Weniger">−</button><input id="sh-v" type="number" inputmode="numeric" min="0" value="${v}" data-f="v" aria-label="${label}"><button data-a="shStep" data-d="1" aria-label="Mehr">+</button></div><p class="muted center">${label}</p>`;
-const SHX = { pay: () => paySheet(), cancel: () => cancelSheet(), supp: () => suppSheet(), fadd: () => faddSheet(), fitem: () => fitemSheet(), fown: () => (sh.back ? `<p class="warnbox">${esc(sh.back)}</p>` : '') + fownSheet(), scan: () => scanSheet(), kamok: () => kamokSheet(), lauf: () => laufSheet(), laufrett: () => rettSheet(), photo: () => photoSheet(), nutgoal: () => nutgoalSheet(), frname: () => `<h2>Spitzname</h2><label class="field">Spitzname<input class="inp" data-f="v" maxlength="20" value="${esc(sh.v || '')}"></label><button class="btn primary block" data-a="frNameSave">Speichern</button>` };
+const SHX = { pay: () => paySheet(), cancel: () => cancelSheet(), supp: () => suppSheet(), fadd: () => faddSheet(), fitem: () => fitemSheet(), fown: () => (sh.back ? `<p class="warnbox">${esc(sh.back)}</p>` : '') + fownSheet(), scan: () => scanSheet(), kamok: () => kamokSheet(), lauf: () => laufSheet(), laufrett: () => rettSheet(), photo: () => photoSheet(), nutgoal: () => nutgoalSheet(), frmehr: () => frMehrSheet(), frmeld: () => frMeldSheet(), frname: () => `<h2>Spitzname</h2>${sh.hin ? `<p class="warnbox" role="alert">${sh.hin}</p>` : ''}<label class="field">Spitzname<input class="inp" data-f="v" maxlength="20" value="${esc(sh.v || '')}"></label><button class="btn primary block" data-a="frNameSave">Speichern</button>` };
 function drawSheet() {
   const el = $('#sheet'); let h = '';
   if (sh.kind === 'log') {
@@ -5072,6 +5079,11 @@ async function meineIds(n, L) {
   try { L = L.concat((await frist(FB.db.collection(n).where('uid', '==', FB.user.uid).get({ source: 'server' }))).docs.map(d => d.id)); } catch (e) { if (!e || e.code !== 'permission-denied') throw e; }
   return [...new Set(L.filter(x => typeof x === 'string' && /^[A-Za-z0-9]{6,64}$/.test(x)))];
 }
+// Einträge der Leute, die mich sehen. Sperren bleiben, außer beim Konto löschen
+async function zgWeg(v, alle) {
+  let L = []; try { L = (await frist(FB.db.collection(v + 'zugang').doc(FB.user.uid).collection('von').get({ source: 'server' }))).docs; } catch (e) { if (!e || e.code !== 'permission-denied') throw e; }
+  await Promise.all(L.filter(d => alle || !d.data().sperr).map(d => wegOk(d.ref.delete())));
+}
 async function pubWeg(v, L) { await wegOk(FB.db.collection(v + 'pub').doc(FB.user.uid).delete()); await Promise.all((await meineIds(v + 'fcodes', L)).map(id => wegOk(FB.db.collection(v + 'fcodes').doc(id).delete()))); }
 Object.assign(A, {
   fbGuest() { try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; ui.enter = true; render(); hideGate(); },
@@ -5113,7 +5125,10 @@ Object.assign(A, {
           if (von && von !== uid) await wegOk(db.collection(v + 'rewards').doc(von).collection('items').doc(uid).delete());
         }
         await Promise.all((await meineIds(v + 'watch', C0.map(x => (x.uhr || {}).tok))).map(id => wegOk(db.collection(v + 'watch').doc(id).delete())));
-        await pubWeg(v, C0.map(x => (x.soc || {}).code)); for (const n of ['subs', 'meta']) await wegOk(db.collection(v + n).doc(uid).delete());
+        const F = new Set(v === RTN('') ? Object.keys(frNachL()).filter(p => p.endsWith('/von/' + uid)).map(p => p.split('/')[1]) : []); // meine Einträge bei Freunden, auch bei früheren
+        for (const x of C0) { (Array.isArray(x.fr) ? x.fr : []).forEach(f => F.add(f && f.uid)); (Array.isArray(x.weg) ? x.weg : []).forEach(z => { const m = /^fr\/(\S+) /.exec(z); if (m) F.add(m[1]); }); F.add((x.set || {}).refBy); }
+        await Promise.all([...F].filter(f => UIDR.test(f || '') && f !== uid).map(f => wegOk(db.collection(v + 'zugang').doc(f).collection('von').doc(uid).delete())));
+        await pubWeg(v, C0.map(x => (x.soc || {}).code)); await zgWeg(v, true); for (const n of ['subs', 'meta', 'namen']) await wegOk(db.collection(v + n).doc(uid).delete());
         await weg(await hol(db.collection(v + 'rewards').doc(uid).collection('items'))); await weg(await hol(ich.collection('routes')));
         await weg(L.filter(d => d.id !== 'cfg')); await weg(L.filter(d => d.id === 'cfg'));
       }
@@ -5586,7 +5601,7 @@ function appcLoad() {
   APPC.unsub = FB.db.collection(root + 'subs').doc(u.uid).onSnapshot(d => { const vomServer = !(d.metadata && d.metadata.fromCache); if (!d.exists && !vomServer) return; APPC.sub = d.exists ? d.data() : null; if (vomServer) aboMerk({ t: Date.now(), s: APPC.sub }); render(); }, () => {});
   FB.db.collection(root + 'config').doc('admin').get().then(() => { APPC.admin = true; aboMerk({ a: 1 }); render(); }, e => { if (e && e.code === 'permission-denied' && FB.user === u) { APPC.admin = false; aboMerk({ a: 0 }); render(); } });
   try { FB.db.collection(root + 'meta').doc(u.uid).set({ last: Date.now(), ver: APP_VER, tier: tier() }, { merge: true }); } catch (e) {}
-  whenSynced(() => { uhrHoer(); try { if (localStorage.getItem(SOCW())) frOn() ? localStorage.removeItem(SOCW()) : socWeg(); } catch (e) {} setTimeout(refRun, 1500); });
+  whenSynced(() => { uhrHoer(); try { if (localStorage.getItem(SOCW())) frOn() ? localStorage.removeItem(SOCW()) : socWeg(); } catch (e) {} frPush(); frNach(); setTimeout(refRun, 1500); });
 }
 const RTN = n => (IS_TEST ? 'test_' : '') + n;
 
@@ -6592,7 +6607,7 @@ function nutFactor() {
 }
 
 /* ================= v17: friends and leaderboard (website with account) ================= */
-const FR = { pubs: {}, loading: false, at: 0, pushT: 0 };
+const FR = { pubs: {}, zu: {}, zg: {}, sicht: null, loading: false, at: 0, pushT: 0 }; // zu = nicht mehr sichtbar, zg = Zugang in dieser Sitzung schon eingetragen, sicht = wer mich sieht
 const frOn = () => !!(S.cfg.soc && S.cfg.soc.on && S.cfg.soc.code);
 // Daten anderer Leute nie ungeprüft übernehmen: Zahlen sind Zahlen, Namen sind kurzer Text
 const frNam = n => (typeof n === 'string' ? n : '').replace(/[<>\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 20) || 'Freund';
@@ -6614,33 +6629,100 @@ function pubDoc(soc = S.cfg.soc) {
 }
 function frPush() {
   if (!frOn() || !FB.db || !FB.user || WEGT) return; clearTimeout(FR.pushT);
-  FR.pushT = setTimeout(() => { if (WEGT || !FB.user) return; try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d).catch(() => {}); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
+  FR.pushT = setTimeout(() => { if (WEGT || !FB.user || !gesehen || FR.start || !frOn()) return; /* erst wissen, welcher Code gilt */ try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d).catch(e => frNein(e, d.name)); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
 }
 const nameFehler = n => n.length < 2 ? 'Bitte einen Spitznamen mit mindestens 2 Zeichen.' : /@/.test(n) ? 'Bitte keine E-Mail-Adresse als Spitznamen.' : /[<>]/.test(n) ? 'Die Zeichen < und > gehen im Spitznamen nicht.' : '';
 // Öffentliches Profil und alle eigenen Codes löschen. Klappt es nicht (kein Netz), holt der nächste Start es nach
 const SOCW = () => LS + ':socweg';
 async function socWeg(code) {
   clearTimeout(FR.pushT); if (!FB.db || !FB.user) return; const k = SOCW(); let alt = ''; try { alt = localStorage.getItem(k) || ''; localStorage.setItem(k, code || alt || '-'); } catch (e) {}
-  try { await pubWeg(RTN(''), [code, alt]); localStorage.removeItem(k); } catch (e) {}
+  try { await pubWeg(RTN(''), [code, alt]); await zgWeg(RTN('')); localStorage.removeItem(k); } catch (e) {}
 }
+/* Zugang: zugang/{ich}/von/{gast} = { code, name, at } schreibt, wer meinen Code benutzt. Sperre ich ihn, steht dort { sperr: true, at }.
+   Kennt die Datenbank die Sammlung noch nicht (alte Regeln), wird alles still abgelehnt und die Freunde laufen wie früher. */
+const zgP = (von, gast) => 'zugang/' + von + '/von/' + gast;
+const frDoc = p => { const [a, b, c, d] = p.split('/'), r = FB.db.collection(RTN(a)).doc(b); return c ? r.collection(c).doc(d) : r; };
+const FRN = () => LS + ':frnach';
+const frNachL = () => { try { return JSON.parse(localStorage.getItem(FRN())) || {}; } catch (e) { return {}; } };
+const frNachS = L => { try { Object.keys(L).length ? localStorage.setItem(FRN(), JSON.stringify(L)) : localStorage.removeItem(FRN()); } catch (e) {} };
+const frNachX = p => { const L = frNachL(); if (p in L) { delete L[p]; frNachS(L); } };
+// Löschen (0) und Sperren (1). Was ohne Netz liegen bleibt, wird gemerkt und später nachgeholt
+async function frNach(neu) {
+  if (neu) frNachS(Object.assign(frNachL(), neu)); if (!FB.db || !FB.user || !window.HT_SITE) return; const k = FRN(), L = neu || frNachL();
+  await Promise.all(Object.keys(L).map(async p => { try { await wegOk(L[p] ? frDoc(p).set({ sperr: true, at: Date.now() }) : frDoc(p).delete()); if (k === FRN() && frNachL()[p] === L[p]) frNachX(p); } catch (e) {} }));
+}
+window.addEventListener('online', () => setTimeout(frNach, 3000));
+// Beim Besitzer eintragen. true = eingetragen, false = abgelehnt (falscher Code, gesperrt oder alte Regeln), sonst kein Netz
+async function zgEin(uid, code) {
+  if (typeof code !== 'string' || !code || !UIDR.test(uid)) return false; const p = zgP(uid, FB.user.uid), n = S.cfg.soc && S.cfg.soc.name ? frNam(S.cfg.soc.name) : ''; frNachX(p);
+  try { await frist(frDoc(p).set(Object.assign({ code, at: Date.now() }, n && n !== FR.nameW ? { name: n } : {}))); return true; } catch (e) { if (e && e.code === 'permission-denied') return false; throw e; }
+}
+const zgAlle = () => { for (const f of S.cfg.fr || []) zgEin(f.uid, f.code).catch(() => {}); }; // neuer Spitzname
+// Profil eines Freundes holen. Wird es abgelehnt, einmal je Sitzung eintragen und noch einmal lesen. Ergebnis: ok, leer, zu oder netz
+async function frHol(uid, code) {
+  const k = FB.user.uid + uid + code;
+  for (;;) {
+    try { const d = await frist(FB.db.collection(RTN('pub')).doc(uid).get()); delete FR.zu[uid]; if (!d.exists) return 'leer'; FR.pubs[uid] = frRein(d.data()); return 'ok'; } catch (e) { if (!e || e.code !== 'permission-denied') return 'netz'; }
+    if (FR.zg[k]) break; FR.zg[k] = 1; try { if (!await zgEin(uid, code)) break; } catch (e) { delete FR.zg[k]; return 'netz'; }
+  }
+  FR.zu[uid] = 1; delete FR.pubs[uid]; return 'zu';
+}
+const gesperrte = () => { const L = Object.assign({}, S.cfg.soc && S.cfg.soc.sp); for (const x of FR.sicht || []) if (x.sperr && !(x.uid in L)) L[x.uid] = ''; return L; };
+// Wer sieht mich? Alte Regeln lehnen das ab, dann in dieser Sitzung nicht noch einmal fragen
+async function zgLad() {
+  const u = FB.user, me = u.uid; if (FR.sichtU !== me) { FR.sichtU = me; FR.sicht = null; FR.sichtN = 0; } if (FR.sichtN) return;
+  try {
+    const q = await frist(FB.db.collection(RTN('zugang')).doc(me).collection('von').limit(200).get()); if (FB.user !== u) return;
+    FR.sicht = q.docs.map(d => { const x = d.data() || {}; return { uid: d.id, name: typeof x.name === 'string' && x.name.trim() ? frNam(x.name) : '', code: x.code, at: +x.at || 0, sperr: x.sperr === true }; }).filter(x => UIDR.test(x.uid));
+    // auf einem anderen Gerät oder vor den neuen Regeln gesperrt: hier nachtragen
+    const da = new Set(FR.sicht.filter(x => x.sperr).map(x => x.uid)), fehlt = () => Object.keys((S.cfg.soc || {}).sp || {}).filter(x => !da.has(x)); if (q.docs.length < 200 && fehlt().length) whenSynced(() => { if (FB.user === u && fehlt().length) frNach(Object.fromEntries(fehlt().map(x => [zgP(me, x), 1]))); });
+  } catch (e) { if (e && e.code === 'permission-denied' && FB.user === u) { FR.sicht = null; FR.sichtN = 1; } }
+}
+// Hat der Admin meinen Spitznamen gesperrt?
+async function nameWeg(n) { try { const d = await frist(FB.db.collection(RTN('namen')).doc(FB.user.uid).get()); if (d.exists && d.data().name === n) { FR.nameW = n; return true; } } catch (e) {} return false; }
+const NAMEW = 'Dein Spitzname wurde gemeldet. Bitte wähl einen anderen.';
+async function frNein(e, n) { if (!e || e.code !== 'permission-denied' || FR.nameG === n) return; FR.nameG = n; if (await nameWeg(n)) nameFrag(); }
+function nameFrag() {
+  if (!FB.user || !frOn() || frNam(S.cfg.soc.name) !== FR.nameW) return; if (sh || W || LAUF.an || EIN.d || TOUR.an || $('#onb') || $('#zust')) return setTimeout(nameFrag, 3000);
+  openSheet({ kind: 'frname', v: '', hin: NAMEW });
+}
+async function freiCode() { for (let i = 0; i < 5; i++) { const c = mkCode(), d = await frist(FB.db.collection(RTN('fcodes')).doc(c).get()); if (!d.exists) return c; } return ''; }
 async function frLoad(force) {
   if (!frOn() || !FB.db || !FB.user || FR.loading) return; if (!force && Date.now() - FR.at < 60000) return; FR.loading = true;
-  const ids = (S.cfg.fr || []).map(f => f.uid);
-  await Promise.all(ids.map(id => FB.db.collection(RTN('pub')).doc(id).get().then(d => { if (d.exists) FR.pubs[id] = frRein(d.data()); }, () => {})));
+  try { await Promise.all((S.cfg.fr || []).map(f => frHol(f.uid, f.code)).concat(zgLad())); } catch (e) {}
   FR.loading = false; FR.at = Date.now(); if (ui.tab === 'friends' || ui.tab === 'today') render();
 }
 function board(key) {
   const mon = monOf(today()), me = FB.user ? Object.assign(pubDoc(), { me: 1 }) : null;
-  const rows = (S.cfg.fr || []).map(f => { const p = FR.pubs[f.uid]; if (!p) return { name: f.name, pts: 0, lpts: 0, streak: 0, lvl: 0, uid: f.uid, old: 1 }; const cur = p.wk === mon; return Object.assign({}, p, { uid: f.uid, pts: cur ? p.pts : 0, days: cur ? p.days : 0, lpts: p.wk === mon ? p.lpts : p.wk === addDays(mon, -7) ? p.pts : 0 }); });
-  if (me) rows.push(me); return rows.sort((a, b) => (b[key] || 0) - (a[key] || 0));
+  const rows = (S.cfg.fr || []).map(f => { const p = FR.pubs[f.uid]; if (!p) return { name: f.name, pts: 0, lpts: 0, streak: 0, lvl: 0, uid: f.uid, old: 1, zu: FR.zu[f.uid] ? 1 : 0 }; const cur = p.wk === mon; return Object.assign({}, p, { uid: f.uid, pts: cur ? p.pts : 0, days: cur ? p.days : 0, lpts: p.wk === mon ? p.lpts : p.wk === addDays(mon, -7) ? p.pts : 0 }); });
+  if (me) rows.push(me); return rows.sort((a, b) => (a.zu || 0) - (b.zu || 0) || (b[key] || 0) - (a[key] || 0));
 }
 const MEDAL = ['#ffd60a', '#c7c7cc', '#d6955b'];
 function boardRows(key, unit) {
-  return board(key).map((r, i) => `<div class="brow${r.me ? ' me' : ''}"><span class="bpos" style="${i < 3 && r[key] ? `background:${MEDAL[i]};color:#000` : ''}">${i + 1}</span><span style="min-width:0;flex:1"><b style="display:block">${esc(r.name || '?')}${r.me ? ' (du)' : ''}</b><span class="muted" style="font-size:13px">${r.rank ? esc(r.rank) + ' · ' : ''}${r.streak ? r.streak + ' Tage Serie' : 'keine Serie'}</span></span><b class="num">${de(r[key] || 0)} ${unit}</b>${r.me ? '' : `<button class="btn small" data-a="frDel" data-id="${esc(r.uid)}" aria-label="${esc(r.name || '')} entfernen" style="margin-left:8px">×</button>`}</div>`).join('');
+  return board(key).map((r, i) => `<div class="brow${r.me ? ' me' : ''}"><span class="bpos" style="${i < 3 && r[key] ? `background:${MEDAL[i]};color:#000` : ''}">${r.zu ? '–' : i + 1}</span><span style="min-width:0;flex:1"><b style="display:block">${esc(r.name || '?')}${r.me ? ' (du)' : ''}</b><span class="muted" style="font-size:13px">${r.zu ? 'Nicht mehr sichtbar' : `${r.rank ? esc(r.rank) + ' · ' : ''}${r.streak ? r.streak + ' Tage Serie' : 'keine Serie'}`}</span></span>${r.zu ? '' : `<b class="num">${de(r[key] || 0)} ${unit}</b>`}${r.me ? '' : mehrKn(r.uid, r.name, 1)}</div>`).join('');
+}
+const mehrKn = (uid, name, fr) => `<button class="btn bmehr" data-a="frMehr" data-id="${esc(uid)}" data-n="${esc(name || '')}" data-fr="${fr ? 1 : ''}" aria-label="Mehr zu ${esc(name || 'Person ohne Spitznamen')}">⋯</button>`;
+const OHNE = 'Ohne Spitznamen';
+function sichtCard() {
+  const G = gesperrte(), L = (FR.sicht || []).filter(x => !x.sperr && !(x.uid in G) && x.code === S.cfg.soc.code).sort((a, b) => b.at - a.at);
+  return FR.sicht ? `<article class="card glass"><p class="label">Diese Leute sehen dich</p>${L.length ? L.slice(0, 50).map(x => `<div class="brow"><span style="min-width:0;flex:1"><b style="display:block">${esc(x.name || OHNE)}</b></span>${mehrKn(x.uid, x.name)}</div>`).join('') : '<p class="muted">Noch niemand. Wer deinen Code benutzt, steht dann hier.</p>'}${L.length > 50 ? `<p class="muted" style="font-size:13px;margin-top:10px">Dazu kommen ${L.length - 50} weitere.</p>` : ''}</article>` : '';
+}
+function sperrCard() {
+  const G = gesperrte(), gl = Object.keys(G);
+  return gl.length ? `<article class="card glass"><p class="label">Gesperrt</p>${gl.map(u => `<div class="brow"><span style="min-width:0;flex:1"><b style="display:block">${esc(G[u] || OHNE)}</b></span><button class="btn small bfrei" data-a="frFreiDo" data-id="${esc(u)}" aria-label="${esc(G[u] || OHNE)} entsperren">Entsperren</button></div>`).join('')}</article>` : '';
+}
+function frMehrSheet() {
+  return `<h2 style="overflow-wrap:anywhere">${esc(sh.n || OHNE)}</h2><div class="list">${sh.fr ? `<button data-a="frDel" data-id="${esc(sh.id)}"><span>Aus der Liste nehmen</span></button>` : ''}${sh.n ? '<button data-a="frMeld"><span>Spitznamen melden</span></button>' : ''}<button data-a="frSpDo" style="color:var(--bad)"><span>Sperren</span></button></div>
+    <p class="muted" style="font-size:14px">${FR.sicht ? 'Gesperrte sehen dich nicht mehr, und du siehst sie nicht mehr.' : 'Gesperrte verschwinden aus deiner Liste.'} Du kannst sie jederzeit entsperren.</p>`;
+}
+const NGR = [['beleidigend', 'Beleidigend'], ['jemand', 'Gibt sich als jemand anderes aus'], ['anderes', 'Etwas anderes']];
+function frMeldSheet() {
+  return sh.da ? `<h2>Danke für die Meldung</h2><p class="muted">Wir sehen uns den Spitznamen an. Möchtest du „${esc(sh.n)}“ auch sperren?</p><button class="btn danger block" data-a="frSpDo">Sperren</button><button class="btn block" data-a="close">Nein</button>`
+    : `<h2>Spitznamen melden</h2><p class="muted">Was ist an „${esc(sh.n)}“ nicht in Ordnung? Wer meldet, wird nicht mitgeschickt.</p><div class="list">${NGR.map(([k, n]) => `<button data-a="frMeldG" data-k="${k}" ${sh.busy ? 'disabled' : ''}><span>${n}</span></button>`).join('')}</div>`;
 }
 function friendsTeaser() {
   if (!window.HT_SITE || !frOn() || !(S.cfg.fr || []).length) return ''; frLoad();
-  const B = board('pts').slice(0, 3), pos = board('pts').findIndex(r => r.me) + 1;
+  const B = board('pts').filter(r => !r.zu).slice(0, 3), pos = board('pts').findIndex(r => r.me) + 1;
   return `<article class="card glass tap" data-a="tab" data-t="friends" role="button" tabindex="0"><div class="row between"><h3>Freunde diese Woche</h3><span class="muted">Platz ${pos} ›</span></div><div class="list" style="margin-top:6px">${B.map((r, i) => `<div><span>${i + 1}. ${esc(r.name || '?')}${r.me ? ' (du)' : ''}</span><b class="num">${de(r.pts || 0)} P</b></div>`).join('')}</div></article>`;
 }
 function vFriends() {
@@ -6648,43 +6730,71 @@ function vFriends() {
   if (!window.HT_SITE) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}<article class="card glass"><p class="muted">Freunde gibt es auf der Heimtraining-Website mit Konto. In deiner privaten Version bist du allein unterwegs.</p></article></div>`;
   if (!FB.user) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}<article class="card glass"><p class="muted">Melde dich an, um Freunde hinzuzufügen.</p><button class="btn small" style="margin-top:10px" data-a="fbLogin">Anmelden</button></article></div>`;
   if (!frOn()) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}${inviteCard()}<article class="card glass"><h3>Mit Freunden trainieren</h3><p class="muted" style="margin:6px 0 12px">Du bekommst einen Freundescode. Wer ihn hat, sieht deinen Spitznamen, Rang, Wochenpunkte und Serie. Mehr nicht, keine Einträge, kein Gewicht.</p>
-    <label class="field">Dein Spitzname<input class="inp" id="fr-name" maxlength="20" placeholder="Kein echter Name nötig"></label><button class="btn primary block" style="margin-top:12px" data-a="frStart">Freunde einschalten</button></article></div>`;
+    <label class="field">Dein Spitzname<input class="inp" id="fr-name" maxlength="20" placeholder="Kein echter Name nötig"></label><button class="btn primary block" style="margin-top:12px" data-a="frStart">Freunde einschalten</button></article>${sperrCard()}</div>`;
   frLoad(); const key = ui.frk || 'pts', units = { pts: 'P', lpts: 'P', streak: 'Tage', lvl: '' }, n = (S.cfg.fr || []).length, max = has('friends') ? 99 : 3;
   const lw = board('lpts')[0];
   return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}${inviteCard()}
     ${lw && lw.lpts ? `<article class="card glass"><p class="label">Sieger letzte Woche</p><p><b>${esc(lw.name)}${lw.me ? ' (du)' : ''}</b> mit ${de(lw.lpts)} Punkten</p></article>` : ''}
     <div class="seg" style="margin-bottom:12px">${[['pts', 'Diese Woche'], ['lpts', 'Letzte'], ['streak', 'Serie'], ['lvl', 'Level']].map(([k, l]) => `<button data-a="frKey" data-k="${k}" aria-pressed="${key === k}">${l}</button>`).join('')}</div>
-    ${n ? `<article class="card glass">${podium(board(key), key, units[key])}</article>` : ''}
+    ${n ? `<article class="card glass">${podium(board(key).filter(r => !r.zu), key, units[key])}</article>` : ''}
     <article class="card glass">${n ? boardRows(key, units[key]) : '<p class="muted">Noch keine Freunde. Gib unten den Code von jemandem ein oder schick deinen Code weiter.</p>'}<p class="muted" style="font-size:13px;margin-top:10px">Punkte: Satz 10, Trainingstag 5, Tagescheck 5, Lauf 15, Kilometer 5.</p></article>
     <article class="card glass"><p class="label">Freund hinzufügen</p>${n >= max ? `<p class="muted">Kostenlos sind bis zu 3 Freunde möglich.</p><button class="btn small" style="margin-top:10px" data-a="aboOpen">Plus ansehen</button>` : `<div class="row" style="gap:8px"><input class="inp" id="fr-code" maxlength="6" autocapitalize="characters" placeholder="Code, z. B. K7M2QX" style="flex:1"><button class="btn small" data-a="frAdd">Hinzufügen</button></div>`}</article>
-    <article class="card glass"><p class="label">Dein Code</p><p class="frcode">${S.cfg.soc.code}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-a="frShare">Code teilen</button><button class="btn small" data-a="frName">Spitzname ändern</button><button class="btn small danger" data-a="frOff">Freunde ausschalten</button></div><p class="muted" style="font-size:13px;margin-top:8px">Spitzname: ${esc(S.cfg.soc.name)}</p></article></div>`;
+    <article class="card glass"><p class="label">Dein Code</p><p class="frcode">${S.cfg.soc.code}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-a="frShare">Code teilen</button><button class="btn small" data-a="frName">Spitzname ändern</button><button class="btn small" data-a="frNeu">Neuer Code</button><button class="btn small danger" data-a="frOff">Freunde ausschalten</button></div><p class="muted" style="font-size:13px;margin-top:8px">Spitzname: ${esc(S.cfg.soc.name)}${FR.nameW && frNam(S.cfg.soc.name) === FR.nameW ? ' (gemeldet, bitte ändern)' : ''}</p></article>${sichtCard()}${sperrCard()}</div>`;
 }
 Object.assign(A, {
   frKey(d) { ui.frk = d.k; render(); },
   async frStart() {
-    const name = (($('#fr-name') || {}).value || '').trim().slice(0, 20), nf = nameFehler(name); if (nf) return toast(nf); if (FR.start) return; FR.start = true; const soc = { on: 1, name, code: '' };
-    try { let code = ''; for (let i = 0; i < 5 && !code; i++) { const c = mkCode(), d = await frist(FB.db.collection(RTN('fcodes')).doc(c).get()); if (!d.exists) code = c; }
-      if (!code) return toast('Bitte noch einmal versuchen.');
+    const name = (($('#fr-name') || {}).value || '').trim().slice(0, 20), nf = nameFehler(name); if (nf) return toast(nf); if (FR.start) return; FR.start = true; const soc = Object.assign({}, S.cfg.soc, { on: 1, name, code: '' });
+    try { const code = await freiCode(); if (!code) return toast('Bitte noch einmal versuchen.');
       soc.code = code; await frist(FB.db.collection(RTN('fcodes')).doc(code).set({ uid: FB.user.uid })); await frist(FB.db.collection(RTN('pub')).doc(FB.user.uid).set(pubDoc(soc)));
-      try { localStorage.removeItem(SOCW()); } catch (e) {} S.cfg.soc = soc; S.cfg.fr = S.cfg.fr || []; touchCfg(); toast('Freunde sind an. Dein Code: ' + code);
-    } catch (e) { if (soc.code) socWeg(soc.code); toast('Das hat nicht geklappt. Versuch es später noch einmal.'); } finally { FR.start = false; }
+      try { localStorage.removeItem(SOCW()); } catch (e) {} S.cfg.soc = soc; S.cfg.fr = S.cfg.fr || []; zgAlle(); touchCfg(); toast('Freunde sind an. Dein Code: ' + code);
+    } catch (e) { if (soc.code) socWeg(soc.code); toast(e && e.code === 'permission-denied' && await nameWeg(frNam(name)) ? NAMEW : 'Das hat nicht geklappt. Versuch es später noch einmal.'); } finally { FR.start = false; }
   },
   async frAdd() {
     const code = (($('#fr-code') || {}).value || '').trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code)) return toast('Der Code hat 6 Zeichen.');
     if (code === S.cfg.soc.code) return toast('Das ist dein eigener Code.');
-    if ((S.cfg.fr || []).length >= (has('friends') ? 99 : 3)) return toast('Kostenlos sind bis zu 3 Freunde möglich.');
-    try { const d = await FB.db.collection(RTN('fcodes')).doc(code).get(); if (!d.exists) return toast('Diesen Code gibt es nicht.'); const uid = d.data().uid;
-      if ((S.cfg.fr || []).some(f => f.uid === uid)) return toast('Ist schon in deiner Liste.');
-      const p = await FB.db.collection(RTN('pub')).doc(uid).get(); const nm = p.exists ? frNam(p.data().name) : 'Freund'; if (p.exists) FR.pubs[uid] = frRein(p.data());
-      S.cfg.fr = (S.cfg.fr || []).concat({ uid, name: nm, code }); touchCfg(); toast(nm + ' ist jetzt in deiner Rangliste.');
-    } catch (e) { toast('Der Code konnte nicht geprüft werden.'); }
+    if (FR.add) return; FR.add = true;
+    try { const d = await frist(FB.db.collection(RTN('fcodes')).doc(code).get()); if (!d.exists) return toast('Diesen Code gibt es nicht.'); const uid = d.data().uid, L = S.cfg.fr || [], f = L.find(x => x.uid === uid);
+      if (uid === FB.user.uid) return toast('Das ist dein eigener Code.'); if (uid in gesperrte()) return toast('Diese Person hast du gesperrt.');
+      if (f && f.code === code && !FR.zu[uid]) return toast('Ist schon in deiner Liste.'); if (!f && L.length >= (has('friends') ? 99 : 3)) return toast('Kostenlos sind bis zu 3 Freunde möglich.');
+      FR.zg[FB.user.uid + uid + code] = 1; await zgEin(uid, code); const r = await frHol(uid, code); if (r === 'netz') throw 0;
+      if (r === 'zu') return toast(S.cfg.soc.name && await nameWeg(frNam(S.cfg.soc.name)) ? NAMEW : 'Dieser Code lässt sich gerade nicht hinzufügen.');
+      const nm = r === 'ok' ? FR.pubs[uid].name : f ? f.name : 'Freund', neu = { uid, name: nm, code }; if (f && S.cfg.refUsed === f.code && !S.cfg.set.refBy) S.cfg.set.refBy = uid;
+      S.cfg.fr = f ? S.cfg.fr.map(x => x.uid === uid ? neu : x) : (S.cfg.fr || []).concat(neu); touchCfg(); toast(f ? nm + ' ist wieder sichtbar.' : nm + ' ist jetzt in deiner Rangliste.');
+    } catch (e) { toast('Der Code konnte nicht geprüft werden.'); } finally { FR.add = false; }
   },
-  frDel(d) { S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== d.id); touchCfg(); },
+  frMehr(d) { openSheet({ kind: 'frmehr', id: d.id, n: d.n, fr: d.fr }); },
+  frMeld() { openSheet({ kind: 'frmeld', id: sh.id, n: sh.n }); },
+  async frMeldG(d) {
+    const S0 = sh; if (!S0 || S0.busy) return; S0.busy = true; drawSheet(); const e = await melden('name', { grund: d.k, name: S0.n, wen: S0.id }); S0.busy = false;
+    if (e === 'ok' || e === 'spaeter') S0.da = 1; if (sh === S0) drawSheet(); if (e !== 'ok') toast(e === 'spaeter' ? 'Die Meldung geht raus, sobald du Internet hast.' : e === 'netz' ? 'Keine Verbindung. Versuch es später noch einmal.' : 'Das hat nicht geklappt. Versuch es später noch einmal.');
+  },
+  // Sperren: aus der Liste, bei mir als gesperrt eintragen, meinen Eintrag dort löschen
+  frSpDo() {
+    if (!sh || !FB.user) return; const id = sh.id, n = String(sh.n || '').slice(0, 20), me = FB.user.uid; S.cfg.soc = Object.assign({}, S.cfg.soc, { sp: Object.assign({}, S.cfg.soc.sp, { [id]: n }) });
+    S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== id); closeSheet(); touchCfg(); frNach({ [zgP(me, id)]: 1, [zgP(id, me)]: 0 }); toast((n || 'Die Person') + ' ist gesperrt.');
+  },
+  async frFreiDo(d) {
+    if (navigator.onLine === false) return toast('Dafür brauchst du Internet.'); const n = gesperrte()[d.id], p = zgP(FB.user.uid, d.id);
+    try { frNachX(p); await wegOk(frDoc(p).delete()); } catch (e) { return toast('Das hat nicht geklappt. Versuch es später noch einmal.'); }
+    const sp = Object.assign({}, S.cfg.soc.sp); delete sp[d.id]; S.cfg.soc = Object.assign({}, S.cfg.soc, { sp }); if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.uid !== d.id); touchCfg(); toast((n || 'Die Person') + ' ist nicht mehr gesperrt.');
+  },
+  frNeu() { openSheet({ kind: 'confirm', title: 'Neuer Code?', msg: 'Dein alter Code und dein alter Einladungslink gelten dann nicht mehr. Wer ihn benutzt hat, sieht dich nicht mehr, bis er deinen neuen Code eingibt.', yes: 'frNeuDo', yesLabel: 'Neuen Code machen' }); },
+  // Reihenfolge: neuer Code, dann das Profil damit, erst dann gilt er hier und der alte verschwindet
+  async frNeuDo() {
+    closeSheet(); if (FR.start || !frOn()) return; FR.start = true; clearTimeout(FR.pushT); const me = FB.user.uid, alt = S.cfg.soc.code; let code = '';
+    try {
+      code = await freiCode(); if (!code) return toast('Bitte noch einmal versuchen.'); await frist(frDoc('fcodes/' + code).set({ uid: me })); await frist(frDoc('pub/' + me).set(pubDoc(Object.assign({}, S.cfg.soc, { code }))));
+    } catch (e) { if (code) frNach({ ['fcodes/' + code]: 0 }); return toast('Das hat nicht geklappt. Dein alter Code gilt weiter.'); } finally { FR.start = false; }
+    const weg = { ['fcodes/' + alt]: 0 }; for (const x of FR.sicht || []) if (!x.sperr) weg[zgP(me, x.uid)] = 0; if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.sperr);
+    S.cfg.soc = Object.assign({}, S.cfg.soc, { code }); touchCfg(); frNach(weg); toast('Dein neuer Code: ' + code);
+  },
+  frDel(d) { closeSheet(); S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== d.id); touchCfg(); if (FB.user) frNach({ [zgP(d.id, FB.user.uid)]: 0 }); },
   frShare() { const txt = 'Trainier mit mir bei Heimtraining! Mein Freundescode: ' + S.cfg.soc.code + '\n' + siteUrl(); try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Kopiert.')); } catch (e) {} },
   frName() { openSheet({ kind: 'frname', v: S.cfg.soc.name }); },
-  frNameSave() { const v = String(sh.v || '').trim().slice(0, 20); const nf = nameFehler(v); if (nf) return toast(nf); S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); },
-  frOff() { openSheet({ kind: 'confirm', title: 'Freunde ausschalten?', msg: 'Dein Spitzname und deine Punkte werden gelöscht, dein Code gilt nicht mehr. Deine Freundesliste bleibt gespeichert.', yes: 'frOffDo', yesLabel: 'Ausschalten' }); },
-  frOffDo() { closeSheet(); socWeg(S.cfg.soc.code); S.cfg.soc = { on: 0, name: S.cfg.soc.name, code: '' }; touchCfg(); toast('Freunde sind aus.'); }
+  frNameSave() { const v = String(sh.v || '').trim().slice(0, 20); const nf = nameFehler(v); if (nf) return toast(nf); if (FR.nameW && frNam(v) === FR.nameW) return toast('Bitte wähl einen anderen Spitznamen.'); const neu = v !== S.cfg.soc.name; S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); if (neu) zgAlle(); },
+  frOff() { openSheet({ kind: 'confirm', title: 'Freunde ausschalten?', msg: 'Dein Freunde-Profil mit deinen Punkten wird gelöscht, dein Code gilt nicht mehr und niemand sieht dich mehr. Deine Freundesliste bleibt gespeichert.', yes: 'frOffDo', yesLabel: 'Ausschalten' }); },
+  frOffDo() { closeSheet(); socWeg(S.cfg.soc.code); S.cfg.soc = Object.assign({}, S.cfg.soc, { on: 0, code: '' }); if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.sperr); touchCfg(); toast('Freunde sind aus.'); }
 });
 
 
@@ -6831,8 +6941,9 @@ async function refRun() {
       if (d.exists && d.data().uid !== me) {
         const by = d.data().uid, it = FB.db.collection(RTN('rewards')).doc(by).collection('items').doc(me);
         await refGrant({ refEin: code }, b => b.set(it, { from: me, name: S.cfg.soc && S.cfg.soc.name ? frNam(S.cfg.soc.name) : '', at: Date.now() }), 'Willkommen! Du und dein Freund bekommt je einen Monat Plus geschenkt.');
-        const p = await FB.db.collection(RTN('pub')).doc(by).get(); const nm = p.exists ? frNam(p.data().name) : 'Freund'; if (p.exists) FR.pubs[by] = frRein(p.data());
-        if (!(S.cfg.fr || []).some(f => f.uid === by)) S.cfg.fr = (S.cfg.fr || []).concat({ uid: by, name: nm, code }); S.cfg.set.refBy = by; /* damit Konto löschen den Eintrag dort findet */
+        if (!(by in gesperrte())) { await zgEin(by, code); const r = await frHol(by, code), nm = r === 'ok' ? FR.pubs[by].name : 'Freund'; if (r === 'netz') throw 0;
+        if (r !== 'zu' && !(S.cfg.fr || []).some(f => f.uid === by)) S.cfg.fr = (S.cfg.fr || []).concat({ uid: by, name: nm, code }); }
+        S.cfg.set.refBy = by; /* damit Konto löschen den Eintrag dort findet */
       }
       S.cfg.refUsed = code; touchCfg();
     }
@@ -7586,6 +7697,8 @@ const HILFE = [
   ['Essen', 'Woher weiß die App, wie viel ich essen soll?', 'Aus Alter, Größe, Gewicht, Geschlecht und deiner Bewegung. Unter 18 zeigt sie bewusst keine Ziele zum Abnehmen, weil du noch wächst.'],
   ['Essen', 'Mein Essen wird nicht gefunden', 'Such ohne Marke, zum Beispiel „Joghurt“. Oder tippe auf „Online nach Produkten suchen“, scanne den Barcode oder leg es unter „Eigenes“ selbst an.'],
   ['Punkte', 'Wie funktioniert die Serie?', 'Jeder Tag mit Training oder Lauf zählt. Geplante Ruhetage machen nichts kaputt. Erst wenn du ein geplantes Training auslässt, beginnt sie neu.'],
+  ['Freunde', 'Wer sieht mich in der Rangliste?', 'Nur wer deinen Freundescode benutzt hat. Unter „Statistik“ und „Freunde“ steht, wer dich sieht. Sie sehen deinen Spitznamen, deinen Rang, deine Punkte und deine Serie. Mit „Neuer Code“ fängst du von vorne an.'],
+  ['Freunde', 'Wie melde oder sperre ich jemanden?', 'Tippe unter „Freunde“ neben dem Namen auf ⋯. Dort kannst du einen Spitznamen melden oder die Person sperren. Gesperrte sehen dich nicht mehr.'],
   ['Konto', 'Wo sind meine Daten?', 'Mit Konto liegen sie geschützt in der Cloud und sind auf allen deinen Geräten da. Ohne Konto liegen sie nur auf diesem Gerät. Eine Sicherung kannst du in den Einstellungen speichern.'],
   ['Konto', 'Geht die App ohne Internet?', 'Ja. Du kannst alles eintragen. Sobald du wieder Netz hast, wird es übertragen.'],
   ['Konto', 'Wie lösche ich mein Konto?', 'In den Einstellungen unter „Konto und Daten löschen“. Danach sind alle Daten weg.']
