@@ -5,6 +5,7 @@
 
 Vorher: python3 android-app/bauen.py test und bash werkstatt/tests/srv.sh. Ergebnis in werkstatt/aus/playstore/ (git ignoriert den Ordner)."""
 import sys, os, json, math
+from zoneinfo import ZoneInfo
 ORT = os.path.dirname(os.path.abspath(__file__)); WERK = os.path.dirname(ORT); AUS = WERK + '/aus/playstore/'; os.makedirs(AUS, exist_ok=True)
 sys.path[:0] = [WERK + '/tests', WERK + '/tests/nativ', WERK + '/tests/sim']
 from basis2 import *
@@ -12,10 +13,10 @@ STRECKE = json.load(open(ORT + '/strecke.json')); DATEN = AUS + 'daten.json'; CF
 # Fester Zufall, damit die Beispieldaten jedes Mal gleich sind
 ZUFALL = "(()=>{let a=SAAT;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();"
 # In der Android-App zeigt das Handy Roboto
-SCHRIFT = "addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=':root{--font:Roboto,sans-serif!important;--round:Roboto,sans-serif!important;--safe-area-inset-top:34px;--safe-area-inset-bottom:20px}';document.head.append(s)})"
-# Läuft die Strecke mit 1 Punkt pro Sekunde ab
-LAUF = """([P,v,n])=>{const N=__nat,d=N.dienst;if(!d)return 0;const R=6371000,g=Math.PI/180,abst=(a,b)=>Math.hypot((b[0]-a[0])*g*R,(b[1]-a[1])*g*R*Math.cos(a[0]*g));let k=1,rest=0,t=d.start,a=P[0].slice();
-  while(k<P.length&&d.P.length<n){let s=v*(1+.055*Math.sin(d.P.length/330)+.02*Math.sin(d.P.length/70)),l;while(k<P.length&&(l=abst(a,P[k]))<=s){s-=l;a=P[k].slice();k++}if(k<P.length){l=abst(a,P[k]);a=[a[0]+(P[k][0]-a[0])*s/l,a[1]+(P[k][1]-a[1])*s/l]}t+=1000;d.P.push([t,a[0]+(Math.random()-.5)*8e-6,a[1]+(Math.random()-.5)*1.2e-5,5,34+3*Math.sin(d.P.length/200),v+(Math.random()-.5)*.3])}N.sende('Lauf','neu',{n:d.P.length});return [d.P.length,k,P.length]}"""
+SCHRIFT = "addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=':root{--font:Roboto,sans-serif!important;--round:Roboto,sans-serif!important;--safe-area-inset-top:34px;--safe-area-inset-bottom:20px}#toast{display:none!important}';document.head.append(s)})"
+# Läuft die Strecke mit 1 Punkt pro Sekunde ab, jeder Kilometer etwas anders schnell
+LAUF = """([P,v,n])=>{const N=__nat,d=N.dienst;if(!d)return 0;const R=6371000,g=Math.PI/180,abst=(a,b)=>Math.hypot((b[0]-a[0])*g*R,(b[1]-a[1])*g*R*Math.cos(a[0]*g));const T=[.955,1,1.035,.97,.985,1.045,.99,1.06,1.02,1];let k=1,weg=0,t=d.start,a=P[0].slice();
+  while(k<P.length&&d.P.length<n){const km=weg/1000,i=Math.min(T.length-2,km|0);let s=v*(T[i]+(T[i+1]-T[i])*Math.min(1,km-i))*(1+.02*Math.sin(d.P.length/70)),l;const jetzt=s;weg+=s;while(k<P.length&&(l=abst(a,P[k]))<=s){s-=l;a=P[k].slice();k++}if(k<P.length){l=abst(a,P[k]);a=[a[0]+(P[k][0]-a[0])*s/l,a[1]+(P[k][1]-a[1])*s/l]}t+=1000;d.P.push([t,a[0]+(Math.random()-.5)*8e-6,a[1]+(Math.random()-.5)*1.2e-5,5,34+3*Math.sin(d.P.length/200),jetzt+(Math.random()-.5)*.3])}N.sende('Lauf','neu',{n:d.P.length});return [d.P.length,k,P.length]}"""
 
 def handy(p, tag, uhr, store, saat=7, w=412, h=892, scale=2.625, dark=True):
     u = Handy(p, 'store', tag, store=store, dark=dark, w=w, h=h, scale=scale); u.ctx.add_init_script(ZUFALL.replace('SAAT', str(saat))); u.ctx.add_init_script(SCHRIFT); u.ctx.route('**/favicon.ico', lambda r: r.abort())
@@ -31,7 +32,7 @@ def daten(p):
     u.zu(); c = st[CFG]
     # keine fremden Marken in den Bildern
     for s, n in zip(c['supp'], ('Eiweißpulver', 'Kreatin', 'Magnesium')): s['name'] = n
-    e = st[M]['e']; T = lambda d, h, m: int(D.datetime.fromisoformat(f'{d}T{h:02d}:{m:02d}:00').timestamp() * 1000)
+    e = st[M]['e']; T = lambda d, h, m: int(D.datetime.fromisoformat(f'{d}T{h:02d}:{m:02d}:00').replace(tzinfo=ZoneInfo('Europe/Berlin')).timestamp() * 1000)
     fehlt = lambda d: not any(x['d'] == d for x in e)
     def wie(neu, alt): e.extend(dict(x, id=f's{len(e) + i}', d=neu, t=T(neu, 17, 5) + i * 150000) for i, x in enumerate([x for x in e if x['d'] == alt]))
     for neu, alt in (('2027-01-18', '2027-01-11'), ('2027-01-19', '2027-01-12'), ('2027-01-20', '2027-01-06'), ('2027-01-21', '2027-01-14')):
