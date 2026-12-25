@@ -5680,7 +5680,7 @@ function mengeG(o, u, wort, je, fl) {
   if (u === 'Becher') return nass ? 300 : /joghurt|quark|skyr|pudding/i.test(n) ? 150 : /sahne|schmand/i.test(n) ? 200 : 0;
   if (u === 'Packung') return /quark|joghurt|skyr/i.test(n) ? 500 : /chips/i.test(n) ? 175 : /gummi|salzstangen|frischkäse/i.test(n) ? 200 : /^butter|margarine/i.test(n) ? 250 : 0;
   if (u === 'Handvoll') return /beere|kirsch|traube|pflaume|obst/i.test(n) ? 100 : 30;
-  if (/^(pizza|flammkuchen)/i.test(wort)) return je / 8;
+  if (/^(pizza|flammkuchen)/i.test(wort)) return rund(je / 8);
   if (u === 'Scheibe') return /brötchen/i.test(n) ? 0 : /gurke|tomate|zwiebel|karotte|zucchini/i.test(n) ? 10 : /mozzarella|feta/i.test(n) ? 25 : 0;
   return PLUR[wort] ? 0 : STG[n] || 0;
 }
