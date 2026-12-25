@@ -1045,7 +1045,7 @@ button.ex-name{min-height:44px}.pikopf{flex-wrap:nowrap}.pikopf h3{flex:1;min-wi
 .riesig .looks,.riesig .mrings,.riesig .medals{grid-template-columns:repeat(2,minmax(0,1fr))!important}.riesig .dleg{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;flex:1 1 100%}.riesig .card>div:has(>.dring){flex-wrap:wrap}.riesig .seg{flex-wrap:wrap;border-radius:24px}.riesig .seg button{flex:1 0 auto;padding:0 9px}
 .riesig .teaser,.riesig .prhead{flex-wrap:wrap}.riesig .cjetzt{flex-direction:column;align-items:flex-start}.riesig .btn{overflow-wrap:break-word;flex:1 1 auto!important}.riesig .fplus{line-height:1}
 .wo-mid{justify-content:flex-start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}.wo-mid::-webkit-scrollbar{display:none}#wo>.wo-mid{width:calc(100% + 44px);max-width:604px;margin:0 -22px;padding:0 22px}.wo-mid>*{flex-shrink:0}.wo-mid>:first-child{margin-top:auto}.wo-mid>:last-child{margin-bottom:auto}
-.evoll h1{font-size:calc(30px*var(--tk,1))}.wo-mid h1{font-size:calc(34px*var(--tk,1));max-width:100%}.wo-top .btn{flex:none;font-size:calc(15px*var(--tk,1))}.wo-top .label{font-size:calc(14px*var(--tk,1))}.eng .wo-top{gap:4px}.eng .wo-top .btn{padding:0 10px;white-space:nowrap}.eng .wo-sum .tile{padding-left:14px;padding-right:12px}.riesig .wo-sum{grid-template-columns:minmax(0,1fr)}.wo-sum{text-align:left}.wo-mid .row:has(>.icon){flex-wrap:nowrap;max-width:100%}.wo-mid .row .icon{flex:none}.eng .wo-mid .row:has(>.icon){gap:8px!important}.eng .wo-mid .btn.small{font-size:calc(14px*var(--tk,1));padding:0 12px}#unlock h2{font-size:calc(26px*var(--tk,1))}
+.evoll h1{font-size:calc(30px*var(--tk,1))}.wo-mid h1{font-size:calc(34px*var(--tk,1));max-width:100%}.wo-top .btn{flex:none;font-size:calc(15px*var(--tk,1))}.wo-top .label{font-size:calc(14px*var(--tk,1))}.eng .wo-top{gap:4px}.eng .wo-top .btn{padding:0 10px;white-space:nowrap}.eng .wo-sum .tile{padding-left:14px;padding-right:12px}.riesig .wo-sum{grid-template-columns:minmax(0,1fr)}.wo-sum{text-align:left}.wo-mid .row:has(>.icon){flex-wrap:nowrap;max-width:100%}.wo-mid .row .icon{flex:none}.eng .wo-mid .row:has(>.icon){gap:8px!important}.eng .wo-mid .btn.small{font-size:calc(14px*var(--tk,1));padding:0 12px}#unlock h2{font-size:calc(26px*var(--tk,1))}#auth .authbox{margin:auto 0;flex:0 1 420px;min-width:0}#auth{align-items:flex-start}#auth h1{font-size:calc(34px*var(--tk,1))}#toast{z-index:95}.eng .widgets .card{padding:20px 15px}
 @media (max-height:640px){#wo{gap:10px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.wo-mid{gap:8px}.wo-mid h1{font-size:calc(26px*var(--tk,1))}.wo-ring{width:min(56vw,24vh)}.wo-ring b{font-size:calc(52px*var(--tk,1))}.wo-mid .icon{width:50px!important;height:50px!important}.wo-bot .btn{min-height:52px}}
 </style>
 </head>
@@ -2143,7 +2143,7 @@ function vStats() {
   </section>
   <div class="chips">${exs.map(x => `<button data-a="statEx" data-x="${x.id}" style="--acc:${exPal(x.id)[0]};--acc-2:${exPal(x.id)[1]}" aria-pressed="${x.id === ex.id}">${esc(x.name)}</button>`).join('')}</div>
   <article class="card glass">
-    <div class="row between"><div><p class="label" style="margin-bottom:4px">${esc(ex.name)} · ${ui.metric === 'sum' ? 'Summe' : 'bester Satz'}</p><div class="big">${fmt(ex, gr)}${ex.type === 'time' ? '' : '<small>Wdh.</small>'}</div></div>${trend != null ? `<span class="trend ${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '▲ +' : '▼ '}${trend} % zum Vorzeitraum</span>` : ''}</div>
+    <div class="row between"><div><p class="label" style="margin-bottom:4px">${esc(ex.name)} · ${ui.metric === 'sum' ? 'Summe' : 'bester Satz'}</p><div class="big">${fmt(ex, gr)}${ex.type === 'time' ? '' : '<small>Wdh.</small>'}</div></div>${trend != null ? `<span class="trend ${trend > 0 ? 'up' : trend < 0 ? 'down' : ''}">${!trend ? 'wie im Vorzeitraum' : (trend > 0 ? '▲ +' : '▼ ') + trend + ' % zum Vorzeitraum'}</span>` : ''}</div>
     ${chartSvg(ex, bs)}
     <p class="muted" style="margin:6px 0 12px">${selTxt}</p>
     <div class="seg"><button data-a="metric" data-v="sum" aria-pressed="${ui.metric === 'sum'}">Summe</button><button data-a="metric" data-v="max" aria-pressed="${ui.metric === 'max'}">Bester Satz</button></div>
@@ -2695,7 +2695,7 @@ function weekStats(mon, until) {
 }
 function weekCard() { if (!has('review')) return `<h2>Wochenrückblick</h2>` + lockCard('review', 'Wochenrückblick', 'Deine Woche im Vergleich zur Vorwoche. Gehört zu Pro.');
   const t = today(), mon = addDays(addDays(t, -wd(t)), 7 * ui.wk), c = weekStats(mon), p = ui.wk === 0 ? weekStats(addDays(mon, -7), addDays(t, -7)) : weekStats(addDays(mon, -7)), vs = ui.wk === 0 ? 'bis zum selben Wochentag der Vorwoche' : 'in der Woche davor';
-  const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null, chip = v => v == null ? '' : `<span class="trend ${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '▲ +' : '▼ '}${v} %</span>`;
+  const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null, chip = v => v == null ? '' : !v ? '<span class="trend">gleich</span>' : `<span class="trend ${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '▲ +' : '▼ '}${v} %</span>`;
   const title = ui.wk === 0 ? 'Diese Woche' : ui.wk === -1 ? 'Letzte Woche' : `Vor ${-ui.wk} Wochen`;
   let verdict;
   if (!c.sets && !c.ok && !c.plus) verdict = ui.wk === 0 ? 'Noch kein Training in dieser Woche.' : 'In dieser Woche hast du nichts eingetragen.';
@@ -5049,7 +5049,7 @@ function drawGate() {
   else if (m === 'reset') body = `${logo}<h1 class="center" style="font-size:30px">Passwort vergessen</h1><p class="muted center">Gib deine E-Mail ein. Du bekommst einen Link, mit dem du ein neues Passwort festlegst.</p>
     <label class="field">E-Mail<input id="fb-mail" type="email" autocomplete="email" inputmode="email" value="${esc(FB.mail || '')}" placeholder="name@beispiel.de"></label>
     <button class="btn primary block" data-a="fbReset" ${FB.busy ? 'disabled' : ''}>Link senden</button><button class="btn small" style="align-self:center" data-a="fbMode" data-m="login">Zurück zur Anmeldung</button>`;
-  else body = `${logo}<h1 class="center" style="font-size:34px">Heimtraining</h1><p class="muted center">${m === 'signup' ? 'Lege ein Konto an. Deine Trainings sind dann auf allen Geräten da.' : 'Melde dich an, um weiterzutrainieren.'}</p>
+  else body = `${logo}<h1 class="center">Heimtraining</h1><p class="muted center">${m === 'signup' ? 'Lege ein Konto an. Deine Trainings sind dann auf allen Geräten da.' : 'Melde dich an, um weiterzutrainieren.'}</p>
     <div class="seg"><button data-a="fbMode" data-m="login" aria-pressed="${m === 'login'}">Anmelden</button><button data-a="fbMode" data-m="signup" aria-pressed="${m === 'signup'}">Registrieren</button></div>
     <label class="field">E-Mail<input id="fb-mail" type="email" autocomplete="email" inputmode="email" value="${esc(FB.mail || '')}" placeholder="name@beispiel.de"></label>
     <label class="field">Passwort<input id="fb-pass" type="password" autocomplete="${m === 'signup' ? 'new-password' : 'current-password'}" placeholder="${m === 'signup' ? 'mindestens 8 Zeichen' : 'dein Passwort'}"></label>
@@ -5132,7 +5132,7 @@ Object.assign(A, {
   async delAccDo() {
     const u = FB.user, S0 = sh, pw = ($('#del-pw') || {}).value || ''; if (!u || !S0 || S0.busy) return; if (!pw) { S0.err = 'Bitte gib dein Passwort ein.'; return drawSheet(); }
     S0.busy = true; S0.err = ''; drawSheet();
-    try { await frist(u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw))); } catch (e) { S0.busy = false; S0.err = authErr(e); return sh === S0 && drawSheet(); }
+    try { await frist(u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw))); } catch (e) { S0.busy = false; S0.err = /credential|password/.test(e && e.code || '') ? 'Das Passwort stimmt nicht.' : authErr(e); return sh === S0 && drawSheet(); }
     const uid = u.uid, db = FB.db, hol = async q => (await frist(q.get({ source: 'server' }))).docs, weg = L => Promise.all(L.map(d => wegOk(d.ref.delete())));
     try {
       if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; } UHR.tok = ''; if (FB.unsub) { FB.unsub(); FB.unsub = null; } if (APPC.unsub) { APPC.unsub(); APPC.unsub = null; } clearTimeout(FR.pushT); col = null;
