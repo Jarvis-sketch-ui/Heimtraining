@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.goto("http://localhost:8767/art.html"); pg.evaluate("s=>{localStorage.setItem('heimtraining-v1',s);localStorage.setItem('heimtraining-seen','999')}",seed2); pg.reload(); pg.wait_for_timeout(1200)
     for tab in ["today","food","coach","stats"]:
         pg.locator(f".tabbar [data-t={tab}]").click(); pg.wait_for_timeout(2600)
-        if tab=="today": pg.locator("#view .card", has_text="Essen & Trinken").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+        if tab=="food": pg.locator("#view .card", has_text="Haferflocken").first.scroll_into_view_if_needed(); pg.wait_for_timeout(300)
         if tab=="coach": pg.evaluate("document.querySelector('#view .dgauge').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
         pg.screenshot(path=f"vis_{tab}.png")
     pg.locator(".pseg [data-t=recs]").click(); pg.wait_for_timeout(2400); pg.evaluate("window.scrollTo(0,0)"); pg.screenshot(path="vis_recs.png")
