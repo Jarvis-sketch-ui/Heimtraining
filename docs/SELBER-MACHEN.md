@@ -106,7 +106,7 @@ Google verlangt das bei neuen privaten Konten. Frag 15 bis 20 Leute mit Android-
 
 ### 11. Bezahlen einschalten
 
-Am Anfang ist alles kostenlos. Zum Geldverdienen brauchst du ein Gewerbe (unter 18 über deine Eltern) und ein paar Einstellungen bei Google und Cloudflare. Die Schritte stehen in [`server/kauf/README.md`](../server/kauf/README.md). Der Schalter ist danach in der Admin-App unter „Preise“.
+Am Anfang ist alles kostenlos. Zum Geldverdienen brauchst du ein Gewerbe (unter 18 über deine Eltern) und ein paar Einstellungen bei Google und Cloudflare, etwa zwei Stunden. Der Dienst selbst kostet nichts, Google behält von jedem Abo zurzeit 15 %. Die sieben Schritte stehen in [`server/kauf/README.md`](../server/kauf/README.md). Der Schalter ist danach in der Admin-App unter „Preise“.
 
 ## Noch offen und wichtig
 

@@ -8,7 +8,7 @@ jar="$(ls -t ~/.cache/firebase/emulators/cloud-firestore-emulator-*.jar 2>/dev/n
 "$java" -Xmx300m -jar "$jar" --host 127.0.0.1 --port 18085 --rules firestore.rules > em.log 2>&1 & E=$!
 WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true node_modules/.bin/wrangler dev --port 18091 --ip 127.0.0.1 --local --inspector-port 18092 > dev.log 2>&1 & W=$!
 trap 'kill $E $W 2>/dev/null; wait 2>/dev/null; rm -f .dev.vars schluessel.json' EXIT
-for i in $(seq 1 90); do curl -s -o /dev/null http://127.0.0.1:18091/ && curl -s -o /dev/null http://127.0.0.1:18085/ && da=1 && break; kill -0 $E 2>/dev/null && kill -0 $W 2>/dev/null || break; sleep 0.5; done
+for i in $(seq 1 60); do curl -s -m 2 -o /dev/null http://127.0.0.1:18091/ && curl -s -m 2 -o /dev/null http://127.0.0.1:18085/ && da=1 && break; kill -0 $E 2>/dev/null && kill -0 $W 2>/dev/null || break; sleep 0.5; done
 [ -n "$da" ] || { echo "FEHLER: Der Dienst startet nicht, es wurde NICHTS geprüft:"; tail -5 em.log dev.log | cut -c1-300; exit 1; }
 node t.mjs; f=$?; grep -nE 'opaque\.|beispiel\.de|gserviceaccount|eyJ|PRIVATE' dev.log | head -3 | grep . && { echo "FEHLER: persönliche Daten im Protokoll"; f=1; }
 exit $f

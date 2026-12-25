@@ -5585,7 +5585,7 @@ function appcLoad() {
   APPC.unsub = FB.db.collection(root + 'subs').doc(u.uid).onSnapshot(d => { const vomServer = !(d.metadata && d.metadata.fromCache); if (!d.exists && !vomServer) return; APPC.sub = d.exists ? d.data() : null; if (vomServer) aboMerk({ t: Date.now(), s: APPC.sub }); render(); }, () => {});
   FB.db.collection(root + 'config').doc('admin').get().then(() => { APPC.admin = true; aboMerk({ a: 1 }); render(); }, e => { if (e && e.code === 'permission-denied' && FB.user === u) { APPC.admin = false; aboMerk({ a: 0 }); render(); } });
   try { FB.db.collection(root + 'meta').doc(u.uid).set({ last: Date.now(), ver: APP_VER, tier: tier() }, { merge: true }); } catch (e) {}
-  whenSynced(() => { uhrHoer(); try { if (localStorage.getItem(SOCW())) frOn() ? localStorage.removeItem(SOCW()) : socWeg(); } catch (e) {} setTimeout(refRun, 1500); if (NAT()) setTimeout(abonNach, 4000); });
+  whenSynced(() => { uhrHoer(); try { if (localStorage.getItem(SOCW())) frOn() ? localStorage.removeItem(SOCW()) : socWeg(); } catch (e) {} setTimeout(refRun, 1500); if (NAT()) { clearTimeout(abonNach.t); abonNach.t = setTimeout(abonNach, 4000); } });
 }
 const RTN = n => (IS_TEST ? 'test_' : '') + n;
 
