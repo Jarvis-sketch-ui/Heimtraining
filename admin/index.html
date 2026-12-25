@@ -222,14 +222,16 @@ addEventListener('pageshow', e => { if (e.persisted && gGeht) { gGeht = false; i
 // Antwort prüfen und anmelden. Jede Anfrage gilt einmal und 10 Minuten
 async function gRein(a) {
   let d = null; try { d = JSON.parse(localStorage.getItem('ht-admin-g')); localStorage.removeItem('ht-admin-g'); } catch (e) {}
-  if (!d || d.s !== a.s) throw 'Die Antwort von Google passt nicht zu deiner Anmeldung. Versuch es noch einmal.';
+  if (!d || d.s !== a.s) throw 'Die Antwort von Google passt nicht zu deiner Anmeldung. Hast du in einem anderen Fenster angefangen, geh dorthin zurück. Oder versuch es hier noch einmal.';
   if (a.err === 'access_denied') { st.gmsg = 'Abgebrochen.'; return; } if (a.err) throw 0; const c = gLies(a.tok);
   if (!(Date.now() - d.t < 6e5)) throw 'Das hat zu lange gedauert. Versuch es noch einmal.';
   if (!/^(https:\/\/)?accounts\.google\.com$/.test(c.iss) || [].concat(c.aud).join() !== GOOGLE_ID || c.nonce !== await gHash(d.n)) throw 'Die Antwort von Google passt nicht zu deiner Anmeldung. Versuch es noch einmal.';
   if (!(c.exp * 1000 > Date.now())) throw 'Die Antwort von Google ist abgelaufen. Prüf, ob Datum und Uhrzeit auf deinem Gerät stimmen.';
-  const r = await auth.signInWithCredential(new firebase.auth.OAuthProvider('google.com').credential({ idToken: a.tok, rawNonce: d.n }));
-  if (!(r.additionalUserInfo && r.additionalUserInfo.isNewUser)) return;
-  try { await r.user.delete(); } catch (e) { await auth.signOut(); } // gerade erst entstanden und leer
+  // Ist die App nebenan offen, meldet Firebase sie sofort mit an. Der Merkzettel sagt ihr, dass sie bei einem leeren Konto erst fragt (gOffen in index.html)
+  const merk = v => { try { if (v) localStorage.setItem('ht-gneu', v); else localStorage.removeItem('ht-gneu'); } catch (e) {} }; merk('?'); let r;
+  try { r = await auth.signInWithCredential(new firebase.auth.OAuthProvider('google.com').credential({ idToken: a.tok, rawNonce: d.n })); } catch (e) { merk(''); throw e; }
+  if (!(r.additionalUserInfo && r.additionalUserInfo.isNewUser)) return merk('');
+  merk(r.user.uid); try { await r.user.delete(); merk(''); } catch (e) { await auth.signOut(); } // gerade erst entstanden und leer
   throw 'Dieses Google-Konto ist noch mit keinem Konto verbunden. Öffne die App, melde dich mit deinem Passwort an, tippe auf das Zahnrad, „Alle Einstellungen“ und bei Google auf „Verbinden“. Danach geht es auch hier. Oder nimm hier dein Passwort.';
 }
 const gFehler = e => typeof e === 'string' ? e : { 'auth/operation-not-allowed': 'Google ist in Firebase noch nicht eingeschaltet. Nimm dein Passwort.', 'auth/account-exists-with-different-credential': 'Zu dieser E-Mail gibt es ein Konto mit Passwort. Nimm hier dein Passwort und verbinde Google in den Einstellungen der App.', 'auth/network-request-failed': 'Keine Internetverbindung. Versuch es noch einmal.', 'auth/user-disabled': 'Dieses Konto ist gesperrt.' }[e && e.code] || 'Google hat nicht geklappt. Versuch es noch einmal.';
