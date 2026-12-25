@@ -9,10 +9,11 @@
   // Regeln für Freunde, nur wenn ein Test sie einschaltet (neu33/freunde.py): __regeln = 'neu' wie firestore.rules.vorlage, 'alt' wie Version 30 (kennt zugang und namen nicht).
   // Dazu __netz = '0': Lesen scheitert, Schreiben antwortet nie. Alle Anfragen stehen in window.__anfragen
   const REG = localStorage.getItem('__regeln'), ICH = U && U.uid;
+  const kern = d => String(d.name || '').toLowerCase().replace(/[ \t\n\f\r]+/g, '');
   function erlaubt(op, path, d) {
     const t = path.startsWith('test_') ? 'test_' : '', [n, a, , g] = path.slice(t.length).split('/'), da = store[path], neu = REG === 'neu', pub = store[t + 'pub/' + a] || {}, namen = store[t + 'namen/' + ICH];
-    if (n === 'pub') return op === 'get' ? a === ICH || ADMIN || !neu || !!(da && (z => z && !z.sperr && z.code === da.code)(store[`${t}zugang/${a}/von/${ICH}`])) : a === ICH ? op === 'delete' || !(neu && namen && namen.name === d.name) : ADMIN;
-    if (n === 'zugang') return neu && (op === 'list' || op === 'get' ? a === ICH : op === 'delete' ? a === ICH || (g === ICH && !(da && da.sperr)) : a !== g && (a === ICH ? Object.keys(d).sort().join() === 'at,sperr' && d.sperr === true : g === ICH && !(da && da.sperr) && !!pub.code && d.code === pub.code && Object.keys(d).every(k => ['code', 'name', 'at'].includes(k)) && !(namen && namen.name === d.name)));
+    if (n === 'pub') return op === 'get' ? a === ICH || ADMIN || !neu || !!(da && (z => z && !z.sperr && z.code === da.code)(store[`${t}zugang/${a}/von/${ICH}`])) : a === ICH ? op === 'delete' || !(neu && namen && kern(namen) === kern(d)) : ADMIN;
+    if (n === 'zugang') return neu && (op === 'list' || op === 'get' ? a === ICH : op === 'delete' ? a === ICH || (g === ICH && !(da && da.sperr)) : a !== g && (a === ICH ? Object.keys(d).sort().join() === 'at,sperr' && d.sperr === true : g === ICH && !(da && da.sperr) && !!pub.code && d.code === pub.code && Object.keys(d).every(k => ['code', 'name', 'at'].includes(k)) && !(namen && kern(namen) === kern(d))));
     if (n === 'namen') return neu && (ADMIN || (a === ICH && op !== 'set')); if (n === 'meldungen') return op === 'set' ? neu || d.art === 'ki' : ADMIN; return true;
   }
   async function frage(op, path, d) { if (!REG) return; (window.__anfragen = window.__anfragen || []).push(op + ' ' + path); if (localStorage.getItem('__netz') === '0') { if (op === 'get' || op === 'list') throw { code: 'unavailable' }; await new Promise(() => {}); } if (!erlaubt(op, path, d)) throw { code: 'permission-denied' }; }
