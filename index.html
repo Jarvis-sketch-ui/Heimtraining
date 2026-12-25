@@ -2090,7 +2090,7 @@ function vToday() {
 
 // Ruhetag: was kommt als Nächstes, und auf Wunsch schon heute
 function ruheCard() {
-  const t = today(); if (planEmpty()) return ''; let i = 1; while (i < 8 && !effItems(addDays(t, i)).length) i++; if (i > 7) return '';
+  const t = today(); if (planEmpty() && !calC()) return ''; let i = 1; while (i < 8 && !effItems(addDays(t, i)).length) i++; if (i > 7) return '';
   const d = addDays(t, i), L = effItems(d), hat = (cache().byDay[t] || []).length || runBy()[t], eigen = L.length && !movedFrom(d);
   return `<article class="card glass ruhe"><b>${hat ? 'Für heute geschafft' : 'Heute ist Ruhetag'}</b><p class="muted" style="margin:4px 0 ${hat || !eigen ? 0 : 12}px">${hat ? '' : 'In der Pause wird dein Körper stärker. '}Nächstes Training: ${i === 1 ? 'morgen' : DAYS_L[wd(d)]}, ${L.length} ${L.length === 1 ? 'Übung' : 'Übungen'}, etwa ${planMin(L.map(it => ({ sets: it.sets, target: it.target, type: exBy(it.x).type })))} Minuten.</p>${hat || !eigen ? '' : `<button class="btn small" data-a="moveDo" data-f="${d}" data-to="${t}">Heute schon machen</button>`}</article>`;
 }
@@ -6031,7 +6031,7 @@ const fTag = () => ui.tab === 'food' && ui.fd && ui.fdT === today() ? ui.fd : to
 const TR_JA = /wasser(?!melone|eis)|\btee\b|kaffee|cappuccino|latte\b|macchiato|espresso|kakao|heiße schokolade|spezi\b|^(voll|butter|mager|hafer|soja|mandel|reis|h-)?milch\b|iso-|energy|molke|ayran|kefir|bubble tea/i, TR_SICHER = /shake|smoothie|drink\b|getränk|saft\b|schorle|eistee|eiskaffee|limo(nade)?\b|cola\b|cola zero/i;
 const TR_NEIN = /kaffeesahne|weißer\b|knoblauch|pulver|thunfisch|milchreis|brot|brötchen|riegel|keks|pudding|eis\b|kuchen|muffin|joghurt|quark|soße|suppe|bonbon|gummi|porridge|müsli|cornflakes/i;
 // Suppen zählen mit. Pulver, Würfel und Zutaten nicht: Das zeigen der Name oder zu wenig Wasser. Gilt auch für früher Gescanntes und Eingetragenes
-const SUPPE = /suppen?\b|süppchen\b|brühe\b|bouillon\b|soup\b|broth\b|minestrone|gazpacho|soljanka|borschtsch|ramen\b|\bpho\b|tom (kha|yam|yum)\b|kaltschale\b/i, istSuppe = o => SUPPE.test(o.n || '') && !/pulver|würfel|gekörnt|konzentrat|paste/i.test(o.n || '') && !(+o.k > 200) && (+o.p || 0) + (+o.c || 0) + (+o.f || 0) < 30;
+const SUPPE = /suppe\b|suppen\b(?![- ]?(gemüse|grün|huhn|fleisch|nudel|gewürz|einlage|knochen|kraut|perlen))|süppchen\b|brühe\b|bouillon\b(?![- ]?kartoffel)|soup\b|broth\b|minestrone|gazpacho|soljanka|borschtsch|ramen\b|\bpho\b|tom (kha|yam|yum)\b|kaltschale\b/i, istSuppe = o => SUPPE.test(o.n || '') && !/pulver|(brüh|suppen|bouillon)-?würfel|\bwürfel\b|gekörnt|konzentrat|paste|\bfür suppen?\b/i.test(o.n || '') && !(+o.k > 200) && (+o.p || 0) + (+o.c || 0) + (+o.f || 0) < 30;
 const isDrink = o => { const n = o.n || ''; if (istSuppe(o)) return true; if (o.tr != null) return !!o.tr; if (/pulver|riegel|gummi|kuchen|fleisch/i.test(n)) return false; return TR_SICHER.test(n) || (TR_JA.test(n) || (!!o.ml && !/sahne|öl\b|essig|sauce|dressing|sirup|honig|creme/i.test(n))) && !TR_NEIN.test(n); };
 // 100 g minus Eiweiß, Kohlenhydrate und Fett ergibt ungefähr das Wasser: Cola 89 %, Kakao 83 %
 const trinkMl = it => isDrink(it) ? Math.round(it.g * clamp(1 - ((+it.p || 0) + (+it.c || 0) + (+it.f || 0)) / 100, 0, 1) / 10) * 10 : 0;
@@ -6626,7 +6626,7 @@ Object.assign(A, {
   },
   fPick(d) { const o = sh.res[+d.i]; if (!o) return; const P = portionen(o, o.w), s = P.find(p => p.std) || P[0]; openSheet({ kind: 'fitem', o: Object.assign({}, o), g: s.g, m: sh.m, save: o.src === 'off' ? 1 : 0 }); },
   fPort(d) { sh.g = +d.g; drawSheet(); },
-  fEdit(d) { const day = fTag(), it = fDay(day).find(x => x.id === d.id); if (!it) return; const b = fBasis(it.n) || {}; openSheet({ kind: 'fitem', id: it.id, d: day, o: { n: it.n, k: it.k, p: it.p, c: it.c, f: it.f, b: it.b || '', pg: b.pg || 0, pl: b.pl || '', pk: b.pk || 0, ml: b.ml || (trItem(it) ? 1 : 0), tr: b.tr }, g: it.g, m: it.m || 0 }); },
+  fEdit(d) { const day = fTag(), it = fDay(day).find(x => x.id === d.id); if (!it) return; const b = fBasis(it.n) || {}; openSheet({ kind: 'fitem', id: it.id, d: day, o: { n: it.n, k: it.k, p: it.p, c: it.c, f: it.f, b: it.b || '', pg: b.pg || 0, pl: b.pl || '', pk: b.pk || 0, ml: b.ml || (trItem(it) && !istSuppe(it) ? 1 : 0), tr: b.tr }, g: it.g, m: it.m || 0 }); },
   phPick() {
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.cssText = 'position:fixed;left:-99px;opacity:0'; document.body.appendChild(i); // iOS braucht das Feld im Dokument
     i.onchange = async () => {
@@ -7304,7 +7304,7 @@ Object.assign(SHX, {
   calUp: () => { const a = calStand(sh.s), nx = SK[sh.s][6][a.k + 1]; return `<h2>${a.letzte ? SK[sh.s][0] + ' geschafft?' : 'Bereit für die nächste Stufe?'}</h2><p>Geh nur weiter, wenn alles stimmt:</p><ol class="steps"><li>Die letzte Wiederholung oder Sekunde war so sauber wie die erste.</li><li>Kein Gelenk tut weh.</li><li>Diesen Fehler machst du nicht mehr: ${CX[a.key][7]}</li></ol>${nx ? `<article class="card glass teaser" style="cursor:default"><span class="cmini">${figur(nx[0], 'still')}</span><span class="grow"><b>${nx[0] === a.key ? CX[nx[0]][0] + ', mehr' : CX[nx[0]][0]}</b><span class="muted">Ziel ${calVor(nx[0], nx[1], nx[2])}</span></span></article>` : ''}<button class="btn primary block" data-a="calUpDo">${a.letzte ? 'Ja, geschafft' : 'Ja, weiter'}</button><button class="btn block" data-a="shClose">Ich übe noch</button>`; }
 });
 function calLvSet(s, k) { const c = S.cfg.cal, t = today(), d = (cache().byDay[t] || []).some(e => String(e.p || '').startsWith('cal-')) ? addDays(t, 1) : t; c.lv[s] = (c.lv[s] || []).filter(r => r[0] < d).concat([[d, k]]); }
-function csFertig() { const o = ui.cs, t = today(), alt = S.cfg.cal, c = { from: t, goals: o.goals.slice(), days: o.days.slice().sort((a, b) => a - b), dur: +o.dur, mode: o.mode, bar: +o.bar, lv: (alt && alt.lv) || {}, pain: (alt && alt.pain) || {}, fertig: (alt && alt.fertig) || {}, up: (alt && alt.up) || [], off: 0 };
+function csFertig() { const o = ui.cs, t = today(), alt = S.cfg.cal, c = { from: alt && !alt.off && alt.from < t ? alt.from : t, goals: o.goals.slice(), days: o.days.slice().sort((a, b) => a - b), dur: +o.dur, mode: o.mode, bar: +o.bar, lv: (alt && alt.lv) || {}, pain: (alt && alt.pain) || {}, fertig: (alt && alt.fertig) || {}, up: (alt && alt.up) || [], off: 0 };
   S.cfg.cal = c; for (const s of c.goals) { if (!c.lv[s] || !c.lv[s].length || calLv(s, addDays(t, 1))[1] !== o.lv[s]) { calLvSet(s, o.lv[s]); delete c.fertig[s]; } } calSichern(c.goals); ui.cs = null; touchCfg(); scr.scrollTop = 0; confetti(); toast('Dein Lernplan steht.'); }
 function csStart(s) { const o = ui.cs, P = SK[s][6], c = S.cfg.cal; let k = c && c.lv && c.lv[s] && c.lv[s].length ? calLv(s, addDays(today(), 1))[1] : 0; while (k < P.length - 1 && calBest(calX(P[k][0])) >= P[k][2] && !(c && c.lv && c.lv[s])) k++; o.lv[s] = k; }
 function csWeiter() { const o = ui.cs; o.gi++; if (o.gi >= o.goals.length) { o.gi = o.goals.length - 1; o.st = 3; } bleibCal(true); }
