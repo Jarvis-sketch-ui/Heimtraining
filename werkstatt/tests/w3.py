@@ -18,13 +18,13 @@ with sync_playwright() as p:
     pg.evaluate("([p,t])=>firebase.firestore().collection('test_watch').doc(p).update({t})",[tok,'#schlaf\n|\n|\n#hrv\n|']); pg.wait_for_timeout(700); print('leer:',pg.locator('.uerr').first.inner_text()); 
     k("#nav [data-t=today]"); pg.wait_for_timeout(500); tx=pg.locator('.chk').inner_text(); ok('Tagescheck zeigt Schlaf der Uhr','8,2 h' in tx and 'von der Uhr' in tx,tx.replace('\n',' ')[:200])
     # zweites Gerät
-    p2=ctx.new_page(); p2.goto(U); p2.wait_for_timeout(2500); l=p2.evaluate("(()=>{const k=Object.keys(localStorage).find(k=>/:u1$/.test(k));return JSON.parse(localStorage.getItem(k)).hk})()"); ok('zweites Gerät hat die Werte',D.date.today().isoformat() in l['d']); p2.close()
+    p2=ctx.new_page(); p2.goto(U); p2.wait_for_timeout(2500); l=p2.evaluate("(()=>{const k=Object.keys(localStorage).find(k=>k==='heimtraining-v1:u1');return JSON.parse(localStorage.getItem(k)).hk})()"); ok('zweites Gerät hat die Werte',D.date.today().isoformat() in l['d']); p2.close()
     # Export-Datei
     k("#nav [data-t=coach]"); pg.wait_for_timeout(300); k("[data-a=ctab][data-k=koerper]"); pg.wait_for_timeout(300); k("[data-a=uhrAuf]"); pg.wait_for_timeout(400)
     with pg.expect_file_chooser() as fc: pg.locator('[data-a=uhrDatei]').click()
     fc.value.set_files('klein.zip'); pg.wait_for_selector('.uok',timeout=60000); print(pg.locator('.uok').first.inner_text()); pg.wait_for_timeout(1500); hk=st()['test_users/u1/docs/hk']; ok('Export gespeichert',len(hk['d'])>=200 and len(hk['w'])>60,(len(hk['d']),len(hk['w']),len(json.dumps(hk)))); pg.screenshot(path='u5.png')
     k("[data-a=uhrWegFrag]"); pg.wait_for_timeout(400); k("[data-a=uhrWeg]"); pg.wait_for_timeout(1600); d=st(); ok('alles gelöscht',not d['test_users/u1/docs/hk']['d'] and w[0] not in d); ok('Konto-Daten bleiben','test_users/u1/docs/cfg' in d)
     # Getränke
-    lies=lambda:pg.evaluate("(()=>{const k=Object.keys(localStorage).find(k=>/:u1$/.test(k));return JSON.parse(localStorage.getItem(k)).cfg})()"); t=D.date.today().isoformat(); wt=lambda:pg.evaluate("(()=>{const e=[...document.querySelectorAll('#view .big,#view .card')].map(x=>x.innerText).find(x=>/ml/.test(x));return e})()")
+    lies=lambda:pg.evaluate("(()=>{const k=Object.keys(localStorage).find(k=>k==='heimtraining-v1:u1');return JSON.parse(localStorage.getItem(k)).cfg})()"); t=D.date.today().isoformat(); wt=lambda:pg.evaluate("(()=>{const e=[...document.querySelectorAll('#view .big,#view .card')].map(x=>x.innerText).find(x=>/ml/.test(x));return e})()")
     k("#nav [data-t=food]"); pg.wait_for_timeout(500); k("[data-a=trinkAuf]"); pg.wait_for_timeout(500); pg.screenshot(path='u6.png'); pg.fill('#sheet input, .sheet input','300 ml Kakao'); pg.wait_for_timeout(700); pg.screenshot(path='u7.png'); print('Treffer:',pg.locator('.sheet').inner_text().replace('\n',' ')[:260])
     print('Fehler',E[:5]); b.close()
