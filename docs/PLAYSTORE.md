@@ -364,9 +364,9 @@ Nicht in der App: Werbe-ID, Mikrofon, Kontakte, Fotos-Zugriff auf alle Bilder, g
 
 ### KI
 
-Der KI-Coach geht in der Android-App zurzeit **nicht**. Der Server nimmt nur Anfragen von der Website an (`server/ki/src/index.js`, Zeile 105). Darum steht er auch nicht im Store-Text. Fragt Google nach Inhalten, die eine KI erzeugt: **Nein.**
+Der KI-Coach ist in der Android-App zurzeit **aus**. Du schaltest ihn in der Admin-App unter „Preise“ ein. Darum steht er auch nicht im Store-Text. Fragt Google nach Inhalten, die eine KI erzeugt: **Nein.**
 
-Das gilt nur, solange der Coach in Android aus bleibt. Google verlangt bei KI-Antworten einen Knopf, mit dem man schlechte Antworten **in der App melden** kann. Den gibt es noch nicht, siehe Punkt 9.
+Das gilt nur, solange der Coach in Android aus bleibt. Google verlangt bei KI-Antworten einen Knopf, mit dem man schlechte Antworten **in der App melden** kann. Den gibt es jetzt: „Antwort melden“ unter jeder Antwort. Schaltest du den Coach in Android ein, hier mit **Ja** antworten.
 
 Die Bilderkennung für Essen und das Zählen mit der Kamera sind keine KI in diesem Sinn. Sie erkennen etwas, erzeugen aber keine Texte oder Bilder.
 
@@ -441,7 +441,7 @@ Zu „Kontakte“ und „Suchverlauf“: Hier kann man streiten, ob sie dazugeh�
 | GitHub | IP-Adresse, wenn die Bilderkennung zum ersten Mal geladen wird | Nein, arbeitet im Auftrag |
 | Health Connect | eigene Trainings und Gewicht, nur wenn eingeschaltet. Bleibt auf dem Handy | Nein, der Nutzer schaltet es ein |
 
-**Sobald der KI-Coach in Android läuft**, zusätzlich ankreuzen: Nachrichten, „Sonstige In-App-Nachrichten“ (erhoben, freiwillig, nur kurz verarbeitet, App-Funktionen).
+**Sobald der KI-Coach in Android läuft**, zusätzlich ankreuzen: Nachrichten, „Sonstige In-App-Nachrichten“ (erhoben, freiwillig, App-Funktionen). „Nur kurz verarbeitet“ passt hier nicht, weil gemeldete Antworten gespeichert werden.
 
 **Sobald Bezahlen läuft**: Finanzdaten, „Kaufverlauf“ (erhoben, App-Funktionen und Kontoverwaltung).
 
@@ -583,11 +583,9 @@ Heimtraining erfasst deinen genauen Standort, um Strecke, Tempo und Weg deines L
 
 ### 3. KI-Coach ohne Melde-Knopf
 
-**Problem:** Google verlangt bei KI-Antworten einen Melde-Knopf in der App. Außerdem würde der Coach in Android nur Fehler zeigen: Der Server erlaubt `https://localhost` nicht, und seine Pro-Prüfung kennt den kostenlosen Start in Android nicht.
+**Erledigt:** In der Android-App ist der KI-Coach versteckt, bis du ihn in der Admin-App unter „Preise“ für Android einschaltest. Unter jeder KI-Antwort steht „Antwort melden“ mit Grund. Die Meldungen siehst du in der Admin-App in der Übersicht. „Meine Werte mitschicken“ ist nicht mehr vorab angekreuzt. Der KI-Dienst lässt die Android-App zu und verlangt dort kein Pro, solange Bezahlen aus ist.
 
-**Jetzt:** Für die erste Version ausblenden. **Für Claude:** In `kiCard()` (Zeile 3675) bei `NAT()` nichts anzeigen, solange `config/app.droid.ki` nicht an ist.
-
-**Später, für Claude:** Unter jede Antwort „Antwort melden“ mit Grund (gefährlich, falsch, beleidigend, anderes). Speichern in einer eigenen Sammlung, die nur der Admin liest, mit Regel in `firestore.rules.vorlage`. Vorher anzeigen, dass Frage und Antwort mitgeschickt werden. Den Schalter „Meine Werte mitschicken“ (`id="ki-w"`, Zeile 3679) ohne `checked`, denn eine Einwilligung darf nicht vorab angekreuzt sein. Datenschutz, Datensicherheit und Store-Text anpassen.
+**Vor dem Einschalten:** Die neuen Firebase-Regeln eintragen und den KI-Dienst (`server/ki`) neu zu Cloudflare hochladen. Dann in Punkt 4 „KI“ und in Punkt 5 „Datensicherheit“ die Antworten ändern und den Store-Text ergänzen.
 
 ### 4. Datenschutz-Seite fehlt oder hat keinen Kontakt
 
@@ -609,9 +607,7 @@ Heimtraining erfasst deinen genauen Standort, um Strecke, Tempo und Weg deines L
 
 ### 7. Texte, die nach Arzt klingen
 
-**Problem:** Die App sagt an zwei Stellen, dass Werte „ein Infekt sein“ können (`index.html`, Zeilen 3559 und 3596). Das klingt, als würde sie Krankheiten erkennen. Im Store steht das Gegenteil.
-
-**Für Claude:** Zeile 3559: `Deutlich höher als sonst kann an Müdigkeit, Stress oder hartem Training liegen.` Zeile 3596: `Mehrere Körperwerte sind anders als sonst. Mach heute locker. Fühlst du dich krank, trainiere nicht.`
+**Erledigt:** Die App sagt nirgends mehr, dass Werte ein Infekt sein können. Sie nennt nur noch Müdigkeit, Stress, wenig Schlaf oder hartes Training und rät, bei Krankheit nicht zu trainieren.
 
 ### 8. Prüfer kommen nicht hinein
 

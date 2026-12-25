@@ -46,6 +46,16 @@ service cloud.firestore {
         && zahl(d, 'pts', 99999) && zahl(d, 'sets', 9999) && zahl(d, 'days', 7) && zahl(d, 'lpts', 99999) && zahl(d, 'lvl', 999) && zahl(d, 'ri', 99) && zahl(d, 'streak', 9999) && zahl(d, 'u', 9000000000000);
     }
 
+    // Meldungen, zum Beispiel über eine Antwort der KI: anlegen darf jeder mit Konto, ohne Konto-Kennung und nur mit diesen Feldern.
+    // Lesen und löschen kann nur der Admin, ändern niemand. Für eine neue Art hier die erlaubten Felder ergänzen.
+    function meldungOk() {
+      let d = request.resource.data;
+      return d.art == 'ki' && d.keys().hasOnly(['art', 'grund', 'frage', 'antwort', 'at', 'ver']) && d.keys().hasAll(['art', 'grund', 'antwort', 'at'])
+        && d.grund in ['gefaehrlich', 'falsch', 'beleidigend', 'anderes'] && wort(d, 'frage', 600) && wort(d, 'antwort', 4000) && zahl(d, 'at', 9000000000000) && zahl(d, 'ver', 99999);
+    }
+    match /meldungen/{id} { allow create: if signedIn() && id.size() == 20 && meldungOk(); allow read, delete: if isAdmin(); }
+    match /test_meldungen/{id} { allow create: if signedIn() && id.size() == 20 && meldungOk(); allow read, delete: if isAdmin(); }
+
     match /{col}/{id} {
       // Admin darf alles in diesen Sammlungen
       allow read, write: if isAdmin() && col in ['config', 'test_config', 'promo', 'test_promo', 'subs', 'test_subs', 'meta', 'test_meta', 'pub', 'test_pub', 'fcodes', 'test_fcodes'];
