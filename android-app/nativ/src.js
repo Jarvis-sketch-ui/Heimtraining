@@ -28,22 +28,25 @@ Object.defineProperty(navigator, 'share', { configurable: true, value: teilen })
 still(Filesystem.rmdir({ path: 'teilen', directory: Directory.Cache, recursive: true })); // geteilte Bilder vom letzten Mal aufräumen
 
 /* ---------- Läufe: der Dienst zeichnet auf, die App holt die Punkte ab ---------- */
-let ab = 0, hin = null, holt = null;
+let ab = 0, hin = null, holt = null, soll = false, nurBereit = false; // soll: ein Lauf müsste gerade laufen. nurBereit: Lauf-Seite offen, aber noch nichts gestartet
 const alsP = p => p[1] == null ? { pause: p[2] === 1, t: p[0] } : { t: p[0], lat: p[1], lon: p[2], acc: p[3], alt: p[4], spd: p[5] };
 const holen = () => holt || (holt = (async () => { try { for (;;) { const r = await Lauf.punkte({ ab }); for (const p of r.p) { ab++; if (hin) hin(alsP(p)); } if (!r.p.length || ab >= r.n) return r; } } finally { holt = null; } })());
 Lauf.addListener('neu', () => { if (!document.hidden) still(holen()); });
 Lauf.addListener('punkt', e => { if (hin) hin(alsP(e.p)); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && hin) still(Lauf.stand().then(s => s.laeuft ? holen() : 0)); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wacht(); if (!document.hidden && hin) still(Lauf.stand().then(s => s.laeuft ? holen() : 0)); });
+// Durfte der Dienst nicht starten oder hat Android ihn beendet, merkt es die App, sobald sie vorn ist
+const wacht = async () => { try { for (let i = 0; i < 2; i++) { if (i) await new Promise(r => setTimeout(r, 1500)); if (!soll || document.hidden || (await Lauf.stand()).laeuft) return; } if (soll && !document.hidden && app && app.laufWeg) { soll = false; app.laufWeg(); } } catch (e) {} };
+setInterval(() => { if (soll) wacht(); }, 10000);
 const lauf = {
-  async bereit(cb, fehler) { hin = cb; ab = 0; try { await Lauf.bereit(); } catch (e) { fehler(e && e.message || 'Der Standort geht gerade nicht.', e && e.code); } },
-  async start(o) { if (!o.fort) ab = 0; await Lauf.start(o); },
+  async bereit(cb, fehler) { hin = cb; ab = 0; nurBereit = true; try { await Lauf.bereit(); } catch (e) { fehler(e && e.message || 'Der Standort geht gerade nicht.', e && e.code); } },
+  async start(o) { if (!o.fort) ab = 0; await Lauf.start(o); nurBereit = false; soll = true; },
   pause: an => still(Lauf.pause({ an })), ton: an => still(Lauf.ton({ an })), holen: async () => { await holen(); return holen(); },
-  async stopp() { hin = null; await still(Lauf.stopp()); ab = 0; },
+  async stopp() { hin = null; soll = false; await still(Lauf.stopp()); ab = 0; },
   stand: () => Lauf.stand(),
   // ein Lauf läuft schon (App war geschlossen): von vorn alle Punkte abholen
-  async anschliessen(cb) { hin = cb; ab = 0; return holen(); },
-  async rest(cb) { const r = await Lauf.rest(); if (!r.da) return null; for (const p of r.p) cb(alsP(p)); ab = r.p.length; return r; },
-  setz(cb) { hin = cb; }, vergiss: () => still(Lauf.vergiss()), ort: () => still(Geraet.einstellungen({ wo: 'ort' })), rechte: () => still(Geraet.einstellungen({ wo: 'app' }))
+  async anschliessen(cb) { hin = cb; ab = 0; soll = true; return holen(); },
+  async rest(cb) { const r = await Lauf.rest(); if (!r.da) return null; nurBereit = false; for (const p of r.p) cb(alsP(p)); ab = r.p.length; return r; },
+  setz(cb) { hin = cb; }, vergiss: alles => nurBereit && !alles ? Promise.resolve() : still(Lauf.vergiss({ alles: !!alles })) /* Lauf-Seite nur geöffnet und geschlossen: ein unterbrochener Lauf von früher bleibt */, ort: () => still(Geraet.einstellungen({ wo: 'ort' })), rechte: () => still(Geraet.einstellungen({ wo: 'app' }))
 };
 
 /* ---------- Mitteilungen ---------- */
@@ -54,12 +57,13 @@ const meldung = {
   darf: async () => (await LN.checkPermissions()).display === 'granted',
   frag: async () => (await LN.requestPermissions()).display === 'granted',
   einstellungen: () => still(Geraet.einstellungen({ wo: 'meldung' })),
+  // isExactNotification false: sonst öffnet Android jedes Mal die Einstellungen für Wecker, denn dieses Recht hat die App nicht
   // l: [{ id, t, titel, text, w }], ersetzt alle bisherigen
   plane(l) { return plant = plant.catch(() => {}).then(async () => {
     const p = (await LN.getPending()).notifications.filter(n => n.id !== PAUSE); if (p.length) await LN.cancel({ notifications: p.map(n => ({ id: n.id })) });
-    if (l.length) await LN.schedule({ notifications: l.map(n => ({ id: n.id, title: n.titel, body: n.text, channelId: 'erinnerung', schedule: { at: new Date(n.t), allowWhileIdle: true }, extra: { w: n.w || '' } })) });
+    if (l.length) await LN.schedule({ notifications: l.map(n => ({ id: n.id, title: n.titel, body: n.text, channelId: 'erinnerung', isExactNotification: false, schedule: { at: new Date(n.t), allowWhileIdle: true }, extra: { w: n.w || '' } })) });
   }); },
-  pause: (t, text) => still(LN.schedule({ notifications: [{ id: PAUSE, title: 'Pause vorbei', body: text, channelId: 'pause', schedule: { at: new Date(t), allowWhileIdle: true }, extra: { w: 'weiter' } }] })),
+  pause: (t, text) => still(LN.schedule({ notifications: [{ id: PAUSE, title: 'Pause vorbei', body: text, channelId: 'pause', isExactNotification: false, schedule: { at: new Date(t), allowWhileIdle: true }, extra: { w: 'weiter' } }] })),
   pauseWeg: () => still(LN.cancel({ notifications: [{ id: PAUSE }] }))
 };
 
@@ -73,7 +77,7 @@ Geraet.addListener('dunkel', e => hell(e.an)); Geraet.addListener('wunsch', e =>
 window.HTNativ = {
   art: 'android', lauf, meldung,
   verbinde(a) { app = a; while (offen.length) app.wunsch(offen.shift()); },
-  hc: { stand: () => Gesundheit.stand(), erlauben: schreiben => Gesundheit.erlauben({ schreiben: !!schreiben }), oeffnen: () => Gesundheit.oeffnen(), lesen: tage => Gesundheit.lesen({ tage }), schreiben: (eintraege, weg) => Gesundheit.schreiben({ eintraege, weg: weg || [] }) },
+  hc: { stand: () => Gesundheit.stand(), erlauben: schreiben => Gesundheit.erlauben({ schreiben: !!schreiben }), oeffnen: () => Gesundheit.oeffnen(), lesen: (tage, ab) => Gesundheit.lesen({ tage, ab: ab || 0 }), schreiben: (eintraege, weg) => Gesundheit.schreiben({ eintraege, weg: weg || [] }) },
   abo: { produkte: async () => (await Abo.produkte()).l, kaufen: (id, token, konto) => Abo.kaufen({ id, token, konto }), kaeufe: async () => (await Abo.kaeufe()).kaeufe, verwalten: () => still(Abo.verwalten()) },
   sag: t => still(Geraet.sag({ t })), widget: o => still(Geraet.widget(o)),
   speichern: async (name, blob) => Geraet.speichern({ name: nameOk(name), typ: (blob.type || 'application/octet-stream').split(';')[0], daten: await b64(blob) }),

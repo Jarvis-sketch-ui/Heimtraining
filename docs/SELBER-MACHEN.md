@@ -1,0 +1,114 @@
+# Was nur du machen kannst
+
+Alles andere macht Claude. Geh einfach von oben nach unten durch. Hängst du fest, schick ein Bildschirmfoto in den Chat.
+
+| | Schritt | Dauer | Kosten |
+|---|---|---|---|
+| 1 | Neue Version ansehen und Ja sagen | 15 Min | 0 € |
+| 2 | Regeln in Firebase eintragen | 5 Min | 0 € |
+| 3 | Neue E-Mail-Adresse und Impressum | 10 Min | 0 € |
+| 4 | KI-Coach verbinden (kann warten) | 10 Min | 0 € |
+| 5 | Namen entscheiden | 15 Min | 0 € |
+| 6 | App auf einem echten Android-Handy testen | 30 Min | 0 € |
+| 7 | Entwicklerkonto bei Google | 30 Min, dann warten | 25 US-Dollar, einmalig |
+| 8 | Schlüssel für die App | 5 Min | 0 € |
+| 9 | App bei Google eintragen | 2 Stunden | 0 € |
+| 10 | 12 Tester, 14 Tage lang | 14 Tage | 0 € |
+| 11 | Bezahlen einschalten (viel später) | | Gewerbe |
+
+## Teil 1: Neue Version auf die Website
+
+### 1. Ansehen und Ja sagen
+
+Claude zeigt dir die Bilder im Chat und fragt dann genau, was wohin hochgeladen wird. Erst kommt die Testseite, dann die echte Website.
+
+### 2. Regeln in Firebase eintragen
+
+Die Regeln schützen die Daten aller Nutzer. Am besten am Computer.
+
+1. `console.firebase.google.com` öffnen und anmelden.
+2. Dein Projekt „heimtraining“ öffnen.
+3. Links auf „Firestore Database“, oben auf „Regeln“.
+4. Alles markieren und löschen.
+5. Den ganzen Text aus der Datei einfügen, die Claude dir im Chat schickt. Deine Admin-Adresse steht schon drin, darum gehört die Datei nur dir.
+6. Auf „Veröffentlichen“ tippen.
+
+**Fertig, wenn** du dich danach in der App anmelden kannst und die Admin-App deine Nutzer zeigt.
+
+### 3. Neue E-Mail-Adresse und Impressum
+
+1. Leg ein neues Postfach nur für die App an, ohne deinen Namen in der Adresse. Diese Adresse sehen später alle.
+2. Admin-App öffnen, unten auf „Impressum“.
+3. Name, Anschrift und die neue E-Mail eintragen, speichern. Bist du unter 18, tragen deine Eltern sich ein.
+
+Das steht dann öffentlich in der App. Ohne Impressum lehnt Google die App ab.
+
+### 4. KI-Coach verbinden (kann warten)
+
+Ohne diesen Schritt antwortet der Coach mit den eingebauten Antworten.
+
+1. Kostenloses Konto bei `dash.cloudflare.com` anlegen.
+2. Auf GitHub im Projekt den Ordner `server/ki` öffnen und den Knopf „Deploy to Cloudflare“ antippen.
+3. Allem zustimmen und warten, bis eine Adresse erscheint. Sie endet auf `workers.dev`.
+4. In der App als Admin: Coach, Fragen, Adresse einfügen, speichern.
+
+Hast du den Dienst schon eingerichtet, muss er nach dem Hochladen der neuen Version einmal erneuert werden.
+
+## Teil 2: Google Play Store
+
+### 5. Namen entscheiden
+
+Claude hat Vorschläge geprüft. Schau selbst noch nach, ob dein Favorit frei ist: im Play Store, auf `register.dpma.de` und auf `tmdn.org/tmview`. Der Name im Store lässt sich später ändern, die technische Kennung der App **nie mehr**. Darum muss er vor Schritt 9 feststehen.
+
+### 6. Auf einem echten Android-Handy testen
+
+Die App lief noch nie auf einem echten Handy. Das ist der wichtigste Test.
+
+1. Android-Handy ausleihen, ab Android 8.
+2. Die Datei, die auf `.apk` endet, aus dem Chat auf das Handy schicken und antippen.
+3. Android fragt, ob du Apps aus dieser Quelle erlaubst: ja. Warnt Google Play Protect: „Trotzdem installieren“.
+4. Ausprobieren und abhaken:
+   - [ ] Anmelden, deine Daten sind da
+   - [ ] Ein Training starten, Sätze eintragen, Pause abwarten
+   - [ ] Einen Lauf aufzeichnen, **Bildschirm aus**, 10 Minuten gehen, Strecke prüfen
+   - [ ] Erinnerung einschalten und warten, bis sie kommt. Beim Antippen muss die App aufgehen
+   - [ ] Health Connect verbinden: Coach, Körper
+   - [ ] Widget auf den Startbildschirm legen
+   - [ ] Mit einem Test-Konto: Konto löschen
+5. Was nicht klappt, als Bildschirmfoto in den Chat.
+
+### 7. Entwicklerkonto bei Google
+
+Unter `play.google.com/console/signup`. Du brauchst:
+
+- ein Alter ab **18**. Bist du jünger, eröffnet ein Erwachsener das Konto auf seinen Namen
+- **25 US-Dollar** mit Kreditkarte oder Debitkarte, einmalig
+- einen Ausweis und ein Android-Handy (das geliehene reicht)
+
+Dein richtiger Name steht im Store, das lässt sich bei einem privaten Konto nicht ändern. Google prüft die Angaben, das kann einige Tage dauern. Was du genau auswählst, steht in [PLAYSTORE.md](PLAYSTORE.md), Punkt 2.
+
+### 8. Schlüssel für die App
+
+Jede Android-App wird mit einer Schlüssel-Datei unterschrieben. Claude erzeugt sie erst, wenn du Ja sagst. Du bekommst die Datei und ein Passwort. Speichere beides an zwei sicheren Orten und gib es niemandem.
+
+### 9. App bei Google eintragen
+
+Alle Antworten zum Kopieren stehen in [PLAYSTORE.md](PLAYSTORE.md), in der gleichen Reihenfolge wie bei Google. Texte und Bilder für den Store sind fertig. Selbst machen musst du:
+
+- ein kurzes Video vom Laufen mit dem geliehenen Handy (Anleitung in Punkt 4)
+- ein Test-Konto für die Prüfer. Das Passwort kommt nur zu Google, nie in dieses Projekt
+
+### 10. 12 Tester, 14 Tage lang
+
+Google verlangt das bei neuen privaten Konten. Frag 15 bis 20 Leute mit Android-Handy, denn es müssen immer mindestens 12 dabei bleiben. Eine fertige Nachricht zum Verschicken steht in PLAYSTORE.md, Punkt 7. Danach fragt Google nach deinen Erfahrungen, auch dafür gibt es Vorlagen.
+
+## Teil 3: Viel später
+
+### 11. Bezahlen einschalten
+
+Am Anfang ist alles kostenlos. Zum Geldverdienen brauchst du ein Gewerbe (unter 18 über deine Eltern) und ein paar Einstellungen bei Google und Cloudflare. Die Schritte stehen in [`server/kauf/README.md`](../server/kauf/README.md). Der Schalter ist danach in der Admin-App unter „Preise“.
+
+## Noch offen und wichtig
+
+- Die Rechtstexte hat noch niemand geprüft, der sich mit Recht auskennt.
+- Entscheide, ob die App ab 13 oder erst ab 16 sein soll. Ab 16 ist einfacher, weil dann niemand das Okay der Eltern braucht. Sag es Claude vor Schritt 9.

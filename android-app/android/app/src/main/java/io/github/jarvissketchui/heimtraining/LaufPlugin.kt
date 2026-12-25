@@ -69,7 +69,7 @@ class LaufPlugin : Plugin(), LocationListener {
 
     private fun starte(call: PluginCall) {
         kalt(); gemeldet = 0; LaufService.hoerer = { neue() }
-        val i = Intent(context, LaufService::class.java).setAction(LaufService.START).putExtra("auto", call.getBoolean("auto", true)).putExtra("ton", call.getBoolean("ton", true)).putExtra("ziel", call.getString("ziel", "")).putExtra("fort", call.getBoolean("fort", false))
+        val i = Intent(context, LaufService::class.java).setAction(LaufService.START).putExtra("auto", call.getBoolean("auto", true)).putExtra("ton", call.getBoolean("ton", true)).putExtra("ziel", call.getString("ziel", "")).putExtra("fort", call.getBoolean("fort", false)).putExtra("pause", call.getBoolean("pause", false))
         try { ContextCompat.startForegroundService(context, i); call.resolve() } catch (e: Exception) { call.reject("Die Aufzeichnung konnte nicht starten.", e) }
     }
 
@@ -87,8 +87,8 @@ class LaufPlugin : Plugin(), LocationListener {
         call.resolve(JSObject().put("da", true).put("start", r.first[1].toLong()).put("auto", r.first[2].toBoolean()).put("ziel", r.first[4]).put("p", a))
     }
 
-    @PluginMethod fun vergiss(call: PluginCall) { LaufService.vergiss(context); call.resolve() }
-    private fun stand(): JSObject = JSObject().put("laeuft", LaufService.laeuft).put("pausiert", LaufService.pausiert).put("start", LaufService.start).put("auto", LaufService.auto).put("n", LaufService.punkte.size)
+    @PluginMethod fun vergiss(call: PluginCall) { LaufService.vergiss(context); if (call.getBoolean("alles", false) == true) LaufDatei.alleWeg(context.noBackupFilesDir); call.resolve() }
+    private fun stand(): JSObject = JSObject().put("laeuft", LaufService.laeuft).put("pausiert", LaufService.pausiert).put("start", LaufService.start).put("auto", LaufService.auto).put("ziel", LaufService.ziel).put("n", LaufService.punkte.size)
 
     /** Punkte ab Nummer „ab“. So holt die App nach dem Aufwachen alles nach. */
     @PluginMethod

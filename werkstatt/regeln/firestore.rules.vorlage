@@ -16,26 +16,48 @@ service cloud.firestore {
     match /users/{uid}/{doc=**} { allow read, write: if me(uid); }
     match /test_users/{uid}/{doc=**} { allow read, write: if me(uid); }
 
-    // Einladungen: der neue Nutzer meldet sich beim Einladenden, nur der Einladende liest und löscht
+    // Einladungen: der neue Nutzer meldet sich beim Einladenden. Lesen kann sie der Einladende, löschen können sie beide (Konto löschen)
     function einladung(uid, from) { return signedIn() && request.auth.uid == from && uid != from && request.resource.data.keys().hasOnly(['from', 'name', 'at']) && request.resource.data.from == from && wort(request.resource.data, 'name', 20) && zahl(request.resource.data, 'at', 9000000000000); }
-    match /rewards/{uid}/items/{from} { allow create: if einladung(uid, from); allow read, delete: if me(uid); }
-    match /test_rewards/{uid}/items/{from} { allow create: if einladung(uid, from); allow read, delete: if me(uid); }
+    match /rewards/{uid}/items/{from} { allow create, update: if einladung(uid, from); allow read: if me(uid); allow delete: if me(uid) || me(from); }
+    match /test_rewards/{uid}/items/{from} { allow create, update: if einladung(uid, from); allow read: if me(uid); allow delete: if me(uid) || me(from); }
 
     // Apple Watch: Der Kurzbefehl am iPhone ist nicht angemeldet. Er kennt nur den langen Zufallscode und darf
     // damit einzig das Feld t ändern. Anlegen, lesen und löschen kann nur die Person, der die Uhr gehört.
     function watchText() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t']) && request.resource.data.t is string && request.resource.data.t.size() < 60000; }
     function watchNeu(tok) { return signedIn() && tok.size() >= 32 && request.resource.data.keys().hasOnly(['uid', 't']) && request.resource.data.uid == request.auth.uid && request.resource.data.t is string && request.resource.data.t.size() < 60000; }
-    match /watch/{tok} { allow create: if watchNeu(tok); allow get, delete: if signedIn() && resource.data.uid == request.auth.uid; allow update: if watchText(); }
-    match /test_watch/{tok} { allow create: if watchNeu(tok); allow get, delete: if signedIn() && resource.data.uid == request.auth.uid; allow update: if watchText(); }
+    match /watch/{tok} { allow create: if watchNeu(tok); allow read, delete: if signedIn() && resource.data.uid == request.auth.uid; allow update: if watchText(); }
+    match /test_watch/{tok} { allow create: if watchNeu(tok); allow read, delete: if signedIn() && resource.data.uid == request.auth.uid; allow update: if watchText(); }
 
     // Abo: nur das eigene, nur im Testmodus, nie als Geschenk, höchstens gut zwei Jahre in die Zukunft
     function aboOk(alt) {
       let d = request.resource.data;
       return d.test == true && d.get('gift', false) == alt
-        && d.keys().hasOnly(['uid', 'u', 'test', 'tier', 'per', 'price', 'since', 'until', 'renew', 'trial', 'trialUsed', 'promo', 'minorOk', 'cancelled', 'ref', 'gift'])
+        && d.keys().hasOnly(['uid', 'u', 'test', 'tier', 'per', 'price', 'since', 'until', 'renew', 'trial', 'trialUsed', 'promo', 'minorOk', 'cancelled', 'ref', 'gift', 'gTier', 'gBis', 'refBis', 'refVon', 'refEin'])
         && d.get('uid', request.auth.uid) == request.auth.uid && d.get('tier', 'free') in ['free', 'plus', 'pro'] && d.get('per', 'm') in ['m', 'y']
         && zahl(d, 'price', 1000) && zahl(d, 'u', 9000000000000) && zahl(d, 'since', 9000000000000) && zahl(d, 'cancelled', 9000000000000)
         && zahl(d, 'until', request.time.toMillis() + 70000000000) && janein(d, 'renew') && janein(d, 'trial') && janein(d, 'trialUsed') && janein(d, 'ref') && wort(d, 'promo', 30);
+    }
+
+    // Geschenk vom Admin (gTier, gBis) und Einladungs-Monat (refBis) gelten auch nach dem Testmodus, darum kann sie niemand einfach so eintragen.
+    // Ein Einladungs-Monat braucht einen Eintrag in rewards: Der Einladende löscht ihn dabei (refVon), der Eingeladene legt ihn dabei an (refEin, nur einmal).
+    function vorher() { return resource == null ? {} : resource.data; }
+    function monatOk(rewards, fcodes) {
+      let alt = vorher(); let neu = request.resource.data; let ge = neu.diff(alt).affectedKeys(); let ich = request.auth.uid;
+      let ab = alt.get('refBis', 0) > request.time.toMillis() ? alt.get('refBis', 0) : request.time.toMillis();
+      return neu.refBis is number && neu.refBis <= ab + 2700000000
+        && ((ge.hasAny(['refVon']) && !ge.hasAny(['refEin']) && exists(/databases/$(database)/documents/$(rewards)/$(ich)/items/$(neu.refVon)) && !existsAfter(/databases/$(database)/documents/$(rewards)/$(ich)/items/$(neu.refVon)))
+          || (ge.hasAny(['refEin']) && !ge.hasAny(['refVon']) && !('refEin' in alt) && existsAfter(/databases/$(database)/documents/$(rewards)/$(get(/databases/$(database)/documents/$(fcodes)/$(neu.refEin)).data.uid)/items/$(ich))));
+    }
+    // Ohne Testmodus gehen nur Kündigen und Einladungs-Monate
+    function ohneTest() {
+      let d = request.resource.data; let ge = d.diff(vorher()).affectedKeys();
+      return ge.hasOnly(['uid', 'u', 'renew', 'cancelled', 'refBis', 'refVon', 'refEin']) && d.get('uid', request.auth.uid) == request.auth.uid
+        && (!ge.hasAny(['renew']) || d.get('renew', true) == false) && zahl(d, 'u', 9000000000000) && zahl(d, 'cancelled', 9000000000000);
+    }
+    function aboDarf(id, config, rewards, fcodes) {
+      let ge = request.resource.data.diff(vorher()).affectedKeys();
+      return me(id) && !ge.hasAny(['gTier', 'gBis']) && (!ge.hasAny(['refBis', 'refVon', 'refEin']) || monatOk(rewards, fcodes))
+        && (ohneTest() || (testAn(config) && aboOk(vorher().get('gift', false))));
     }
 
     // Öffentliches Profil für Freunde: nur diese Felder, nur Zahlen und ein kurzer Spitzname
@@ -46,6 +68,16 @@ service cloud.firestore {
         && zahl(d, 'pts', 99999) && zahl(d, 'sets', 9999) && zahl(d, 'days', 7) && zahl(d, 'lpts', 99999) && zahl(d, 'lvl', 999) && zahl(d, 'ri', 99) && zahl(d, 'streak', 9999) && zahl(d, 'u', 9000000000000);
     }
 
+    // Meldungen, zum Beispiel über eine Antwort der KI: anlegen darf jeder mit Konto, ohne Konto-Kennung und nur mit diesen Feldern.
+    // Lesen und löschen kann nur der Admin, ändern niemand. Für eine neue Art hier die erlaubten Felder ergänzen.
+    function meldungOk() {
+      let d = request.resource.data;
+      return d.art == 'ki' && d.keys().hasOnly(['art', 'grund', 'frage', 'antwort', 'at', 'ver']) && d.keys().hasAll(['art', 'grund', 'antwort', 'at'])
+        && d.grund in ['gefaehrlich', 'falsch', 'beleidigend', 'anderes'] && wort(d, 'frage', 600) && wort(d, 'antwort', 4000) && zahl(d, 'at', 9000000000000) && zahl(d, 'ver', 99999);
+    }
+    match /meldungen/{id} { allow create: if signedIn() && id.size() == 20 && meldungOk(); allow read, delete: if isAdmin(); }
+    match /test_meldungen/{id} { allow create: if signedIn() && id.size() == 20 && meldungOk(); allow read, delete: if isAdmin(); }
+
     match /{col}/{id} {
       // Admin darf alles in diesen Sammlungen
       allow read, write: if isAdmin() && col in ['config', 'test_config', 'promo', 'test_promo', 'subs', 'test_subs', 'meta', 'test_meta', 'pub', 'test_pub', 'fcodes', 'test_fcodes'];
@@ -55,10 +87,7 @@ service cloud.firestore {
 
       // Abo
       allow get: if col in ['subs', 'test_subs'] && me(id);
-      allow create: if col == 'subs' && me(id) && testAn('config') && aboOk(false);
-      allow create: if col == 'test_subs' && me(id) && testAn('test_config') && aboOk(false);
-      allow update: if col == 'subs' && me(id) && testAn('config') && aboOk(resource.data.get('gift', false));
-      allow update: if col == 'test_subs' && me(id) && testAn('test_config') && aboOk(resource.data.get('gift', false));
+      allow create, update: if (col == 'subs' && aboDarf(id, 'config', 'rewards', 'fcodes')) || (col == 'test_subs' && aboDarf(id, 'test_config', 'test_rewards', 'test_fcodes'));
 
       // Rabattcodes: einzeln abrufen (keine Liste). Zähler nur um 1 erhöhen und nur, wenn der Code gerade im eigenen Abo steht
       allow get: if col in ['promo', 'test_promo'] && signedIn();
@@ -70,6 +99,7 @@ service cloud.firestore {
       // Freunde: Code -> Nutzer, öffentliches Profil
       allow get: if col in ['fcodes', 'test_fcodes', 'pub', 'test_pub'] && signedIn();
       allow create: if col in ['fcodes', 'test_fcodes'] && signedIn() && id.matches('[A-Z0-9]{6}') && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow list: if col in ['fcodes', 'test_fcodes'] && signedIn() && resource.data.uid == request.auth.uid; // nur die eigenen, für Konto löschen
       allow delete: if col in ['fcodes', 'test_fcodes'] && signedIn() && resource.data.uid == request.auth.uid;
       allow create, update: if col in ['pub', 'test_pub'] && me(id) && profilOk();
       allow delete: if col in ['pub', 'test_pub'] && me(id);
