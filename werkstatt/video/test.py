@@ -1,4 +1,5 @@
-"""Prüft das Tagesvideo: python3 werkstatt/video/test.py (unter einer Minute). Baut dabei ein kurzes Probevideo."""
+"""Prüft das Tagesvideo: python3 werkstatt/video/test.py (unter einer Minute). Baut dabei ein kurzes Probevideo.
+Mit --alles klickt es zusätzlich jedes Thema in der App durch (etwa 5 bis 10 Minuten), sinnvoll nach Änderungen an index.html."""
 import datetime, json, os, re, shutil, sys, time
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER); import heute
 F = 0; t0 = time.time()
@@ -29,4 +30,21 @@ try:
     heute.baue(dict(T[0], szenen=[dict(s, dauer=1.6) for s in T[0]['szenen']]), E, o, tag, probe=True); w, M = heute.pruefe(o, kurz=True); ok(not M, 'Probevideo: ' + w, ', '.join(M))
     x = open(os.path.join(o, 'texte.md'), encoding='utf-8').read(); ok(all(k in x for k in ('## TikTok', '## Instagram', '## YouTube', E['werbehinweis'], E['app_name'])), 'texte.md vollständig'); ok(os.path.getsize(os.path.join(o, 'titelbild.png')) > 1e5, 'Titelbild da')
 except (SystemExit, Exception) as e: ok(False, 'Probevideo gebaut', repr(e))
-shutil.rmtree(o, True); print(f'{F} Fehler, {time.time() - t0:.0f} Sekunden'); sys.exit(1 if F else 0)
+shutil.rmtree(o, True)
+if '--alles' in sys.argv:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        for t in T:
+            if not any('app' in s or s.get('figur') or s.get('reihe') for s in t['szenen']): continue
+            b = p.chromium.launch(); fehl = ''
+            try:
+                a = heute.aufnahme.App(b, heute.apptag(tag))
+                for s in t['szenen']:
+                    if s.get('figur'): a.figur(s['figur'])
+                    if s.get('reihe') and len(a.reihe(s['reihe'], 34)) < 5: fehl = 'zu wenige Werte'
+                    if 'app' in s: a.szene(s['app'], os.path.join(o, 'x'), s['dauer'] + .34, nur=[])
+                fehl = fehl or '; '.join(a.fehler[:2]); a.zu()
+            except (SystemExit, Exception) as e: fehl = str(e)
+            b.close(); ok(not fehl, 'App-Schritte ' + t['id'], fehl)
+    shutil.rmtree(o, True)
+print(f'{F} Fehler, {time.time() - t0:.0f} Sekunden'); sys.exit(1 if F else 0)

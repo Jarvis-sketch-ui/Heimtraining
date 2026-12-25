@@ -41,7 +41,7 @@
    "name": "Wie lange Pause?",
    "szenen": [
     {"art": "einstieg", "titel": "Wie lange *Pause* zwischen zwei Sätzen?", "dauer": 3, "zeigt": "ring", "zahl": "90", "einheit": "Sekunden", "anteil": 0.75},
-    {"titel": "Neu dabei? *1 bis 2 Minuten* reichen wohl aus", "dauer": 4.4, "zeigt": "balken", "balken": [{"name": "Neu dabei", "wert": 90, "text": "1 bis 2 Min"}, {"name": "Schon lange dabei", "wert": 150, "text": "über 2 Min"}], "quelle": "Grgic und Kollegen, 2018, Übersicht über 23 Studien"},
+    {"titel": "Am Anfang reichen wohl *1 bis 2 Minuten*", "dauer": 4.4, "zeigt": "balken", "balken": [{"name": "Neu dabei", "wert": 90, "text": "1 bis 2 Min"}, {"name": "Schon lange dabei", "wert": 150, "text": "über 2 Min"}], "quelle": "Grgic und Kollegen, 2018, Übersicht über 23 Studien"},
     {"titel": "Die Pause läuft in der App *von selbst*", "dauer": 4.8, "app": {"vor": [["seite", "today"], ["ruf", {"a": "woStart"}]], "tun": [["warte", 0.9], ["tipp", "[data-a=woDone]|Mittel"]]}},
     {"titel": "Ist sie um, geht es *weiter*", "dauer": 3.2, "app": {}}
    ],
