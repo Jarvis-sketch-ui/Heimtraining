@@ -6719,8 +6719,8 @@ function frMehrSheet() {
 }
 const NGR = [['beleidigend', 'Beleidigend'], ['jemand', 'Gibt sich als jemand anderes aus'], ['anderes', 'Etwas anderes']];
 function frMeldSheet() {
-  return sh.da ? `<h2>Danke für die Meldung</h2><p class="muted">Wir sehen uns den Spitznamen an. Möchtest du „${esc(sh.n)}“ auch sperren?</p><button class="btn danger block" data-a="frSpDo">Sperren</button>`
-    : `<h2>Spitznamen melden</h2><p class="muted">Was ist an „${esc(sh.n)}“ nicht in Ordnung? Wer meldet, wird nicht mitgeschickt.</p><div class="list">${NGR.map(([k, n]) => `<button data-a="frMeldG" data-k="${k}" ${sh.busy ? 'disabled' : ''}><span>${n}</span></button>`).join('')}</div>`;
+  return sh.da ? `<h2>Danke für die Meldung</h2><p class="muted" style="overflow-wrap:anywhere">Wir sehen uns den Spitznamen an. Möchtest du „${esc(sh.n)}“ auch sperren?</p><button class="btn danger block" data-a="frSpDo">Sperren</button>`
+    : `<h2>Spitznamen melden</h2><p class="muted" style="overflow-wrap:anywhere">Was ist an „${esc(sh.n)}“ nicht in Ordnung? Wer meldet, wird nicht mitgeschickt.</p><div class="list">${NGR.map(([k, n]) => `<button data-a="frMeldG" data-k="${k}" ${sh.busy ? 'disabled' : ''}><span>${n}</span></button>`).join('')}</div>`;
 }
 function friendsTeaser() {
   if (!window.HT_SITE || !frOn() || !(S.cfg.fr || []).length) return ''; frLoad();
@@ -7699,7 +7699,7 @@ const HILFE = [
   ['Essen', 'Woher weiß die App, wie viel ich essen soll?', 'Aus Alter, Größe, Gewicht, Geschlecht und deiner Bewegung. Unter 18 zeigt sie bewusst keine Ziele zum Abnehmen, weil du noch wächst.'],
   ['Essen', 'Mein Essen wird nicht gefunden', 'Such ohne Marke, zum Beispiel „Joghurt“. Oder tippe auf „Online nach Produkten suchen“, scanne den Barcode oder leg es unter „Eigenes“ selbst an.'],
   ['Punkte', 'Wie funktioniert die Serie?', 'Jeder Tag mit Training oder Lauf zählt. Geplante Ruhetage machen nichts kaputt. Erst wenn du ein geplantes Training auslässt, beginnt sie neu.'],
-  ['Freunde', 'Wer sieht mich in der Rangliste?', 'Nur wer deinen Freundescode benutzt hat. Unter „Statistik“ und „Freunde“ steht, wer dich sieht. Sie sehen deinen Spitznamen, deinen Rang, deine Punkte und deine Serie. Mit „Neuer Code“ fängst du von vorne an.'],
+  ['Freunde', 'Wer sieht mich in der Rangliste?', 'Nur wer deinen Freundescode benutzt hat. Unter „Fortschritt“ und „Freunde“ steht, wer dich sieht. Sie sehen deinen Spitznamen, deinen Rang, deine Punkte und deine Serie. Mit „Neuer Code“ fängst du von vorne an.'],
   ['Freunde', 'Wie melde oder sperre ich jemanden?', 'Tippe unter „Freunde“ neben dem Namen auf ⋯. Dort kannst du einen Spitznamen melden oder die Person sperren. Gesperrte sehen dich nicht mehr.'],
   ['Konto', 'Wo sind meine Daten?', 'Mit Konto liegen sie geschützt in der Cloud und sind auf allen deinen Geräten da. Ohne Konto liegen sie nur auf diesem Gerät. Eine Sicherung kannst du in den Einstellungen speichern.'],
   ['Konto', 'Geht die App ohne Internet?', 'Ja. Du kannst alles eintragen. Sobald du wieder Netz hast, wird es übertragen.'],

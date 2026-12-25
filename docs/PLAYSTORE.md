@@ -133,7 +133,7 @@ On the consent screen tick both boxes, then tap "Weiter".
 All features are free in this version. There is nothing to buy.
 Run tracking with GPS: tab "Heute" (Today), button "Lauf aufzeichnen", then "Start". To stop: "Pause", then "Beenden".
 Health Connect: tab "Coach", then "Körper" at the top, then "Health Connect verbinden", then "Einverstanden und verbinden".
-Friends: tab "Statistik", then "Freunde" at the top. To report or block someone, tap "⋯" next to the name.
+Friends: tab "Fortschritt" (Progress), then "Freunde" at the top. To report or block someone, tap "⋯" next to the name.
 Delete account: tap the gear icon, "Alle Einstellungen", "Konto", "Konto und Daten löschen". Please do not delete this test account.
 ```
 

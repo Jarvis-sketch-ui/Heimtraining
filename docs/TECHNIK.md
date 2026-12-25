@@ -18,12 +18,12 @@
 
 ## Freunde
 - `fcodes/{CODE}` nennt die Konto-Kennung, `pub/{uid}` ist das Profil mit Punkten. Wer einen Code benutzt, legt zuerst `zugang/{besitzer}/von/{gast}` mit `{ code, name, at }` an (`zgEin`), erst dann erlauben die Regeln das Lesen von `pub`. Passt der Code nicht mehr zu dem in `pub`, ist der Zugang wertlos. So wirkt „Neuer Code“ sofort.
-- Eine Sperre ist derselbe Eintrag als `{ sperr: true, at }`, ohne Namen. Den Namen kennt nur `cfg.soc.sp` der Person, die gesperrt hat. Im Abgleich hat jede Sperre einen eigenen Pfad (`sperr/uid`).
+- Eine Sperre ist derselbe Eintrag als `{ sperr: true, at }`, ohne Namen. Den Namen kennt nur `cfg.soc.sp` der Person, die gesperrt hat. Im Abgleich hat jede Sperre einen eigenen Pfad (`sperr/uid`), der Spitzname auch (`sname`), damit ein neuer Name den neuen Code nicht zurückdreht.
 - `frHol` liest ein Profil. Wird es abgelehnt, trägt es den Zugang einmal je Sitzung ein (Freunde aus älteren Versionen) und liest noch einmal, sonst steht da „Nicht mehr sichtbar“.
 - Was ohne Netz nicht gelöscht oder gesperrt werden konnte, steht in `localStorage` unter `…:frnach` (`frNach`).
 - Mit den alten Regeln (Version 30) wird `zugang` abgelehnt und `pub` ist für alle mit Konto lesbar: Dann läuft alles wie früher, nur ohne „Diese Leute sehen dich“.
-- Gemeldeter Spitzname: „Namen sperren“ in der Admin-App schreibt `namen/{uid}` und löscht `pub/{uid}`. Mit genau diesem Namen lehnen die Regeln das Profil ab, die App fragt dann einmal nach einem anderen (`frNein`).
-- Test: `werkstatt/tests/neu33/freunde.py`, die Regeln in `werkstatt/regeln/t2.mjs`.
+- Gemeldeter Spitzname: „Namen sperren“ in der Admin-App schreibt `namen/{uid}` und löscht `pub/{uid}`. Mit diesem Namen lehnen die Regeln das Profil ab, auch anders groß geschrieben oder mit Leerzeichen (`nameKern`, in der App `nmK`), die App fragt dann einmal nach einem anderen (`frNein`).
+- Tests: `werkstatt/tests/neu33/freunde.py` und `freunde2.py` (mehrere Geräte), die Regeln in `werkstatt/regeln/t2.mjs`.
 
 ## Abgleich zwischen Geräten
 - Jedes Schreiben ist eine Transaktion: Stand vom Server lesen, zusammenführen, schreiben (`flush`). Vor dem ersten Stand vom Server wird nichts geschrieben (`gesehen`), auf dem Gerät wird immer sofort gespeichert.
