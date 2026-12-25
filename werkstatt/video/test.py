@@ -18,7 +18,7 @@ alle('YouTube-Titel unter 100 Zeichen', lambda t: len(t['youtube']) >= 100 and l
 alle('Tipps haben eine Quelle', lambda t: t['format'] == 'tipp' and not (t.get('quellen') and any(s.get('quelle') for s in t['szenen'])) and 'ohne')
 alle('Quellen vollständig', lambda t: next((q.get('name') or '?' for q in t.get('quellen', []) if not (q.get('name') and q.get('aussage') and str(q.get('url')).startswith('https://') and re.fullmatch(r'\d{4}-\d\d-\d\d', q.get('gelesen', '')))), ''))
 alle('Quelle im Bild auch in der Liste', lambda t: any(s.get('quelle') for s in t['szenen']) and not t.get('quellen') and 'fehlt')
-alle('Verläufe als Beispiel gekennzeichnet', lambda t: next((s['titel'] for s in t['szenen'] if s.get('reihe') and not s.get('beispiel')), ''))
+alle('Verläufe als Beispiel gekennzeichnet', lambda t: next((s['titel'] for s in t['szenen'] if (s.get('reihe') or s.get('zeigt') == 'kurve') and not s.get('beispiel')), ''))
 alle('Name der App nur in einstellungen.json', lambda t: E['app_name'] in re.sub(r'#\w+', '', json.dumps(t, ensure_ascii=False)) and 'steht im Thema')
 alle('keine heiklen Worte', lambda t: (re.search(r'abnehm|heilt|garantiert|fett verbrenn|no pain|vorher.nachher|kalorien sparen', json.dumps(t, ensure_ascii=False), re.I) or [''])[0])
 FIG = set(re.findall(r"(\w+): \['", idx[idx.find('FIGP = {'):idx.find('function figur(')])); alle('Figuren gibt es in der App', lambda t: next((s['figur'] for s in t['szenen'] if s.get('figur') and s['figur'] not in FIG), ''))
