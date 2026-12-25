@@ -7301,7 +7301,7 @@ const LSICH = () => LAUF.sk = LAUF.sk || LS + ':lauf:' + LAUF.start, LALT = 7 * 
 function laufSich() { if (NAT()) return; LAUF.sich = Date.now(); try { localStorage.setItem(LSICH(), JSON.stringify({ L: LAUF.L, start: LAUF.start, ziel: LAUF.ziel, km: LAUF.km, half: LAUF.half, ph: LAUF.ph, u: Date.now() })); } catch (e) {} }
 const laufSichWeg = () => { try { if (LAUF.sk) localStorage.removeItem(LAUF.sk); } catch (e) {} LAUF.sk = ''; };
 function laufRett() {
-  if (!window.HT_SITE || NAT()) return; const g = gate(); if ((window.firebase && !FB.auth) || (g && !g.hidden) || LAUF.an || sh || W || EIN.d || TOUR.an || $('#onb') || $('#zust')) return setTimeout(laufRett, 3000); // erst nach der Anmeldung: vorher ist der Speicherplatz ein anderer
+  if (!window.HT_SITE || NAT()) return; const g = gate(); if ((window.firebase && !FB.auth) || (g && !g.hidden) || LAUF.an || sh || W || EIN.d || TOUR.an || $('#onb') || $('#zust')) return setTimeout(laufRett, 1000); // erst nach der Anmeldung: vorher ist der Speicherplatz ein anderer
   let o = null; try { for (const k of Object.keys(localStorage)) { if (k !== LS + ':lauf' && !k.startsWith(LS + ':lauf:')) continue; let q = null; try { q = JSON.parse(localStorage.getItem(k)); } catch (e) {} if (!q || !q.L || !(q.L.m > 30) || Date.now() - q.u > LALT) localStorage.removeItem(k); else if (!o || q.u > o.u) o = Object.assign(q, { sk: k }); } } catch (e) {} if (!o) return;
   LAUF.rett = o; openSheet({ kind: 'laufrett' });
 }
@@ -7616,7 +7616,7 @@ Object.assign(SHX, { recht: () => sh.err ? '<h2>Gerade nicht erreichbar</h2><p c
 const OKV = 1, okDa = () => !!(S.cfg.ok && S.cfg.ok.v >= OKV), ZU = { a: 0, b: 0, k: '', vor: [] };
 function zustMal() {
   let el = $('#zust'); if (!el) { el = document.createElement('div'); el.id = 'zust'; el.className = 'evoll'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Einwilligung'); document.body.appendChild(el); document.body.classList.add('einr-open'); }
-  if (ZU.k) { el.innerHTML = `<div class="ekopf"><button class="ezur" data-a="zuZur" aria-label="Zurück">‹</button></div><div class="ebody"><div class="recht">${ZU.h || '<p class="muted center"><span class="think"><i></i><i></i><i></i></span></p>'}</div></div>`; return; }
+  if (ZU.k) { el.innerHTML = `<div class="ekopf"><button class="ezur" data-a="zuLies" data-k="" aria-label="Zurück">‹</button></div><div class="ebody"><div class="recht">${ZU.h || '<p class="muted center"><span class="think"><i></i><i></i><i></i></span></p>'}</div></div>`; return; }
   const u = FB.user, box = (k, t) => `<button class="chkrow" data-a="zuTog" data-k="${k}" role="checkbox" aria-checked="${!!ZU[k]}" aria-pressed="${!!ZU[k]}"><i>${ZU[k] ? '✓' : ''}</i><span>${t}</span></button>`;
   el.innerHTML = `<div class="ebody"><h1>Deine Daten gehören dir</h1>
     <ul class="zpkt"><li><b>Nur für deinen Coach</b><span>Training, Gewicht, Schlaf, Essen und wie es dir geht. Ein Teil davon sind Gesundheitsdaten, sie sind besonders geschützt.</span></li>
@@ -7633,8 +7633,8 @@ function zustMaybe() {
 }
 function zustZu() { const el = $('#zust'); document.body.classList.remove('einr-open'); if (el) { el.classList.add('out'); el.id = 'zust-alt'; setTimeout(() => el.remove(), 380); } }
 Object.assign(A, {
-  recht(d) { if ($('#zust')) { ZU.vor.push(ZU.k); return A.zuLies(d); } rechtAuf(d.k); }, zuZur() { A.zuLies({ k: ZU.vor.pop() || '' }); }, zuTog(d) { ZU[d.k] = ZU[d.k] ? 0 : 1; zustMal(); },
-  async zuLies(d) { ZU.k = d.k; ZU.h = ''; zustMal(); if (!d.k) return; try { const r = await rechtHol(d.k); ZU.h = `<h1>${esc(r.t)}</h1>` + r.h; } catch (e) { ZU.h = '<p>Der Text konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.</p>'; } if (ZU.k === d.k) zustMal(); },
+  recht(d) { if ($('#zust')) { ZU.vor.push(ZU.k); return A.zuLies(d); } rechtAuf(d.k); }, zuTog(d) { ZU[d.k] = ZU[d.k] ? 0 : 1; zustMal(); },
+  async zuLies(d) { if (!d.k) d = { k: ZU.vor.pop() || '' }; ZU.k = d.k; ZU.h = ''; zustMal(); if (!d.k) return; try { const r = await rechtHol(d.k); ZU.h = `<h1>${esc(r.t)}</h1>` + r.h; } catch (e) { ZU.h = '<p>Der Text konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.</p>'; } if (ZU.k === d.k) zustMal(); },
   zuOk() { if (!ZU.a || !ZU.b) return; S.cfg.ok = { v: OKV, t: Date.now() }; zustZu(); touchCfg(); setTimeout(einVielleicht, 500); }, zuNein() { zustZu(); if (FB.user) A.logout(); else A.fbLogin(); }
 });
 /* ================= v32: Android-App. Alles hier läuft nur in der installierten App (window.HTNativ), nie auf der Website ================= */
@@ -7728,7 +7728,7 @@ function natZurueck() {
   if ($('#ltasche')) return true; const g = document.querySelector('.glas-panel.offen'); if (g) { window.Glas.schliessen(g); return true; } if (TOUR.an) { TOUR.ende(false); return true; }
   if (KAM) { A.kamZu(); return true; } if (sh) { if (sh.kind === 'laufrett') return true; closeSheet(); return true; } if ($('#unlock').classList.contains('on')) { unlockClose(); return true; } if ($('#zoom').classList.contains('on')) { zoomClose(); return true; }
   if (LAUF.an) { if (LAUF.ph === 'bereit') { A.lfZu(); return true; } if (LAUF.ph === 'fertig') { A.lfWegFrag(); return true; } return false; }
-  if ($('#zust')) { if (!ZU.k) return false; A.zuZur(); return true; }
+  if ($('#zust')) { if (!ZU.k) return false; A.zuLies({}); return true; }
   if (EIN.d) { if (!EIN.i) return false; A.einBack(); return true; } if (W) { if (W.phase === 'done' || !W.log || !W.log.length || confirmZwei('zurueck')) W.kind === 'routine' || W.phase === 'done' ? woClose() : A.woExit(); else toast('Noch einmal zurück beendet dein Training.'); return true; }
   if (ui.cs) { ui.cs = null; render(); return true; } if (ui.tab !== 'today') { A.tab({ t: NATZ[ui.tab] || 'today' }); return true; } return false;
 }
@@ -7745,7 +7745,7 @@ async function laufNatAuf() { // die App war zu, der Lauf läuft noch
 }
 async function laufNatRett(nr = 0) { // Android hat den Dienst beendet: der Lauf liegt noch in der Datei
   const n = NAT(), L = LM.neu(true); let r = null; try { r = await n.lauf.rest(p => p.pause != null ? LM.pause(L, p.pause) : LM.punkt(L, p)); } catch (e) {} if (!r) return; if (!(L.m > 30)) { await n.lauf.vergiss(); return nr < 9 && laufNatRett(+nr + 1); }
-  const zeig = () => { if (LAUF.an) return; /* neuer Lauf: der alte bleibt liegen und kommt beim nächsten Öffnen */ if (sh || EIN.d || TOUR.an || $('#onb') || $('#zust') || W || (gate() && !gate().hidden)) return setTimeout(zeig, 3000); LAUF.rett = { L, start: r.start, ziel: r.ziel, km: L.sp.length, half: 2, nat: 1 }; openSheet({ kind: 'laufrett' }); }; zeig();
+  const zeig = () => { if (LAUF.an) return; /* neuer Lauf: der alte bleibt liegen und kommt beim nächsten Öffnen */ if (sh || EIN.d || TOUR.an || $('#onb') || $('#zust') || W || (gate() && !gate().hidden)) return setTimeout(zeig, 1000); LAUF.rett = { L, start: r.start, ziel: r.ziel, km: L.sp.length, half: 2, nat: 1 }; openSheet({ kind: 'laufrett' }); }; zeig();
 }
 function laufNatWeg() { // der Dienst läuft nicht, obwohl er sollte: mit demselben Lauf weitermachen
   if (!LAUF.an || !LAUF.L || !/^(lauf|pause)$/.test(LAUF.ph)) return;
