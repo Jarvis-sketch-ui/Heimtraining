@@ -34,12 +34,12 @@ App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple s
 
 1. [x] Version 33 auf der Testseite.
 2. [x] Version 33 auf der echten Website, nach dem Ja des Nutzers am 25. Dezember.
-3. [ ] Neue Regeln in Firebase eintragen (macht der Nutzer). Die Datei mit Admin-Adresse hat er im Chat bekommen, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
+3. [x] Neue Regeln in Firebase eingetragen (laut Nutzer am 25. Dezember, von außen nicht prüfbar. Erkennbar an „Diese Leute sehen dich“ bei Freunde). Die Datei mit Admin-Adresse hat er im Chat bekommen, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
 4. [ ] Impressum in der Admin-App ausfüllen. Rechtstexte vor dem Start prüfen lassen, sie sind keine Rechtsberatung.
 5. [ ] Name entscheiden, davon hängt die Kennung der Android-App ab.
 6. [ ] Android auf einem echten Handy testen, dann `docs/PLAYSTORE.md` von oben nach unten.
-7. [ ] KI-Dienst bei Cloudflare einrichten oder erneuern (`server/ki/README.md`), erst danach den Schalter für Android einschalten.
-8. [ ] Web-Client-ID vom Nutzer eintragen, zuerst auf der Testseite probieren: Anmelden, „Ich habe schon ein Konto“, Konto ohne Passwort löschen, und auf dem iPhone vom Startbildschirm aus.
+7. [ ] KI-Dienst bei Cloudflare einrichten oder erneuern (`server/ki/README.md`), erst danach den Schalter für Android einschalten. Der Nutzer will das an einem anderen Tag machen. Leichtester Weg: Er legt ein kostenloses Cloudflare-Konto an und verbindet „Cloudflare“ in Claude unter Connectors, dann kann Claude den Dienst selbst einrichten. Die drei Modelle gab es am 25. Dezember noch.
+8. [ ] Zurückgestellt (siehe `ENTSCHEIDUNGEN.md`): Web-Client-ID vom Nutzer eintragen, zuerst auf der Testseite probieren: Anmelden, „Ich habe schon ein Konto“, Konto ohne Passwort löschen, und auf dem iPhone vom Startbildschirm aus. Einrichten geht auch mit dem Firebase-Werkzeug: `firebase deploy --only auth` mit `googleSignIn` und den vier Adressen. Der Anmelde-Link dafür gilt nur fünf Minuten.
 9. [ ] Bezahlen einschalten, viel später (`server/kauf/README.md`).
 
 ## Nicht geprüft

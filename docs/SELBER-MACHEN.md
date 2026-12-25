@@ -65,7 +65,9 @@ Ohne diesen Schritt antwortet der Coach mit den eingebauten Antworten.
 
 Hast du den Dienst schon eingerichtet, muss er nach dem Hochladen der neuen Version einmal erneuert werden. In der Android-App bleibt der KI-Chat aus, bis du ihn in der Admin-App unter „Preise“ einschaltest.
 
-### 4a. Anmelden mit Google einschalten (kann warten)
+### 4a. Anmelden mit Google einschalten (zurückgestellt)
+
+**Am 25. Dezember zurückgestellt:** Google zeigt dabei allen Nutzern deine E-Mail-Adresse. Willst du es später doch, leg zuerst ein Google-Konto nur für die App an, ohne deinen Namen, und nimm es bei „Support-E-Mail“.
 
 Solange du das nicht machst, sieht niemand etwas davon. Am besten am Computer. Am iPhone in Safari links in der Adresszeile auf das Symbol und dann auf „Desktop-Website anfordern“. Google ändert manchmal die Namen der Knöpfe. Findest du etwas nicht, schick ein Bildschirmfoto.
 

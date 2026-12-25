@@ -15,4 +15,5 @@
 - „Krähe“ heißt in der App Frogstand (25.12.2026).
 - Pausiert der normale Plan für die Skills, stehen an diesen Tagen die Skill-Übungen im Wochenplan, wo sonst der normale Plan steht. Der normale Plan wird nur ausgeblendet, nie gelöscht.
 - Suppen zählen als Trinken, mit ihrem Wasseranteil.
-- Anmelden soll auch mit Google gehen, in der App und in der Master-App.
+- Anmelden mit Google bleibt vorerst aus (25.12.2026). Google zeigt dabei jedem die E-Mail-Adresse des Betreibers, und die eigene Adresse darf niemand sehen. Es bräuchte also erst ein Google-Konto nur für die App. Der Einbau in App und Master-App ist fertig, aber unsichtbar, solange `GOOGLE_ID` leer ist.
+- Der KI-Coach bei Cloudflare kommt, aber an einem anderen Tag (25.12.2026).
