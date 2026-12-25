@@ -27,10 +27,10 @@ Ohne diese Punkte lehnt Google die App ab oder du kommst nicht weiter:
 
 - [ ] **Name entscheiden.** Der Name im Store lässt sich später ändern. Die Kennung `io.github.jarvissketchui.heimtraining` lässt sich nach dem ersten Hochladen **nie mehr** ändern.
 - [ ] **Neue E-Mail-Adresse nur für die App anlegen.** Mehr dazu in Punkt 2.
-- [ ] **Version 32 oder neuer auf die Website laden.** Erst dann gibt es die Seiten für Datenschutz und Konto löschen im Internet.
+- [ ] **Version 33 auf die Website laden.** Erst dann gibt es die Seiten für Datenschutz und Konto löschen im Internet.
 - [ ] **Impressum in der Admin-App ausfüllen.** Datenschutz und „Konto löschen“ verweisen darauf. Ist es leer, fehlt der Kontakt.
 - [ ] **Android-Handy ausleihen.** Du brauchst es zweimal: für dein Entwicklerkonto und für das Beweis-Video.
-- [ ] **Eine Sache in der App ändern lassen**, siehe Punkt 9: KI-Coach in Android aus. Hinweis vor dem Standort und die zwei unbenutzten Gesundheitsrechte sind erledigt.
+- [ ] **Neue Regeln in Firebase eintragen.** Erst danach klappen „Antwort melden“, Freunde sperren und das vollständige Löschen eines Kontos.
 
 ## 2. Entwicklerkonto
 
@@ -566,7 +566,7 @@ Das Wichtigste zuerst. „Für Claude“ heißt: Das muss im Code geändert werd
 
 ### 4. Datenschutz-Seite fehlt oder hat keinen Kontakt
 
-**Problem:** Beide Seiten gibt es erst mit Version 32 im Internet. Ohne Impressum fehlt der Kontakt.
+**Problem:** Beide Seiten gibt es erst mit Version 33 im Internet. Ohne Impressum fehlt der Kontakt.
 
 **Lösung:** Punkt 1, Kästchen drei und vier. Danach beide Adressen auf dem Handy ansehen.
 
@@ -606,13 +606,7 @@ Das Wichtigste zuerst. „Für Claude“ heißt: Das muss im Code geändert werd
 
 ### 11. Kamera ohne Erklärung vorher
 
-**Problem:** Auch vor der Kamera kommt kein Hinweis. Das Risiko ist klein, weil der Nutzer selbst auf Scannen oder Zählen tippt und kein Bild das Handy verlässt. Sauberer ist es mit Hinweis.
-
-**Für Claude:** Einmal vor dem ersten `getUserMedia` in `scanStart()` (Zeile 5754) und in `kamStrom()` (Zeile 5868), nur in der Android-App, gemerkt mit `natL.set('kamok', 1)`. Auch prüfen, ob „Essen per Foto“ die Kamera direkt öffnet. Text:
-
-```
-Heimtraining nutzt die Kamera, um Barcodes zu lesen, Essen zu erkennen und Wiederholungen zu zählen. Das Bild wird nur auf deinem Handy ausgewertet, nicht gespeichert und nicht hochgeladen.
-```
+**Erledigt.** Vor dem ersten Benutzen kommt in der Android-App ein Hinweis: wofür die Kamera da ist und dass kein Bild das Handy verlässt. Code: `kamFrei()` in `index.html`.
 
 ### 12. Kleinere Punkte
 
