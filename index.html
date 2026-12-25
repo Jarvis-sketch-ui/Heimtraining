@@ -1814,10 +1814,21 @@ function vollst(m, f) { let o = m; const leer = leerM(); for (const [p, s] of f)
 function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (CLOG.test(p) && (!n.m.has(p) || !/^(ex|supp)\//.test(p))) n.m.set(p, p.startsWith('water/') && n.m.has(p) ? kan(Math.max(+s || 0, +n.m.get(p) || 0)) : s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
 
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
+// Version 30 konnte einen Stand mit Größe oder Lernplan nie hochladen. Kam beim Öffnen ein neuerer aus dem Konto, hat sie den eigenen damit überschrieben.
+// Vorher hat sie ihn aber beiseitegelegt (:pre, :snap). Beim ersten Start nach dem Update kommt er einmal wieder dazu
+function rettV30(key, st) {
+  if (key === LS0) return; const hat = c => [...flach(c, c).m.keys()].some(p => /^(prof\/hs|cal\/lv)\//.test(p)); let z = null;
+  try {
+    if (!localStorage.getItem(key) || hat(st.cfg)) return; const L = [JSON.parse(localStorage.getItem(key + ':pre') || 'null')].concat(JSON.parse(localStorage.getItem(key + ':snap') || '[]'));
+    for (const x of L) { if (!x || dayDiff(x.d, today()) > 60) continue; const c = normCfg((JSON.parse(x.data) || {}).cfg); if (hat(c) && c.u > st.cfg.wipe && (!z || c.u > z.u)) z = c; }
+    if (z) st.cfg = cfgMerge(z, Object.assign({}, st.cfg, { weg: undefined }), Object.assign(merkB(flach(z, z)), { neu: 1, u0: z.u })).cfg;
+  } catch (e) {}
+}
 function loadLocal(key) {
   const st = { cfg: defCfg(), m: {}, hk: normHk() };
   try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); st.hk = normHk(p.hk); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); if (p.b && p.b.h) st.b = p.b; if (+p.off) st.off = +p.off; if (p.duenn) st.duenn = 1; } } catch (e) {}
   // b = letzter gemeinsamer Stand mit der Wolke. Fehlt er noch (neu), gilt zum Vergleich der Stand beim Öffnen.
+  if (!st.b) rettV30(key, st);
   if (!st.b) st.b = Object.assign(merkB(flach(st.cfg, st.cfg)), { neu: 1, u0: st.cfg.u || 0 });
   return st;
 }
