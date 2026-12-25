@@ -15,7 +15,7 @@ GUT = (200, {'ok': True, 'zugang': True, 'datenbank': True, 'play': True, 'meldu
 with sync_playwright() as p:
     b = p.chromium.launch(); fehler = []
     for farbe in ('dark', 'light'):
-        ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=farbe, locale='de-DE'); ctx.route('**/www.gstatic.com/**', lambda r: r.abort()); ctx.add_init_script(path='fbmock.js'); L = []; A1 = [TEIL]; dienst(ctx, A1, L)
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=farbe, locale='de-DE'); ctx.route('**/fb/firebase-*', lambda r: r.abort()); ctx.add_init_script(path='fbmock.js'); L = []; A1 = [TEIL]; dienst(ctx, A1, L)
         pg = ctx.new_page(); pg.on('pageerror', lambda e: fehler.append(str(e))); frage = []; ja = [True]; pg.on('dialog', lambda d: (frage.append(d.message), d.accept() if ja[0] else d.dismiss()))
         n = 1893456000000; ST = {'config/app': {'trial': 7, 'test': False, 'droid': {'ki': True, 'sonst': 5}}, 'test_config/app': {'test': True},
             'subs/geschenk1': {'uid': 'geschenk1', 'tier': 'pro', 'gift': True, 'until': n, 'gTier': 'pro', 'gBis': n, 'refBis': n}, 'subs/gekauft1': {'uid': 'gekauft1', 'tier': 'plus', 'until': n, 'renew': True, 'play': True, 'gift': False, 'price': 2.99}}

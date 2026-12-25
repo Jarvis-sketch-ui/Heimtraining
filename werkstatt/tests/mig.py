@@ -20,7 +20,7 @@ with sync_playwright() as p:
     c=b.new_context(viewport={"width":390,"height":844},service_workers='block'); q=c.new_page(); q.goto('http://localhost:8767/mig/p27.html'); q.evaluate("localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')"); q.reload(); q.wait_for_timeout(3500); D=json.loads(q.evaluate("localStorage.getItem('heimtraining-v1')")); c.close()
     print('Ausgangsstand v27:',sum(len(m['e']) for m in D['m'].values()),'Einträge in',len(D['m']),'Monaten, Essen-Tage',len(D['cfg'].get('food',{})),', Tageschecks',len(D['cfg'].get('chk',{})),', Läufe',len(D['cfg'].get('runs',[])),', Gewicht',len(D['cfg'].get('weight',[])))
     for art in ('ohne Konto',):
-        c=b.new_context(viewport={"width":390,"height":844},service_workers='block'); c.route("**/www.gstatic.com/**", lambda r: r.abort()); c.add_init_script(path="./fbmock.js"); stand={'h':V27}
+        c=b.new_context(viewport={"width":390,"height":844},service_workers='block'); c.route("**/fb/firebase-*", lambda r: r.abort()); c.add_init_script(path="./fbmock.js"); stand={'h':V27}
         c.route(U,lambda r: r.fulfill(status=200,content_type='text/html; charset=utf-8',body=stand['h'])); pg=c.new_page(); E=[]; pg.on("pageerror",lambda x:E.append(str(x)[:300])); pg.goto(U)
         if art=='Konto':
             st={'users/u1/docs/cfg':D['cfg']}; st.update({'users/u1/docs/m-'+k:{'u':m['u'],'e':m['e'],'del':m['del']} for k,m in D['m'].items()})

@@ -6,7 +6,7 @@ def lauf(p,x,land=False,bild=None):
     f=os.path.basename(glob.glob(f'../foto-ki/daten/rv/*__{x}__*')[0]); ex=[v[0] for k,v in NAME.items() if k in f][0]; soll=f.split('__')[2].split('.')[0]
     d=min(40,float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'../foto-ki/daten/rv/{f}'],capture_output=True,text=True).stdout))
     b=p.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',f'--use-file-for-fake-video-capture=../foto-ki/daten/cam/{x}.mjpeg'])
-    c=b.new_context(viewport={"width":844,"height":390} if land else {"width":390,"height":844},device_scale_factor=2,permissions=['camera']); c.route("**/www.gstatic.com/**",lambda r:r.abort()); c.add_init_script(path="./fbmock.js")
+    c=b.new_context(viewport={"width":844,"height":390} if land else {"width":390,"height":844},device_scale_factor=2,permissions=['camera']); c.route("**/fb/firebase-*",lambda r:r.abort()); c.add_init_script(path="./fbmock.js")
     pg=c.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8765/test/index.html"); pg.evaluate("()=>{localStorage.clear();localStorage.setItem('__fbstore','{}');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de',age:9}));localStorage.setItem('__fbadmin','1');localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')}"); pg.reload(); pg.wait_for_timeout(2500)
     k=[k for k in pg.evaluate("Object.keys(localStorage)") if 'heimtraining' in k]

@@ -20,7 +20,7 @@ with sync_playwright() as p:
     if a: pg.evaluate(f"document.querySelector('#view [data-a={a[0]}]').click()"); pg.wait_for_timeout(1500); pg.screenshot(path="r1.png")
     print(errs)
     # login screen, light
-    ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=2); ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="fbmock.js")
+    ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=2); ctx.route("**/fb/firebase-*", lambda r: r.abort()); ctx.add_init_script(path="fbmock.js")
     q=ctx.new_page(); q.on("pageerror",lambda e:errs.append(str(e))); q.goto("http://localhost:8765/index.html"); q.evaluate("()=>{localStorage.clear();localStorage.setItem('__fbstore','{}');localStorage.setItem('ht-onb','1')}"); q.reload(); q.wait_for_timeout(2500); q.screenshot(path="r2.png")
     # fallback without WebGL
     z=b.new_page(viewport={"width":390,"height":844},device_scale_factor=2); z.add_init_script("const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:g.call(this,t,...a)}"); z.on("pageerror",lambda e:errs.append(str(e)))

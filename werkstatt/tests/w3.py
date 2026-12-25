@@ -6,7 +6,7 @@ def text(t0):
     f=lambda d,h,m:(d.replace(hour=h,minute=m)).strftime('%d.%m.%Y, %H:%M'); y=t0-D.timedelta(days=1)
     return '\n'.join(['#schlaf','Kern','Tief','REM','Kern','|',f(y,22,40),f(t0,0,40),f(t0,1,40),f(t0,3,0),'|',f(t0,0,40),f(t0,1,40),f(t0,3,0),f(t0,6,50),'#hrv','58,2 ms','62,0 ms','|',f(t0,2,0),f(t0,5,0),'#puls','53 Schläge/min','|',f(t0,0,0),'#schritte','9.812 Schritte','|',f(y,0,0),'#minuten','(Wert)','47 min','|','(Startdatum)',f(y,0,0)])
 with sync_playwright() as p:
-    b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader"]); ctx=b.new_context(viewport={"width":390,"height":844}); ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="./fbmock.js")
+    b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader"]); ctx=b.new_context(viewport={"width":390,"height":844}); ctx.route("**/fb/firebase-*", lambda r: r.abort()); ctx.add_init_script(path="./fbmock.js")
     pg=ctx.new_page(); E=[]; pg.on("pageerror",lambda x:E.append(str(x)[:300]))
     pg.goto(U); pg.evaluate("localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('__fbadmin','1')"); pg.reload(); pg.wait_for_timeout(3500)
     ok=lambda n,x,i='':print(('ok   ' if x else 'FEHLER ')+n,i); k=lambda s: pg.evaluate("s=>{const e=document.querySelector(s);if(!e)throw new Error('fehlt '+s);e.click()}",s); st=lambda: pg.evaluate("JSON.parse(localStorage.getItem('__fbstore')||'{}')")

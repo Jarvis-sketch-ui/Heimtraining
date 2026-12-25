@@ -43,7 +43,7 @@ with sync_playwright() as p:
         def __init__(s):
             s.ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', bypass_csp=True, locale='de-DE', has_touch=True); s.ctx.add_init_script("localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')")
             s.ctx.on('request', lambda r: fremd.append(r.url) if re.search(r'(identitytoolkit|securetoken|firestore)\.googleapis\.com/', r.url) and '127.0.0.1' not in r.url else None)
-            s.ctx.route('**/*.googleapis.com/**', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort()); s.ctx.route('https://www.gstatic.com/**', lambda r: r.fulfill(path=LIB + '/' + r.request.url.split('/')[-1], content_type='text/javascript', headers={'access-control-allow-origin': '*'}))
+            s.ctx.route('**/*.googleapis.com/**', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort()); s.ctx.route('**/fb/firebase-*', lambda r: r.fulfill(path=LIB + '/' + r.request.url.split('/')[-1], content_type='text/javascript', headers={'access-control-allow-origin': '*'}))
             kennung(s.ctx, r'/(test|admin)/(index\.html)?(\?.*)?$', dazu=um); s.G = Google(s.ctx); s.pg = s.ctx.new_page(); s.pg.on('dialog', lambda d: d.accept()); s.F = []; s.pg.on('requestfailed', lambda r: s.F.append((r.url[:120], r.failure))); s.pg.on('console', lambda m: s.F.append(m.text[:200]) if m.type == 'error' else None)
         def ev(s, js, *a): return s.pg.evaluate(js, *a)
         def auf(s, adr=S0 + 'test/', bis="!!document.querySelector('#auth .gbtn')"): s.pg.goto(adr); return warte(s, bis, 20)

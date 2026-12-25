@@ -5,7 +5,7 @@ month={"u":5,"e":[{"id":"e1","d":"2026-12-21","x":"pu","v":20,"t":0}],"del":[]}
 def run(label, store, local=None):
     with sync_playwright() as p:
         b=p.chromium.launch(); ctx=b.new_context(viewport={"width":390,"height":844})
-        ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="./fbmock.js")
+        ctx.route("**/fb/firebase-*", lambda r: r.abort()); ctx.add_init_script(path="./fbmock.js")
         pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
         pg.goto("http://localhost:8765/index.html")
         pg.evaluate("([st,loc])=>{localStorage.clear();localStorage.setItem('__fbstore',JSON.stringify(st));localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','99');if(loc){localStorage.setItem('heimtraining-v1:u1',JSON.stringify(loc));localStorage.setItem('heimtraining-v1:owner','u1')}}",[store,local])

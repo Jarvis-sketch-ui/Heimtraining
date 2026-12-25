@@ -12,7 +12,7 @@ WEB='https://jarvis-sketch-ui.github.io/Heimtraining/'
 shutil.rmtree(W,ignore_errors=True); os.makedirs(W+'fb'); os.makedirs(W+'ki'); os.makedirs(W+'zxing'); os.makedirs(W+'icons')
 subprocess.run(['node_modules/.bin/esbuild',A+'nativ/src.js','--bundle','--minify','--format=iife','--target=chrome111','--charset=utf8','--outfile='+W+'nativ.js','--log-level=warning'],cwd=A,check=True,env=dict(os.environ,NODE_PATH=A+'node_modules'))
 s=open(Q+'index.html',encoding='utf-8').read()
-s,n=re.subn(r'<script src="https://www\.gstatic\.com/firebasejs/10\.12\.2/(firebase-[a-z]+-compat\.js)"[^>]*></script>',lambda m:f'<script src="fb/{m.group(1)}"></script>',s); assert n==3
+s,n=re.subn(r'<script src="fb/(firebase-[a-z]+-compat\.js)"[^>]*></script>',lambda m:f'<script src="fb/{m.group(1)}"></script>',s); assert n==3
 s,n=re.subn(r'(<script src="fb/firebase-app-compat\.js">)',('<script>window.HT_APPTEST=true</script>\n' if TEST else '')+r'<script src="nativ.js"></script>\n\1',s,count=1); assert n==1
 # Abstand zur Statusleiste: ältere WebViews kennen env() dort nicht, dann gilt der Wert von Android
 s=re.sub(r'env\(safe-area-inset-(top|bottom|left|right)\s*(?:,\s*0px)?\)',lambda m:f'var(--safe-area-inset-{m.group(1)},env(safe-area-inset-{m.group(1)},0px))',s)

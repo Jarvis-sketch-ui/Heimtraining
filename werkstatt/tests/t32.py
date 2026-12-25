@@ -15,7 +15,7 @@ def V(pg): return pg.evaluate("document.querySelector('#view').innerText").repla
 def go(pg,t): pg.evaluate(f"(()=>{{const b=document.createElement('button');b.dataset.a='tab';b.dataset.t='{t}';document.body.appendChild(b);b.click();b.remove();}})()"); pg.wait_for_timeout(400)
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={"width":390,"height":844})
-    ctx.route("**/www.gstatic.com/**", lambda r: r.abort())
+    ctx.route("**/fb/firebase-*", lambda r: r.abort())
     ctx.add_init_script(path="./fbmock.js")
     pg=ctx.new_page(); pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8765/index.html")

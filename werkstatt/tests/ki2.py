@@ -6,7 +6,7 @@ D=json.load(open('demo.json'))
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--proxy-server=direct://"]); L=[]
     for m in ('dark','light'):
-        ctx=b.new_context(bypass_csp=True,viewport={"width":390,"height":844},device_scale_factor=2,color_scheme=m,service_workers='block'); ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="fbmock.js"); pg=ctx.new_page(); E=[]; pg.on("pageerror",lambda x:E.append(str(x)[:300]))
+        ctx=b.new_context(bypass_csp=True,viewport={"width":390,"height":844},device_scale_factor=2,color_scheme=m,service_workers='block'); ctx.route("**/fb/firebase-*", lambda r: r.abort()); ctx.add_init_script(path="fbmock.js"); pg=ctx.new_page(); E=[]; pg.on("pageerror",lambda x:E.append(str(x)[:300]))
         st={'test_users/u1/docs/cfg':D['cfg']}; st.update({'test_users/u1/docs/m-'+k:{'u':v['u'],'e':v['e'],'del':v['del']} for k,v in D['m'].items()})
         if D.get('hk'): st['test_users/u1/docs/hk']=D['hk']
         pg.goto(U); pg.evaluate("([s,t])=>{localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('__fbadmin','1');localStorage.setItem('__fbtok',t);localStorage.setItem('__fbstore',JSON.stringify(s))}",[st,T['admin']]); pg.reload(); pg.wait_for_timeout(3500)

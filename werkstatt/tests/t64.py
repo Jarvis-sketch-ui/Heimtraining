@@ -4,7 +4,7 @@ rich={"u":1000,"plan":{"0":[{"id":"a","x":"pu","sets":3,"target":20}],"1":[],"2"
 month={"u":5,"e":[{"id":"e1","d":"2026-12-21","x":"pu","v":20,"t":0}],"del":[]}
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={"width":390,"height":844})
-    ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="./fbmock.js")
+    ctx.route("**/fb/firebase-*", lambda r: r.abort()); ctx.add_init_script(path="./fbmock.js")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8765/index.html")
     pg.evaluate("st=>{localStorage.clear();localStorage.setItem('__fbstore',JSON.stringify(st));localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','99')}",{'users/u1/docs/cfg':rich,'users/u1/docs/m-2026-12':month})

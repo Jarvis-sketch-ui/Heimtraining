@@ -6,7 +6,7 @@ I=lambda k,n=0: sorted(glob.glob(f'../foto-ki/daten/img/{k}__*.jpg'))[n]
 a=Image.open(I('steak')).convert('RGB').resize((500,500)); b_=Image.open(I('french_fries')).convert('RGB').resize((500,500)); m=Image.new('RGB',(1000,500)); m.paste(a,(0,0)); m.paste(b_,(500,0)); m.save('/tmp/mix.jpg')
 Image.new('RGB',(800,600),(120,160,200)).save('/tmp/leer.jpg')
 with sync_playwright() as p:
-    b=p.chromium.launch(); ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=2); ctx.route("**/www.gstatic.com/**", lambda r:r.abort()); ctx.add_init_script(path="./fbmock.js")
+    b=p.chromium.launch(); ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=2); ctx.route("**/fb/firebase-*", lambda r:r.abort()); ctx.add_init_script(path="./fbmock.js")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e))); reqs=[]; pg.on("request",lambda r:reqs.append(r.url) if '/ki/' in r.url else None)
     pg.goto("http://localhost:8765/test/index.html"); pg.evaluate("()=>{localStorage.clear();localStorage.setItem('__fbstore','{}');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de',age:9}));localStorage.setItem('__fbadmin','1');localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')}"); pg.reload(); pg.wait_for_timeout(3000)
     pg.evaluate("document.querySelector('#auth')&&(document.querySelector('#auth').hidden=true)")

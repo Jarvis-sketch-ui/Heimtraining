@@ -4,7 +4,7 @@ import json
 ok=lambda n,x,i='':print(('ok   ' if x else 'FEHLER ')+n,str(i)[:400]); D=json.load(open('demo.json'))
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--proxy-server=direct://","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"])
-    ctx=b.new_context(viewport={"width":390,"height":844},service_workers='allow'); ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="fbmock.js"); pg=ctx.new_page(); E=[]; V=[]
+    ctx=b.new_context(viewport={"width":390,"height":844},service_workers='allow'); ctx.route("**/fb/firebase-*", lambda r: r.abort()); ctx.add_init_script(path="fbmock.js"); pg=ctx.new_page(); E=[]; V=[]
     pg.on('pageerror',lambda e:E.append(str(e)[:200])); pg.on('console',lambda m: V.append(m.text[:260]) if 'Content Security' in m.text or 'violates' in m.text else None)
     st={'test_users/u1/docs/cfg':D['cfg']}; st.update({'test_users/u1/docs/m-'+k:{'u':v['u'],'e':v['e'],'del':v['del']} for k,v in D['m'].items()}); st['test_users/u1/docs/hk']=D.get('hk')
     pg.goto("http://localhost:8765/test/"); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('__fbadmin','1');localStorage.setItem('__fbstore',JSON.stringify(s))}",st); pg.reload(); pg.wait_for_timeout(3500)

@@ -6,7 +6,7 @@ import copy
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--proxy-server=direct://"]); L=[]
     for m,hk in (('dark',0),('light',1)):
-        ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=2,color_scheme=m,service_workers='block',timezone_id='Europe/Berlin'); ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="fbmock.js"); pg=ctx.new_page(); E=[]; pg.on('pageerror',lambda e:E.append(str(e)))
+        ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=2,color_scheme=m,service_workers='block',timezone_id='Europe/Berlin'); ctx.route("**/fb/firebase-*", lambda r: r.abort()); ctx.add_init_script(path="fbmock.js"); pg=ctx.new_page(); E=[]; pg.on('pageerror',lambda e:E.append(str(e)))
         st={'test_users/u1/docs/cfg':D['cfg']}; st.update({'test_users/u1/docs/m-'+k:{'u':v['u'],'e':v['e'],'del':v['del']} for k,v in D['m'].items()})
         if hk and D.get('hk'): st['test_users/u1/docs/hk']=D['hk']
         pg.goto(U); pg.evaluate("([s,t])=>{localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('__fbadmin','1');localStorage.setItem('__fbstore',JSON.stringify(s))}",[st,0]); pg.reload(); pg.wait_for_timeout(3000)

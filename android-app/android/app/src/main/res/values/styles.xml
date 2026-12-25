@@ -12,5 +12,7 @@
         <item name="windowSplashScreenBackground">#05060B</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/start_zeichen</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
     </style>
 </resources>
