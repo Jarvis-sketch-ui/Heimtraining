@@ -36,4 +36,12 @@ with sync_playwright() as p:
     r=g.evaluate("()=>{const S=__t.S,t=__t.today();S.cfg.food={};S.cfg.water={[t]:250};__t.fPush({n:'Kartoffelsuppe Dose',k:55,p:2,c:7,f:2,src:'off',b:'4001',ml:0,tr:0},400,1);__t.fPush({n:'Tomatensuppe',k:50,p:1.2,c:7,f:2},300,1,'photo');return [__t.wDay(t),__t.fDay(t).map(__t.trItem).join()]}"); ok('Barcode, Foto und + 250 ml: jede Suppe zählt einmal',r==[250+360+270,'360,270'],r); b.close()
     n=start(p); n.tab('food') if n.pg.url.endswith('/test/') else (n.heute('2026-11-03'),n.tab('food')); n.k('#page [data-a=fAdd]',400); n.pg.fill('#fq','1 Teller Tomatensuppe'); n.pg.wait_for_timeout(500); n.k('#sheet [data-a=fGib]',500); n.k('#sheet [data-a=close]',400) if n.da('#sheet [data-a=close]') else 0
     n.k('#page [data-a=fEdit]',400); t=n.text('#sheet'); ok('Suppe bearbeiten: Teller, nicht Glas und Flasche','Teller' in t and 'Flasche' not in t and 'Milliliter' in t,t[:300]); n.zu()
+    # Suche: kurze Wörter nicht falsch raten, Tippfehler gehen weiter
+    b=p.chromium.launch(); g=b.new_page(); g.goto('http://localhost:8767/int.html'); g.wait_for_function('window.__t&&__t.S')
+    r=g.evaluate("()=>['Bier','Bananne','Brto','Nudln'].map(q=>(__t.fSearch(q)[0]||{}).n||'')"); ok('„Bier“ schlägt keine Eier vor, Tippfehler gehen',not re.search('Ei',r[0]) and 'Banane' in r[1] and 'udel' in r[3],r)
+    # Coach-Plan schlägt keine Tage vor, an denen der normale Plan pausiert
+    n=start(p); n.heute('2026-11-03'); n.pg.wait_for_timeout(400); AUF="a=>{const b=document.createElement('button');Object.assign(b.dataset,a);document.querySelector('#page').append(b);b.click();b.remove()}"
+    n.ev(AUF,{'a':'planAsk'}); n.pg.wait_for_timeout(500); r=n.ev("()=>[...document.querySelectorAll('#sheet [data-a=copyT][aria-pressed=true]')].map(b=>b.innerText)"); ok('Coach-Plan: freie Tage statt der Skill-Tage',r==['Di','Do','Sa'],r); n.k('#sheet [data-a=close]',400)
+    # Jahresabo: die Ersparnis ist aus den Preisen gerechnet
+    n.ev(AUF,{'a':'tab','t':'abo'}); n.pg.wait_for_timeout(600); r=n.ev("()=>{const b=document.querySelector('[data-a=aboYr][data-v=\"1\"]');return b?b.innerText:document.querySelector('#page').innerText.slice(0,200)}"); ok('Jährlich mit echter Ersparnis',r=='Jährlich, 30 % günstiger',r); ok('keine Fehler bei den letzten Schritten',not n.F,n.F[:3])
 print('alles in Ordnung' if not schlecht else f'{schlecht} Fehler'); sys.exit(1 if schlecht else 0)

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-j5E+EtXE9x6SmyrGwZ8OTQ7itbQmaic/dwFxGzyMqao=' 'sha256-h0ZXTXPcVuUi0SCOG4TCsS/yMXU7x61w1018aTa7zWM=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-j5E+EtXE9x6SmyrGwZ8OTQ7itbQmaic/dwFxGzyMqao=' 'sha256-4q5a3fUKfaesFfX13uTjRIg1BzHjXEcxB9SC0aE/iH8=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4829,7 +4829,8 @@ const A = {
     for (const d of sh.days) S.cfg.plan[d].push({ id: newId(), x: x.id, sets: 3, target: x.type === 'time' ? 30 : 10, ch: Date.now() });
     closeSheet(); touchCfg(); toast(`${l.n} zum Plan hinzugefügt.`);
   },
-  planAsk() { const o = ui.pp; openSheet({ kind: 'planAsk', days: o.days.slice(), dur: o.dur, goal: o.goal, bar: o.bar ? '1' : '0' }); },
+  planAsk() { const o = ui.pp, frei = [0, 1, 2, 3, 4, 5, 6].filter(w => !planPause(w)), da = o.days.filter(w => frei.includes(w)); // Tage, an denen der normale Plan pausiert, schlägt er nicht vor
+    openSheet({ kind: 'planAsk', days: frei.length && da.length < o.days.length ? da.concat(frei.filter(w => !da.includes(w))).slice(0, o.days.length).sort() : o.days.slice(), dur: o.dur, goal: o.goal, bar: o.bar ? '1' : '0' }); },
   shSet(d) { sh[d.k] = d.v; drawSheet(); },
   shEff(d) { sh.f = sh.f === +d.v ? 0 : +d.v; drawSheet(); },
   planGen() { if (!sh.days.length) return toast('Wähle mindestens einen Tag.'); const o = { days: sh.days.slice(), dur: +sh.dur, goal: sh.goal, bar: String(sh.bar) === '1' }; closeSheet(); makePlan(o); },
@@ -5837,6 +5838,7 @@ function vAbo() {
   if (NAT()) return vAboNat();
   const cur = tier(), s = APPC.sub, P = APPC.c.price, yr = !!ui.yr, site = !!window.HT_SITE, gilt = aboGilt(s), dTxt = t => new Date(t).toLocaleDateString('de-DE');
   const promo = ui.promo; const pr = (t) => { const b = P[t][yr ? 1 : 0]; return promo && promo.pct && (!promo.tier || promo.tier === t) ? b * (1 - promo.pct / 100) : b; };
+  const spar = Math.floor(Math.min(...['plus', 'pro'].map(t => 1 - P[t][1] / (12 * P[t][0]))) * 100 + 1e-9); // was ein Jahr gegenüber 12 Monaten spart, das kleinere von beiden
   const card = (t) => {
     const mein = FEAT.filter(f => featTier(f[0]) === t).map(f => f[1]), feats = t === 'free' ? FREE_LIST.concat(mein) : mein;
     const price = t === 'free' ? '0 €' : eur(pr(t)), old = t !== 'free' && promo && promo.pct && (!promo.tier || promo.tier === t) ? `<s class="muted" style="font-size:15px;margin-left:6px">${eur(P[t][yr ? 1 : 0])}</s>` : '';
@@ -5857,7 +5859,7 @@ function vAbo() {
     <button class="btn small back" data-a="tab" data-t="more">‹ Zurück</button>
     ${site && APPC.c.test ? '<p class="testbar">Testmodus: Es wird kein echtes Geld abgebucht.</p>' : ''}
     ${status}
-    <div class="seg" style="margin:4px 0 14px"><button data-a="aboYr" data-v="0" aria-pressed="${!yr}">Monatlich</button><button data-a="aboYr" data-v="1" aria-pressed="${yr}">Jährlich, 2 Monate gratis</button></div>
+    <div class="seg" style="margin:4px 0 14px"><button data-a="aboYr" data-v="0" aria-pressed="${!yr}">Monatlich</button><button data-a="aboYr" data-v="1" aria-pressed="${yr}">Jährlich${spar > 0 && spar < 100 ? `, ${spar} % günstiger` : ''}</button></div>
     ${card('free')}${card('plus')}${card('pro')}
     ${site && FB.user ? `<article class="card glass"><p class="label">Rabattcode</p><div class="row" style="gap:8px"><input id="promo-in" class="inp" placeholder="Code eingeben" autocapitalize="characters" value="${esc(ui.promoTxt || '')}" style="flex:1"><button class="btn small" data-a="promoCheck">Einlösen</button></div>${promo ? `<p class="muted" style="margin-top:8px">${esc(promoTxt(promo))}</p>` : ''}</article>` : ''}
     <p class="muted center" style="font-size:13px;margin:6px 0 20px">Preise inklusive Mehrwertsteuer. Abos verlängern sich automatisch und sind jederzeit zum Ende der Laufzeit kündbar. <button class="lnk" data-a="info" data-k="agb">AGB</button> · <button class="lnk" data-a="info" data-k="wid">Widerruf</button> · <button class="lnk" data-a="info" data-k="priv">Datenschutz</button></p></div>`;
@@ -6369,7 +6371,7 @@ function fTreffer(name, words, grob) {
   const N = fnorm(name).split(/[^a-z0-9]+/).filter(Boolean), T = N.concat((FZUS[name] || '').split(' ').filter(Boolean)); let s = words.length === 1 && FSTD[(FSYN.find(x => x[0] === words[0]) || words)[1] || words[0]] === name ? -3 : 0;
   for (const w0 of words) {
     let best = 99; const syn = FSYN.find(x => x[0] === w0), w = syn ? syn[1] : w0, st = w.length > 4 ? w.replace(/(en|er|e|n|s)$/, '') : w;
-    T.forEach((x, i) => { const v = (i >= N.length ? 1 : 0) + (x === w ? (N.length > 2 ? .5 : 0) : x.startsWith(w) ? .8 + (x.length - w.length) * .03 : x.startsWith(st) ? 1.6 + (x.length - st.length) * .05 : w.length > 2 && x.includes(w) ? 3 : st.length > 3 && x.includes(st) ? 3.4 : grob && w.length > 3 && (tipp(w, x, w.length > 6 ? 2 : 1) || (x.length > w.length && tipp(w, x.slice(0, w.length), 1))) ? 5 : 99); best = Math.min(best, v + Math.min(i, 3) * .4); });
+    T.forEach((x, i) => { const v = (i >= N.length ? 1 : 0) + (x === w ? (N.length > 2 ? .5 : 0) : x.startsWith(w) ? .8 + (x.length - w.length) * .03 : x.startsWith(st) ? 1.6 + (x.length - st.length) * .05 : w.length > 2 && x.includes(w) ? 3 : st.length > 3 && x.includes(st) ? 3.4 : grob && w.length > 3 && (w.length > 5 || w[0] === x[0]) && (tipp(w, x, w.length > 6 ? 2 : 1) || (x.length > w.length && tipp(w, x.slice(0, w.length), 1))) ? 5 : 99); best = Math.min(best, v + Math.min(i, 3) * .4); });
     if (best >= 99) return null; s += best;
   }
   return s + N.length * .25;
