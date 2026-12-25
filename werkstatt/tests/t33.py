@@ -6,7 +6,7 @@ with sync_playwright() as p:
     ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="./fbmock.js")
     pg=ctx.new_page(); pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8765/admin/index.html")
-    pg.evaluate("()=>{localStorage.clear();localStorage.setItem('__fbstore',JSON.stringify({'config/app':{trial:7,test:true}}));localStorage.setItem('__fbuser',JSON.stringify({uid:'adm',email:'x@y.de'}));localStorage.setItem('__fbadmin','1');localStorage.setItem('ht-admin-env','l')}")
+    pg.evaluate("()=>{localStorage.clear();localStorage.setItem('__fbstore',JSON.stringify({'config/app':{trial:7,test:true},'meta/u9':{last:1}}));localStorage.setItem('__fbuser',JSON.stringify({uid:'adm',email:'x@y.de'}));localStorage.setItem('__fbadmin','1');localStorage.setItem('ht-admin-env','l')}")
     pg.reload(); pg.wait_for_timeout(1200)
     print("home:", pg.inner_text("#app").replace("\n"," | ")[:300])
     pg.click("[data-a=tab][data-v=promo]"); pg.fill("#pc","SOMMER25"); pg.fill("#pv","25"); pg.fill("#pm","100"); pg.click("[data-a=pAdd]"); pg.wait_for_timeout(600)

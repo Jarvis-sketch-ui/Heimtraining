@@ -61,7 +61,7 @@ Ohne diesen Schritt antwortet der Coach mit den eingebauten Antworten.
 1. Kostenloses Konto bei `dash.cloudflare.com` anlegen.
 2. Auf GitHub im Projekt den Ordner `server/ki` öffnen und den Knopf „Deploy to Cloudflare“ antippen.
 3. Allem zustimmen und warten, bis eine Adresse erscheint. Sie endet auf `workers.dev`.
-4. In der App als Admin: Coach, Fragen, Adresse einfügen, speichern.
+4. Admin-App öffnen, oben „Echte Seite“, unten „Preise“. Bei „KI-Coach“ die Adresse einfügen und speichern.
 
 Hast du den Dienst schon eingerichtet, muss er nach dem Hochladen der neuen Version einmal erneuert werden. In der Android-App bleibt der KI-Chat aus, bis du ihn in der Admin-App unter „Preise“ einschaltest.
 
