@@ -30,7 +30,7 @@ Ohne diese Punkte lehnt Google die App ab oder du kommst nicht weiter:
 - [ ] **Version 32 oder neuer auf die Website laden.** Erst dann gibt es die Seiten für Datenschutz und Konto löschen im Internet.
 - [ ] **Impressum in der Admin-App ausfüllen.** Datenschutz und „Konto löschen“ verweisen darauf. Ist es leer, fehlt der Kontakt.
 - [ ] **Android-Handy ausleihen.** Du brauchst es zweimal: für dein Entwicklerkonto und für das Beweis-Video.
-- [ ] **Drei Dinge in der App ändern lassen**, siehe Punkt 9: Hinweis vor dem Standort, zwei unbenutzte Gesundheitsrechte weg, KI-Coach in Android aus.
+- [ ] **Eine Sache in der App ändern lassen**, siehe Punkt 9: KI-Coach in Android aus. Hinweis vor dem Standort und die zwei unbenutzten Gesundheitsrechte sind erledigt.
 
 ## 2. Entwicklerkonto
 
