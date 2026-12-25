@@ -1,0 +1,45 @@
+Heimtraining begleitet dich beim Training mit dem eigenen Körpergewicht. Du sagst, was du erreichen willst und wie viel Zeit du hast. Die App stellt dir daraus einen Plan zusammen und passt ihn an, wenn es leichter oder schwerer werden soll.
+
+TRAINIEREN
+• 102 Übungen mit Anleitung, die meisten ganz ohne Geräte
+• Wochenplan nach deinem Ziel, deinen Tagen und deinem Können
+• 8-Wochen-Programme für Liegestütze, Sit-ups, Kniebeugen und Plank
+• Calisthenics-Übungen Schritt für Schritt aufbauen
+• Pausen-Timer, Rekorde und Verlauf
+• Bei einigen Übungen kann die Kamera deine Wiederholungen mitzählen
+
+LAUFEN
+• Strecke, Zeit und Tempo mit GPS aufzeichnen
+• Läuft weiter, wenn der Bildschirm aus ist
+• Ansagen nach jedem Kilometer
+• Dein Weg als Linie, auf Wunsch mit Karte
+
+ERHOLUNG
+• Schlaf, Energie und Muskelkater eintragen
+• Auf Wunsch liest die App Schlaf, Puls, Schritte und andere Werte aus Health Connect
+• Der Coach rechnet daraus eine Einschätzung aus, wie erholt du bist, und zeigt dir, warum
+
+ESSEN UND TRINKEN
+• Mahlzeiten und Getränke eintragen
+• Lebensmittel suchen oder Barcode scannen
+• Essen auf einem Foto erkennen lassen. Das ist eine Schätzung, die du ändern kannst.
+
+FREUNDE
+• Mit einem Code verbinden und Wochenpunkte vergleichen
+• Deine Freunde sehen Spitzname, Rang, Punkte und Serie. Gewicht, Schlaf, Essen und Läufe sehen sie nicht.
+
+DEINE DATEN
+• Du kannst die App ohne Konto benutzen. Dann bleiben deine Einträge auf deinem Gerät. Freunde brauchen ein Konto.
+• Mit Konto liegen deine Daten in einer Datenbank in Frankfurt und du siehst sie auch auf anderen Geräten.
+• Fotos und Kamerabilder werden auf deinem Gerät ausgewertet und nicht hochgeladen.
+• Den Standort nutzt die App nur für deine Läufe.
+• Du kannst deine Daten als Datei sichern und dein Konto in der App löschen.
+• Die App zeigt keine Werbung.
+
+GUT ZU WISSEN
+• Für Android 8 oder neuer. Werte einer Uhr kommen über Health Connect in die App. Dafür muss die App deiner Uhr Health Connect unterstützen.
+• Das Mitzählen, der Barcode-Scanner und die Foto-Erkennung brauchen eine Kamera. Beim ersten Mal lädt die App dafür Dateien aus dem Internet.
+• Für Jugendliche ab 13. Unter 16 brauchst du das Okay deiner Eltern.
+
+WICHTIGER HINWEIS
+Heimtraining ist kein Medizinprodukt. Die App dient nicht dazu, Krankheiten zu erkennen, zu behandeln, zu heilen oder zu verhindern. Alle Werte und Vorschläge sind nur zur Orientierung beim Sport gedacht. Frag bei gesundheitlichen Fragen, Schmerzen oder Vorerkrankungen einen Arzt oder eine Ärztin, bevor du trainierst.

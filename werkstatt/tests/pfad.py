@@ -4,7 +4,22 @@ import os, shutil
 TESTS = os.path.dirname(os.path.abspath(__file__)); os.chdir(TESTS)
 from playwright.sync_api import sync_playwright, BrowserType
 _start = BrowserType.launch
+_PLATZ = None
+def _platz():
+    # Höchstens vier Browser gleichzeitig auf diesem Rechner (HT_BROWSER ändert die Zahl), sonst laufen Tests zu langsam und melden falsche Fehler
+    global _PLATZ
+    if _PLATZ: return
+    import fcntl, sys, time, tempfile
+    n, gesagt = int(os.environ.get('HT_BROWSER') or 4), False
+    while True:
+        for i in range(n):
+            f = open(os.path.join(tempfile.gettempdir(), f'ht-browser-{i}.lock'), 'w')
+            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); _PLATZ = f; return
+            except OSError: f.close()
+        if not gesagt: print('Warte auf einen freien Browser-Platz (vier laufen schon). Das ist kein Fehler.', file=sys.stderr, flush=True); gesagt = True
+        time.sleep(.4)
 def _mit_browser(self, **k):
+    _platz()
     # Fehlt der Browser von Playwright, nimmt der Test das installierte Chrome (in Claude Code: /usr/bin/google-chrome)
     if 'executable_path' not in k and self.name == 'chromium' and not os.path.exists(self.executable_path):
         c = os.environ.get('CHROME_PATH') or shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
