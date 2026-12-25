@@ -24,8 +24,8 @@
    "name": "Saubere Kniebeugen",
    "szenen": [
     {"art": "einstieg", "titel": "So wird deine Kniebeuge *sauber*", "dauer": 3, "figur": "knie", "kette": "f"},
-    {"titel": "Füße *schulterbreit*, Zehen leicht nach außen", "dauer": 3.6, "nr": "1", "figur": "knie", "kette": "f", "quelle": "NHS, Kraftübungen für zu Hause"},
-    {"titel": "Hüfte nach *hinten* und unten", "dauer": 3.6, "nr": "2", "figur": "knie", "kette": "f", "unter": "Die Knie bleiben über den Zehen."},
+    {"titel": "Füße *schulterbreit*, Zehen leicht nach außen", "dauer": 3.6, "nr": "1", "figur": "knie", "kette": "f"},
+    {"titel": "Hüfte nach *hinten* und unten", "dauer": 3.6, "nr": "2", "figur": "knie", "kette": "f", "unter": "Die Knie bleiben über den Zehen.", "quelle": "NHS, Kraftübungen für zu Hause"},
     {"titel": "So tief, wie die *Fersen* am Boden bleiben", "dauer": 3.6, "nr": "3", "figur": "knie", "kette": "f"},
     {"titel": "Achte darauf", "dauer": 4, "zeigt": "liste", "punkte": ["Rücken bleibt gerade", "Knie fallen nicht nach innen", "Fersen heben nicht ab"]},
     {"titel": "Die *Anleitung* steht auch in der App", "dauer": 3.6, "app": {"vor": [["ruf", {"a": "calEx", "k": "knie"}]], "tun": [["warte", 1.2], ["rolle", 260, 1.6, 0]]}}
@@ -34,7 +34,7 @@
    "youtube": "Kniebeugen richtig machen: 3 Schritte für zu Hause",
    "tags": ["#übung", "#ohnegeräte", "#kniebeugen", "#squats"],
    "quellen": [
-    {"name": "NHS, britischer Gesundheitsdienst", "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/", "aussage": "Beschreibt Mini-Kniebeugen und Liegestütze an der Wand Schritt für Schritt.", "gelesen": "2026-12-25"}
+    {"name": "NHS, britischer Gesundheitsdienst", "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/", "aussage": "Kniebeugen: Knie über den großen Zeh, Rücken immer gerade, langsam beugen.", "gelesen": "2026-12-25"}
    ]},
   {"id": "pause",
    "format": "tipp",
@@ -97,7 +97,7 @@
    "youtube": "Noch kein Liegestütz? So fängst du an",
    "tags": ["#übung", "#ohnegeräte", "#liegestütze", "#anfänger"],
    "quellen": [
-    {"name": "NHS, britischer Gesundheitsdienst", "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/", "aussage": "Beschreibt Mini-Kniebeugen und Liegestütze an der Wand Schritt für Schritt.", "gelesen": "2026-12-25"},
+    {"name": "NHS, britischer Gesundheitsdienst", "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/", "aussage": "Liegestütze an der Wand: Rücken gerade, Arme langsam beugen, langsam zurück.", "gelesen": "2026-12-25"},
     {"name": "Ebben und Kollegen, 2011", "url": "https://pubmed.ncbi.nlm.nih.gov/21873902/", "aussage": "Kleine Studie mit 23 Menschen: Liegen die Hände erhöht, drückt weniger Gewicht auf die Arme als beim normalen Liegestütz.", "gelesen": "2026-12-25"}
    ]},
   {"id": "schlaf",
