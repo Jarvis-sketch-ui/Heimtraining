@@ -25,7 +25,7 @@ if EMU: emulator()
 class Wolke:
     """Dokumente mit Zählerstand. bremse = Fehlercode, den jedes Schreiben bekommt (zum Prüfen des Hinweises)."""
     def __init__(s):
-        s.d={}; s.v=0; s.tot=set(); s.bremse=''; s.n=0; lock=threading.Lock(); W=s
+        s.d={}; s.v=0; s.tot=set(); s.bremse=''; s.grenze=1048576; s.n=0; lock=threading.Lock(); W=s
         class H(BaseHTTPRequestHandler):
             def log_message(q,*a): pass
             def do_OPTIONS(q): q.antwort({})
@@ -47,13 +47,14 @@ class Wolke:
         if op=='lies': x=s.d.get(o['p']); return {'da':bool(x),'d':x and x[0],'v':x[1] if x else 0}
         if op=='schreib':
             if s.bremse: return {'fehler':s.bremse}
+            if any(d is not None and len(json.dumps(d,ensure_ascii=False,separators=(',',':')).encode())>s.grenze for p,d,m in o['w']): return {'fehler':'invalid-argument'} # wie bei Firestore: höchstens 1 MiB je Dokument
             if any((s.d[p][1] if p in s.d else 0)!=v for p,v in o.get('erw',[])): return {'streit':1}
             for p,d,m in o['w']:
                 s.v+=1; s.n+=1
                 if d is None: s.d.pop(p,None)
                 else: s.d[p]=(dict(s.d[p][0],**d) if m and p in s.d else d,s.v)
             return {}
-    def leer(s): s.d={}; s.v+=1; s.bremse=''; s.tot=set(); EMU and urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{EMU}/emulator/v1/projects/{PROJ}/databases/(default)/documents',method='DELETE'))
+    def leer(s): s.d={}; s.v+=1; s.bremse=''; s.grenze=1048576; s.tot=set(); EMU and urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{EMU}/emulator/v1/projects/{PROJ}/databases/(default)/documents',method='DELETE'))
     def lies(s,u,d,wo='docs'):
         if not EMU: x=s.d.get(f'test_users/{u}/{wo}/{d}'); return x and x[0]
         r=rest('GET',f'/test_users/{u}/{wo}/{d}'); return {k:auf(v) for k,v in r.get('fields',{}).items()} if 'name' in r else None
@@ -99,7 +100,7 @@ if(__EMU__){const F=firebase.firestore;let db=null;Object.defineProperty(firebas
 def alt30():
     # die letzte Fassung mit APP_VER = 30, also was auf der echten Website läuft
     r=subprocess.run(['git','-C',WURZEL,'show','aaa96f0:index.html'],capture_output=True); return r.stdout.decode() if r.returncode==0 else None
-T_NEU="falte,kan,cfgEin,cfgMerge,flach,merkB,normCfg,defCfg,addDays,rtLege,RTK,bkMitWegen,persistJetzt,"
+T_NEU="hkRein,setEntry,vorm,falte,kan,cfgEin,cfgMerge,flach,merkB,normCfg,defCfg,addDays,rtLege,RTK,bkMitWegen,persistJetzt,"
 def seite(html,W,neu):
     html=re.sub(r' integrity="[^"]*"','',html); i=html.index('</script>',html.index('firebase-firestore-compat.js'))+9
     js=('' if EMU else FIRE)+AUTH; html=html[:i]+'<script>'+js.replace('__PORT__',str(W.port)).replace('__EMU__',EMU or '0').replace('__REG__','1' if REG else '0')+'</script>'+html[i:]

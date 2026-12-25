@@ -42,11 +42,17 @@
 ## Abgleich zwischen Geräten
 - Jedes Schreiben ist eine Transaktion: Stand vom Server lesen, zusammenführen, schreiben (`flush`). Vor dem ersten Stand vom Server wird nichts geschrieben (`gesehen`), auf dem Gerät wird immer sofort gespeichert.
 - Einstellungen (`cfg`, mit Läufen, Essen, Gewicht, Plan ...) führt `cfgMerge` Eintrag für Eintrag zusammen. Jeder Eintrag hat einen Pfad (`flach`, zurück mit `falte`), verglichen wird mit dem letzten gemeinsamen Stand `S.b` (nur auf dem Gerät, je Pfad ein kurzer Prüfwert). Haben beide Seiten denselben Eintrag geändert, gilt der neuere Stand.
-- Gelöschtes steht als Vermerk „Pfad Tag“ in `cfg.weg` (höchstens 1200, höchstens 400 Tage). Fehlt ein Eintrag ohne Vermerk, gilt er nicht als gelöscht, denn Version 30 kennt die Vermerke nicht.
+- Gelöschtes steht als Vermerk „Pfad Tag“ in `cfg.weg` (höchstens 1200, die ältesten fallen heraus). Schickt eine laufende Version 30 Gelöschtes noch mit, bleibt es weg (`nieNeu`), außer bei Dingen von heute und eigenen Lebensmitteln. Fehlt ein Eintrag ohne Vermerk, gilt er nicht als gelöscht, denn Version 30 kennt die Vermerke nicht.
 - Beim ersten Abgleich nach dem Update (`S.b.neu`) und bei einem Stand von Version 30 zählt die Uhrzeit des Stands wenig: Ein Gerät mit wochenaltem Plan kann zuletzt geschrieben haben. Ein ganzer Plan kommt deshalb von der Seite mit der neuesten Übung (die Kennung aus `newId` fängt mit der Uhrzeit an), eingetragen schlägt leer (`CLEER`: Größe, Ziel, Lernplan ...). Ein Gerät, dessen Größe die Wolke nicht kennt, war ausgesperrt und gilt als das neuere.
 - Kommt der eigene Stand vom Server zurück, bevor das Schreiben bestätigt ist, erkennt ihn `onSnap` an `fahrt`. Zwei Tabs gleichen sich über das `storage`-Ereignis ab.
 - Neue Listen in `cfg` brauchen einen Platz in `normCfg` und in `flach`/`falte` (Listen mit Kennung: `CLI`, einzelne Werte: `CREG`), sonst werden sie nicht abgeglichen. `set.*` geht von selbst.
 - Listen in Listen lehnt Firestore ab, in der Wolke stehen sie als `{_l:[...]}` (`fsZu`, `fsAuf`).
+- `S.b.v` merkt sich, was zum ersten Mal unterwegs ist (`vorm`), falls die Antwort des Servers nie ankommt. Dreht Version 30 die Uhrzeit in der Wolke zurück, macht der nächste Stand sie wieder neuer als `S.b.u` (`zur` in `cfgMerge`).
+- Falsche Uhren: Was etwas Vorhandenes ändert (`setEntry`, `hkRein`, `wipeDo`), ist immer mindestens eins neuer als das, was schon da ist. `hkRest` lässt Uhr-Daten in der Wolke, die dieses Gerät für zu alt oder für Zukunft hält.
+- Voller Speicher (iPhone etwa 2,6 Millionen Zeichen): `legeS` räumt alte Strecken und automatische Stände weg, danach speichert `duenn` nur die letzten Monate. Ältere, die schon im Konto sind, kommen beim nächsten Öffnen zurück, bis dahin gibt es keine Sicherung und kein „Alles löschen“ (`fehltAlt`).
+- Größe von `cfg` in der Wolke (sehr fleißig: 14 Lebensmittel am Tag, jeden zweiten Tag ein Lauf): etwa 500 KiB nach einem, 590 nach zwei, 860 nach fünf Jahren, Grenze 1024. Die Strecken liegen einzeln und zählen nicht mit. Darüber sagt die Startseite, dass der Platz voll ist (`gross`).
+- Version 30 konnte einen Stand mit Größe oder Lernplan nie hochladen und hat ihn manchmal mit einem alten aus dem Konto überschrieben. `rettV30` holt ihn beim ersten Start aus `:pre` oder `:snap` zurück.
+- Sicherung laden: `bkForm` lässt nur herein, was die richtige Form hat. Einträge kommen dazu, bei gleichem Eintrag gilt der auf dem Gerät, Plan und Einstellungen kommen aus der Datei. Der Stand davor liegt danach unter den automatischen Ständen.
 - Tests: `werkstatt/tests/neu33/daten.py` und `daten2.py`, mit `HT_EMU=1` gegen den echten Emulator, dazu `HT_REGELN=neu` oder `alt` mit den richtigen Regeln.
 
 ## Wo steht was in index.html (Zeilen am 25.12.2026)
