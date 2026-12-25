@@ -1,0 +1,12 @@
+{
+  "app_name": "Heimtraining",
+  "hinweis_store": "Bald für Android",
+  "werbehinweis": "Werbung für die eigene App",
+  "symbol": "icon-512.png",
+  "takt_bpm": 100,
+  "hashtags": {
+    "tiktok": ["#heimtraining", "#trainingzuhause", "#fitnessapp"],
+    "instagram": ["#heimtraining", "#trainingzuhause", "#workoutzuhause", "#fitnessapp", "#calisthenics"],
+    "youtube": ["#shorts", "#heimtraining", "#fitness"]
+  }
+}
