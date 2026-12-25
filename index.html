@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-j5E+EtXE9x6SmyrGwZ8OTQ7itbQmaic/dwFxGzyMqao=' 'sha256-LyHTsWtN38mCSerSTv3C13XTdsYtaqCD4i4zLJ24D4Y=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-j5E+EtXE9x6SmyrGwZ8OTQ7itbQmaic/dwFxGzyMqao=' 'sha256-EaYjDOMM5Re2CiLZOFVc+yj4xMDYoPN17/a3hrpByEU=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -538,6 +538,7 @@ body.zoom-open .navbar,body.ul-open .navbar{opacity:0}
 .scanbox i{position:absolute;left:12%;right:12%;top:35%;bottom:35%;border:2.5px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 .brow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--sep)}
 .brow:last-of-type{border-bottom:0}.brow.me b{color:var(--acc)}
+.brow span b{overflow-wrap:anywhere}.btn.bmehr{flex:none;width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}.btn.bfrei{flex:none;min-height:44px}
 .bpos{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--well);font-size:14px}
 .frcode{font-size:34px;font-weight:700;letter-spacing:.18em;margin:4px 0 12px;font-variant-numeric:tabular-nums}
 .banner{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,transparent),transparent);}
@@ -1019,7 +1020,7 @@ button.fbar:first-child{border-top:0}
 .ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}
 .uerr{color:var(--ink)!important;background:color-mix(in srgb,var(--bad) 24%,transparent);border-radius:14px;padding:10px 13px;font-size:15px;margin-top:12px}.uok{color:var(--ink)!important;background:color-mix(in srgb,var(--good) 24%,transparent);border-radius:14px;padding:10px 13px;font-size:15px;margin-top:12px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-:root[data-mode="dark"] .btn.danger{color:#ffbcc8}:root[data-mode="light"] .btn.danger{color:#b8103c}
+:root[data-mode="dark"] :is(.btn.danger,.frsp){color:#ffbcc8}:root[data-mode="light"] :is(.btn.danger,.frsp){color:#b8103c}
 @media (max-width:360px){.seg.c5 button{font-size:12.5px}.vrow{grid-template-columns:84px 1fr 70px;gap:8px}button.fbar{grid-template-columns:132px 1fr 30px}}
 /* ---- wenig Platz: schmaler Bildschirm oder große Schrift. platz() setzt .eng und .riesig, --tk bremst Schrift in festen Kreisen ---- */
 .sdot .dot::before{content:"";position:absolute;inset:-19px}
@@ -1528,8 +1529,14 @@ function normCfg(c) {
     ch: c.ch && typeof c.ch === 'object' && !Array.isArray(c.ch) ? c.ch : {},
     eq: Array.isArray(c.eq) ? c.eq.filter(k => ['stuhl', 'stange', 'rucksack', 'band', 'hantel', 'handtuch'].includes(k)) : [],
     adj: normAdj(c.adj), prog: normProg(c.prog), progDone: Array.isArray(c.progDone) ? c.progDone.filter(r => r && r.x).slice(-30) : [],
-    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: c.soc && typeof c.soc === 'object' ? c.soc : { on: 0, name: '', code: '' }, fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), ok: c.ok && +c.ok.v ? { v: +c.ok.v, t: +c.ok.t || 0 } : null, ki: c.ki && +c.ki.ok ? { ok: +c.ki.ok, w: c.ki.w ? 1 : 0 } : null, demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, weg: Array.isArray(c.weg) ? c.weg.filter(z => typeof z === 'string' && z.lastIndexOf(' ') > 0) : [], refUsed: c.refUsed || '', refN: +c.refN || 0,
+    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: normSoc(c.soc), fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), ok: c.ok && +c.ok.v ? { v: +c.ok.v, t: +c.ok.t || 0 } : null, ki: c.ki && +c.ki.ok ? { ok: +c.ki.ok, w: c.ki.w ? 1 : 0 } : null, demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, weg: Array.isArray(c.weg) ? c.weg.filter(z => typeof z === 'string' && z.lastIndexOf(' ') > 0) : [], refUsed: c.refUsed || '', refN: +c.refN || 0,
     set: Object.assign(d.set, c.set || {}) };
+}
+// soc.sp = Leute, die ich gesperrt habe: { Kennung: Name }
+const UIDR = /^[A-Za-z0-9_-]{1,128}$/;
+function normSoc(c) {
+  if (!c || typeof c !== 'object') return { on: 0, name: '', code: '' }; if (!c.sp) return c;
+  const sp = {}; for (const u of Object.keys(c.sp)) if (UIDR.test(u) && typeof c.sp[u] === 'string') sp[u] = c.sp[u].slice(0, 20); return Object.assign({}, c, { sp });
 }
 const normUhr = u => u && typeof u === 'object' && +u.ok ? { ok: +u.ok, tok: /^[a-z0-9]{32,64}$/.test(u.tok || '') ? u.tok : '', an: +u.an || 0 } : null;
 function normAdj(a) {
@@ -1704,14 +1711,15 @@ const fsAuf = v => Array.isArray(v) ? v.map(fsAuf) : v && typeof v === 'object' 
 // cfg.weg zeigt auch, wer geschrieben hat: Version 30 kennt es nicht und lässt es weg.
 const CLI = { ex: x => x.id, supp: x => x.id, runs: x => x.id, fr: x => x.uid, weight: x => x.d, tests: x => x.d + '|' + x.x, deloads: x => x.a, moves: x => x.from, progDone: x => x.id || x.d + '|' + x.x, myFood: x => x.b ? 'b' + x.b : 'n' + String(x.n || '').trim().toLowerCase(), seenB: x => x, eq: x => x };
 const CORD = ['ex', 'supp', 'fr', 'myFood', 'moves'], CREG = ['goal', 'rem', 'nut', 'soc', 'uhr', 'ok', 'ki', 'prog', 'bk', 'demo', 'b2', 'refUsed', 'refN', 'photoN'], CVOLL = { progDone: 30, 'prof/hs': 12, 'cal/up': 100, 'cal/lv': 40, myFood: 200, deloads: 12 };
-const CZUF = /^(runs|food|pl|plans|supp|fr)\//, CLOG = /^(tag|tagp|runs|food|water|fsum|weight|meas|chk|tests|suppLog|progDone|seenB|ch|ex|prof\/hs|cal\/(lv|up|fertig))\//, WEGX = '-';
+const CZUF = /^(runs|food|pl|plans|supp|fr)\//, CLOG = /^(tag|tagp|runs|food|water|fsum|weight|meas|chk|tests|suppLog|progDone|seenB|ch|ex|supp|myFood|fr|prof\/hs|cal\/(lv|up|fertig))\//, WEGX = '-', CLEER = /^(goal|nut|cal|prog|soc|uhr|photoN|refUsed|prof\/(age|h|sex))$/;
+const idZeit = k => { const t = /^[a-z0-9]{8,14}$/.test(k) ? parseInt(k.slice(0, 8), 36) : 0; return t > 16e11 && t < Date.now() + 864e5 ? t : 0; }; // newId() fängt mit der Uhrzeit an
 function kan(v) { if (Array.isArray(v)) return '[' + v.map(x => x === undefined ? 'null' : kan(x)).join(',') + ']'; if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + kan(v[k])).join(',') + '}'; const s = JSON.stringify(v); return s === undefined ? 'null' : s; }
 function kurzH(s) { if (s.length < 12) return s; let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return 'h' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
 // roh = der Stand, wie er ankam: Was dort ganz fehlt, ist nicht „leer“, sondern unbekannt
 function flach(c0, roh) {
   roh = roh || {}; const c = normCfg(c0), m = new Map(), set = (p, v) => { while (m.has(p)) p += '~'; m.set(p, kan(v)); }, obj = (n, o) => { for (const k in o || {}) set(n + '/' + k, o[k]); };
   for (const n in CLI) { const L = c[n].filter(x => x != null); L.forEach(x => set(n + '/' + CLI[n](x), x)); if (CORD.includes(n)) set('#' + n, L.map(CLI[n])); }
-  for (const n of CREG) if (n in roh) set(n, c[n]);
+  for (const n of CREG) if (n in roh) set(n, n === 'soc' ? Object.assign({}, c.soc, { sp: undefined, name: undefined }) : c[n]); if ('soc' in roh && typeof c.soc.name === 'string') set('sname', c.soc.name); obj('sperr', c.soc.sp); // Spitzname, Code und Gesperrte einzeln, damit zwei Geräte sich nichts wegnehmen
   for (const k in roh.set || {}) if (k !== 'tage') set('set/' + k, roh.set[k]);
   const T = (roh.set || {}).tage; if (T && T.t && T.p) { for (const k in T.t) for (const d in T.t[k]) set('tag/' + k + '-' + d, T.t[k][d]); obj('tagp', T.p); } // festgeschriebene Tage, siehe festT
   if (roh.prof) { for (const k of ['age', 'h', 'sex']) if (k in roh.prof) set('prof/' + k, c.prof[k]); c.prof.hs.forEach(x => set('prof/hs/' + x[0], x[1])); }
@@ -1724,17 +1732,17 @@ function flach(c0, roh) {
   const weg = new Map(); c.weg.forEach(z => { const i = z.lastIndexOf(' '); weg.set(z.slice(0, i), z.slice(i + 1)); }); return { m, weg };
 }
 function falte(M) {
-  const c = { plans: [], cal: null, prof: { hs: [] }, set: {} }, O = {}, P = {}, T = { p: {}, t: {} }, K = { lv: {}, pain: {}, fertig: {}, up: [] }; for (const n in CLI) c[n] = []; for (const n of ['water', 'fsum', 'adj', 'chk', 'meas', 'suppLog', 'food', 'ch']) c[n] = {};
+  const c = { plans: [], cal: null, prof: { hs: [] }, set: {} }, O = {}, P = {}, T = { p: {}, t: {} }, K = { lv: {}, pain: {}, fertig: {}, up: [] }, sp = {}; for (const n in CLI) c[n] = []; for (const n of ['water', 'fsum', 'adj', 'chk', 'meas', 'suppLog', 'food', 'ch']) c[n] = {};
   const reihe = (L, o) => { const ix = new Map((o || []).map((k, i) => [k, i])); return L.map((x, i) => [ix.has(x[0]) ? ix.get(x[0]) : 1e6 + i, x[1]]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }, nach = k => (a, b) => a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : (a.t || 0) - (b.t || 0);
   for (const [p, s] of M) {
     const v = JSON.parse(s); if (p[0] === '#') { O[p.slice(1)] = v; continue; } const i = p.indexOf('/'); if (i < 0) { c[p] = v; continue; }
     const n = p.slice(0, i), q = p.slice(i + 1), j = q.indexOf('/'), d = q.slice(0, j), e = q.slice(j + 1);
-    if (CLI[n]) c[n].push([q, v]); else if (n === 'tag') (T.t[q.slice(0, 7)] = T.t[q.slice(0, 7)] || {})[q.slice(8)] = v; else if (n === 'tagp') T.p[q] = v; else if (n === 'plans') c.plans.push([q, v]); else if (n === 'food' || n === 'ch') (c[n][d] = c[n][d] || []).push(v); else if (n === 'chk' || n === 'meas' || n === 'suppLog') (c[n][d] = c[n][d] || {})[e] = v;
+    if (CLI[n]) c[n].push([q, v]); else if (n === 'tag') (T.t[q.slice(0, 7)] = T.t[q.slice(0, 7)] || {})[q.slice(8)] = v; else if (n === 'tagp') T.p[q] = v; else if (n === 'sperr') sp[q] = v; else if (n === 'plans') c.plans.push([q, v]); else if (n === 'food' || n === 'ch') (c[n][d] = c[n][d] || []).push(v); else if (n === 'chk' || n === 'meas' || n === 'suppLog') (c[n][d] = c[n][d] || {})[e] = v;
     else if (n === 'prof') { if (d === 'hs') c.prof.hs.push([e, v]); else c.prof[q] = v; } else if (n === 'cal') { if (d === 'up') K.up.push(v); else if (d === 'lv') { const x = e.lastIndexOf('/'), sk = e.slice(0, x); (K.lv[sk] = K.lv[sk] || []).push([e.slice(x + 1), v]); } else K[d][e] = v; }
     else if (n === 'pl') { const [, a, t, k] = p.match(/^pl\/([^/]*)\/(\d)\/(.*)$/s); ((P[a] = P[a] || {})[t] = P[a][t] || []).push([k, v]); } else c[n][q] = v;
   }
   for (const n in CLI) c[n] = CORD.includes(n) ? reihe(c[n], O[n]) : c[n].map(x => x[1]); for (const [n, k] of [['runs', 'd'], ['weight', 'd'], ['tests', 'd'], ['progDone', 'd'], ['deloads', 'a']]) c[n].sort(nach(k)); for (const d in c.food) c.food[d].sort((a, b) => (a.t || 0) - (b.t || 0));
-  if (Object.keys(T.t).length) c.set.tage = T; c.prof.hs.sort(nach(0)); K.up.sort(nach('d')); for (const s in K.lv) K.lv[s].sort(nach(0)); if (c.cal) Object.assign(c.cal, K);
+  if ('sname' in c) { c.soc = Object.assign(normSoc(c.soc), { name: c.sname }); delete c.sname; } if (Object.keys(sp).length) c.soc = Object.assign(normSoc(c.soc), { sp }); if (Object.keys(T.t).length) c.set.tage = T; c.prof.hs.sort(nach(0)); K.up.sort(nach('d')); for (const s in K.lv) K.lv[s].sort(nach(0)); if (c.cal) Object.assign(c.cal, K);
   c.plans = reihe(c.plans, O.plans); for (const p of c.plans) { p.plan = {}; for (let d = 0; d < 7; d++) p.plan[d] = reihe((P[p.id] || {})[d] || [], O[`pl/${p.id}/${d}`]); }
   const a = c.plans.find(p => p.id === c.activePlan) || c.plans[0]; c.plan = a ? a.plan : {}; c.activePlan = a ? a.id : ''; if (!c.mehrPl && c.plans.length < 2) { c.plans = []; c.activePlan = ''; } delete c.mehrPl; return c;
 }
@@ -1744,25 +1752,42 @@ const gleichM = (a, b) => { if (a.size !== b.size) return false; for (const [k, 
 function zuAlt(p) { const x = /^(food|water|suppLog|chk|adj|moves)\/(\d{4}-\d\d-\d\d)/.exec(p); return !!x && x[2] < addDays(today(), -({ chk: 180, adj: 400, moves: 400 }[x[1]] || 120)); }
 // L = dieses Gerät, R = Wolke, B = letzter gemeinsamer Stand. cfg = Ergebnis, ch = hier ändert sich etwas, push = die Wolke braucht es noch
 function cfgMerge(L, R, B) {
-  const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu), seite = '';
+  const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu);
   if (lw > rw) { r.m = new Map([...r0].filter(([p, s]) => !alt && ru > lw && kurzH(s) !== h[p])); r.weg = new Map(); h = {}; neu = false; }
   else if (rw > lw && !(B && B.gast)) { l.m = new Map([...l0].filter(([p, s]) => lu > rw && kurzH(s) !== h[p])); l.weg = new Map(); h = {}; neu = false; }
-  if (neu) {
-    // Erster Abgleich dieses Geräts seit dem Update: h ist nur der Stand beim Öffnen. Einträge kommen zusammen, der Plan kommt ganz vom neueren Stand.
-    const pp = p => /^#?pl\//.test(p), diff = [...l0].some(([p, s]) => pp(p) && kurzH(s) !== h[p]) || Object.keys(h).some(p => pp(p) && !l0.has(p)), voll = m => [...m.keys()].some(p => p[0] === 'p' && pp(p)); seite = (diff ? lu : B.u0) > ru ? 'l' : 'r'; if (!voll(seite === 'l' ? l0 : r0)) seite = seite === 'l' ? 'r' : 'l'; if (!B.u0) seite = ''; /* ganz neu: hier ist alles eben erst eingetragen */
-    if (!B.u0) l.m = new Map([...l0].filter(([p, s]) => kurzH(s) !== h[p])); if (!B.u0 || B.u0 > ru) h = Object.fromEntries(Object.entries(h).filter(([p]) => !l0.has(p)));
-  }
-  const M = new Map(), weg = new Map(), n = {}, tag = today().replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
+  // Erster Abgleich dieses Geräts seit dem Update (h ist nur der Stand beim Öffnen) oder ein Stand von Version 30: Die Uhrzeit des Stands sagt wenig,
+  // ein Gerät mit wochenaltem Plan kann als letztes geschrieben haben. Einträge kommen zusammen, ein Plan kommt ganz von der Seite mit der neuesten Übung darin.
+  const h0 = h, erst = neu && B.u0 > 0; let lz = lu, u0 = (B && B.u0) || 0;
+  // Version 30 konnte Größe und Lernplan nicht hochladen: Kennt die Wolke sie nicht, war dieses Gerät ausgesperrt, und sein Stand gilt als der neuere
+  if (erst && [...l0.keys()].some(p => /^(prof\/hs|cal\/lv)\//.test(p) && !r0.has(p))) { lz = Math.max(lu, ru + 1); u0 = Math.max(u0, ru + 1); }
+  if (neu) { if (!u0) l.m = new Map([...l0].filter(([p, s]) => kurzH(s) !== h[p])); if (!u0 || u0 > ru) h = Object.fromEntries(Object.entries(h).filter(([p]) => !l0.has(p))); }
+  const plZ = (m, a, nur) => { let t = 0; for (const p of m.keys()) if (p.startsWith(a) || (a === 'pl/' && p.startsWith('plans/'))) if (!nur || p in nur) t = Math.max(t, idZeit(p.slice(p.lastIndexOf('/') + 1))); return t; };
+  const seiten = {}, seite = pid => { // l, r oder '' = Übung für Übung
+    if (pid in seiten) return seiten[pid]; const a = 'pl/' + pid + '/', hat = m => [...m.keys()].some(p => p.startsWith(a)), H = Object.keys(h0).filter(p => p.startsWith(a) && h0[p] !== WEGX);
+    if (!l0.has('plans/' + pid) || !r0.has('plans/' + pid) || !(erst || (alt && !neu && H.length && hat(r0) && !H.some(p => r0.has(p))))) return seiten[pid] = '';
+    const x = plZ(l0, a, erst ? h0 : null), y = plZ(r0, a); return seiten[pid] = !hat(l0) ? 'r' : !hat(r0) ? 'l' : (x !== y ? x > y : erst && u0 > ru) ? 'l' : 'r';
+  };
+  const leer = leerM(), M = new Map(), weg = new Map(), n = {}, tag = today().replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
   const kapp = p => { const k = liste(p), c = CVOLL[k.startsWith('cal/lv') ? 'cal/lv' : k]; return !!c && n[k] >= c; };
   for (const p of new Set([...l.m.keys(), ...r.m.keys(), ...Object.keys(h), ...l.weg.keys(), ...r.weg.keys()])) {
-    if (seite && /^#?pl\//.test(p)) { const pid = p.split('/')[1]; if (l0.has('plans/' + pid) && r0.has('plans/' + pid)) { const s = (seite === 'l' ? l0 : r0).get(p); if (s !== undefined) M.set(p, s); continue; } }
+    const sp = /^#?pl\//.test(p) && seite(p.split('/')[1]);
+    if (sp) {
+      const x = l0.get(p), y = r0.get(p); if (sp === 'l') { if (x !== undefined) M.set(p, x); continue; } if (p[0] === '#') { if (y !== undefined) M.set(p, y); continue; }
+      if (x === undefined ? p in h0 && h0[p] !== WEGX : !(p in h0) || (y !== undefined && kurzH(x) !== h0[p])) x === undefined ? weg.set(p, tag) : M.set(p, x); // hier seither geändert
+      else if (y !== undefined) M.set(p, y); else if (!erst) weg.set(p, tag); continue;
+    }
     const b = h[p]; let x = l.m.has(p) ? l.m.get(p) : l.weg.has(p) || (b !== undefined && b !== WEGX && p[0] !== '#' && !kapp(p)) ? WEGX : null, y = r.m.has(p) ? r.m.get(p) : r.weg.has(p) ? WEGX : null, z;
     if (alt && y !== null && x !== null && y !== WEGX) { if (x === WEGX && CZUF.test(p)) y = WEGX; else if (x !== WEGX && x !== y && p.startsWith('runs/')) { const a = JSON.parse(x), q = JSON.parse(y); for (const k of ['rt', 'hm', 'sp']) if (a[k] !== undefined && q[k] === undefined) q[k] = a[k]; y = kan(q); } }
     if ((x === null || y === null || x === WEGX || y === WEGX) && zuAlt(p)) continue;
-    if (x === y || y === null) z = x; else if (x === null) z = y; else {
+    if (x === y || y === null) z = x; else if (x === null) z = y;
+    else if ((erst || alt) && CLEER.test(p) && x !== WEGX && y !== WEGX && (x === leer.get(p)) !== (y === leer.get(p)) && !(x === leer.get(p) && p in h0 && kurzH(x) !== h0[p])) { z = x === leer.get(p) ? y : x; if (p === 'prog' && [l0, r0].some(m => m.has('progDone/' + JSON.parse(z).id))) z = 'null'; } // leer gegen eingetragen: eingetragen
+    else if (alt && !erst && p === 'activePlan' && x !== WEGX && !r0.has('plans/' + JSON.parse(x))) z = x; // Version 30 kennt den Plan noch gar nicht
+    else if (erst && p === 'activePlan' && kurzH(x) === h0[p] && plZ(l0, 'pl/', h0) !== plZ(r0, 'pl/')) z = plZ(l0, 'pl/', h0) > plZ(r0, 'pl/') ? x : y;
+    else {
       const xn = kurzH(x) !== b, yn = kurzH(y) !== b;
       if (xn !== yn) z = xn ? x : y; else if (/^(water\/|refN$)/.test(p) && x !== WEGX && y !== WEGX) z = kan(b === undefined || b === WEGX ? Math.max(+x || 0, +y || 0) : Math.max(0, (+x || 0) + (+y || 0) - (+b || 0)));
-      else z = b === undefined && y === WEGX && CZUF.test(p) ? y : lu > ru ? x : y;
+      else if (!erst && b === undefined && /^tagp?\//.test(p)) z = y; // vergangener Tag: wer ihn zuerst festgeschrieben hat, kannte den richtigen Plan
+      else z = b === undefined && y === WEGX && CZUF.test(p) ? y : lz > ru ? x : y;
     }
     if (z === WEGX) weg.set(p, l.weg.get(p) || r.weg.get(p) || tag); else if (z !== null) M.set(p, z);
   }
@@ -1771,9 +1796,10 @@ function cfgMerge(L, R, B) {
   cfg.u = push ? Math.max(lu, ru + 1) : Math.max(lu, ru); return { cfg, f, ch: !gleichM(f.m, vollst(l0, f.m)), push };
 }
 // Felder, die im rohen Stand fehlten und im Ergebnis nur den Leerwert haben, sind kein Unterschied
-function vollst(m, f) { let o = m; const leer = vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
+const leerM = () => vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m);
+function vollst(m, f) { let o = m; const leer = leerM(); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
 // Beim Laden einer Sicherung bleiben Einträge, die es nur auf diesem Gerät gibt
-function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; return c; }
+function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
 
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
 function loadLocal(key) {
@@ -1789,8 +1815,15 @@ function persist() { try { frPush(); if (NAT()) natNach(); } catch (e) {} clearT
 // Wartet noch etwas, wird es sofort geschrieben (App geht zu, Konto wechselt). Ist der Speicher voll, machen alte Strecken und automatische Stände Platz.
 function persistJetzt() {
   if (!persistT) return; clearTimeout(persistT); persistT = 0; const s = JSON.stringify(S); const setz = () => { try { localStorage.setItem(LS, s); return true; } catch (e) { return false; } };
-  if (setz()) return; rtPutz(); if (setz()) return; try { localStorage.removeItem(LS + ':snap'); } catch (e) {} if (!setz()) toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
+  if (setz()) return; rtPutz(); if (setz()) return; for (const k of [':snap', ':pre']) { try { localStorage.removeItem(LS + k); } catch (e) {} if (setz()) return; } toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
 }
+// Dieselbe App in einem zweiten Tab: beide schreiben in denselben Speicher. Ohne Konto gilt, was dort steht, mit Konto wird es zusammengeführt.
+addEventListener('storage', e => {
+  if (e.key !== LS || !e.newValue) return; const N = loadLocal(LS); if (!FB.user) { if (persistT) return; S = N; C = null; applyTheme(); return render(); }
+  if (!S.b || S.b.neu || N.b.neu || N.b.u !== S.b.u) return; let ch = false; const nm = flach(N.cfg, N.cfg).m, h = S.b.h, tag = today().replace(/-/g, '');
+  N.cfg.weg = N.cfg.weg.concat(Object.keys(h).filter(p => p[0] !== '#' && h[p] !== WEGX && !nm.has(p)).map(p => p + ' ' + tag)); const r = cfgMerge(S.cfg, N.cfg, S.b); if (r.ch) { S.cfg = r.cfg; ch = true; markDirty('cfg'); }
+  for (const k in N.m) { const q = mergeMonth(S.m[k] || normMonth(), N.m[k]); if (q.localChanged) { S.m[k] = q.doc; ch = true; markDirty('m-' + k); } } if (ch) { C = null; persist(); render(); }
+});
 addEventListener('pagehide', persistJetzt); document.addEventListener('visibilitychange', () => { if (document.hidden) { persistJetzt(); for (const id in dirty) if (dirty[id]) flush(id); } });
 
 const ui = { rp:[0,0,0], odo:{}, pOpen:{}, wk:0, guides:{}, guideBusy:false, pp:{ days:[0,2,4], dur:30, goal:'all', bar:false }, lib:{ q:'', mu:'', lv:0, all:false }, ct:'heute', recOpen:{}, prop:null, propBusy:false, undoPlan:null, mSel:null, mMode:'done', aiQ:'', aiA:'', aiBusy:false, enter:true, pop:null, tab:'today', planDay: wd(today()), statEx: null, range: 30, metric: 'sum', sel: null, cal: today().slice(0, 7) };
@@ -1848,7 +1881,7 @@ const movedFrom = d => (S.cfg.moves || []).find(m => m.from === d), movedTo = d 
 // Umzug mit a: 1 nimmt das ganze Training mit (Plan, Programm, Skills und was vorher schon hierher verschoben war), ältere Umzüge nur den Plan
 const eigenItems = d => (calSolo(d) ? [] : (S.cfg.plan[wd(d)] || [])).concat(progItems(d), calItems(d));
 const zuItems = (d, ab, bis) => (S.cfg.moves || []).flatMap((m, i) => m.to !== d || i < ab || i >= bis ? [] : m.a ? eigenItems(m.from).concat(zuItems(m.from, 0, i)) : S.cfg.plan[wd(m.from)] || []);
-const baseItems = d => { const i = (S.cfg.moves || []).findIndex(m => m.from === d), weg = i >= 0 && !!S.cfg.moves[i].a; return (i >= 0 || calSolo(d) ? [] : (S.cfg.plan[wd(d)] || [])).concat(zuItems(d, weg ? i + 1 : 0, 1e9), weg ? [] : progItems(d).concat(calItems(d))).map(it => effOf(it, d)); };
+const baseItems = d => { const i = (S.cfg.moves || []).findIndex(m => m.from === d), weg = i >= 0 && !!S.cfg.moves[i].a; return (i >= 0 || calSolo(d) ? [] : (S.cfg.plan[wd(d)] || [])).concat(zuItems(d, weg ? i + 1 : 0, 1e9), weg ? [] : progItems(d).concat(calItems(d))).filter((it, i, L) => !it.cal || L.findIndex(q => q.id === it.id) === i).map(it => effOf(it, d)); }; // zwei Skill-Tage an einem Tag: jede Übung nur einmal, sonst zählen ihre Sätze doppelt
 const effItems = d => (d < today() && festItems(d)) || adjItems(baseItems(d), S.cfg.adj && S.cfg.adj[d]);
 // Tage vor der Einrichtung zählen nie als verpasst
 const seitD = () => { const t = (S.cfg.set || {}).start; return t ? ymd(new Date(t)) : ''; };
@@ -1864,8 +1897,8 @@ const plannedOn = d => vorher(d) || krank(d) ? 0 : saetzeVon(effItems(d)) || (d 
 const festT = d => { const f = (S.cfg.set || {}).tage, m = f && f.t && f.t[d.slice(0, 7)]; return m ? m[d.slice(8)] : undefined; };
 const festL = s => s.split('|').map(x => { const [id, ex, n] = x.split(':'); return { id: decodeURIComponent(id), x: decodeURIComponent(ex), sets: +n || 0, target: 0 }; });
 function festItems(d) {
-  const v = festT(d); if (v == null) return null; const p = S.cfg.set.tage.p || {}, L = String(v).replace(/^[!-]/, '').split('+').filter(k => k && k !== '0');
-  return L.every(k => k.includes(':') || p[k]) ? L.flatMap(k => festL(k.includes(':') ? k : p[k])) : null;
+  const v = festT(d); if (v == null) return null; try { const p = S.cfg.set.tage.p || {}, L = String(v).replace(/^[!-]/, '').split('+').filter(k => k && k !== '0');
+  return L.every(k => k.includes(':') || p[k]) ? L.flatMap(k => festL(k.includes(':') ? k : p[k])) : null; } catch (e) { return null; } // unlesbar: gilt als nicht festgeschrieben
 }
 function festSetz(d) {
   const s = S.cfg.set; if (!s.tage || typeof s.tage !== 'object' || !s.tage.t || !s.tage.p) s.tage = { p: {}, t: {} };
@@ -2545,9 +2578,10 @@ function uebungsCheck(x) {
   const its = Object.values(S.cfg.plan).flat().filter(it => it.x === x), S4 = S0.filter(e => e.d >= addDays(t, -27)), t4 = new Set(S4.map(e => e.d)).size / 4, pl = Object.values(S.cfg.plan).filter(d => d.some(it => it.x === x)).length;
   if (st !== 'auf') {
     const mu = exMu(ex), hm = Object.keys(mu).filter(m => mu[m] === 1), eff = muscleLoad().eff || {}, sw = hm.length ? avgOf(hm.map(m => eff[m] || 0)) : 0, tg = its.length ? its[0].target : 0, cap = capOf(x), r = tg / cap, F = S4.filter(e => e.f).map(e => e.f), hart = F.length >= 6 ? F.filter(f => f === 3).length / F.length : 0, leicht = F.length >= 6 ? F.filter(f => f === 1).length / F.length : 0;
-    if (pl && t4 < pl * .65) U.push([3.2, 'Zu viele Ausfälle', `Geplant sind ${pl} Tage pro Woche, geschafft hast du im Schnitt ${nf(t4)}.`]);
-    else if (pl >= 2 && t4 < 1.6) U.push([3, 'Einige Ausfälle', `Geplant sind ${pl} Tage pro Woche, geschafft hast du im Schnitt ${nf(t4)}. Verschieb einen Tag, der oft nicht passt.`]);
-    else if (t4 < 1.6) U.push([3, 'Zu selten', `Nur ${nf(t4)}-mal pro Woche. Mit einem zweiten Tag bekommst du mehr Sätze unter, ohne einzelne Tage zu überladen.`, `<button class="btn small" data-a="coTag" data-x="${esc(x)}">Zweiten Tag einplanen</button>`]);
+    const war = [...Array(28)].filter((_, i) => { const d = addDays(t, -i - 1); return plannedOn(d) > 0 && effItems(d).some(it => it.x === x); }).length / 4, gepl = `Geplant ${war === 1 ? 'war 1 Tag' : 'waren ' + nf(war) + ' Tage'} pro Woche,`;   // so war der Plan wirklich, ein neuer Tag zählt erst mit der Zeit
+    if (pl && t4 < war * .65) U.push([3.2, 'Zu viele Ausfälle', `${gepl} geschafft hast du im Schnitt ${nf(t4)}.`]);
+    else if (pl >= 2 && war >= 2 && t4 < 1.6) U.push([3, 'Einige Ausfälle', `${gepl} geschafft hast du im Schnitt ${nf(t4)}. Verschieb einen Tag, der oft nicht passt.`]);
+    else if (pl < 2 && t4 < 1.6) U.push([3, 'Zu selten', `Nur ${nf(t4)}-mal pro Woche. Mit einem zweiten Tag bekommst du mehr Sätze unter, ohne einzelne Tage zu überladen.`, `<button class="btn small" data-a="coTag" data-x="${esc(x)}">Zweiten Tag einplanen</button>`]);
     if (sw && sw < 5) U.push([2.6, 'Zu wenig Sätze', `Der Hauptmuskel bekommt etwa ${nf(sw)} harte Sätze pro Woche. Ab etwa 4 bis 10 wächst die Kraft verlässlicher.`]);
     if (tg && r < .55 && hart < .4) U.push([2.8, 'Zu leicht', `Die Vorgabe liegt bei ${Math.round(r * 100)} % deiner Höchstleistung. Dein Körper hat kaum Grund, stärker zu werden.`]); else if (leicht > .6) U.push([2.2, 'Zu leicht', `${Math.round(leicht * 100)} % der Sätze waren leicht. Nimm eine schwerere Variante oder mehr Wiederholungen.`]);
     if (hart > .65) U.push([2.4, 'Dauernd am Limit', `${Math.round(hart * 100)} % der Sätze waren hart. Lass öfter 1 bis 3 Wiederholungen übrig, dann erholst du dich besser.`]);
@@ -2727,7 +2761,7 @@ function deloadAdvice() {
   const t = today(), { all, byDay } = cache(); if (!all.length || activeDeload()) return { why: null, weeks: 0 };
   if ((S.cfg.deloads || []).some(r => r.b >= addDays(t, -21))) return { why: null, weeks: 0, recent: true };
   const mon = addDays(t, -wd(t)); let weeks = 0;
-  for (let k = 1; k <= 12; k++) { const m = addDays(mon, -7 * k); if (inDeload(m) || m < addDays(all[0].d, -6)) break; let n = 0, pl = 0; for (let i = 0; i < 7; i++) { if (byDay[addDays(m, i)]) n++; if ((S.cfg.plan[i] || []).length) pl++; } if (n >= Math.max(2, Math.ceil(pl * .75))) weeks++; else break; }
+  for (let k = 1; k <= 12; k++) { const m = addDays(mon, -7 * k); if (inDeload(m) || m < addDays(all[0].d, -6)) break; let n = 0, pl = 0; for (let i = 0; i < 7; i++) { const d = addDays(m, i); if (byDay[d]) n++; if (plannedOn(d) > 0) pl++; } if (n >= Math.max(2, Math.ceil(pl * .75))) weeks++; else break; }
   const hard = coachGroups().filter(g => analyze(g).state === 'hard').length;
   if (weeks >= 2 && hard >= 2) return { why: `Du trainierst seit ${weeks} Wochen am Stück und hast bei ${hard} Übungen die Vorgabe zuletzt zweimal klar verfehlt. Das spricht für Ermüdung.`, weeks };
   if (weeks >= dlWeeks()) return { why: `Du trainierst seit ${weeks} Wochen am Stück konstant. Eine leichte Woche hilft dem Körper, die Fortschritte zu festigen.`, weeks };
@@ -2898,7 +2932,7 @@ function rtTick() {
 }
 function drawRoutine() {
   const title = W.rk === 'warm' ? 'Aufwärmen' : 'Dehnen';
-  if (W.phase === 'done') { wo.innerHTML = `<div class="wo-mid"><p class="eyebrow">${title} geschafft</p><h1>${W.rk === 'warm' ? 'Bereit fürs Training' : 'Gut gemacht'}</h1><p class="muted">${W.steps.length} Übungen · ${Math.max(1, Math.round((Date.now() - W.t0) / 60000))} Min</p></div><div class="wo-bot">${W.rk === 'warm' && woQueue().length ? '<button class="btn primary" data-a="rtToWorkout">Training starten</button>' : ''}<button class="btn" data-a="woClose">Fertig</button></div>`; return; }
+  if (W.phase === 'done') { wo.innerHTML = `<div class="wo-mid"><p class="eyebrow">${title} geschafft</p><h1>${W.rk === 'warm' ? 'Bereit fürs Training' : 'Gut gemacht'}</h1><p class="muted">${W.steps.length} Übungen · ${Math.max(1, Math.round((Date.now() - W.t0) / 60000))} Min</p></div><div class="wo-bot">${W.rk === 'warm' && !chkOf(today()).k && woQueue().length ? '<button class="btn primary" data-a="rtToWorkout">Training starten</button>' : ''}<button class="btn" data-a="woClose">Fertig</button></div>`; return; }
   const st = W.steps[W.i], nx = W.steps[W.i + 1], paused = W.phase === 'pause';
   wo.innerHTML = `<div class="wo-top"><button class="icon" data-a="woClose" aria-label="Beenden">✕</button><span class="label">${title} · ${W.i + 1} von ${W.steps.length}</span><button class="btn small" data-a="rtSkip">Weiter</button></div><div class="wo-bar">${W.steps.map((q, i) => `<i class="${i < W.i ? 'd' : i === W.i ? 'c' : ''}"></i>`).join('')}</div>
     <div class="wo-mid"><p class="eyebrow">${title}</p><p class="routine-step">${esc(st.n)}</p><div class="wo-ring"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle id="wo-c" class="fg" cx="100" cy="100" r="88" stroke-dasharray="${WCIRC}" stroke-dashoffset="0"/></svg><b id="wo-t">${mmss(Math.ceil(((paused ? W.left : W.end - Date.now())) / 1000))}</b></div><p class="muted" style="max-width:320px">${esc(st.how)}</p>${nx ? `<p class="muted" style="font-size:13px">Danach: ${esc(nx.n)}</p>` : ''}</div>
@@ -2943,8 +2977,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 32, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 33, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 33, items: [['Deine Daten sind sicherer', 'Nutzt du mehrere Geräte, überschreiben sie sich nicht mehr gegenseitig. Läufe, Essen, Gewicht und Plan werden einzeln zusammengeführt. In der Sicherungsdatei stecken jetzt auch deine Laufstrecken.'], ['Deine Serie bleibt', 'Änderst du deinen Plan oder verschiebst ein Training, bleiben vergangene Tage, wie sie waren. Krank zählt als Pause, deine Serie bleibt dann stehen.'], ['Coach passt besser auf', 'Er achtet zuerst auf Krankheit, Schmerzen und Schlaf und lässt dich nach einer Pause langsam einsteigen. Unter 18 gibt es keine Versuche ans Limit.'], ['Essen eintragen', 'Die Suche versteht jetzt auch 2 EL Honig, 1 Dose Thunfisch oder 3 Scheiben Brot.'], ['Freunde', 'Tippe in der Rangliste auf ⋯, um jemanden zu entfernen, zu melden oder zu sperren. Du siehst jetzt auch, wer dich sieht, und kannst deinen Code erneuern.'], ['Laufen', 'Ein unterbrochener Lauf bleibt 7 Tage gespeichert. Die Karte ist abends besser zu lesen, und du kannst sie in den Einstellungen ausschalten.'], ['Nichts mehr aus Versehen', 'Ein doppelter Tipp löscht nichts mehr und trägt keinen Satz zu viel ein.']] },
   { v: 32, items: [['Führung durch die App', 'Neue Leute richten in einer Minute ihren eigenen Plan ein und bekommen danach alles gezeigt. Du findest die Führung unter Einstellungen, Hilfe.'], ['Laufen mit Karte', 'Du siehst deinen Weg, dein Tempo in Farbe und die Zeit für jeden Kilometer. Dazu Ansagen, Ziele, automatische Pause und ein Taschenmodus.'], ['Bessere Trainingspläne', 'Der Coach stellt Pläne jetzt passend zu deinem Stand, deinen Tagen und deinen Geräten zusammen.'], ['Hilfe', 'Antworten auf häufige Fragen, direkt in der App.']] },
   { v: 31, items: [['Frag den Coach', 'Schreib dem Coach frei, was du wissen willst. Er kennt auf Wunsch deine Werte und antwortet in Sekunden. Du findest es im Coach unter Fragen.'], ['Ferien und Wochenende', 'Der Schlafplan kennt jetzt deine Schulferien, Feiertage und Wochenenden und hat dafür eine eigene Aufstehzeit.'], ['Mehreres auf einmal eintragen', 'Schreib beim Essen alles mit Komma hintereinander, zum Beispiel 200 g Kartoffeln, 2 Eier, 1 Paprika.'], ['Sicherer', 'Deine Daten sind besser gegen Hacker geschützt, auch bei Freunden, Sicherungen und in der Admin-App.']] },
   { v: 30, items: [['Ruhigeres Design', 'Milchiges Glas mit feiner Kante, weniger Farben und ein ruhiger Hintergrund. Die alten Hintergründe findest du weiter in den Einstellungen.'], ['Heute aufgeräumt', 'Dein Training steht oben. Der Tagescheck klappt zu, sobald er fertig ist, und der Rest liegt hinter einem Knopf.'], ['Abzeichen im Training', 'Das Fenster für neue Abzeichen ist jetzt gut lesbar, auch während der Pause.']] },
@@ -3721,7 +3756,7 @@ function insights() {
 /* ---------- Bausteine ---------- */
 const fCol = v => v >= 70 ? '#30d158' : v >= 45 ? '#ffd60a' : '#ff453a';
 // Schmerzen eingetragen: welche Übungen von heute die Stelle belasten und was zu tun ist
-const schonL = r => { const P = SCHM[r.pain]; return P ? [...new Set(effItems(today()).map(it => exBy(it.x).name).filter(n => P[1].test(n)))] : []; };
+const schonL = r => [...new Set(effItems(today()).map(it => exBy(it.x)).filter(x => belastet(r.pain, x)).map(x => x.name))];
 const schonTxt = r => { const L = schonL(r); return `Du hast Schmerzen eingetragen${SCHM[r.pain] ? ' (' + SCHM[r.pain][0] + ')' : ''}. ${L.length ? `Lass heute weg: ${L.join(', ')}. ` : ''}Mach nur, was nicht wehtut. Bleibt es länger als eine Woche, lass es anschauen.`; };
 function readyCard() {
   const r = readiness(); if (!r) return ''; const weh = !r.sick && !!r.pain, R = weh && r.lvl > 1 ? ['Schonen', 'warn'] : RDY[r.lvl], z = tagesZiel(r), jung = cautious() || calJung(), schon = S.cfg.adj && S.cfg.adj[today()], easy = !r.sick && r.planned && !schon && (r.lvl <= 1 || z && z.s < z.sets - 1) && !(z && z.tun) ? `<button class="btn small" data-a="adjEasy">Heute leichter machen</button>` : '';
@@ -3797,7 +3832,7 @@ function coAntwort(k) {
   if (k === 'muede') { if (!r) return 'Dafür brauche ich erst ein paar Einträge von dir.'; if (r.sick) return 'Du hast eingetragen, dass du krank bist. Das allein macht schon müde. Ruh dich aus und trink genug. Trainiere erst wieder, wenn du 1 bis 2 Tage ohne Beschwerden bist. Wird es nicht besser, sprich mit deinen Eltern oder einer Ärztin darüber.'; const L = r.parts.filter(p => p.v < 66).sort((a, b) => (100 - b.v) * b.w - (100 - a.v) * a.w).slice(0, 3); if (!L.length) { const da = g => r.parts.some(p => p.g === g), gut = [da('schlaf') && 'Schlaf', da('mus') && 'Belastung', da('mus') && 'Erholung', da('ess') && 'Essen'].filter(Boolean); return `In deinen Daten sehe ich gerade keinen klaren Grund. ${gut.length > 1 ? gut.slice(0, -1).join(', ') + ' und ' + gut[gut.length - 1] + ' sehen gut aus. ' : ''}${da('schlaf') ? '' : 'Zum Schlaf fehlen mir Werte. Trag ihn im Tagescheck ein, dann kann ich mehr sagen. '}Wenn du dich länger als zwei Wochen schlapp fühlst, sprich mit deinen Eltern oder einer Ärztin darüber.`; } return S1(['Das sehe ich in deinen Daten, das Wichtigste zuerst:', L.map(p => `${p.k}: ${p.txt}.`).join(' '), r.warn ? 'Mehrere Körperwerte sind anders als sonst. Mach heute locker. Fühlst du dich krank, trainiere nicht.' : '', L.some(p => p.g === 'schlaf') && schlafPlan() ? `Geh heute um ${uhrz(schlafPlan().bett)} schlafen.` : L.some(p => p.g === 'mus') ? 'Zwei leichte Tage reichen meistens.' : '']); }
   if (k === 'stark') { const L = uebungsChecks(); if (!L.length) return 'Dafür brauche ich mindestens 5 Trainingstage einer Übung in 3 Wochen.'; const zu = L.filter(u => u.st !== 'auf'), gut = L.filter(u => u.st === 'auf'); if (!zu.length) return `Du wirst stärker: ${gut.slice(0, 3).map(u => `${u.ex.name} +${nf(u.rel)} % pro Woche`).join(', ')}. Das wirkt im Alltag oft langsamer, als es ist.`; return S1([zu.slice(0, 2).map(u => `${u.ex.name} ${u.st === 'ab' ? 'geht gerade zurück' : 'steht still'}. ${u.U.length ? `Wahrscheinlichster Grund: ${u.U[0][1]}. ${u.U[0][2]}` : 'Training, Schlaf und Essen passen, probier eine schwerere Variante.'}`).join(' '), gut.length ? `Voran geht es bei ${gut.slice(0, 2).map(u => u.ex.name).join(' und ')}.` : '']); }
   if (k === 'schlaf') { const p = schlafPlan(), a7 = sleepAvg(7), [lo, hi] = sleepRec(); return S1([p ? `Heute um ${uhrz(p.bett)}. Dann hast du bis ${uhrz(p.wach)} etwa ${nf(p.soll)} Stunden.` : `Stell im Reiter Heute ein, wann du aufstehst, dann rechne ich die Zeit aus. Empfohlen sind ${lo} bis ${hi} Stunden.`, a7.n >= 3 ? `In den letzten 7 Tagen waren es im Schnitt ${nf(a7.avg)} Stunden${a7.avg < lo ? ', das ist zu wenig' : ', das passt'}.` : '', p && p.streu > 60 ? 'Deine Zeiten schwanken stark. Feste Zeiten helfen beim Einschlafen.' : '', 'Leg das Handy etwa eine halbe Stunde vorher weg.']); }
-  if (k === 'essen') { const G = nutGoals(t), N = nutState(7), T = fTot(t), w = wDay(t); if (!G) return 'Trag im Bereich Essen dein Gewicht ein, dann kann ich deinen Bedarf ausrechnen.'; return S1([N.n ? `Letzte 7 Tage: im Schnitt ${Math.round(N.e * 100)} % der Energie und ${Math.round(N.p * 100)} % vom Eiweiß, das du brauchst${N.wn ? `, dazu ${Math.round(N.w * 100)} % vom Trinkziel` : ''}.` : 'Von den letzten Tagen ist noch zu wenig eingetragen.', N.n && N.e < .85 ? `Das ist zu wenig Energie${minor ? ', gerade im Wachstum' : ''}. Iss eine Mahlzeit oder einen großen Snack mehr am Tag.` : N.n && N.p < .8 ? 'Beim Eiweiß fehlt noch etwas: Quark, Eier, Hähnchen, Linsen oder Milch.' : N.n ? 'Das passt gut zu deinem Training.' : '', `Heute bis jetzt: ${de(Math.round(T.k))} von ${de(G.kcal)} kcal, ${Math.round(T.p)} von ${G.p} g Eiweiß, ${de(w)} von ${de(G.w)} ml.`]); }
+  if (k === 'essen') { const G = nutGoals(t), N = nutState(7), T = fTot(t), w = wDay(t); if (!G) return 'Trag im Bereich Essen dein Gewicht ein, dann kann ich deinen Bedarf ausrechnen.'; return S1([N.n ? `Letzte 7 Tage: im Schnitt ${Math.round(N.e * 100)} % der Energie und ${Math.round(N.p * 100)} % vom Eiweiß, das du brauchst${N.wn ? `, dazu ${Math.round(N.w * 100)} % vom Trinkziel` : ''}.` : 'Von den letzten Tagen ist noch zu wenig eingetragen.', N.n && N.n < 3 ? 'Für ein Urteil brauche ich mindestens 3 Tage, an denen du alles einträgst.' : N.n && N.e < .85 ? `Das ist zu wenig Energie${minor ? ', gerade im Wachstum' : ''}. Iss eine Mahlzeit oder einen großen Snack mehr am Tag.` : N.n && N.p < .8 ? 'Beim Eiweiß fehlt noch etwas: Quark, Eier, Hähnchen, Linsen oder Milch.' : N.n ? 'Das passt gut zu deinem Training.' : '', `Heute bis jetzt: ${de(Math.round(T.k))} von ${de(G.kcal)} kcal, ${Math.round(T.p)} von ${G.p} g Eiweiß, ${de(w)} von ${de(G.w)} ml.`]); }
   if (k === 'fehlt') { const { plan, eff } = muscleLoad(), gap = MUS.filter(m => !(plan[m[0]] > 0)).map(m => m[1]), wn = MUS.filter(m => plan[m[0]] > 0 && (eff[m[0]] || 0) < 4).map(m => m[1]), b = (balance() || []).filter(x => !x.ok); if (planEmpty()) return 'Du hast noch keinen Plan. Leg im Plan-Tab einen an oder lass dir einen vorschlagen.'; return S1([gap.length ? `Gar nicht im Plan: ${gap.slice(0, 5).join(', ')}.` : 'Dein Plan deckt alle Muskeln ab.', wn.length ? `Diese Woche unter 4 harten Sätzen: ${wn.slice(0, 5).join(', ')}.` : '', b.length ? b.slice(0, 2).map(x => `Zu wenig ${x.wenig}, da helfen ${x.tipp}.`).join(' ') : '', runStats && (S.cfg.runs || []).filter(r => r.d >= addDays(t, -13)).length === 0 && !uhrSport(addDays(t, -13)).length ? 'Ausdauer fehlt auch: Laufen, Rad fahren oder ein Spiel mit Freunden zählt.' : '']); }
   if (k === 'woche') { const mon = addDays(t, -wd(t)), c = weekStats(mon), p = weekStats(addDays(mon, -7), addDays(t, -7)), a7 = sleepAvg(7), sp = uhrSport(mon), f = insights().find(i => i.tone !== 'good'); if (!c.sets && !c.ok && !c.plus && !sp.length) return 'Diese Woche ist noch kein Training eingetragen.'; const dv = p.sets ? Math.round((c.sets - p.sets) / p.sets * 100) : null; return S1([`${c.planned ? `${c.ok} von ${c.planned} geplanten Trainings${c.plus ? `, dazu ${c.plus} extra,` : ''}` : zahl(c.plus, 'Training', 'Trainings')} und ${zahl(c.sets, 'Satz', 'Sätze')}${dv == null ? '' : dv === 0 ? ', genauso viele wie letzte Woche bis zum selben Tag' : `, ${dv > 0 ? dv + ' % mehr' : -dv + ' % weniger'} als letzte Woche bis zum selben Tag`}.`, sp.length ? `Dazu ${[...new Set(sp.map(x => x.n))].slice(0, 3).join(', ')} mit zusammen ${Math.round(sp.reduce((a, x) => a + x.m, 0))} Minuten.` : '', c.recs.length ? `Neue Bestwerte: ${c.recs.slice(0, 3).map(r => `${exBy(r.x).name} ${fmt(exBy(r.x), r.v)}`).join(', ')}.` : '', a7.n >= 3 ? `Schlaf im Schnitt ${nf(a7.avg)} Stunden.` : '', r && r.sick ? 'Du bist gerade krank, jetzt zählt nur die Erholung.' : f ? `Darauf würde ich jetzt achten: ${f.title}.` : 'Mach genau so weiter.']); }
   if (k === 'ziel') { const L = activeEx().filter(x => x.goal).map(x => ({ x, f: forecast(x) })).filter(o => o.f); if (!L.length) return 'Du hast noch kein Ziel gesetzt. Tippe im Plan-Tab auf eine Übung und trag dein Ziel ein.'; return L.slice(0, 2).map(o => `${o.x.name}, Ziel ${fmt(o.x, o.x.goal)}: ${o.f.txt}`).join(' '); }
@@ -3918,7 +3953,7 @@ const kiDroid = () => !NAT() || !!(APPC.c.droid && APPC.c.droid.ki === true);
 // Letzte Nachrichten für die KI. Sind die Werte aus, bleiben Antworten weg, die mit Werten entstanden sind, samt ihrer Frage
 const kiAlt = (L, mit) => L.filter((m, i) => { const a = m.v === 'ich' ? L[i + 1] : m; return mit || !a || a.v === 'ich' || a.h || a.w === 0; }).slice(-6).map(m => ({ v: m.v, t: m.t.slice(0, 880) + (m.ab ? ' … (abgebrochen)' : '') }));
 /* ---------- Meldungen an den Betreiber, ohne Konto-Kennung ---------- */
-// art: 'ki' = Antwort der KI. Für eine neue Art auch meldungOk() in werkstatt/regeln/firestore.rules.vorlage und die Liste in admin/index.html erweitern
+// art: 'ki' = Antwort der KI, 'name' = Spitzname. Für eine neue Art auch meldungOk() in werkstatt/regeln/firestore.rules.vorlage und die Liste in admin/index.html erweitern
 // Gibt 'ok', 'spaeter' (wird gesendet, sobald Internet da ist), 'netz' oder 'fehler' zurück
 async function melden(art, daten) {
   if (!FB.db || !FB.user || navigator.onLine === false) return 'netz';
@@ -3938,7 +3973,7 @@ function kiCard() {
   return `${T}<article class="card glass kich"><div class="kil" id="ki-l" aria-live="polite">${leer ? '<p class="kim co">Frag mich, was du willst: zu Training, Übungen, Schlaf, Essen oder der App.</p>' : L.map((m, i) => `<p class="kim ${m.v === 'ich' ? 'ich' : 'co'}">${m.v === 'ich' ? esc(m.t) : kcText(m.t)}</p>${m.v === 'ich' ? '' : kiFuss(m, i)}`).join('')}${KC.busy ? `<p class="kim co" id="ki-live">${KC.txt ? kcText(KC.txt) : '<span class="think" aria-label="Der Coach denkt nach"><i></i><i></i><i></i></span>'}</p>` : ''}${KC.err ? `<p class="kim co fehl" role="alert">${esc(KC.err)}</p>` : ''}</div>
     ${leer ? `<div class="chips kiv">${vor.map(q => `<button data-a="ask" data-q="${esc(q)}">${q}</button>`).join('')}</div>` : ''}
     <div class="kif"><textarea id="ki-t" rows="1" maxlength="600" enterkeyhint="send" placeholder="Deine Frage" aria-label="Deine Frage">${esc(ui.kiT || '')}</textarea><button class="kis" data-a="${KC.busy ? 'kiStop' : 'kiSend'}" aria-label="${KC.busy ? 'Antwort stoppen' : 'Frage senden'}">${KC.busy ? KISTOP : KISEND}</button></div>
-    <div class="row between kin"><span class="muted">${KC.rest != null && KC.rest <= 5 ? `Noch ${KC.rest} ${KC.rest === 1 ? 'Frage' : 'Fragen'} heute. ` : ''}Die KI kann sich irren und ersetzt keinen Arzt.</span><button class="btn small" data-a="pTog" data-k="kie" aria-expanded="${!!ui.pOpen.kie}">Mehr</button></div>
+    <div class="row between kin"><span class="muted">${KC.rest != null && KC.restTag === today() && KC.rest <= 5 ? `Noch ${KC.rest} ${KC.rest === 1 ? 'Frage' : 'Fragen'} heute. ` : ''}Die KI kann sich irren und ersetzt keinen Arzt.</span><button class="btn small" data-a="pTog" data-k="kie" aria-expanded="${!!ui.pOpen.kie}">Mehr</button></div>
     ${ui.pOpen.kie ? `<div class="list">${site ? `<label class="kiw"><span>Meine Werte mitschicken</span><input type="checkbox" class="schalt" id="ki-w2" ${S.cfg.ki.w ? 'checked' : ''}></label>` : ''}${L.length ? '<button data-a="kiNeu"><span>Chat löschen</span></button>' : ''}${site ? '<button data-a="kiAus"><span>KI-Coach ausschalten</span></button>' : ''}${site && APPC.admin ? '<button data-a="kiUrlWeg"><span>Adresse ändern<small class="muted" style="display:block">Nur für dich als Admin</small></span></button>' : ''}</div>` : ''}</article>`;
 }
 const KIF = { pro: 'Der KI-Coach gehört zu Heimtraining Pro.', tag: 'Für heute hast du alle Fragen verbraucht. Morgen geht es weiter. Die schnellen Antworten unten gehen immer.', leer: 'Der KI-Coach hat für heute sein Kontingent verbraucht. Morgen geht es weiter. Die schnellen Antworten unten gehen immer.', schnell: 'Das waren viele Fragen auf einmal. Warte eine Minute.', anmelden: 'Deine Anmeldung ist abgelaufen. Melde dich einmal ab und wieder an.', netz: 'Keine Verbindung. Prüf dein Internet und versuch es noch einmal.', ki: 'Die KI antwortet gerade nicht. Versuch es in ein paar Minuten noch einmal.', abbruch: 'Die Antwort ist abgebrochen. Frag bitte noch einmal.', zeit: 'Der Coach braucht gerade zu lange. Versuch es gleich noch einmal.' };
@@ -3950,7 +3985,7 @@ async function kiSite(q, alt, zeig) {
     let tok, r; try { tok = await Promise.race([FB.user.getIdToken(), weg]); } catch (e) { throw halt() || { ki: /expired|disabled|not-found|invalid/.test((e && e.code) || '') ? 'anmelden' : 'netz' }; }
     try { r = await fetch(kiUrl(), { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ frage: q, alt, test: IS_TEST ? 1 : 0, werte: KC.mit ? kiWerte() : '' }), signal: ab.signal }); } catch (e) { throw halt() || { ki: 'netz' }; }
     if (!r.ok) { let f = 'ki'; try { f = (await r.json()).fehler; } catch (e) {} throw halt() || { ki: f }; }
-    const rest = r.headers.get('x-rest'); if (rest != null) KC.rest = +rest; KC.hilfe = r.headers.get('x-art') === 'hilfe'; const rd = r.body.getReader(), dec = new TextDecoder(); let t = '';
+    const rest = r.headers.get('x-rest'); if (rest != null) { KC.rest = +rest; KC.restTag = today(); } KC.hilfe = r.headers.get('x-art') === 'hilfe'; const rd = r.body.getReader(), dec = new TextDecoder(); let t = '';
     try { for (;;) { const { done, value } = await rd.read(); if (done) break; neu(); t += dec.decode(value, { stream: true }); zeig(t); } } catch (e) { const h = halt(); if (h && h.name) throw h; if (!t.trim()) throw h || { ki: 'abbruch' }; KC.halb = 1; }
     if (!t.trim()) throw { ki: 'ki' }; return t;
   } finally { clearTimeout(uhr); }
@@ -4351,7 +4386,7 @@ const bump = el => { if (el && el.animate) el.animate([{ transform: 'scale(1.14)
 const satzMax = time => time ? 7200 : 999;
 const satzZu = (v, time) => v < 1 ? (time ? 'Bitte mindestens 1 Sekunde eintragen.' : 'Bitte mindestens 1 Wiederholung eintragen.') : v > satzMax(time) ? (time ? 'Das ist sehr lang. Mehr als 7200 Sekunden (2 Stunden) gehen nicht.' : 'Das ist sehr viel. Mehr als 999 Wiederholungen gehen nicht.') : '';
 const stepper = (v, label) => `<div class="stepper"><button data-a="shStep" data-d="-1" aria-label="Weniger">−</button><input id="sh-v" type="number" inputmode="numeric" min="0" value="${v}" data-f="v" aria-label="${label}"><button data-a="shStep" data-d="1" aria-label="Mehr">+</button></div><p class="muted center">${label}</p>`;
-const SHX = { pay: () => paySheet(), cancel: () => cancelSheet(), supp: () => suppSheet(), fadd: () => faddSheet(), fitem: () => fitemSheet(), fown: () => (sh.back ? `<p class="warnbox">${esc(sh.back)}</p>` : '') + fownSheet(), scan: () => scanSheet(), kamok: () => kamokSheet(), lauf: () => laufSheet(), laufrett: () => rettSheet(), photo: () => photoSheet(), nutgoal: () => nutgoalSheet(), frname: () => `<h2>Spitzname</h2><label class="field">Spitzname<input class="inp" data-f="v" maxlength="20" value="${esc(sh.v || '')}"></label><button class="btn primary block" data-a="frNameSave">Speichern</button>` };
+const SHX = { pay: () => paySheet(), cancel: () => cancelSheet(), supp: () => suppSheet(), fadd: () => faddSheet(), fitem: () => fitemSheet(), fown: () => (sh.back ? `<p class="warnbox">${esc(sh.back)}</p>` : '') + fownSheet(), scan: () => scanSheet(), kamok: () => kamokSheet(), lauf: () => laufSheet(), laufrett: () => rettSheet(), photo: () => photoSheet(), nutgoal: () => nutgoalSheet(), frmehr: () => frMehrSheet(), frmeld: () => frMeldSheet(), frname: () => `<h2>Spitzname</h2>${sh.hin ? `<p class="warnbox" role="alert">${sh.hin}</p>` : ''}<label class="field">Spitzname<input class="inp" data-f="v" maxlength="20" value="${esc(sh.v || '')}"></label><button class="btn primary block" data-a="frNameSave">Speichern</button>` };
 function drawSheet() {
   const el = $('#sheet'); let h = '';
   if (sh.kind === 'log') {
@@ -4489,13 +4524,13 @@ function drawSheet() {
     h = `<h2>${T[0]}</h2>${blk}`;
   } else if (SHX[sh.kind]) { h = SHX[sh.kind]();
   } else if (sh.kind === 'delacc') {
-    h = `<h2>Konto und Daten löschen</h2><p class="muted">Gelöscht werden dein Konto, alle Trainings-, Essens- und Uhrdaten, dein Freunde-Profil und dein Abo-Eintrag. Das lässt sich nicht rückgängig machen. Wenn du etwas behalten willst, speichere vorher eine Sicherung.</p>
+    h = `<h2>Konto und Daten löschen</h2><p class="muted">Gelöscht werden dein Konto, alle Trainings-, Essens- und Uhrdaten, dein Freunde-Profil und dein Abo-Eintrag. Das lässt sich nicht rückgängig machen. Wenn du etwas behalten willst, speichere vorher eine Sicherung.</p>${(APPC.sub || {}).play && APPC.sub.renew && APPC.sub.until > Date.now() ? '<p style="margin-top:8px"><b>Dein Abo läuft über Google Play.</b> Kündige es zuerst dort, sonst bucht Google weiter ab. <button class="lnk" data-a="aboCancel">Zu Google Play</button></p>' : ''}
       <label class="field">Zur Sicherheit dein Passwort<input class="inp" id="del-pw" type="password" autocomplete="current-password"></label>${sh.err ? `<p class="uerr" role="alert">${esc(sh.err)}</p>` : ''}
       <button class="btn danger block" data-a="delAccDo" ${sh.busy ? 'disabled' : ''}>${sh.busy ? 'Wird gelöscht …' : 'Endgültig löschen'}</button>`;
   } else if (sh.kind === 'confirm') {
     h = `<h2>${sh.title}</h2><p class="muted">${sh.msg}</p><button class="btn danger block" data-a="${sh.yes}">${sh.yesLabel}</button>`;
   }
-  el.innerHTML = h + (sh.kind === 'laufrett' || sh.kind === 'news' || sh.kind === 'kamok' ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' || sh.kind === 'calEx' || sh.kind === 'calSk' || sh.kind === 'calQ' ? 'Schließen' : 'Abbrechen'}</button>`);
+  el.innerHTML = h + (sh.kind === 'laufrett' || sh.kind === 'news' || sh.kind === 'kamok' ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' || sh.kind === 'calEx' || sh.kind === 'calSk' || sh.kind === 'calQ' || (sh.kind === 'frmeld' && sh.da) ? 'Schließen' : 'Abbrechen'}</button>`);
 }
 const lastVal = x => { const es = cache().all.filter(e => e.x === x); return es.length ? es[es.length - 1].v : (exBy(x).type === 'time' ? 30 : 10); };
 const findItem = id => { for (let d = 0; d < 7; d++) { const i = S.cfg.plan[d].findIndex(it => it.id === id); if (i >= 0) return { d, i, it: S.cfg.plan[d][i] }; } return null; };
@@ -4508,7 +4543,7 @@ const wo = $('#wo'), WCIRC = 2 * Math.PI * 88, mmss = s => s >= 60 ? Math.floor(
 function woQueue() {
   const t = today(), day = cache().byDay[t] || [], q = [];
   let o = 0;
-  for (const it of effItems(t)) { const n = day.filter(e => e.p === it.id).length; for (let k = n; k < it.sets; k++) q.push({ p: it.id, x: it.x, k, o, sets: it.sets, target: it.target }); o++; }
+  for (const it of effItems(t)) { const n = day.filter(e => e.p === it.id).length; for (let k = n; k < it.sets; k++) q.push({ p: it.id, x: it.x, k, o, sets: it.sets, target: it.target, rest: it.rest }); o++; }
   if (S.cfg.set.circuit) q.sort((a, b) => a.k - b.k || a.o - b.o);   // circuit: round by round instead of exercise by exercise
   return q;
 }
@@ -4558,11 +4593,11 @@ function drawWo() {
   wo.classList.toggle('resting', W.phase === 'rest');
   { const cc = W.q[Math.min(W.i, W.q.length - 1)], pc = exPal(cc.x); wo.style.setProperty('--c', pc[0]); wo.style.setProperty('--c2', pc[1]); }
   if (W.phase === 'done') {
-    const leer = !W.log.length, full = W.i >= W.q.length, reps = W.log.filter(l => exBy(l.x).type !== 'time').reduce((a, l) => a + l.v, 0), secs = W.log.filter(l => exBy(l.x).type === 'time').reduce((a, l) => a + l.v, 0), m = Math.max(1, Math.round(W.dur / 60000));
-    wo.innerHTML = `<div class="wo-mid"><p class="eyebrow">${full && !leer ? 'Training geschafft' : 'Training beendet'}</p><h1>${leer ? 'Kein Satz gemacht' : full ? 'Stark!' : 'Bis hierhin gut'}</h1>
+    const leer = !W.log.length, full = W.i >= W.q.length, weg = full && !leer ? Math.max(0, W.q.length - W.log.length) : 0, reps = W.log.filter(l => exBy(l.x).type !== 'time').reduce((a, l) => a + l.v, 0), secs = W.log.filter(l => exBy(l.x).type === 'time').reduce((a, l) => a + l.v, 0), m = Math.max(1, Math.round(W.dur / 60000));
+    wo.innerHTML = `<div class="wo-mid"><p class="eyebrow">${full && !leer && !weg ? 'Training geschafft' : 'Training beendet'}</p><h1>${leer ? 'Kein Satz gemacht' : weg ? 'Gut gemacht' : full ? 'Stark!' : 'Bis hierhin gut'}</h1>
       <div class="wo-sum"><div class="card glass tile"><p class="label">Dauer</p><div class="big">${m}<small>Min</small></div></div><div class="card glass tile"><p class="label">Sätze</p><div class="big">${W.log.length}</div></div><div class="card glass tile"><p class="label">Wiederholungen</p><div class="big">${reps}</div></div><div class="card glass tile"><p class="label">Gehalten</p><div class="big">${secs ? fmt({ type: 'time' }, secs).replace(' min', '<small>Min</small>').replace(' s', '<small>s</small>') : '–'}</div></div></div>
       ${W.recs.length ? `<div class="card glass" style="width:100%;text-align:left"><p class="label">Neue Bestwerte</p>${W.recs.map(r => `<p><b>${esc(exBy(r.x).name)}</b> <span class="muted">${fmt(exBy(r.x), r.v)} in einem Satz</span></p>`).join('')}</div>` : ''}
-      ${full ? (leer ? '<p class="muted">Du hast alles übersprungen. Du kannst das Training heute jederzeit neu starten.</p>' : '') : `<p class="muted">Noch ${W.q.length - W.i} ${W.q.length - W.i === 1 ? 'Satz' : 'Sätze'} offen. Du kannst später weitermachen.</p>`}</div>
+      ${full ? (leer ? '<p class="muted">Du hast alles übersprungen. Du kannst das Training heute jederzeit neu starten.</p>' : weg ? `<p class="muted">${weg === 1 ? 'Einen Satz' : weg + ' Sätze'} hast du übersprungen. Du kannst ${weg === 1 ? 'ihn' : 'sie'} heute noch nachholen.</p>` : '') : `<p class="muted">Noch ${W.q.length - W.i} ${W.q.length - W.i === 1 ? 'Satz' : 'Sätze'} offen. Du kannst später weitermachen.</p>`}</div>
       <div class="wo-bot"><button class="btn primary" data-a="woClose">Fertig</button></div>`;
     return;
   }
@@ -4873,6 +4908,7 @@ const A = {
   kiUrlWeg() { ui.kiU = APPC.c.ki; APPC.c.ki = ''; ui.pOpen.kie = false; bleib(); },
   wipeAsk() { openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge und Einstellungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
   wipeDo() { KC.L = []; ui.undoPlan = null; kiMerk(); (S.cfg.runs || []).forEach(x => x.rt && rtWeg(x.id));
+    if (NAT()) NAT().lauf.vergiss(true); else try { for (const k of Object.keys(localStorage)) if (k === LS + ':lauf' || k.startsWith(LS + ':lauf:')) localStorage.removeItem(k); } catch (e) {} // auch unterbrochene Läufe
     const ids = [];
     for (const k in S.m) { const m = S.m[k]; m.del.push(...m.e.map(e => e.id)); m.e = []; m.u = Date.now(); ids.push('m-' + k); }
     uhrZu(); S.hk = normHk(); S.hk.u = S.hk.w0 = Date.now(); ids.push('hk'); const okA = S.cfg.ok; socWeg((S.cfg.soc || {}).code); S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Date.now(); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
@@ -4909,7 +4945,7 @@ document.addEventListener('visibilitychange', () => { try { if (!document.hidden
 
 /* ---------- sync (per-person data in the artifact's database) ---------- */
 let col = null, loadT;
-const dirty = {}, busy = {}, tries = {}, timers = {}, letzt = {};
+const dirty = {}, busy = {}, tries = {}, timers = {}, letzt = {}; let fahrt = null; // fahrt: was gerade zum Server unterwegs ist und der Stand davor
 let gesehen = false, WEGT = 0, wegT, syncToast = false; // gesehen: der erste Stand vom Server ist da, vorher wird nichts geschrieben
 function setSync(s) { if (syncState === s) return; syncState = s; if (s === 'error' && !syncToast) { syncToast = true; toast('Speichern im Konto klappt gerade nicht. Auf diesem Gerät ist alles sicher.'); } if (!sh || ui.tab === 'more') render(); else render(); }
 function norm(m) { return JSON.stringify([m.e.slice().sort((a, b) => a.id < b.id ? -1 : 1).map(e => [e.id, e.d, e.x, e.v, e.t, e.m || 0, e.p || '', e.f || 0]), m.del.slice().sort()]); }
@@ -4946,7 +4982,7 @@ function uebernimm(id, z, L) {
 async function flush(id) {
   if (!col || busy[id] || !dirty[id] || !gesehen || WEGT) return;
   clearTimeout(timers[id]); busy[id] = true; dirty[id] = false; const c0 = col, S0 = S, ref = col.doc(id), db = FB.db; let z = null, L = null, uhr;
-  const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
+  const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); if (id === 'cfg') fahrt = z && { z, L }; return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
   try {
     if (window.HT_SITE && db && db.runTransaction) await Promise.race([db.runTransaction(async t => { const d = await t.get(ref), neu = mach(d.exists ? d.data() : null); if (neu) t.set(ref, neu); }), new Promise((ok, no) => { uhr = setTimeout(() => no({ code: 'unavailable' }), 25000); })]);
     else { const neu = mach(letzt[id] || null); if (neu) await ref.set(neu); }
@@ -4957,7 +4993,7 @@ async function flush(id) {
     clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), kurz ? Math.min(60000, 4000 * tries[id]) : 60000); if (!kurz) setSync('error'); else if (tries[id] > 3) setSync(/exhausted|internal|unknown/.test(code) ? 'error' : 'offline');
     return;
   }
-  busy[id] = false; const ch = z ? uebernimm(id, z, L) : false; persist(); if (ch) { applyTheme(); render(); }
+  busy[id] = false; const ch = z && (id !== 'cfg' || fahrt) ? uebernimm(id, z, L) : false; if (id === 'cfg') fahrt = null; persist(); if (ch) { applyTheme(); render(); }
   if (dirty[id]) timers[id] = setTimeout(() => flush(id), 900); else fertigSync();
 }
 const allesLos = () => { for (const id in dirty) if (dirty[id]) { clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), 300); } };
@@ -4980,8 +5016,9 @@ function geraetLeer(uid) {
   clearTimeout(persistT); persistT = 0; const key = LS0 + ':' + uid;
   try {
     let gast = false; if (localStorage.getItem(LS0 + ':owner') === uid && localStorage.getItem(LS0)) { const K = S, G = loadLocal(LS0), da = new Set(), a = flach(K.cfg, K.cfg), g = flach(G.cfg, G.cfg); for (const k in K.m) { K.m[k].e.forEach(e => da.add(e.id)); K.m[k].del.forEach(i => da.add(i)); } gast = K.cfg.wipe > (G.cfg.u || 0) || (Object.values(G.m).every(m => m.e.every(e => da.has(e.id))) && [...g.m.keys()].every(p => !/^(runs|food|weight|meas|tests)\//.test(p) || a.m.has(p) || a.weg.has(p) || zuAlt(p))); }
-    for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key + ':') || k.includes(uid) || localStorage.getItem(k) === uid || (gast && (k === LS0 || /^:(rt:.*|rto|snap|pre|ki|lauf)$/.test(k.slice(LS0.length)) && k.startsWith(LS0)))) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key + ':') || k.includes(uid) || localStorage.getItem(k) === uid || (gast && (k === LS0 || /^:(rt:.*|rto|snap|pre|ki|lauf(:\d*)?)$/.test(k.slice(LS0.length)) && k.startsWith(LS0)))) localStorage.removeItem(k);
   } catch (e) {}
+  if (NAT()) { NAT().lauf.vergiss(true); for (const k of ['hc', 'hcw', 'hckg']) natL.set(k, {}); }
 }
 function onSnap(snap) {
   const def = !snap.metadata.fromCache, seen = new Set(); let ch = false;
@@ -4990,8 +5027,9 @@ function onSnap(snap) {
     const id = d.id, data = fsAuf(JSON.parse(JSON.stringify(d.data() || {}))), pending = d.metadata && d.metadata.hasPendingWrites;
     seen.add(id); if (pending) continue; letzt[id] = data;
     if (id === 'cfg') {
-      if (Array.isArray(data.weg) && S.b && !S.b.neu && (data.u || 0) < S.b.u) continue; // älter als das, was dieses Gerät schon kennt
-      const r = cfgMerge(S.cfg, data, S.b); S.b = merkB(flach(data, data), data.u);
+      if (Array.isArray(data.weg) && S.b && !S.b.neu && ((data.u || 0) < S.b.u || (gesehen && data.u === S.b.u))) continue; // kennt dieses Gerät schon oder ist älter
+      const fd = flach(data, data); if (fahrt && fahrt.z.doc.u === data.u && gleichM(fahrt.z.f.m, fd.m)) { const x = fahrt; fahrt = null; if (uebernimm('cfg', x.z, x.L)) ch = true; continue; } // der eigene Stand kommt zurück, oft bevor flush ihn bestätigt hat
+      const r = cfgMerge(S.cfg, data, S.b); S.b = merkB(fd, data.u);
       if (r.ch) { S.cfg = r.cfg; C = null; ch = true; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (r.push && !busy.cfg) dirty.cfg = true;
     } else if (id === 'hk') {
       const r = normHk(data), m = hkMerge(S.hk, r), k = hkKey(m); if (k !== hkKey(S.hk) || m.w0 !== S.hk.w0) { S.hk = m; C = null; ch = true; } else S.hk.u = m.u;
@@ -5089,7 +5127,7 @@ function fbInit() {
   FB.mode = 'wait'; drawGate();
   FB.auth.onAuthStateChanged(u => {
     FB.user = u; FB.busy = false; setTimeout(appcLoad, 0);
-    if (!u) { if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; UHR.tok = ''; } if (FB.unsub) { FB.unsub(); FB.unsub = null; } col = null; FB.mode = FB.mode === 'wait' ? 'login' : FB.mode; setSync('local'); let guest = null; try { guest = localStorage.getItem(LS0 + ':guest'); } catch (e) {} if (guest && !FB.wantLogin) { LS = LS0; S = loadLocal(LS0); C = null; render(); return hideGate(); } return drawGate(); }
+    if (!u) { if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; UHR.tok = ''; } if (FB.unsub) { FB.unsub(); FB.unsub = null; } col = null; FB.mode = FB.mode === 'wait' ? 'login' : FB.mode; setSync('local'); let guest = null; try { guest = localStorage.getItem(LS0 + ':guest'); } catch (e) {} if (guest && !FB.wantLogin) { persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; render(); return hideGate(); } return drawGate(); }
     if (!u.emailVerified) return drawGate();
     FB.err = FB.msg = ''; try { localStorage.removeItem(LS0 + ':guest'); } catch (e) {} useAccount(u.uid); fbStartSync(u.uid); hideGate();
   });
@@ -5101,6 +5139,11 @@ const wegOk = p => frist(p).catch(e => { if (!e || e.code !== 'permission-denied
 async function meineIds(n, L) {
   try { L = L.concat((await frist(FB.db.collection(n).where('uid', '==', FB.user.uid).get({ source: 'server' }))).docs.map(d => d.id)); } catch (e) { if (!e || e.code !== 'permission-denied') throw e; }
   return [...new Set(L.filter(x => typeof x === 'string' && /^[A-Za-z0-9]{6,64}$/.test(x)))];
+}
+// Einträge der Leute, die mich sehen. Sperren bleiben, außer beim Konto löschen
+async function zgWeg(v, alle) {
+  let L = []; try { L = (await frist(FB.db.collection(v + 'zugang').doc(FB.user.uid).collection('von').get({ source: 'server' }))).docs; } catch (e) { if (!e || e.code !== 'permission-denied') throw e; }
+  await Promise.all(L.filter(d => alle || !d.data().sperr).map(d => wegOk(d.ref.delete())));
 }
 async function pubWeg(v, L) { await wegOk(FB.db.collection(v + 'pub').doc(FB.user.uid).delete()); await Promise.all((await meineIds(v + 'fcodes', L)).map(id => wegOk(FB.db.collection(v + 'fcodes').doc(id).delete()))); }
 Object.assign(A, {
@@ -5143,13 +5186,15 @@ Object.assign(A, {
           if (von && von !== uid) await wegOk(db.collection(v + 'rewards').doc(von).collection('items').doc(uid).delete());
         }
         await Promise.all((await meineIds(v + 'watch', C0.map(x => (x.uhr || {}).tok))).map(id => wegOk(db.collection(v + 'watch').doc(id).delete())));
-        await pubWeg(v, C0.map(x => (x.soc || {}).code)); for (const n of ['subs', 'meta']) await wegOk(db.collection(v + n).doc(uid).delete());
+        const F = new Set(v === RTN('') ? Object.keys(frNachL()).filter(p => p.endsWith('/von/' + uid)).map(p => p.split('/')[1]) : []); // meine Einträge bei Freunden, auch bei früheren
+        for (const x of C0) { (Array.isArray(x.fr) ? x.fr : []).forEach(f => F.add(f && f.uid)); (Array.isArray(x.weg) ? x.weg : []).forEach(z => { const m = /^fr\/(\S+) /.exec(z); if (m) F.add(m[1]); }); F.add((x.set || {}).refBy); }
+        await Promise.all([...F].filter(f => UIDR.test(f || '') && f !== uid).map(f => wegOk(db.collection(v + 'zugang').doc(f).collection('von').doc(uid).delete())));
+        await pubWeg(v, C0.map(x => (x.soc || {}).code)); await zgWeg(v, true); for (const n of ['subs', 'meta', 'namen']) await wegOk(db.collection(v + n).doc(uid).delete());
         await weg(await hol(db.collection(v + 'rewards').doc(uid).collection('items'))); await weg(await hol(ich.collection('routes')));
         await weg(L.filter(d => d.id !== 'cfg')); await weg(L.filter(d => d.id === 'cfg'));
       }
       await frist(u.delete()); clearTimeout(persistT); if (NAT()) hcMerk({ an: 0, w: 0, t: 0 }); KC.L = []; KC.fuer = null;
       geraetLeer(uid);
-      if (NAT()) { NAT().lauf.vergiss(true); for (const k of ['hc', 'hcw', 'hckg']) natL.set(k, {}); }
       closeSheet(); LS = LS0; S = loadLocal('__none__'); C = null; FB.user = null; APPC.sub = null; FB.mode = 'login'; render(); drawGate(); toast('Dein Konto und alle Daten sind gelöscht.');
     } catch (e) { S0.busy = false; S0.err = authErr(e) + ' Dein Konto gibt es noch. Versuch es gleich noch einmal, dann geht es weiter.'; if (FB.user && !col) fbStartSync(uid); if (sh === S0) drawSheet(); else toast(S0.err); }
   }
@@ -5616,7 +5661,7 @@ function appcLoad() {
   APPC.unsub = FB.db.collection(root + 'subs').doc(u.uid).onSnapshot(d => { const vomServer = !(d.metadata && d.metadata.fromCache); if (!d.exists && !vomServer) return; APPC.sub = d.exists ? d.data() : null; if (vomServer) aboMerk({ t: Date.now(), s: APPC.sub }); render(); }, () => {});
   FB.db.collection(root + 'config').doc('admin').get().then(() => { APPC.admin = true; aboMerk({ a: 1 }); render(); }, e => { if (e && e.code === 'permission-denied' && FB.user === u) { APPC.admin = false; aboMerk({ a: 0 }); render(); } });
   try { FB.db.collection(root + 'meta').doc(u.uid).set({ last: Date.now(), ver: APP_VER, tier: tier() }, { merge: true }); } catch (e) {}
-  whenSynced(() => { uhrHoer(); try { if (localStorage.getItem(SOCW())) frOn() ? localStorage.removeItem(SOCW()) : socWeg(); } catch (e) {} setTimeout(refRun, 1500); });
+  whenSynced(() => { uhrHoer(); try { if (localStorage.getItem(SOCW())) frOn() ? localStorage.removeItem(SOCW()) : socWeg(); } catch (e) {} frPush(); frNach(); setTimeout(refRun, 1500); if (NAT()) { clearTimeout(abonNach.t); abonNach.t = setTimeout(abonNach, 4000); } });
 }
 const RTN = n => (IS_TEST ? 'test_' : '') + n;
 
@@ -5638,7 +5683,7 @@ function vAbo() {
     : APPC.admin ? `<article class="card glass"><p class="muted">Du bist Admin: alles ist für dich kostenlos freigeschaltet.</p></article>`
     : !FB.user ? `<article class="card glass"><p class="muted">Melde dich an, um ein Abo abzuschließen.</p><button class="btn small" data-a="fbLogin" style="margin-top:10px">Anmelden</button></article>`
     : gilt && gilt.a !== 'abo' ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[gilt.t]}</b> geschenkt, endet am ${dTxt(gilt.b)}.</p><p class="muted" style="margin-top:6px">Es kostet nichts und verlängert sich nicht.</p></article>`
-    : gilt ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>${s.trial ? ' (Testphase)' : ''}${s.until ? `, ${s.renew ? 'verlängert sich am' : 'endet am'} ${dTxt(s.until)}` : ''}.</p>${s.renew ? `<button class="btn small" style="margin-top:12px" data-a="aboCancel">Verträge hier kündigen</button>` : `<p class="muted" style="margin-top:6px">${s.cancelled > (s.since || 0) ? 'Gekündigt. ' : ''}Bis dahin kannst du alles weiter nutzen.</p>`}</article>`
+    : gilt ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>${s.trial ? ' (Testphase)' : ''}${s.until ? `, ${s.renew ? 'verlängert sich am' : 'endet am'} ${dTxt(s.until)}` : ''}.</p>${s.renew ? `<button class="btn small" style="margin-top:12px" data-a="aboCancel">${s.play ? 'Bei Google Play kündigen' : 'Verträge hier kündigen'}</button>` : `<p class="muted" style="margin-top:6px">${s.cancelled > (s.since || 0) ? 'Gekündigt. ' : ''}Bis dahin kannst du alles weiter nutzen.</p>`}</article>`
     : s && TIER_R[s.tier] ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>, ${s.until > Date.now() ? 'war nur zum Testen und gilt nicht mehr' : 'abgelaufen am ' + dTxt(s.until)}.</p></article>` : '';
   return `<div class="wrap">${head('Abo', 'Heimtraining')}
     <button class="btn small back" data-a="tab" data-t="more">‹ Zurück</button>
@@ -5677,7 +5722,7 @@ Object.assign(A, {
       if (p.months) openSheet({ kind: 'pay', t: p.tier || 'plus', gift: true }); else toast('Code gilt: ' + promoTxt(p));
     } catch (e) { toast('Der Code konnte nicht geprüft werden.'); }
   },
-  aboBuy(d) { if (!FB.user) return toast('Bitte melde dich zuerst an.'); const s = APPC.sub || {}; if (s.gift && !s.gBis && s.until > Date.now()) return toast('Dein Geschenk läuft noch. Danach kannst du ein Abo abschließen.'); openSheet({ kind: 'pay', t: d.k, agb: false, wid: false, par: false }); },
+  aboBuy(d) { if (!FB.user) return toast('Bitte melde dich zuerst an.'); const s = APPC.sub || {}; if (s.gift && !s.gBis && s.until > Date.now()) return toast('Dein Geschenk läuft noch. Danach kannst du ein Abo abschließen.'); if (s.play && s.until > Date.now()) return toast('Dein Abo läuft über Google Play. Ändern kannst du es dort.'); openSheet({ kind: 'pay', t: d.k, agb: false, wid: false, par: false }); },
   payTog(d) { sh[d.k] = !sh[d.k]; drawSheet(); },
   async payDo() {
     const t = sh.t, yr = !!ui.yr, p = sh.gift ? ui.promo : rabatt(t), minor = prof().age && prof().age < 18, s = APPC.sub || {};
@@ -5695,7 +5740,7 @@ Object.assign(A, {
       const gift = !!sh.gift; if (p) ui.promo = null; closeSheet(); toast(gift ? 'Geschenk eingelöst. Viel Spaß mit ' + TIER_N[t] + '!' : trial ? 'Deine Testphase läuft. Viel Spaß mit ' + TIER_N[t] + '!' : 'Danke! ' + TIER_N[t] + ' ist jetzt aktiv.');
     } catch (e) { sh.busy = false; drawSheet(); toast('Das hat nicht geklappt. Versuch es später noch einmal.'); }
   },
-  aboCancel() { openSheet({ kind: 'cancel' }); },
+  aboCancel() { if ((APPC.sub || {}).play) return NAT() ? A.abonVerw() : void window.open('https://play.google.com/store/account/subscriptions', '_blank', 'noopener'); openSheet({ kind: 'cancel' }); }, // Käufe aus Google Play kann nur Google kündigen
   async aboCancelDo() { try { await FB.db.collection(RTN('subs')).doc(FB.user.uid).set({ uid: FB.user.uid, u: Date.now(), renew: false, cancelled: Date.now() }, { merge: true }); closeSheet(); toast('Gekündigt. Bestätigung: Dein Abo endet am ' + new Date(APPC.sub.until).toLocaleDateString('de-DE') + '.'); } catch (e) { toast('Kündigung hat nicht geklappt. Bitte erneut versuchen.'); } }
 });
 function paySheet() {
@@ -6622,7 +6667,7 @@ function nutFactor() {
 }
 
 /* ================= v17: friends and leaderboard (website with account) ================= */
-const FR = { pubs: {}, loading: false, at: 0, pushT: 0 };
+const FR = { pubs: {}, zu: {}, zg: {}, sicht: null, loading: false, at: 0, pushT: 0 }; // zu = nicht mehr sichtbar, zg = Zugang in dieser Sitzung schon eingetragen, sicht = wer mich sieht
 const frOn = () => !!(S.cfg.soc && S.cfg.soc.on && S.cfg.soc.code);
 // Daten anderer Leute nie ungeprüft übernehmen: Zahlen sind Zahlen, Namen sind kurzer Text
 const frNam = n => (typeof n === 'string' ? n : '').replace(/[<>\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 20) || 'Freund';
@@ -6644,33 +6689,102 @@ function pubDoc(soc = S.cfg.soc) {
 }
 function frPush() {
   if (!frOn() || !FB.db || !FB.user || WEGT) return; clearTimeout(FR.pushT);
-  FR.pushT = setTimeout(() => { if (WEGT || !FB.user) return; try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d).catch(() => {}); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
+  FR.pushT = setTimeout(() => { if (WEGT || !FB.user || !gesehen || FR.start || !frOn()) return; /* erst wissen, welcher Code gilt */ try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d).catch(e => frNein(e, d.name)); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
 }
 const nameFehler = n => n.length < 2 ? 'Bitte einen Spitznamen mit mindestens 2 Zeichen.' : /@/.test(n) ? 'Bitte keine E-Mail-Adresse als Spitznamen.' : /[<>]/.test(n) ? 'Die Zeichen < und > gehen im Spitznamen nicht.' : '';
 // Öffentliches Profil und alle eigenen Codes löschen. Klappt es nicht (kein Netz), holt der nächste Start es nach
 const SOCW = () => LS + ':socweg';
 async function socWeg(code) {
   clearTimeout(FR.pushT); if (!FB.db || !FB.user) return; const k = SOCW(); let alt = ''; try { alt = localStorage.getItem(k) || ''; localStorage.setItem(k, code || alt || '-'); } catch (e) {}
-  try { await pubWeg(RTN(''), [code, alt]); localStorage.removeItem(k); } catch (e) {}
+  try { await pubWeg(RTN(''), [code, alt]); await zgWeg(RTN('')); localStorage.removeItem(k); } catch (e) {}
 }
+/* Zugang: zugang/{ich}/von/{gast} = { code, name, at } schreibt, wer meinen Code benutzt. Sperre ich ihn, steht dort { sperr: true, at }.
+   Kennt die Datenbank die Sammlung noch nicht (alte Regeln), wird alles still abgelehnt und die Freunde laufen wie früher. */
+const zgP = (von, gast) => 'zugang/' + von + '/von/' + gast;
+const frDoc = p => { const [a, b, c, d] = p.split('/'), r = FB.db.collection(RTN(a)).doc(b); return c ? r.collection(c).doc(d) : r; };
+const FRN = () => LS + ':frnach';
+const frNachL = () => { try { return JSON.parse(localStorage.getItem(FRN())) || {}; } catch (e) { return {}; } };
+const frNachS = L => { try { Object.keys(L).length ? localStorage.setItem(FRN(), JSON.stringify(L)) : localStorage.removeItem(FRN()); } catch (e) {} };
+const frNachX = p => { const L = frNachL(); if (p in L) { delete L[p]; frNachS(L); } };
+// Löschen (0) und Sperren (1). Was ohne Netz liegen bleibt, wird gemerkt und später nachgeholt
+async function frNach(neu) {
+  if (neu) frNachS(Object.assign(frNachL(), neu)); if (!FB.db || !FB.user || !window.HT_SITE) return; const k = FRN(), L = neu || frNachL();
+  await Promise.all(Object.keys(L).map(async p => { try { await wegOk(L[p] ? frDoc(p).set({ sperr: true, at: Date.now() }) : frDoc(p).delete()); if (k === FRN() && frNachL()[p] === L[p]) frNachX(p); } catch (e) {} }));
+}
+window.addEventListener('online', () => setTimeout(frNach, 3000));
+// Beim Besitzer eintragen. true = eingetragen, false = abgelehnt (falscher Code, gesperrt oder alte Regeln), sonst kein Netz
+async function zgEin(uid, code) {
+  if (typeof code !== 'string' || !code || !UIDR.test(uid)) return false; const p = zgP(uid, FB.user.uid), n = S.cfg.soc && S.cfg.soc.name ? frNam(S.cfg.soc.name) : ''; frNachX(p);
+  try { await frist(frDoc(p).set(Object.assign({ code, at: Date.now() }, n && nmK(n) !== FR.nameW ? { name: n } : {}))); return true; } catch (e) { if (e && e.code === 'permission-denied') return false; throw e; }
+}
+const zgAlle = () => { for (const f of S.cfg.fr || []) zgEin(f.uid, f.code).catch(() => {}); }; // neuer Spitzname
+// Profil eines Freundes holen. Wird es abgelehnt, einmal je Sitzung eintragen und noch einmal lesen. Ergebnis: ok, leer, zu oder netz
+async function frHol(uid, code) {
+  const k = FB.user.uid + uid + code;
+  for (;;) {
+    try { const d = await frist(FB.db.collection(RTN('pub')).doc(uid).get()); delete FR.zu[uid]; if (!d.exists) return 'leer'; FR.pubs[uid] = frRein(d.data()); return 'ok'; } catch (e) { if (!e || e.code !== 'permission-denied') return 'netz'; }
+    if (FR.zg[k]) break; FR.zg[k] = 1; try { if (!await zgEin(uid, code)) break; } catch (e) { delete FR.zg[k]; return 'netz'; }
+  }
+  FR.zu[uid] = 1; delete FR.pubs[uid]; return 'zu';
+}
+const gesperrte = () => { const L = Object.assign({}, S.cfg.soc && S.cfg.soc.sp); for (const x of FR.sicht || []) if (x.sperr && !(x.uid in L)) L[x.uid] = ''; return L; };
+// Wer sieht mich? Alte Regeln lehnen das ab, dann in dieser Sitzung nicht noch einmal fragen
+async function zgLad() {
+  const u = FB.user, me = u.uid; if (FR.sichtN) return;
+  try {
+    const q = await frist(FB.db.collection(RTN('zugang')).doc(me).collection('von').limit(200).get({ source: 'server' })); if (FB.user !== u) return;
+    FR.sicht = q.docs.map(d => { const x = d.data() || {}; return { uid: d.id, name: typeof x.name === 'string' && x.name.trim() ? frNam(x.name) : '', code: x.code, at: +x.at || 0, sperr: x.sperr === true }; }).filter(x => UIDR.test(x.uid));
+    // auf einem anderen Gerät oder vor den neuen Regeln gesperrt: hier nachtragen
+    const da = new Set(FR.sicht.filter(x => x.sperr).map(x => x.uid)), fehlt = () => Object.keys((S.cfg.soc || {}).sp || {}).filter(x => !da.has(x)); if (q.docs.length < 200 && fehlt().length) whenSynced(() => { if (FB.user === u && fehlt().length) frNach(Object.fromEntries(fehlt().map(x => [zgP(me, x), 1]))); });
+  } catch (e) { if (e && e.code === 'permission-denied' && FB.user === u) { FR.sicht = null; FR.sichtN = 1; } }
+}
+// Hat der Admin meinen Spitznamen gesperrt?
+const nmK = n => String(n || '').toLowerCase().replace(/[ \t\n\f\r]+/g, ''); // wie nameKern in den Regeln
+async function nameWeg(n) { try { const d = await frist(FB.db.collection(RTN('namen')).doc(FB.user.uid).get()); if (d.exists && nmK(d.data().name) === nmK(n)) { FR.nameW = nmK(n); return true; } } catch (e) {} return false; }
+const NAMEW = 'Dein Spitzname wurde gemeldet. Bitte wähl einen anderen.';
+async function frNein(e, n) { if (!e || e.code !== 'permission-denied' || FR.nameG === n) return; FR.nameG = n; if (await nameWeg(n)) nameFrag(); }
+function nameFrag() {
+  if (!FB.user || !frOn() || nmK(frNam(S.cfg.soc.name)) !== FR.nameW) return; if (sh || W || LAUF.an || EIN.d || TOUR.an || $('#onb') || $('#zust')) return setTimeout(nameFrag, 3000);
+  openSheet({ kind: 'frname', v: '', hin: NAMEW });
+}
+async function freiCode() { for (let i = 0; i < 5; i++) { const c = mkCode(), d = await frist(FB.db.collection(RTN('fcodes')).doc(c).get()); if (!d.exists) return c; } return ''; }
 async function frLoad(force) {
+  if (FB.user && FR.fuer !== FB.user.uid) Object.assign(FR, { fuer: FB.user.uid, sicht: null, sichtN: 0, zu: {}, nameW: '', nameG: '', at: 0 }); // anderes Konto
   if (!frOn() || !FB.db || !FB.user || FR.loading) return; if (!force && Date.now() - FR.at < 60000) return; FR.loading = true;
-  const ids = (S.cfg.fr || []).map(f => f.uid);
-  await Promise.all(ids.map(id => FB.db.collection(RTN('pub')).doc(id).get().then(d => { if (d.exists) FR.pubs[id] = frRein(d.data()); }, () => {})));
+  try { await Promise.all((S.cfg.fr || []).map(f => frHol(f.uid, f.code)).concat(FR.sicht && ui.tab !== 'friends' ? [] : zgLad())); } catch (e) {}
   FR.loading = false; FR.at = Date.now(); if (ui.tab === 'friends' || ui.tab === 'today') render();
 }
 function board(key) {
   const mon = monOf(today()), me = FB.user ? Object.assign(pubDoc(), { me: 1 }) : null;
-  const rows = (S.cfg.fr || []).map(f => { const p = FR.pubs[f.uid]; if (!p) return { name: f.name, pts: 0, lpts: 0, streak: 0, lvl: 0, uid: f.uid, old: 1 }; const cur = p.wk === mon; return Object.assign({}, p, { uid: f.uid, pts: cur ? p.pts : 0, days: cur ? p.days : 0, lpts: p.wk === mon ? p.lpts : p.wk === addDays(mon, -7) ? p.pts : 0 }); });
-  if (me) rows.push(me); return rows.sort((a, b) => (b[key] || 0) - (a[key] || 0));
+  const rows = (S.cfg.fr || []).map(f => { const p = FR.pubs[f.uid]; if (!p) return { name: f.name, pts: 0, lpts: 0, streak: 0, lvl: 0, uid: f.uid, old: 1, zu: FR.zu[f.uid] ? 1 : 0 }; const cur = p.wk === mon; return Object.assign({}, p, { uid: f.uid, pts: cur ? p.pts : 0, days: cur ? p.days : 0, lpts: p.wk === mon ? p.lpts : p.wk === addDays(mon, -7) ? p.pts : 0 }); });
+  if (me) rows.push(me); return rows.sort((a, b) => (a.zu || 0) - (b.zu || 0) || (b[key] || 0) - (a[key] || 0));
 }
 const MEDAL = ['#ffd60a', '#c7c7cc', '#d6955b'];
 function boardRows(key, unit) {
-  return board(key).map((r, i) => `<div class="brow${r.me ? ' me' : ''}"><span class="bpos" style="${i < 3 && r[key] ? `background:${MEDAL[i]};color:#000` : ''}">${i + 1}</span><span style="min-width:0;flex:1"><b style="display:block">${esc(r.name || '?')}${r.me ? ' (du)' : ''}</b><span class="muted" style="font-size:13px">${r.rank ? esc(r.rank) + ' · ' : ''}${r.streak ? r.streak + ' Tage Serie' : 'keine Serie'}</span></span><b class="num">${de(r[key] || 0)} ${unit}</b>${r.me ? '' : `<button class="btn small" data-a="frDel" data-id="${esc(r.uid)}" aria-label="${esc(r.name || '')} entfernen" style="margin-left:8px">×</button>`}</div>`).join('');
+  return board(key).map((r, i) => `<div class="brow${r.me ? ' me' : ''}"><span class="bpos" style="${i < 3 && r[key] ? `background:${MEDAL[i]};color:#000` : ''}">${r.zu ? '–' : i + 1}</span><span style="min-width:0;flex:1"><b style="display:block">${esc(r.name || '?')}${r.me ? ' (du)' : ''}</b><span class="muted" style="font-size:13px">${r.zu ? 'Nicht mehr sichtbar' : `${r.rank ? esc(r.rank) + ' · ' : ''}${r.streak ? r.streak + ' Tage Serie' : 'keine Serie'}`}</span></span>${r.zu ? '' : `<b class="num">${de(r[key] || 0)} ${unit}</b>`}${r.me ? '' : mehrKn(r.uid, r.name, 1)}</div>`).join('');
+}
+const mehrKn = (uid, name, fr) => `<button class="btn bmehr" data-a="frMehr" data-id="${esc(uid)}" data-n="${esc(name || '')}" data-fr="${fr ? 1 : ''}" aria-label="Mehr zu ${esc(name || 'Person ohne Spitznamen')}">⋯</button>`;
+const OHNE = 'Ohne Spitznamen';
+function sichtCard() {
+  const G = gesperrte(), L = (FR.sicht || []).filter(x => !x.sperr && !(x.uid in G) && x.code === S.cfg.soc.code).sort((a, b) => b.at - a.at);
+  return FR.sicht ? `<article class="card glass"><p class="label">Diese Leute sehen dich</p>${L.length ? L.slice(0, 50).map(x => `<div class="brow"><span style="min-width:0;flex:1"><b style="display:block">${esc(x.name || OHNE)}</b></span>${mehrKn(x.uid, x.name)}</div>`).join('') : '<p class="muted">Noch niemand. Wer deinen Code benutzt, steht dann hier.</p>'}${L.length > 50 ? `<p class="muted" style="font-size:13px;margin-top:10px">Dazu kommen ${L.length - 50} weitere.</p>` : ''}</article>` : '';
+}
+function sperrCard() {
+  const G = gesperrte(), gl = Object.keys(G);
+  return gl.length ? `<article class="card glass"><p class="label">Gesperrt</p>${gl.map(u => `<div class="brow"><span style="min-width:0;flex:1"><b style="display:block">${esc(G[u] || OHNE)}</b></span><button class="btn small bfrei" data-a="frFreiDo" data-id="${esc(u)}" aria-label="${esc(G[u] || OHNE)} entsperren">Entsperren</button></div>`).join('')}</article>` : '';
+}
+function frMehrSheet() {
+  return `<h2 style="overflow-wrap:anywhere">${esc(sh.n || OHNE)}</h2><div class="list">${sh.fr ? `<button data-a="frDel" data-id="${esc(sh.id)}"><span>Aus der Liste nehmen</span></button>` : ''}${sh.n ? '<button data-a="frMeld"><span>Spitznamen melden</span></button>' : ''}<button data-a="frSpDo" class="frsp"><span>Sperren</span></button></div>
+    <p class="muted" style="font-size:14px">${FR.sicht ? 'Gesperrte sehen dich nicht mehr, und du siehst sie nicht mehr.' : 'Gesperrte verschwinden aus deiner Liste.'} Du kannst sie jederzeit entsperren.</p>`;
+}
+const NGR = [['beleidigend', 'Beleidigend'], ['jemand', 'Gibt sich als jemand anderes aus'], ['anderes', 'Etwas anderes']];
+function frMeldSheet() {
+  return sh.da ? `<h2>Danke für die Meldung</h2><p class="muted" style="overflow-wrap:anywhere">Wir sehen uns den Spitznamen an. Möchtest du „${esc(sh.n)}“ auch sperren?</p><button class="btn danger block" data-a="frSpDo">Sperren</button>`
+    : `<h2>Spitznamen melden</h2><p class="muted" style="overflow-wrap:anywhere">Was ist an „${esc(sh.n)}“ nicht in Ordnung? Wer meldet, wird nicht mitgeschickt.</p><div class="list">${NGR.map(([k, n]) => `<button data-a="frMeldG" data-k="${k}" ${sh.busy ? 'disabled' : ''}><span>${n}</span></button>`).join('')}</div>`;
 }
 function friendsTeaser() {
   if (!window.HT_SITE || !frOn() || !(S.cfg.fr || []).length) return ''; frLoad();
-  const B = board('pts').slice(0, 3), pos = board('pts').findIndex(r => r.me) + 1;
+  const B = board('pts').filter(r => !r.zu).slice(0, 3), pos = board('pts').findIndex(r => r.me) + 1;
   return `<article class="card glass tap" data-a="tab" data-t="friends" role="button" tabindex="0"><div class="row between"><h3>Freunde diese Woche</h3><span class="muted">Platz ${pos} ›</span></div><div class="list" style="margin-top:6px">${B.map((r, i) => `<div><span>${i + 1}. ${esc(r.name || '?')}${r.me ? ' (du)' : ''}</span><b class="num">${de(r.pts || 0)} P</b></div>`).join('')}</div></article>`;
 }
 function vFriends() {
@@ -6678,43 +6792,71 @@ function vFriends() {
   if (!window.HT_SITE) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}<article class="card glass"><p class="muted">Freunde gibt es auf der Heimtraining-Website mit Konto. In deiner privaten Version bist du allein unterwegs.</p></article></div>`;
   if (!FB.user) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}<article class="card glass"><p class="muted">Melde dich an, um Freunde hinzuzufügen.</p><button class="btn small" style="margin-top:10px" data-a="fbLogin">Anmelden</button></article></div>`;
   if (!frOn()) return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}${inviteCard()}<article class="card glass"><h3>Mit Freunden trainieren</h3><p class="muted" style="margin:6px 0 12px">Du bekommst einen Freundescode. Wer ihn hat, sieht deinen Spitznamen, Rang, Wochenpunkte und Serie. Mehr nicht, keine Einträge, kein Gewicht.</p>
-    <label class="field">Dein Spitzname<input class="inp" id="fr-name" maxlength="20" placeholder="Kein echter Name nötig"></label><button class="btn primary block" style="margin-top:12px" data-a="frStart">Freunde einschalten</button></article></div>`;
+    <label class="field">Dein Spitzname<input class="inp" id="fr-name" maxlength="20" placeholder="Kein echter Name nötig"></label><button class="btn primary block" style="margin-top:12px" data-a="frStart">Freunde einschalten</button></article>${sperrCard()}</div>`;
   frLoad(); const key = ui.frk || 'pts', units = { pts: 'P', lpts: 'P', streak: 'Tage', lvl: '' }, n = (S.cfg.fr || []).length, max = has('friends') ? 99 : 3;
   const lw = board('lpts')[0];
   return `<div class="wrap">${head('Freunde', 'Dein Fortschritt')}${back}${inviteCard()}
     ${lw && lw.lpts ? `<article class="card glass"><p class="label">Sieger letzte Woche</p><p><b>${esc(lw.name)}${lw.me ? ' (du)' : ''}</b> mit ${de(lw.lpts)} Punkten</p></article>` : ''}
     <div class="seg" style="margin-bottom:12px">${[['pts', 'Diese Woche'], ['lpts', 'Letzte'], ['streak', 'Serie'], ['lvl', 'Level']].map(([k, l]) => `<button data-a="frKey" data-k="${k}" aria-pressed="${key === k}">${l}</button>`).join('')}</div>
-    ${n ? `<article class="card glass">${podium(board(key), key, units[key])}</article>` : ''}
+    ${n ? `<article class="card glass">${podium(board(key).filter(r => !r.zu), key, units[key])}</article>` : ''}
     <article class="card glass">${n ? boardRows(key, units[key]) : '<p class="muted">Noch keine Freunde. Gib unten den Code von jemandem ein oder schick deinen Code weiter.</p>'}<p class="muted" style="font-size:13px;margin-top:10px">Punkte: Satz 10, Trainingstag 5, Tagescheck 5, Lauf 15, Kilometer 5.</p></article>
     <article class="card glass"><p class="label">Freund hinzufügen</p>${n >= max ? `<p class="muted">Kostenlos sind bis zu 3 Freunde möglich.</p><button class="btn small" style="margin-top:10px" data-a="aboOpen">Plus ansehen</button>` : `<div class="row" style="gap:8px"><input class="inp" id="fr-code" maxlength="6" autocapitalize="characters" placeholder="Code, z. B. K7M2QX" style="flex:1"><button class="btn small" data-a="frAdd">Hinzufügen</button></div>`}</article>
-    <article class="card glass"><p class="label">Dein Code</p><p class="frcode">${S.cfg.soc.code}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-a="frShare">Code teilen</button><button class="btn small" data-a="frName">Spitzname ändern</button><button class="btn small danger" data-a="frOff">Freunde ausschalten</button></div><p class="muted" style="font-size:13px;margin-top:8px">Spitzname: ${esc(S.cfg.soc.name)}</p></article></div>`;
+    <article class="card glass"><p class="label">Dein Code</p><p class="frcode">${S.cfg.soc.code}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-a="frShare">Code teilen</button><button class="btn small" data-a="frName">Spitzname ändern</button><button class="btn small" data-a="frNeu">Neuer Code</button><button class="btn small danger" data-a="frOff">Freunde ausschalten</button></div><p class="muted" style="font-size:13px;margin-top:8px">Spitzname: ${esc(S.cfg.soc.name)}${FR.nameW && nmK(frNam(S.cfg.soc.name)) === FR.nameW ? ' (gemeldet, bitte ändern)' : ''}</p></article>${sichtCard()}${sperrCard()}</div>`;
 }
 Object.assign(A, {
   frKey(d) { ui.frk = d.k; render(); },
   async frStart() {
-    const name = (($('#fr-name') || {}).value || '').trim().slice(0, 20), nf = nameFehler(name); if (nf) return toast(nf); if (FR.start) return; FR.start = true; const soc = { on: 1, name, code: '' };
-    try { let code = ''; for (let i = 0; i < 5 && !code; i++) { const c = mkCode(), d = await frist(FB.db.collection(RTN('fcodes')).doc(c).get()); if (!d.exists) code = c; }
-      if (!code) return toast('Bitte noch einmal versuchen.');
+    const name = (($('#fr-name') || {}).value || '').trim().slice(0, 20), nf = nameFehler(name); if (nf) return toast(nf); if (FR.start) return; FR.start = true; const soc = Object.assign({}, S.cfg.soc, { on: 1, name, code: '' });
+    try { const code = await freiCode(); if (!code) return toast('Bitte noch einmal versuchen.');
       soc.code = code; await frist(FB.db.collection(RTN('fcodes')).doc(code).set({ uid: FB.user.uid })); await frist(FB.db.collection(RTN('pub')).doc(FB.user.uid).set(pubDoc(soc)));
-      try { localStorage.removeItem(SOCW()); } catch (e) {} S.cfg.soc = soc; S.cfg.fr = S.cfg.fr || []; touchCfg(); toast('Freunde sind an. Dein Code: ' + code);
-    } catch (e) { if (soc.code) socWeg(soc.code); toast('Das hat nicht geklappt. Versuch es später noch einmal.'); } finally { FR.start = false; }
+      try { localStorage.removeItem(SOCW()); } catch (e) {} S.cfg.soc = soc; S.cfg.fr = S.cfg.fr || []; zgAlle(); touchCfg(); toast('Freunde sind an. Dein Code: ' + code);
+    } catch (e) { if (soc.code) socWeg(soc.code); toast(e && e.code === 'permission-denied' && await nameWeg(frNam(name)) ? NAMEW : 'Das hat nicht geklappt. Versuch es später noch einmal.'); } finally { FR.start = false; }
   },
   async frAdd() {
     const code = (($('#fr-code') || {}).value || '').trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code)) return toast('Der Code hat 6 Zeichen.');
     if (code === S.cfg.soc.code) return toast('Das ist dein eigener Code.');
-    if ((S.cfg.fr || []).length >= (has('friends') ? 99 : 3)) return toast('Kostenlos sind bis zu 3 Freunde möglich.');
-    try { const d = await FB.db.collection(RTN('fcodes')).doc(code).get(); if (!d.exists) return toast('Diesen Code gibt es nicht.'); const uid = d.data().uid;
-      if ((S.cfg.fr || []).some(f => f.uid === uid)) return toast('Ist schon in deiner Liste.');
-      const p = await FB.db.collection(RTN('pub')).doc(uid).get(); const nm = p.exists ? frNam(p.data().name) : 'Freund'; if (p.exists) FR.pubs[uid] = frRein(p.data());
-      S.cfg.fr = (S.cfg.fr || []).concat({ uid, name: nm, code }); touchCfg(); toast(nm + ' ist jetzt in deiner Rangliste.');
-    } catch (e) { toast('Der Code konnte nicht geprüft werden.'); }
+    if (FR.add) return; FR.add = true;
+    try { const d = await frist(FB.db.collection(RTN('fcodes')).doc(code).get()); if (!d.exists) return toast('Diesen Code gibt es nicht.'); const uid = d.data().uid, L = S.cfg.fr || [], f = L.find(x => x.uid === uid);
+      if (uid === FB.user.uid) return toast('Das ist dein eigener Code.'); if (uid in gesperrte()) return toast('Diese Person hast du gesperrt.');
+      if (f && f.code === code && !FR.zu[uid]) return toast('Ist schon in deiner Liste.'); if (!f && L.length >= (has('friends') ? 99 : 3)) return toast('Kostenlos sind bis zu 3 Freunde möglich.');
+      FR.zg[FB.user.uid + uid + code] = 1; await zgEin(uid, code); const r = await frHol(uid, code); if (r === 'netz') throw 0;
+      if (r === 'zu') return toast(S.cfg.soc.name && await nameWeg(frNam(S.cfg.soc.name)) ? NAMEW : 'Dieser Code lässt sich gerade nicht hinzufügen.');
+      const nm = r === 'ok' ? FR.pubs[uid].name : f ? f.name : 'Freund', neu = { uid, name: nm, code }; if (f && S.cfg.refUsed === f.code && !S.cfg.set.refBy) S.cfg.set.refBy = uid;
+      S.cfg.fr = f ? S.cfg.fr.map(x => x.uid === uid ? neu : x) : (S.cfg.fr || []).concat(neu); touchCfg(); toast(f ? nm + ' ist wieder sichtbar.' : nm + ' ist jetzt in deiner Rangliste.');
+    } catch (e) { toast('Der Code konnte nicht geprüft werden.'); } finally { FR.add = false; }
   },
-  frDel(d) { S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== d.id); touchCfg(); },
+  frMehr(d) { openSheet({ kind: 'frmehr', id: d.id, n: d.n, fr: d.fr }); },
+  frMeld() { openSheet({ kind: 'frmeld', id: sh.id, n: sh.n }); },
+  async frMeldG(d) {
+    const S0 = sh; if (!S0 || S0.busy) return; S0.busy = true; drawSheet(); const e = await melden('name', { grund: d.k, name: S0.n, wen: S0.id }); S0.busy = false;
+    if (e === 'ok' || e === 'spaeter') S0.da = 1; if (sh === S0) drawSheet(); if (e !== 'ok') toast(e === 'spaeter' ? 'Die Meldung geht raus, sobald du Internet hast.' : e === 'netz' ? 'Keine Verbindung. Versuch es später noch einmal.' : 'Das hat nicht geklappt. Versuch es später noch einmal.');
+  },
+  // Sperren: aus der Liste, bei mir als gesperrt eintragen, meinen Eintrag dort löschen
+  frSpDo() {
+    if (!sh || !FB.user) return; const id = sh.id, n = String(sh.n || '').slice(0, 20), me = FB.user.uid; S.cfg.soc = Object.assign({}, S.cfg.soc, { sp: Object.assign({}, S.cfg.soc.sp, { [id]: n }) });
+    S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== id); closeSheet(); touchCfg(); frNach({ [zgP(me, id)]: 1, [zgP(id, me)]: 0 }); toast((n || 'Die Person') + ' ist gesperrt.');
+  },
+  async frFreiDo(d) {
+    if (navigator.onLine === false) return toast('Dafür brauchst du Internet.'); const n = gesperrte()[d.id], p = zgP(FB.user.uid, d.id);
+    try { frNachX(p); await wegOk(frDoc(p).delete()); } catch (e) { return toast('Das hat nicht geklappt. Versuch es später noch einmal.'); }
+    const soc = normSoc(S.cfg.soc), sp = Object.assign({}, soc.sp); delete sp[d.id]; S.cfg.soc = Object.assign({}, soc, { sp }); if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.uid !== d.id); touchCfg(); toast((n || 'Die Person') + ' ist nicht mehr gesperrt.');
+  },
+  frNeu() { openSheet({ kind: 'confirm', title: 'Neuer Code?', msg: 'Dein alter Code und dein alter Einladungslink gelten dann nicht mehr. Wer ihn benutzt hat, sieht dich nicht mehr, bis er deinen neuen Code eingibt.', yes: 'frNeuDo', yesLabel: 'Neuen Code machen' }); },
+  // Reihenfolge: neuer Code, dann das Profil damit, erst dann gilt er hier und der alte verschwindet
+  async frNeuDo() {
+    closeSheet(); if (FR.start || !frOn()) return; FR.start = true; clearTimeout(FR.pushT); const me = FB.user.uid, alt = S.cfg.soc.code; let code = '';
+    try {
+      code = await freiCode(); if (!code) return toast('Bitte noch einmal versuchen.'); await frist(frDoc('fcodes/' + code).set({ uid: me })); await frist(frDoc('pub/' + me).set(pubDoc(Object.assign({}, S.cfg.soc, { code }))));
+    } catch (e) { if (code) frNach({ ['fcodes/' + code]: 0 }); return toast('Das hat nicht geklappt. Dein alter Code gilt weiter.'); } finally { FR.start = false; }
+    const weg = { ['fcodes/' + alt]: 0 }; for (const x of FR.sicht || []) if (!x.sperr) weg[zgP(me, x.uid)] = 0; if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.sperr);
+    S.cfg.soc = Object.assign({}, S.cfg.soc, { code }); touchCfg(); frNach(weg); toast('Dein neuer Code: ' + code);
+  },
+  frDel(d) { closeSheet(); S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== d.id); touchCfg(); if (FB.user) frNach({ [zgP(d.id, FB.user.uid)]: 0 }); },
   frShare() { const txt = 'Trainier mit mir bei Heimtraining! Mein Freundescode: ' + S.cfg.soc.code + '\n' + siteUrl(); try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Kopiert.')); } catch (e) {} },
   frName() { openSheet({ kind: 'frname', v: S.cfg.soc.name }); },
-  frNameSave() { const v = String(sh.v || '').trim().slice(0, 20); const nf = nameFehler(v); if (nf) return toast(nf); S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); },
-  frOff() { openSheet({ kind: 'confirm', title: 'Freunde ausschalten?', msg: 'Dein Spitzname und deine Punkte werden gelöscht, dein Code gilt nicht mehr. Deine Freundesliste bleibt gespeichert.', yes: 'frOffDo', yesLabel: 'Ausschalten' }); },
-  frOffDo() { closeSheet(); socWeg(S.cfg.soc.code); S.cfg.soc = { on: 0, name: S.cfg.soc.name, code: '' }; touchCfg(); toast('Freunde sind aus.'); }
+  frNameSave() { const v = String(sh.v || '').trim().slice(0, 20); const nf = nameFehler(v); if (nf) return toast(nf); if (FR.nameW && nmK(frNam(v)) === FR.nameW) return toast('Bitte wähl einen anderen Spitznamen.'); const neu = v !== S.cfg.soc.name; S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); if (neu) zgAlle(); },
+  frOff() { openSheet({ kind: 'confirm', title: 'Freunde ausschalten?', msg: 'Dein Freunde-Profil mit deinen Punkten wird gelöscht, dein Code gilt nicht mehr und niemand sieht dich mehr. Deine Freundesliste bleibt gespeichert.', yes: 'frOffDo', yesLabel: 'Ausschalten' }); },
+  frOffDo() { closeSheet(); socWeg(S.cfg.soc.code); S.cfg.soc = Object.assign({}, S.cfg.soc, { on: 0, code: '' }); if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.sperr); touchCfg(); toast('Freunde sind aus.'); }
 });
 
 
@@ -6861,8 +7003,9 @@ async function refRun() {
       if (d.exists && d.data().uid !== me) {
         const by = d.data().uid, it = FB.db.collection(RTN('rewards')).doc(by).collection('items').doc(me);
         await refGrant({ refEin: code }, b => b.set(it, { from: me, name: S.cfg.soc && S.cfg.soc.name ? frNam(S.cfg.soc.name) : '', at: Date.now() }), 'Willkommen! ' + (natFrei() ? 'Du bist über die Einladung eines Freundes hier.' : 'Du und dein Freund bekommt je einen Monat Plus geschenkt.'));
-        const p = await FB.db.collection(RTN('pub')).doc(by).get(); const nm = p.exists ? frNam(p.data().name) : 'Freund'; if (p.exists) FR.pubs[by] = frRein(p.data());
-        if (!(S.cfg.fr || []).some(f => f.uid === by)) S.cfg.fr = (S.cfg.fr || []).concat({ uid: by, name: nm, code }); S.cfg.set.refBy = by; /* damit Konto löschen den Eintrag dort findet */
+        if (!(by in gesperrte())) { await zgEin(by, code); const r = await frHol(by, code), nm = r === 'ok' ? FR.pubs[by].name : 'Freund'; if (r === 'netz') throw 0;
+        if (r !== 'zu' && !(S.cfg.fr || []).some(f => f.uid === by)) S.cfg.fr = (S.cfg.fr || []).concat({ uid: by, name: nm, code }); }
+        S.cfg.set.refBy = by; /* damit Konto löschen den Eintrag dort findet */
       }
       S.cfg.refUsed = code; touchCfg();
     }
@@ -7094,8 +7237,8 @@ function calItems(d) {
   return M.cd[d] = out;
 }
 const calNext = () => { const t = today(); for (let i = 0; i < 9; i++) { const d = addDays(t, i); if ((calTag(d) && !(movedFrom(d) || {}).a || movedTo(d).length && effItems(d).some(q => q.cal)) && !(i === 0 && dayStatus(t) === 'done')) return d; } return ''; };
-const satzPause = p => { const r = +S.cfg.set.rest || 0; if (!r) return 0; const it = String(p || '').startsWith('cal-') && effItems(W && W.d || today()).find(i => i.id === p); return it && it.rest ? Math.max(r, it.rest) : r; };
-function calWarm() { const its = calItems(today()); if (!its.length) return null; const L = its.map(i => CX[i.key][3]).join(''), z = its.some(i => CX[i.key][4] === 'stange'); let r = CWARM.basis.slice(); if (L.includes('h')) r = r.concat(CWARM.h); if (L.includes('s') || L.includes('h')) r = r.concat(CWARM.s); if (z) r = r.concat(CWARM.zug); if (L.includes('k')) r = r.concat(CWARM.k); return r.map(([n, sec, how]) => ({ n, sec, how })); }
+const satzPause = p => { const r = +S.cfg.set.rest || 0; if (!r) return 0; const it = String(p || '').startsWith('cal-') && ((W && W.q || []).find(i => i.p === p) || effItems(today()).find(i => i.id === p)); return it && it.rest ? Math.max(r, it.rest) : r; };
+function calWarm() { const its = effItems(today()).filter(i => i.cal); if (!its.length) return null; const L = its.map(i => CX[i.key][3]).join(''), z = its.some(i => CX[i.key][4] === 'stange'); let r = CWARM.basis.slice(); if (L.includes('h')) r = r.concat(CWARM.h); if (L.includes('s') || L.includes('h')) r = r.concat(CWARM.s); if (z) r = r.concat(CWARM.zug); if (L.includes('k')) r = r.concat(CWARM.k); return r.map(([n, sec, how]) => ({ n, sec, how })); }
 function calGuide(key) { let vor = '', nach = ''; for (const s of (calC() ? calC().goals : []).concat(SKO)) { const P = SK[s][6], i = P.findIndex(q => q[0] === key); if (i < 0) continue; const a = P.slice(0, i).reverse().find(q => q[0] !== key), b = P.slice(i).find(q => q[0] !== key); if (!vor && a) vor = CX[a[0]][0]; if (!nach && b) nach = CX[b[0]][0]; if (vor && nach) break; } return { how: CX[key][6], err: CX[key][7], easy: vor ? vor + '.' : 'Kürzer oder mit weniger Wiederholungen.', hard: nach ? nach + '.' : 'Länger oder mehr Wiederholungen.' }; }
 /* ---------- Calisthenics: Ansichten ---------- */
 const planSeg = cur => `<div class="seg glass pseg" style="background:none">${[['plan', 'Wochenplan'], ['cal', 'Skills']].map(([k, l]) => `<button data-a="tab" data-t="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
@@ -7128,7 +7271,7 @@ function vCal() {
     <article class="card glass rec cheld">${figur('hs', 'gross')}<h3>Lern Handstand, Muscle-up und Co.</h3><p>Du sagst, was du lernen willst. Die App prüft, was du schon kannst, und baut dir einen Lernweg mit Wochenplan. Er passt sich nach jedem Training an.</p><button class="btn primary block" data-a="calStart">Lernplan erstellen</button></article>
     <h2>Alle Skills</h2><article class="card glass"><div class="list">${SKO.map(s => `<button data-a="calSk" data-s="${s}"><span class="cmini">${figur(SK[s][5], 'still')}</span><span style="flex:1;min-width:0;text-align:left"><b style="display:block;font-weight:600">${SK[s][0]}</b><span class="muted" style="font-size:13px">${SK[s][1]}</span></span><span class="muted">›</span></button>`).join('')}</div></article>
     <button class="card glass teaser" data-a="calQ"><span class="glyph">✓</span><span class="grow"><b>Worauf der Plan beruht</b><span class="muted">${Object.keys(CQ).length} Quellen und was daraus folgt.</span></span><span class="muted">›</span></button></div>`;
-  const t = today(), nx = calNext(), its = nx ? effItems(nx).filter(i => i.cal) : [], heute = nx === t, offen = heute && woQueue().length, weh = Object.keys(c.pain).filter(k => c.pain[k] >= t);
+  const t = today(), nx = calNext(), its = nx ? effItems(nx).filter(i => i.cal) : [], heute = nx === t, offen = heute && !chkOf(t).k && woQueue().length, weh = Object.keys(c.pain).filter(k => c.pain[k] >= t);
   return `<div class="wrap">${head('Skills', 'Calisthenics')}${planSeg('cal')}
   ${nx ? `<article class="card glass rec"><div class="row between"><div><p class="label" style="margin:0">Nächstes Training</p><h3>${heute ? 'Heute' : nx === addDays(t, 1) ? 'Morgen' : DAYS_L[wd(nx)]}</h3></div><span class="muted">etwa ${calMin(its)} Min</span></div>${its.length ? `<div class="list">${its.map(calZeile).join('')}</div>` : '<p>Wegen deiner Schmerzen fallen gerade alle Übungen weg. Gönn dir Pause.</p>'}${offen ? `<div class="row"><button class="btn" data-a="rtStart" data-k="warm">Aufwärmen</button><button class="btn primary grow" data-a="woStart">Training starten</button></div>` : ''}</article>` : ''}
   <h2>Deine Skills</h2>${c.goals.map(s => { const a = calStand(s), bereit = a.ok >= 2 && !a.fertig, lang = a.n >= 8 && !bereit && !a.fertig, reicht = a.ok >= 1; return `<article class="card glass rec cweiter"><div class="row between"><h3>${SK[s][0]}</h3><span class="st ${a.fertig ? 'good' : bereit ? 'ready' : ''}">${a.fertig ? 'Geschafft' : `Stufe ${a.k + 1} von ${a.von}`}</span></div>${calPunkte(s, a.k, a.fertig)}
@@ -7621,6 +7764,8 @@ const HILFE = [
   ['Essen', 'Woher weiß die App, wie viel ich essen soll?', 'Aus Alter, Größe, Gewicht, Geschlecht und deiner Bewegung. Unter 18 zeigt sie bewusst keine Ziele zum Abnehmen, weil du noch wächst.'],
   ['Essen', 'Mein Essen wird nicht gefunden', 'Such ohne Marke, zum Beispiel „Joghurt“. Oder tippe auf „Online nach Produkten suchen“, scanne den Barcode oder leg es unter „Eigenes“ selbst an.'],
   ['Punkte', 'Wie funktioniert die Serie?', 'Jeder Tag mit Training oder Lauf zählt. Geplante Ruhetage machen nichts kaputt. Erst wenn du ein geplantes Training auslässt, beginnt sie neu.'],
+  ['Freunde', 'Wer sieht mich in der Rangliste?', 'Nur wer deinen Freundescode benutzt hat. Unter „Fortschritt“ und „Freunde“ steht, wer dich sieht. Sie sehen deinen Spitznamen, deinen Rang, deine Punkte und deine Serie. Mit „Neuer Code“ fängst du von vorne an.'],
+  ['Freunde', 'Wie melde oder sperre ich jemanden?', 'Tippe unter „Freunde“ neben dem Namen auf ⋯. Dort kannst du einen Spitznamen melden oder die Person sperren. Gesperrte sehen dich nicht mehr.'],
   ['Konto', 'Wo sind meine Daten?', 'Mit Konto liegen sie geschützt in der Cloud und sind auf allen deinen Geräten da. Ohne Konto liegen sie nur auf diesem Gerät. Eine Sicherung kannst du in den Einstellungen speichern.'],
   ['Konto', 'Geht die App ohne Internet?', 'Ja. Du kannst alles eintragen. Sobald du wieder Netz hast, wird es übertragen.'],
   ['Konto', 'Wie lösche ich mein Konto?', 'In den Einstellungen unter „Konto und Daten löschen“. Danach sind alle Daten weg.']
@@ -7708,9 +7853,9 @@ async function hcLies(tage, laut) {
 }
 // nach dem Öffnen und beim Zurückkommen, höchstens alle 10 Minuten
 function hcSync() { const s = hcS(); if (NAT() && s.an && S.cfg.uhr && Date.now() - (s.t || 0) > 6e5) hcLies(clamp(Math.ceil((Date.now() - (s.t || 0)) / 864e5) + 2, 3, 200)); }
-function hcEintraege(tage) { // eigene Trainings der letzten Tage: Sätze mit weniger als 45 Minuten Abstand gehören zusammen
-  const von = addDays(today(), -tage), L = [], G = {}; for (const e of cache().all) if (e.d >= von && e.t && ymd(new Date(e.t)) === e.d) (G[e.d] = G[e.d] || []).push(e);
-  for (const d in G) { const s = G[d].slice().sort((a, b) => a.t - b.t); let a = 0; for (let i = 1; i <= s.length; i++) if (i === s.length || s[i].t - s[i - 1].t > 27e5) { const t0 = Math.round(s[a].t) - 6e4, sek = Math.round((s[i - 1].t - t0) / 1000); if (sek >= 180) L.push({ art: 'kraft', id: s[a].id, t: t0, s: sek, v: Math.round(s[i - 1].t), n: 'Heimtraining' }); a = i; } }
+function hcEintraege(tage) { // eigene Trainings der letzten Tage: Sätze mit weniger als 45 Minuten Abstand gehören zusammen, auch über Mitternacht
+  const von = addDays(today(), -tage), L = [], G = {}; const amTag = e => ymd(new Date(e.t)) === e.d; for (const e of cache().all) if (e.d >= von && e.t && (amTag(e) || ymd(new Date(e.t - 216e5)) === e.d)) (G[e.d] = G[e.d] || []).push(e);
+  for (const d in G) { const s = G[d].slice().sort((a, b) => a.t - b.t); let a = 0; for (let i = 1; i <= s.length; i++) if (i === s.length || s[i].t - s[i - 1].t > 27e5) { const t0 = Math.round(s[a].t) - 6e4, sek = Math.round((s[i - 1].t - t0) / 1000); if (sek >= 180 && amTag(s[a])) L.push({ art: 'kraft', id: s[a].id, t: t0, s: sek, v: Math.round(s[i - 1].t), n: 'Heimtraining' }); a = i; } }
   for (const r of S.cfg.runs || []) if (r.d >= von && r.t && r.g) L.push({ art: 'lauf', id: r.id, t: r.t + (parse(r.d) - parse(ymd(new Date(r.t)))), s: r.s, km: r.km, kc: laufKcal(r.km), v: 1, n: 'Lauf' });
   const gel = natL.get('hckg') || {}; for (const w of S.cfg.weight) if (w.d >= von && w.d < today() && gel[w.d] !== w.kg) L.push({ art: 'kg', id: 'kg' + w.d, t: natZeit(w.d, 720), kg: w.kg, v: Math.round(w.kg * 10) }); return L;
 }
@@ -7796,9 +7941,11 @@ const ABON = { l: null, busy: false, err: '' };
 async function abonLad() { if (ABON.l || natFrei()) return; try { ABON.l = await NAT().abo.produkte(); ABON.err = ''; } catch (e) { ABON.err = (e && e.message) || 'Die Preise konnten nicht geladen werden.'; } if (ui.tab === 'abo') render(); }
 // Der Kauf zählt erst, wenn der Server ihn bei Google geprüft hat. Die App kann sich selbst nichts freischalten.
 async function abonPruef(L) { const url = (APPC.c.droid || {}).pruef; if (!url || !L.length) return false; const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await FB.user.getIdToken() }, body: JSON.stringify({ kaeufe: L.map(k => ({ ids: k.ids, token: k.token })) }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.text || 'Der Kauf konnte noch nicht geprüft werden. Er ist nicht verloren, versuch es gleich noch einmal.'); return !!j.ok; }
+// Beim Start: Hat Google einen Kauf, der noch nicht im Konto steht (App beim Bezahlen geschlossen, kein Netz, Zahlung kam später), wird er still nachgemeldet
+async function abonNach() { try { const s = APPC.sub; if (!NAT() || !APPC.loaded || natFrei() || !FB.user || (s && s.play && s.until > Date.now())) return; const L = await NAT().abo.kaeufe(); if (L.length) await abonPruef(L); } catch (e) {} }
 Object.assign(A, {
-  async abonKauf(d) { if (!FB.user) return toast('Bitte melde dich zuerst an.'); const o = (ABON.l || []).filter(x => x.id === d.k && x.zeitraum === (ui.yr ? 'P1Y' : 'P1M')), w = o.find(x => x.probe) || o[0]; if (!w || ABON.busy) return; ABON.busy = true; ABON.err = ''; render(); try { const r = await NAT().abo.kaufen(w.id, w.token, FB.user.uid); if (r.kaeufe.some(k => k.offen)) toast('Der Kauf wartet noch auf die Zahlung.'); else if (await abonPruef(r.kaeufe)) { confetti(); toast('Danke! ' + TIER_N[d.k] + ' ist jetzt aktiv.'); } } catch (e) { if (!(e && e.code === 'abbruch')) ABON.err = (e && e.message) || 'Der Kauf hat nicht geklappt.'; } ABON.busy = false; render(); },
-  async abonAlt() { if (!FB.user) return toast('Bitte melde dich zuerst an.'); try { const L = (await NAT().abo.kaeufe()).filter(k => !k.offen); toast(!L.length ? 'In deinem Google-Konto gibt es kein Heimtraining-Abo.' : await abonPruef(L) ? 'Dein Abo ist wieder da.' : 'Das Abo ist abgelaufen.'); } catch (e) { toast((e && e.message) || 'Das hat nicht geklappt.'); } }, abonVerw() { NAT().abo.verwalten(); }
+  async abonKauf(d) { if (!FB.user) return toast('Bitte melde dich zuerst an.'); const o = (ABON.l || []).filter(x => x.id === d.k && x.zeitraum === (ui.yr ? 'P1Y' : 'P1M')), w = o.find(x => x.probe) || o[0]; if (!w || ABON.busy) return; ABON.busy = true; ABON.err = ''; render(); try { const r = await NAT().abo.kaufen(w.id, w.token, FB.user.uid); if (r.kaeufe.some(k => k.offen)) { await abonPruef(r.kaeufe).catch(() => {}); toast('Der Kauf wartet noch auf die Zahlung.'); } else if (await abonPruef(r.kaeufe)) { confetti(); toast('Danke! ' + TIER_N[d.k] + ' ist jetzt aktiv.'); } } catch (e) { if (!(e && e.code === 'abbruch')) ABON.err = (e && e.message) || 'Der Kauf hat nicht geklappt.'; } ABON.busy = false; render(); },
+  async abonAlt() { if (!FB.user) return toast('Bitte melde dich zuerst an.'); try { const L = await NAT().abo.kaeufe(); toast(!L.length ? 'In deinem Google-Konto gibt es kein Heimtraining-Abo.' : await abonPruef(L) ? 'Dein Abo ist wieder da.' : 'Das Abo ist abgelaufen.'); } catch (e) { toast((e && e.message) || 'Das hat nicht geklappt.'); } }, abonVerw() { NAT().abo.verwalten(); }
 });
 /* ---------- Start der App ---------- */
 function natStart() {

@@ -7,5 +7,5 @@ eins() {
   echo "ok     $1"
 }
 export -f eins; shopt -s nullglob
-printf '%s\n' "../lauf/test.mjs" fer.py csp.py xss.py w1.py w2.py w6.py t24.py t28.py t60.py t64.py c5.py "sim/zust.py 390x844 d" sim/essen2.py neu33/*.py | xargs -P "${HT_NEBEN:-3}" -I{} bash -c 'eins "$1"' _ {}; f=$?
+printf '%s\n' "../lauf/test.mjs" fer.py csp.py xss.py w1.py w2.py w6.py t24.py t28.py t60.py t64.py c5.py "sim/zust.py 390x844 d" sim/essen2.py neu33/*.mjs neu33/*.py | xargs -P "${HT_NEBEN:-3}" -I{} bash -c 'eins "$1"' _ {}; f=$?
 [ $f = 0 ] && echo "Schnelle Runde: alles in Ordnung" || echo "Schnelle Runde: es gibt FEHLER"; exit $f

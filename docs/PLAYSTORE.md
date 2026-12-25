@@ -27,10 +27,10 @@ Ohne diese Punkte lehnt Google die App ab oder du kommst nicht weiter:
 
 - [ ] **Name entscheiden.** Der Name im Store lässt sich später ändern. Die Kennung `io.github.jarvissketchui.heimtraining` lässt sich nach dem ersten Hochladen **nie mehr** ändern.
 - [ ] **Neue E-Mail-Adresse nur für die App anlegen.** Mehr dazu in Punkt 2.
-- [ ] **Version 32 oder neuer auf die Website laden.** Erst dann gibt es die Seiten für Datenschutz und Konto löschen im Internet.
+- [ ] **Version 33 auf die Website laden.** Erst dann gibt es die Seiten für Datenschutz und Konto löschen im Internet.
 - [ ] **Impressum in der Admin-App ausfüllen.** Datenschutz und „Konto löschen“ verweisen darauf. Ist es leer, fehlt der Kontakt.
 - [ ] **Android-Handy ausleihen.** Du brauchst es zweimal: für dein Entwicklerkonto und für das Beweis-Video.
-- [ ] **Eine Sache in der App ändern lassen**, siehe Punkt 9: KI-Coach in Android aus. Hinweis vor dem Standort und die zwei unbenutzten Gesundheitsrechte sind erledigt.
+- [ ] **Neue Regeln in Firebase eintragen.** Erst danach klappen „Antwort melden“, Freunde sperren und das vollständige Löschen eines Kontos.
 
 ## 2. Entwicklerkonto
 
@@ -133,7 +133,7 @@ On the consent screen tick both boxes, then tap "Weiter".
 All features are free in this version. There is nothing to buy.
 Run tracking with GPS: tab "Heute" (Today), button "Lauf aufzeichnen", then "Start". To stop: "Pause", then "Beenden".
 Health Connect: tab "Coach", then "Körper" at the top, then "Health Connect verbinden", then "Einverstanden und verbinden".
-Friends: tab "Statistik", then "Freunde" at the top.
+Friends: tab "Fortschritt" (Progress), then "Freunde" at the top. To report or block someone, tap "⋯" next to the name.
 Delete account: tap the gear icon, "Alle Einstellungen", "Konto", "Konto und Daten löschen". Please do not delete this test account.
 ```
 
@@ -163,6 +163,7 @@ Die genauen Fragen stehen nicht in der Hilfe von Google (**ungeprüft**). Diese 
 | Drogen, Alkohol, Tabak | Nein | die App wirbt nicht dafür. Fragt Google nur, ob etwas **erwähnt** wird: In der Essenssuche können Getränke mit Alkohol auftauchen, dann „Ja, nur erwähnt“ |
 | Glücksspiel, auch gespielt | Nein | Punkte und Ränge kann man nicht kaufen und nicht auszahlen |
 | Können Nutzer miteinander in Kontakt kommen? | **Ja** | Freunde sehen Spitzname und Punkte. Es gibt keinen Chat und keine Bilder |
+| Gibt es Inhalte, die Nutzer selbst schreiben und andere sehen? Kann man sie melden und Leute sperren? | **Ja** und **Ja** | nur der Spitzname. Beides geht unter „Freunde“ mit dem Knopf „⋯“ neben dem Namen |
 | Wird der Standort an andere Nutzer weitergegeben? | Nein | Läufe sieht nur der Nutzer selbst |
 | Kann man digitale Dinge kaufen? | Nein | ändern, sobald Bezahlen an ist |
 | Ist die App ein Browser oder eine Suchmaschine? | Nein | |
@@ -391,14 +392,14 @@ Für alle gilt: **erhoben: ja**, **geteilt: nein**, **nur kurz verarbeitet: nein
 | Standort: **Genauer Standort** | Weg eines Laufs im Konto; Ausschnitt der Karte, wenn man sie einschaltet | App-Funktionen |
 | Persönliche Angaben: **Name** | Spitzname für Freunde, kein echter Name nötig | App-Funktionen |
 | Persönliche Angaben: **E-Mail-Adresse** | Anmeldung | App-Funktionen, Kontoverwaltung |
-| Persönliche Angaben: **Nutzer-IDs** | zufällige Kennung des Kontos, Freundescode | App-Funktionen, Kontoverwaltung |
+| Persönliche Angaben: **Nutzer-IDs** | zufällige Kennung des Kontos, Freundescode, wer wen gesperrt hat | App-Funktionen, Kontoverwaltung |
 | Persönliche Angaben: **Sonstige Angaben** | Alter und Geschlecht, wenn man sie einträgt | App-Funktionen, Personalisierung |
 | Gesundheit und Fitness: **Gesundheitsdaten** | Größe, Gewicht, Maße, Schlaf, Puls, Tagescheck, Essen, Supplements, Werte aus Health Connect | App-Funktionen, Personalisierung |
 | Gesundheit und Fitness: **Fitnessdaten** | Trainings, Läufe, Schritte, Rekorde, Pläne | App-Funktionen, Personalisierung |
-| Kontakte: **Kontakte** | nur die Freundesliste in der App. Das Adressbuch liest die App nie | App-Funktionen |
+| Kontakte: **Kontakte** | nur die Freundesliste in der App und wer deinen Code benutzt hat. Das Adressbuch liest die App nie | App-Funktionen |
 | App-Aktivitäten: **App-Interaktionen** | letzte Nutzung und Version der App | Analyse |
 | App-Aktivitäten: **Suchverlauf in der App** | Suchwort oder Barcode an Open Food Facts | App-Funktionen |
-| App-Aktivitäten: **Sonstige nutzergenerierte Inhalte** | eigene Übungen, eigene Lebensmittel, Notizen | App-Funktionen |
+| App-Aktivitäten: **Sonstige nutzergenerierte Inhalte** | eigene Übungen, eigene Lebensmittel, Notizen, gemeldete Spitznamen | App-Funktionen |
 
 Zu „Kontakte“ und „Suchverlauf“: Hier kann man streiten, ob sie dazugehören. Lieber zu viel angeben als zu wenig.
 
@@ -566,7 +567,7 @@ Das Wichtigste zuerst. „Für Claude“ heißt: Das muss im Code geändert werd
 
 ### 4. Datenschutz-Seite fehlt oder hat keinen Kontakt
 
-**Problem:** Beide Seiten gibt es erst mit Version 32 im Internet. Ohne Impressum fehlt der Kontakt.
+**Problem:** Beide Seiten gibt es erst mit Version 33 im Internet. Ohne Impressum fehlt der Kontakt.
 
 **Lösung:** Punkt 1, Kästchen drei und vier. Danach beide Adressen auf dem Handy ansehen.
 
@@ -592,11 +593,13 @@ Das Wichtigste zuerst. „Für Claude“ heißt: Das muss im Code geändert werd
 
 **Lösung:** Vor jedem Einreichen selbst einmal damit anmelden.
 
-### 9. Freunde ohne Melden und Blockieren
+### 9. Freunde ohne Melden und Blockieren (erledigt)
 
-**Problem:** Spitznamen sind Inhalte von Nutzern. Google verlangt dafür Melden und Blockieren. Bei einer Liste nur mit Code und Spitznamen ist das Risiko eher klein.
+**Problem:** Spitznamen sind Inhalte von Nutzern. Google verlangt dafür Melden und Blockieren.
 
-**Für Claude:** Bei jedem Freund „Melden“ neben dem × (`boardRows`, Zeile 6182). Und ein Knopf „Neuer Code“, der den alten Code löscht. Achtung: Wer den Code schon benutzt hat, kennt die Konto-Kennung und kann das Freunde-Profil weiter lesen (Regel in Zeile 71 von `firestore.rules.vorlage`). Zum echten Blockieren braucht es eine Sperrliste, die die Regel prüft.
+**Erledigt:** Unter „Freunde“ steht neben jedem Namen „⋯“ mit „Aus der Liste nehmen“, „Spitznamen melden“ und „Sperren“. Die Karte „Diese Leute sehen dich“ zeigt, wer den eigenen Code benutzt hat. „Neuer Code“ macht den alten Code und alle alten Zugänge ungültig. Die Sperre prüft die Datenbank selbst: Ein Profil sieht nur noch, wer mit dem jetzigen Code eingetragen und nicht gesperrt ist. Meldungen siehst du in der Admin-App in der Übersicht. Mit „Namen sperren“ verschwindet das Profil, bis die Person einen anderen Namen wählt.
+
+**Das musst du noch tun:** Die neuen Firebase-Regeln eintragen (`werkstatt/regeln/firestore.rules.vorlage`), aber erst, wenn die neue Version der App online ist. Vorher zeigen ältere Versionen bei Freunden 0 Punkte. Ohne die neuen Regeln funktionieren Melden und Sperren nicht richtig. Schau danach regelmäßig in der Admin-App nach Meldungen, Google erwartet, dass jemand sie bearbeitet.
 
 ### 10. Alter 13 bis 15 und Gesundheitsdaten
 
@@ -606,13 +609,7 @@ Das Wichtigste zuerst. „Für Claude“ heißt: Das muss im Code geändert werd
 
 ### 11. Kamera ohne Erklärung vorher
 
-**Problem:** Auch vor der Kamera kommt kein Hinweis. Das Risiko ist klein, weil der Nutzer selbst auf Scannen oder Zählen tippt und kein Bild das Handy verlässt. Sauberer ist es mit Hinweis.
-
-**Für Claude:** Einmal vor dem ersten `getUserMedia` in `scanStart()` (Zeile 5754) und in `kamStrom()` (Zeile 5868), nur in der Android-App, gemerkt mit `natL.set('kamok', 1)`. Auch prüfen, ob „Essen per Foto“ die Kamera direkt öffnet. Text:
-
-```
-Heimtraining nutzt die Kamera, um Barcodes zu lesen, Essen zu erkennen und Wiederholungen zu zählen. Das Bild wird nur auf deinem Handy ausgewertet, nicht gespeichert und nicht hochgeladen.
-```
+**Erledigt.** Vor dem ersten Benutzen kommt in der Android-App ein Hinweis: wofür die Kamera da ist und dass kein Bild das Handy verlässt. Code: `kamFrei()` in `index.html`.
 
 ### 12. Kleinere Punkte
 

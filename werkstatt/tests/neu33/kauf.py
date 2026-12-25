@@ -1,0 +1,54 @@
+# Bezahlen in der Android-App: Karte in der Admin-App und der Weg eines Kaufs in der App. Der Kauf-Dienst ist hier nachgebaut, geprüft wird er in werkstatt/kauf-dienst.
+# Vorher: python3 android-app/bauen.py test. Mit HT_PLUS=1000 laufen die Server der eigenen Kopie.   python3 werkstatt/tests/neu33/kauf.py [bilder]
+import os, sys, json; T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [os.path.join(T, 'nativ'), T, os.path.join(T, 'sim')]; os.chdir(T)
+import basis2; from basis2 import *
+P0 = int(os.environ.get('HT_PLUS', 0)); basis2.A = f'http://127.0.0.1:{8769+P0}/'; ADM = f'http://localhost:{8765+P0}/admin/index.html'; ORT = sys.argv[1] if len(sys.argv) > 1 else ''; D1 = 'https://kauf.probe.workers.dev'; schlecht = []
+def ok(n, b, x=''): print(('ok     ' if b else 'FEHLER ') + n, '' if b else str(x)[:400], flush=True); b or schlecht.append(n)
+KOPF = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'content-type': 'application/json'}
+def dienst(ctx, antwort, L):
+    def f(r):
+        q = r.request
+        if q.method == 'OPTIONS': return r.fulfill(status=204, headers=KOPF)
+        L.append((q.url, q.headers.get('authorization', ''), q.post_data)); s, j = antwort[0]; r.fulfill(status=s, headers=KOPF, body=json.dumps(j))
+    ctx.route(D1 + '/**', f)
+GUT = (200, {'ok': True, 'zugang': True, 'datenbank': True, 'play': True, 'meldung': 1798185600000}); TEIL = (200, {'ok': False, 'zugang': True, 'datenbank': True, 'play': False, 'meldung': 0})
+with sync_playwright() as p:
+    b = p.chromium.launch(); fehler = []
+    for farbe in ('dark', 'light'):
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=farbe, locale='de-DE'); ctx.route('**/www.gstatic.com/**', lambda r: r.abort()); ctx.add_init_script(path='fbmock.js'); L = []; A1 = [TEIL]; dienst(ctx, A1, L)
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: fehler.append(str(e))); frage = []; ja = [True]; pg.on('dialog', lambda d: (frage.append(d.message), d.accept() if ja[0] else d.dismiss()))
+        n = 1893456000000; ST = {'config/app': {'trial': 7, 'test': False, 'droid': {'ki': True, 'sonst': 5}}, 'test_config/app': {'test': True},
+            'subs/geschenk1': {'uid': 'geschenk1', 'tier': 'pro', 'gift': True, 'until': n, 'gTier': 'pro', 'gBis': n, 'refBis': n}, 'subs/gekauft1': {'uid': 'gekauft1', 'tier': 'plus', 'until': n, 'renew': True, 'play': True, 'gift': False, 'price': 2.99}}
+        pg.goto(ADM); pg.evaluate("st=>{localStorage.clear();const o={__fbstore:JSON.stringify(st),__fbuser:JSON.stringify({uid:'adm',email:'x@y.de'}),__fbadmin:'1','ht-admin-env':'l'};for(const k in o)localStorage.setItem(k,o[k])}", ST); pg.reload(); pg.wait_for_timeout(1000)
+        S = lambda k: pg.evaluate('k=>__fbstore[k]', k); karte = lambda: pg.inner_text('#droid'); k = lambda s, w=350: (pg.click(s), pg.wait_for_timeout(w)); bild = lambda name: ORT and (pg.evaluate("document.querySelector('#toast').classList.remove('on');document.querySelectorAll('nav').forEach(e=>e.style.visibility='hidden')"), pg.wait_for_timeout(400), pg.locator('#droid').screenshot(path=f'{ORT}/{name}-{farbe}.png'), pg.evaluate("document.querySelectorAll('nav').forEach(e=>e.style.visibility='')"))
+        k('[data-a=tab][data-v=price]'); ok('am Anfang aus', 'Bezahlen ist aus' in karte(), karte()); bild('1-aus'); breit = pg.evaluate('document.documentElement.scrollWidth'); ok('nichts ragt über den Rand', breit <= 390, breit)
+        k('[data-a=dAn]'); ok('ohne Adresse lässt es sich nicht einschalten', 'zuerst die Adresse' in karte() and not S('config/app')['droid'].get('kauf'), karte())
+        for v in ('kauf.probe.workers.dev', 'http://kauf.probe.workers.dev', 'https://boese.de', 'https://boese.de/x.workers.dev', 'javascript:alert(1)//.workers.dev'): pg.fill('#dadr', v); k('[data-a=dSave]'); ok('falsche Adresse abgelehnt: ' + v, 'keine gültige Adresse' in karte() and 'pruef' not in S('config/app')['droid'], karte())
+        pg.fill('#dadr', D1 + '/'); k('[data-a=dSave]'); ok('Adresse gespeichert, KI-Schalter und Rest bleiben', S('config/app')['droid'] == {'ki': True, 'sonst': 5, 'pruef': D1}, S('config/app'))
+        k('[data-a=dAn]'); ok('Rückfrage vor dem Einschalten, noch nichts geändert', 'wirklich einschalten' in karte() and not S('config/app')['droid'].get('kauf') and pg.locator('[data-a=dJa]').count() == 1); bild('2-rueckfrage'); k('[data-a=dNein]'); ok('Abbrechen ändert nichts', 'wirklich' not in karte() and not S('config/app')['droid'].get('kauf'))
+        k('[data-a=dAn]'); k('[data-a=dJa]', 700); ok('Dienst nicht fertig: bleibt aus, mit Grund', not S('config/app')['droid'].get('kauf') and 'Nicht eingeschaltet' in karte() and 'Kein Zugriff auf Google Play' in karte(), karte()); bild('3-nicht-fertig')
+        A1[0] = (403, {'text': 'Das darf nur der Admin.'}); k('[data-a=dPruef]', 600); ok('Fehlertext des Dienstes kommt an', 'nur der Admin' in karte(), karte()); A1[0] = (200, {'dienst': 'x'}); k('[data-a=dPruef]', 600); ok('fremder Dienst erkannt', 'anderer Dienst' in karte(), karte())
+        pg.evaluate("()=>firebase.firestore().collection('config').doc('app').set({droid:{ki:false}},{merge:true})"); A1[0] = GUT; k('[data-a=dAn]'); k('[data-a=dJa]', 700); ok('eingeschaltet, KI-Schalter von anderem Gerät bleibt', S('config/app')['droid'] == {'ki': False, 'sonst': 5, 'pruef': D1, 'kauf': True}, S('config/app')); ok('Dienst wurde mit Anmeldung gefragt', L[-1][0] == D1 + '/pruefen' and L[-1][1].startswith('Bearer '), L[-1:]); bild('4-an')
+        pg.evaluate("()=>firebase.firestore().collection('config').doc('app').set({droid:{ki:true,pruef:'https://neu.probe.workers.dev'}},{merge:true})"); vor = S('config/app')['droid']; k('[data-a=priceSave]'); ok('„Speichern“ bei den Preisen lässt droid stehen', S('config/app')['droid'] == vor and S('config/app')['price']['plus'], S('config/app'))
+        k('[data-a=droidKi][data-v="0"]'); ok('KI-Schalter ändert nur ki', S('config/app')['droid'] == dict(vor, ki=False), S('config/app'))
+        pg.fill('#dadr', ''); k('[data-a=dSave]'); ok('Adresse löschen geht erst nach dem Ausschalten', S('config/app')['droid']['pruef'] and 'zuerst das Bezahlen aus' in karte(), karte())
+        ja[0] = False; k('[data-a=dAus]'); ok('Ausschalten fragt nach', S('config/app')['droid']['kauf'] is True and 'ausschalten?' in frage[-1], frage); ja[0] = True; k('[data-a=dAus]'); ok('ausgeschaltet', S('config/app')['droid']['kauf'] is False and 'ist aus' in karte())
+        k('[data-a=tab][data-v=users]'); frage.clear(); k('[data-a=subEnd][data-id=gekauft1]'); ok('gekauftes Abo lässt sich hier nicht beenden', S('subs/gekauft1')['until'] == n and 'Play Console' in frage[-1], frage); k('[data-a=subEnd][data-id=geschenk1]', 700); s = S('subs/geschenk1'); ok('Geschenk beenden setzt gBis und refBis auf 0', s['gBis'] == 0 and s['refBis'] == 0 and s['until'] < n, s)
+        pg.evaluate("()=>localStorage.setItem('ht-admin-env','t')"); pg.reload(); pg.wait_for_timeout(900); k('[data-a=tab][data-v=price]'); pg.fill('#dadr', D1); k('[data-a=dSave]'); ok('Testseite: Adresse mit /test, echte Einstellung bleibt', S('test_config/app')['droid']['pruef'] == D1 + '/test' and S('config/app')['droid']['kauf'] is False, S('test_config/app')); ctx.close()
+    ok('keine Fehler im Code der Admin-App', not fehler, fehler); b.close()
+    # Der Weg eines Kaufs in der Android-App
+    D0 = json.load(open('demo.json')); cfg = dict(D0['cfg'], uhr=None)
+    def handy(kauf, sub=None, an=True):
+        st = {'test_users/u1/docs/cfg': json.loads(json.dumps(cfg)), 'test_config/app': {'test': False, 'droid': {'pruef': D1 + '/test', 'kauf': an}}}
+        if sub: st['test_subs/u1'] = sub
+        u = Handy(p, 'kauf', '2026-12-24', store=st); L = []; A1 = [(200, {'ok': True})]; dienst(u.ctx, A1, L); u.ctx.add_init_script('if(top===self&&window.__nat)Object.assign(__nat,' + json.dumps({'kauf': kauf, 'produkte': [{'id': i, 'plan': z, 'token': 't' + i + z, 'preis': '2,99 €', 'zeitraum': z} for i in ('plus', 'pro') for z in ('P1M', 'P1Y')]}) + ')')
+        u.heute('2026-12-24', '16:30'); u.ev("()=>localStorage.setItem('heimtraining-seen','999')"); u.pg.wait_for_timeout(700); return u, L, A1
+    K = lambda offen=False: [{'ids': ['plus'], 'token': 'o' * 40, 'offen': offen, 'bestaetigt': False}]; koerper = lambda L: json.loads(L[-1][2]) if L else None
+    u, L, A1 = handy(K()); u.pg.wait_for_timeout(5500); ok('App beim Bezahlen geschlossen: Kauf wird beim Start still nachgemeldet', len(L) == 1 and L[0][0] == D1 + '/test' and L[0][1].startswith('Bearer ') and koerper(L) == {'kaeufe': [{'ids': ['plus'], 'token': 'o' * 40}]}, L)
+    kn = lambda a, w=700, **d: (u.ev("([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.assign(b.dataset,d);document.querySelector('#page').append(b);b.click();b.remove()}", [a, d]), u.pg.wait_for_timeout(w))
+    u.k('#sheet [data-a=close]', 200, False); kn('aboOpen'); x = u.text('#page'); ok('Abo-Seite zeigt Preise von Google', '2,99 €' in x, x[:300]); kn('abonKauf', k='plus'); ok('Kauf geprüft: Dank', len(L) == 2 and 'jetzt aktiv' in u.text('#toast'), u.text('#toast'))
+    A1[0] = (403, {'text': 'Dieser Kauf gehört zu einem anderen Heimtraining-Konto.'}); kn('abonKauf', k='plus'); ok('Fehlertext des Dienstes steht auf der Seite', 'anderen Heimtraining-Konto' in u.text('#page .uerr'), u.text('#page')[:300]); A1[0] = (200, {'ok': False}); kn('abonAlt'); ok('Wiederherstellen: abgelaufen', 'abgelaufen' in u.text('#toast'), u.text('#toast')); ok('keine Fehler im Code der App', not u.ev('__fehler'), u.ev('__fehler')); u.b.close()
+    u, L, A1 = handy([]); u.pg.wait_for_timeout(5000); ok('ohne Kauf keine Anfrage', not L, L); u.ev('k=>{__nat.kauf=k}', K(True)); A1[0] = (409, {'text': 'Die Zahlung ist noch nicht durch.'}); u.k('#sheet [data-a=close]', 200, False); kn('aboOpen'); kn('abonKauf', k='plus'); ok('wartende Zahlung wird dem Dienst trotzdem gemeldet', len(L) == 1 and 'wartet noch' in u.text('#toast') and not u.text('#page .uerr'), (L, u.text('#toast'))); kn('abonAlt'); ok('Wiederherstellen bei wartender Zahlung: Text vom Dienst', 'noch nicht durch' in u.text('#toast'), u.text('#toast')); u.b.close()
+    u, L, A1 = handy(K(), {'uid': 'u1', 'tier': 'plus', 'play': True, 'renew': True, 'gift': False, 'test': False, 'until': 1893456000000}); u.pg.wait_for_timeout(5000); ok('Abo steht schon im Konto: keine Anfrage beim Start', not L, L); u.k('#sheet [data-a=close]', 200, False); kn('delAccAsk'); ok('Konto löschen warnt, dass Google weiter abbucht', 'bucht Google weiter ab' in u.text('#sheet'), u.text('#sheet')); u.b.close()
+    u, L, A1 = handy(K(), an=False); u.pg.wait_for_timeout(5000); ok('Bezahlen aus: keine Anfrage, alles frei', not L, L); u.b.close()
+print('\nalles gut' if not schlecht else f'\n{len(schlecht)} FEHLER'); sys.exit(1 if schlecht else 0)

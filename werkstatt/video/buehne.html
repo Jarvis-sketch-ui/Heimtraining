@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Bühne</title>
+<!-- Zeichnet jedes Bild des Videos. video.py ruft starte(D) und dann für jedes Bild zeige(t). Nichts läuft von selbst. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#05060b}
+body{position:relative;color:#fff;font-family:"Inter Display",Inter,"SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.022em}
+.bg,.bg i{position:absolute;inset:0}
+.bg i{inset:auto;width:1500px;height:1500px;border-radius:50%;will-change:transform}
+.korn{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay}
+.saum{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,5,10,.5),transparent 18%,transparent 66%,rgba(4,5,10,.62))}
+.werb{position:absolute;left:100px;top:228px;font:600 30px/1 Inter,sans-serif;letter-spacing:0;color:rgba(255,255,255,.8)}
+.txt{position:absolute;left:100px;top:290px;width:840px}
+/* Karten sind für 900 Pixel gezeichnet und werden in die sichere Mitte gerückt (100 bis 940) */
+.skal{position:absolute;inset:0;transform-origin:540px 1035px;transform:translateX(-20px) scale(.9333)}
+.txt .nr{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;font:700 46px/1 "Inter Display",Inter;margin-bottom:20px}
+.txt h1{font-weight:800;letter-spacing:-.038em;line-height:1.04;text-wrap:balance}
+.txt p{font-weight:500;letter-spacing:-.015em;line-height:1.24;color:rgba(255,255,255,.86);margin-top:20px;text-wrap:balance}
+.txt span{display:inline-block;will-change:transform}
+.txt em{font-style:normal}
+.obj{position:absolute;left:0;top:0;width:1080px;height:1920px;will-change:transform}
+.glas{position:absolute;border-radius:64px;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.055) 45%,rgba(255,255,255,.09));box-shadow:0 40px 110px rgba(0,0,0,.42),inset 2.5px 3px 2px -1px rgba(255,255,255,.5),inset -2px -2px 2px -1px rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 60px rgba(255,255,255,.05)}
+.nr.glas{position:static;border-radius:50%;box-shadow:inset 2px 2px 1.5px -1px rgba(255,255,255,.55),inset -1.5px -1.5px 1.5px -1px rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.12)}
+.tel{position:absolute;left:176px;top:640px;width:688px;height:1246px;border-radius:92px;background:#07080c;transform-origin:50% 40%;box-shadow:0 60px 150px rgba(0,0,0,.6),0 0 120px var(--schein),inset 0 0 0 2px rgba(255,255,255,.28),inset 0 0 0 7px #15161d}
+.tel .sch{position:absolute;left:14px;top:14px;width:660px;height:1218px;border-radius:78px;overflow:hidden;background:#0a0b12}
+.tel img{position:absolute;left:0;top:0;width:660px;height:1218px;display:block}
+.tel .loch{position:absolute;left:50%;top:34px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#000;box-shadow:0 0 0 1.5px rgba(255,255,255,.09)}
+.tel .dim{position:absolute;inset:0;background:#04050a}
+.finger{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:rgba(255,255,255,.34);box-shadow:0 0 0 3px rgba(255,255,255,.75),0 10px 40px rgba(0,0,0,.5)}
+.welle{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;box-shadow:0 0 0 5px rgba(255,255,255,.8)}
+.lupe{position:absolute;overflow:hidden;box-shadow:0 50px 130px rgba(0,0,0,.7),0 0 90px var(--schein)}
+.lupe img{position:absolute;display:block}
+.lupe::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 2px 2.5px 2px -1px rgba(255,255,255,.5),inset -2px -2px 2px -1px rgba(255,255,255,.25)}
+.big{font:800 250px/1 "Inter Display",Inter;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.eh{font:600 54px/1.15 "Inter Display",Inter;color:rgba(255,255,255,.88)}
+.mitte{position:absolute;left:0;right:0;text-align:center}
+.zeile{position:absolute;left:90px;width:900px;border-radius:52px;display:flex;align-items:center;gap:34px;padding:0 60px 0 40px;font:600 48px/1.16 "Inter Display",Inter}
+.zeile b{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font:800 44px/1 "Inter Display",Inter;color:#06070c}
+.quelle{position:absolute;left:100px;width:840px;top:1422px;font:500 31px/1.28 Inter,sans-serif;letter-spacing:0;color:rgba(255,255,255,.78)}
+.bspl{position:absolute;font:600 29px/1 Inter;letter-spacing:0;color:rgba(255,255,255,.78)}
+.figur{display:block;width:100%;height:100%;overflow:visible}
+.figur .fg0{fill:#dfe5fa;opacity:.4}.figur .fg0 path[d*="V"]:not([d$="Z"]){fill:none;stroke:#dfe5fa;stroke-width:3;stroke-linecap:round}
+.figur .hz{fill:#eab08a}.figur .hz2{fill:#c98c68}.figur .ha{fill:#3b2a24}.figur .ohr{fill:#d8966f}
+.figur .sh{fill:var(--f1)}.figur .sh2{fill:color-mix(in srgb,var(--f1) 72%,#000)}
+.figur .ho{fill:#4b5a84}.figur .ho2{fill:#364160}
+.figur .so{fill:#fff}.figur .so2{fill:#c9ccd6}.figur .sc{fill:#ff6a3d}.figur .sc2{fill:#c44a24}.figur .sl{fill:#fff}.figur .sl2{fill:#c9ccd6}
+.icon{position:absolute;left:410px;width:260px;height:260px;border-radius:62px;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 1.5px rgba(255,255,255,.22)}
+.pille{display:inline-block;border-radius:99px;padding:26px 52px;font:700 50px/1 "Inter Display",Inter;color:#06070c}
+</style></head><body>
+<div class="bg" id="bg"></div><div class="saum"></div><div id="buehne"></div><div class="werb" id="werb"></div>
+<script>
+const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
+const klemm = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), misch = (a, b, t) => a + (b - a) * t;
+const raus = t => 1 - Math.pow(1 - klemm(t), 4), rein = t => Math.pow(klemm(t), 3), weich = t => { t = klemm(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+const feder = t => t <= 0 ? 0 : t >= 1.4 ? 1 : 1 - Math.exp(-6.2 * t) * Math.cos(5.2 * t);   // schwingt ganz leicht nach
+const FARBEN = { blau: ['#0a84ff', '#5ac8fa', '#5e5ce6'], gruen: ['#00b894', '#5ad700', '#00b4fe'], violett: ['#8e5cff', '#c9a8ff', '#0a84ff'], orange: ['#ff8a1f', '#ffd60a', '#fa114f'], rot: ['#fa114f', '#ff8fb6', '#8e5cff'] };
+let D, F, SZ = [], GRUPPEN = [];
+const rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// *Wort* wird farbig
+const worte = s => esc(s).replace(/\*([^*]+)\*/g, (_, m) => m.split(/\s+/).map(w => `*${w}*`).join(' ')).split(/\s+/).map(w => { const f = /^\*.*\*[.,!?:]?$/.test(w); return `<span${f ? ` style="color:${F[1]}"` : ''}>${w.replace(/\*/g, '')}</span>`; }).join(' ');
+
+function text(s, i) {
+  const e = $(`<div class="txt">${s.nr ? `<div class="nr glas">${esc(s.nr)}</div>` : ''}<h1>${worte(s.titel)}</h1>${s.unter ? `<p>${worte(s.unter)}</p>` : ''}</div>`); document.querySelector('#buehne').append(e);
+  const h = e.querySelector('h1'), p = e.querySelector('p'), gross = s.art === 'einstieg', max = s.hoehe || (gross ? (s.zeigt ? 335 : 440) : 335); let g = gross ? 112 : 80;
+  const passt = () => e.offsetHeight <= max && [...e.querySelectorAll('span')].every(w => w.offsetWidth <= 840);
+  for (; g > 40; g -= 2) { h.style.fontSize = g + 'px'; if (p) p.style.fontSize = Math.round(gross ? Math.max(46, g * .48) : Math.max(42, g * .6)) + 'px'; if (passt()) break; }
+  s.schrift = g; s.textUnten = 290 + e.offsetHeight; const W = [...e.querySelectorAll('.nr,h1 span,p span')];
+  return t => {
+    const d = s.bis - s.von, x = t - s.von, aus = s.letzte ? 0 : rein((x - (d - .26)) / .26), sicht = x >= -.001 && x < d + .001; e.style.display = sicht ? '' : 'none'; if (!sicht) return;
+    e.style.opacity = 1 - aus; e.style.transform = `translateY(${-34 * aus}px)`; e.style.filter = aus > .02 ? `blur(${(aus * 12).toFixed(1)}px)` : '';
+    W.forEach((w, k) => { const q = i === 0 ? raus((x + .42 - k * .035) / .5) : raus((x - .06 - k * .035) / .5); w.style.opacity = q; w.style.transform = q < 1 ? `translateY(${((1 - q) * 46).toFixed(1)}px) scale(${(1 + (1 - q) * .06).toFixed(3)})` : ''; w.style.filter = q < .97 ? `blur(${((1 - q) * 12).toFixed(1)}px)` : ''; });
+  };
+}
+const datei = (s, i) => `${s.clip.pfad}/${String(klemm(i, 0, s.clip.n - 1)).padStart(4, '0')}.jpg`;
+const laden = async (img, u) => { if (img.dataset.u === u) return; img.dataset.u = u; img.src = u; await img.decode().catch(() => { throw new Error('Bild fehlt: ' + u); }); };
+
+function telefon(L) {   // L = aufeinanderfolgende Szenen mit Aufnahme aus der App
+  const e = $(`<div class="obj"><div class="tel" style="--schein:${rgba(F[0], .28)}"><div class="sch"><img class="a"><img class="b"><div class="dim"></div></div><div class="welle"></div><div class="finger"></div></div><div class="lupe" style="--schein:${rgba(F[0], .3)}"><img></div></div>`); document.querySelector('#buehne').append(e);
+  const tel = e.querySelector('.tel'), a = e.querySelector('.a'), b = e.querySelector('.b'), dim = e.querySelector('.dim'), fi = e.querySelector('.finger'), we = e.querySelector('.welle'), lu = e.querySelector('.lupe'), li = lu.querySelector('img'), M = 660 / 390;
+  const von = L[0].von, bis = L[L.length - 1].bis, erste = von === 0;
+  return async t => {
+    const an = erste ? raus((t + .25) / .7) : feder((t - von + .12) / .75), ab = weich((t - bis + .12) / .34); e.style.display = t > von - .13 && t < bis + .24 ? '' : 'none'; if (e.style.display) return;
+    let k = L.findIndex(s => t < s.bis); if (k < 0) k = L.length - 1; const s = L[k], x = t - s.von, i = Math.floor(x * 30 + 1e-6);
+    await laden(a, datei(s, i)); const v = L[k - 1], q = v && v.clip !== s.clip ? weich(x / .3) : 1; b.style.display = q < 1 ? '' : 'none'; if (q < 1) { await laden(b, datei(v, Math.round((v.bis - v.von) * 30) + i)); b.style.opacity = 1 - q; }
+    // tiefer und größer beim Einstieg, danach an seinen Platz
+    const E = L.filter(z => z.art === 'einstieg').pop(), g = E ? (E === s ? 0 : feder((t - E.bis) / .8)) : 1, y = misch(150, 0, g), z = misch(1.1, 1, g) * misch(1, 1.018, klemm((t - von) / (bis - von)));
+    const lz = s.lupe, lv = lz ? (lz.von ?? .35) : 9e9, lb = lz ? (lz.bis ?? (s.bis - s.von - .32)) : 9e9, l = lz ? (x < lb ? feder((x - lv) / .6) : 1 - weich((x - lb) / .3)) : 0;
+    tel.style.transform = `translateY(${(y + (1 - an) * 900 + ab * 260).toFixed(1)}px) perspective(2400px) rotateX(${misch(9, 0, g).toFixed(2)}deg) scale(${(z * (1 - ab * .1) * (1 - klemm(l) * .03)).toFixed(4)})`; e.style.opacity = 1 - ab; e.style.filter = ab > .02 ? `blur(${(ab * 14).toFixed(1)}px)` : '';
+    dim.style.opacity = klemm(l) * .66;
+    let f = null; for (const p of s.clip.tipps) if (x > p[0] - .34 && x < p[0] + .5) f = p; fi.style.display = we.style.display = f && l < .5 ? '' : 'none';
+    if (f) { const d = x - f[0], ein = raus((d + .34) / .28), weg = weich((d - .16) / .3), dr = d > -.05 && d < .14 ? .8 : 1; for (const o of [fi, we]) { o.style.left = 14 + f[1] * M + 'px'; o.style.top = 14 + f[2] * M + 'px'; } fi.style.opacity = ein * (1 - weg); fi.style.transform = `scale(${(misch(1.7, 1, ein) * dr).toFixed(3)})`; we.style.opacity = d > 0 ? .9 * (1 - klemm(d / .45)) : 0; we.style.transform = `scale(${(1 + Math.max(0, d) * 3.4).toFixed(3)})`; }
+    const R = lz && (s.clip.rechtecke[klemm(i, 0, s.clip.n - 1)] || null); lu.style.display = l > .004 && R ? '' : 'none';
+    if (l > .004 && R) {
+      await laden(li, datei(s, i)); const box = tel.getBoundingClientRect(), m = box.width / 688 * M, x0 = box.left + (14 + R.x * M) * box.width / 688, y0 = box.top + (14 + R.y * M) * box.height / 1246, zs = Math.min(840 / R.w, (lz.hoch || 780) / R.h), x1 = 520 - R.w * zs / 2, y1 = (lz.mitte || 1050) - R.h * zs / 2;
+      const S = misch(m, zs, l), X = misch(x0, x1, l), Y = misch(y0, y1, l); Object.assign(lu.style, { left: X + 'px', top: Y + 'px', width: R.w * S + 'px', height: R.h * S + 'px', borderRadius: Math.max(R.r, 20) * S + 'px', opacity: klemm(l * 8) * (1 - ab) }); Object.assign(li.style, { width: 390 * S + 'px', height: 720 * S + 'px', left: -R.x * S + 'px', top: -R.y * S + 'px' });
+    }
+  };
+}
+const huelle = (html, s, nr) => { const e = $(`<div class="obj"><div class="skal">${html}</div></div>`); document.querySelector('#buehne').append(e); return [e, t => { const x = t - s.von, d = s.bis - s.von, an = nr === 0 ? raus((x + .3) / .6) : feder((x - .02) / .7), ab = s.letzte ? 0 : weich((x - d + .1) / .32), da = x > -.001 && x < d + .23; e.style.display = da ? '' : 'none'; if (da) { e.style.transform = `translateY(${((1 - an) * 170 - ab * 60).toFixed(1)}px) scale(${(misch(.93, 1, an) * (1 - ab * .05)).toFixed(4)})`; e.style.opacity = klemm(an * 1.8) * (1 - ab); e.style.filter = ab > .02 ? `blur(${(ab * 16).toFixed(1)}px)` : ''; } return da ? x : null; }]; };
+const zahlDe = (v, k = 0) => v.toFixed(k).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, k ? '' : '.');
+
+const OBJEKTE = {
+  // Figur aus der App in einer Glaskarte. Mehrere Szenen mit derselben Übung teilen sich eine Karte
+  figur(L) {
+    const s0 = L[0], s = Object.assign({}, s0, { bis: L[L.length - 1].bis }), oben = 640; const [e, tick] = huelle(`<div class="glas" style="left:90px;top:${oben}px;width:900px;height:790px"></div><div class="fig" style="position:absolute;left:150px;top:${oben + 45}px;width:780px;height:700px;--f1:${F[0]}">${s0.svg}</div><svg class="uhr" style="position:absolute;left:770px;top:${oben + 40}px;width:180px;height:180px" viewBox="0 0 180 180"></svg>`, s, s0.nummer);
+    const svg = e.querySelector('.figur'), uhr = e.querySelector('.uhr'); svg.removeAttribute('class'); svg.setAttribute('class', 'figur'); const bew = !!svg.querySelector('animateTransform,animate'); { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const M = svg.getScreenCTM().inverse(); for (let k = 0; k < (bew ? 12 : 1); k++) { svg.pauseAnimations(); svg.setCurrentTime(k * .4); svg.querySelectorAll('path,circle,ellipse,rect,line').forEach(q => { const b = q.getBoundingClientRect(); if (!b.width && !b.height) return; for (const [px, py] of [[b.left, b.top], [b.right, b.bottom]]) { const X = M.a * px + M.e, Y = M.d * py + M.f; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } }); } if (x1 > x0) svg.setAttribute('viewBox', `${x0 - 4} ${y0 - 4} ${x1 - x0 + 8} ${y1 - y0 + 8}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+    return t => { const x = tick(t); if (x == null) return; svg.pauseAnimations && svg.pauseAnimations(); svg.setCurrentTime(x * (s0.tempo || 1)); const at = bew ? 0 : Math.sin(x * 2.2); e.querySelector('.fig').style.transform = `translateY(${(at * 4).toFixed(1)}px) rotate(${(at * .5).toFixed(2)}deg)`;
+      const h = L.find(z => z.halten); uhr.style.opacity = h ? raus((t - h.von) / .5) : 0; if (h && t >= h.von) { const q = klemm((t - h.von - .3) / (h.bis - h.von - .7)), n = Math.round(h.halten * q); uhr.innerHTML = `<circle cx="90" cy="90" r="76" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="15"/><circle cx="90" cy="90" r="76" fill="none" stroke="${F[1]}" stroke-width="15" stroke-linecap="round" stroke-dasharray="${(477.5 * q).toFixed(1)} 500" transform="rotate(-90 90 90)"/><text x="90" y="110" text-anchor="middle" font-family="Inter Display,Inter" font-weight="800" font-size="58" fill="#fff">${n}<tspan font-size="30"> s</tspan></text>`; } };
+  },
+  ring(L) {
+    const s = L[0], [e, tick] = huelle(`<div class="glas" style="left:90px;top:640px;width:900px;height:790px"></div><svg style="position:absolute;left:205px;top:700px" width="670" height="670" viewBox="0 0 670 670"><defs><linearGradient id="g${s.nummer}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${F[1]}"/><stop offset="1" stop-color="${F[0]}"/></linearGradient></defs><circle cx="335" cy="335" r="285" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="54"/><circle class="r" cx="335" cy="335" r="285" fill="none" stroke="url(#g${s.nummer})" stroke-width="54" stroke-linecap="round" transform="rotate(-90 335 335)"/></svg><div class="mitte big" style="top:${s.einheit && s.einheit.length > 14 ? 860 : 884}px;font-size:${[230, 230, 230, 230, 186, 162, 140, 124][Math.min(7, ((s.davor || '') + s.zahl + (s.danach || '')).length + (parseFloat(s.zahl) > 999 ? 1 : 0))]}px"></div><div class="mitte eh" style="top:1134px;padding:0 320px">${esc(s.einheit || '')}</div>`, s, s.nummer);
+    const r = e.querySelector('.r'), b = e.querySelector('.big'), U = 2 * Math.PI * 285, z = parseFloat(String(s.zahl).replace(',', '.')), k = /,/.test(s.zahl) ? 1 : 0;
+    return t => { const x = tick(t); if (x == null) return; const q = raus((x + (s.nummer ? -.15 : .35)) / 1.3); r.setAttribute('stroke-dasharray', `${Math.max(.1, U * (s.anteil ?? 1) * q * .999)} ${U * 2}`); b.textContent = (s.davor || '') + zahlDe(z * q, k) + (s.danach || ''); };
+  },
+  balken(L) {
+    const s = L[0], n = s.balken.length, h = Math.min(250, 700 / n), max = Math.max(...s.balken.map(b => b.wert)), y0 = 1035 - n * h / 2; const [e, tick] = huelle(`<div class="glas" style="left:90px;top:${y0 - 50}px;width:900px;height:${n * h + 84}px"></div>` + s.balken.map((b, i) => `<div style="position:absolute;left:150px;top:${y0 + i * h}px;width:780px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:20px;font:600 46px/1.2 Inter Display,Inter"><span>${esc(b.name)}</span><b style="font:800 58px/1 Inter Display,Inter;white-space:nowrap">${esc(b.text)}</b></div><div style="margin-top:18px;height:50px;border-radius:25px;background:rgba(255,255,255,.12)"><i style="display:block;height:50px;border-radius:25px;background:linear-gradient(90deg,${F[0]},${F[1]})"></i></div></div>`).join(''), s, s.nummer), B = [...e.querySelectorAll('i')];
+    return t => { const x = tick(t); if (x == null) return; B.forEach((b, i) => { b.style.width = Math.max(50, 780 * s.balken[i].wert / max * raus((x - .15 - i * .22 + (s.nummer ? 0 : .5)) / 1.1)) + 'px'; }); };
+  },
+  woche(L) {
+    const s = L[0], T = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], [e, tick] = huelle(`<div class="glas" style="left:90px;top:800px;width:900px;height:340px"></div>` + T.map((n, i) => `<div style="position:absolute;left:${132 + i * 118}px;top:880px;width:108px;text-align:center;font:600 40px/1 Inter Display,Inter"><svg width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="13"/><circle class="r" cx="50" cy="50" r="38" fill="none" stroke="${F[1]}" stroke-width="13" stroke-linecap="round" transform="rotate(-90 50 50)"/><path class="h" d="M35 51L46 62L67 40" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="margin-top:26px">${n}</div></div>`).join(''), s, s.nummer), R = [...e.querySelectorAll('.r')], H = [...e.querySelectorAll('.h')], an = s.tage;
+    return t => { const x = tick(t); if (x == null) return; let k = 0; R.forEach((r, i) => { const q = an[i] ? raus((x - .35 - k++ * .28) / .6) : 0; r.setAttribute('stroke-dasharray', `${238.8 * q} 400`); r.style.opacity = q > .01 ? 1 : 0; H[i].style.opacity = klemm((q - .7) / .3); }); };
+  },
+  liste(L) {
+    const s = L[0], n = s.punkte.length, h = Math.min(210, 760 / n), y0 = 1035 - n * h / 2, [e, tick] = huelle(s.punkte.map((p, i) => `<div class="zeile glas" style="top:${y0 + i * h}px;height:${h - 26}px"><b style="background:linear-gradient(150deg,${F[1]},${F[0]})">${i + 1}</b><span>${esc(p)}</span></div>`).join(''), s, s.nummer), Z = [...e.querySelectorAll('.zeile')];
+    return t => { const x = tick(t); if (x == null) return; const d = s.bis - s.von, sch = Math.min(.55, (d - 1.6) / n); Z.forEach((z, i) => { const q = feder((x - .08 - i * sch) / .7); z.style.transform = `translateX(${(1 - q) * 130}px)`; z.style.opacity = klemm(q * 1.6); }); };
+  },
+  kurve(L) {
+    const s = Object.assign({}, L[0], { bis: L[L.length - 1].bis }), P = s.werte, lo = Math.min(...P.map(p => p[1])), hi = Math.max(...P.map(p => p[1])), u = Math.max(1, hi - lo), X = d => 60 + (d - 1) / 29 * 740, Y = v => 420 - (v - lo + u * .12) / (u * 1.3) * 360;
+    // geglättete Linie: gleitender Schnitt, die echten Werte bleiben als Punkte sichtbar
+    const G = P.map((p, i) => { const n = P.slice(Math.max(0, i - 2), i + 3); return [X(p[0]), Y(n.reduce((a, q) => a + q[1], 0) / n.length)]; }), lin = tt => { let d = `M${G[0][0]} ${G[0][1]}`; for (let i = 1; i < G.length; i++) { const a = G[i - 1], b = G[i], m = (a[0] + b[0]) / 2; d += `C${m} ${a[1]} ${m} ${b[1]} ${b[0]} ${b[1]}`; } return d; };
+    const [e, tick] = huelle(`<div class="glas" style="left:90px;top:640px;width:900px;height:800px"></div><div style="position:absolute;left:150px;top:690px;font:600 46px/1 Inter Display,Inter;color:rgba(255,255,255,.88)" class="tag"></div><div style="position:absolute;left:150px;top:752px;white-space:nowrap"><span class="big" style="font-size:160px"></span><span class="eh" style="margin-left:18px">${esc(s.einheit || '')}</span></div><svg style="position:absolute;left:110px;top:920px;overflow:visible" width="860" height="490" viewBox="0 0 860 490"><defs><linearGradient id="k" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${F[0]}"/><stop offset="1" stop-color="${F[1]}"/></linearGradient><linearGradient id="kf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${F[0]}" stop-opacity=".45"/><stop offset="1" stop-color="${F[0]}" stop-opacity="0"/></linearGradient><clipPath id="kc"><rect class="cl" x="0" y="-80" height="600" width="0"/></clipPath></defs>${[0, 1, 2].map(i => `<path d="M60 ${90 + i * 150}H800" stroke="rgba(255,255,255,.13)" stroke-width="2"/>`).join('')}<g clip-path="url(#kc)"><path d="${lin()}L${G[G.length - 1][0]} 430L${G[0][0]} 430Z" fill="url(#kf)"/><path d="${lin()}" fill="none" stroke="url(#k)" stroke-width="13" stroke-linecap="round"/>${P.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="9" fill="rgba(255,255,255,.62)"/>`).join('')}</g><circle class="kopf" r="20" fill="#fff" stroke="${F[0]}" stroke-width="9"/>${[1, 10, 20, 30].map(d => `<text x="${X(d)}" y="474" text-anchor="middle" font-family="Inter" font-weight="600" font-size="31" fill="rgba(255,255,255,.8)">${d === 1 ? 'Tag 1' : d}</text>`).join('')}</svg>`, s, s.nummer);
+    const cl = e.querySelector('.cl'), ko = e.querySelector('.kopf'), ta = e.querySelector('.tag'), bi = e.querySelector('.big'), a = P[0][0], z = P[P.length - 1][0];
+    return t => { const x = tick(t); if (x == null) return; const d = s.bis - s.von, q = weich((x - .25) / (d - 1.3)), tag = misch(a, z, q), px = X(tag); let i = 0; while (i < G.length - 2 && G[i + 1][0] < px) i++; const A = G[i], C = G[Math.min(i + 1, G.length - 1)], w = weich2((px - A[0]) / Math.max(1, C[0] - A[0])); cl.setAttribute('width', px + (q >= 1 ? 14 : 0)); ko.setAttribute('cx', px); ko.setAttribute('cy', misch(A[1], C[1], w)); ta.textContent = 'Tag ' + Math.round(tag); const L2 = P.filter(p => p[0] <= tag + .01), bis = L2.length ? Math.max(...L2.map(p => p[1])) : P[0][1]; bi.textContent = bis; };
+  },
+  schluss(L) {
+    const s = L[0], [e, tick] = huelle(`<div class="glas" style="left:90px;top:640px;width:900px;height:790px"></div><img class="icon" style="top:704px" src="${D.symbol}"><div class="mitte" style="top:998px;font:800 ${D.name.length > 14 ? 84 : 104}px/1.1 Inter Display,Inter;letter-spacing:-.04em">${esc(D.name)}</div><div class="mitte" style="top:1130px;font:600 ${D.adresse.length > 34 ? 42 : 48}px/1.2 Inter Display,Inter;color:rgba(255,255,255,.9)">${esc(D.adresse)}</div><div class="mitte" style="top:1252px"><span class="pille" style="background:linear-gradient(120deg,${F[1]},#fff)">${esc(D.store)}</span></div>`, s, s.nummer), ic = e.querySelector('.icon');
+    return t => { const x = tick(t); if (x == null) return; ic.style.transform = `scale(${misch(.7, 1, feder((x - .12) / .7)).toFixed(4)})`; };
+  }
+};
+const weich2 = t => { t = klemm(t); return t * t * (3 - 2 * t); };
+
+window.starte = async d => {
+  D = d; F = FARBEN[d.farbe] || FARBEN.blau; SZ = d.szenen; SZ.forEach((s, i) => { s.nummer = i; s.letzte = i === SZ.length - 1; });
+  await Promise.all(['800 100px "Inter Display"', '600 40px "Inter Display"', '500 40px Inter'].map(f => document.fonts.load(f).catch(() => 0)));
+  
+  document.querySelector('#bg').innerHTML = [[F[0], .5], [F[2], .42], [F[1], .2], [F[0], .26]].map(([c, a]) => `<i style="background:radial-gradient(closest-side,${rgba(c, a)},${rgba(c, a * .45)} 45%,transparent)"></i>`).join('') + '<canvas class="korn" width="1080" height="1920"></canvas>';
+  { const c = document.querySelector('.korn').getContext('2d'), b = c.createImageData(1080, 1920); let z = 9; for (let i = 0; i < b.data.length; i += 4) { z = (z * 1103515245 + 12345) & 0x7fffffff; b.data[i] = b.data[i + 1] = b.data[i + 2] = (z >> 16) & 255; b.data[i + 3] = 255; } c.putImageData(b, 0, 0); }   // feines Korn gegen Streifen in dunklen Verläufen
+  GRUPPEN = []; let g = null; for (const s of SZ) { const art = s.clip ? 'app' : s.zeigt || (s.art === 'schluss' ? 'schluss' : ''); if (g && g.art === art && (art === 'app' || ((art === 'figur' || art === 'kurve') && g.L[0].kette === s.kette))) g.L.push(s); else GRUPPEN.push(g = { art, L: [s] }); }
+  const bau = GRUPPEN.filter(g => g.art).map(g => g.art === 'app' ? telefon(g.L) : OBJEKTE[g.art](g.L)), txt = SZ.map(text);
+  const extra = SZ.filter(s => s.quelle || s.beispiel).map(s => { const e = $(`<div class="quelle">${esc(s.quelle ? 'Quelle: ' + s.quelle : 'Beispieldaten, kein Versprechen')}</div>`); document.querySelector('#buehne').append(e); return t => { const x = t - s.von, d = s.bis - s.von; e.style.display = x >= 0 && x < d ? '' : 'none'; e.style.opacity = Math.min(s.nummer ? raus((x - .2) / .4) : 1, 1 - rein((x - d + .2) / .2)); }; });
+  window.zeige = async t => {
+    [...document.querySelectorAll('#bg i')].forEach((b, i) => { const w = t * .23 + i * 1.7; b.style.transform = `translate(${[-620, 380, -380, 300][i] + Math.sin(w) * 130}px,${[-520, 120, 900, 1100][i] + Math.cos(w * .8) * 150}px)`; });
+    await Promise.all(bau.map(f => f(t))); { const s = SZ.find(s => t < s.bis) || SZ[SZ.length - 1], w = document.querySelector('#werb'); if (w.textContent !== (s.oben || '')) w.textContent = s.oben || ''; } txt.forEach(f => f(t)); extra.forEach(f => f(t));
+  };
+  await window.zeige(0); return SZ.map(s => ({ schrift: s.schrift, unten: s.textUnten }));
+};
+</script></body></html>
