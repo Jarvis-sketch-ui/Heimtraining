@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-thqoCeeeOmxu8secFofEsdd3/BQAuCbJTLBCy+jOB3A=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rUzaELCBNNh/dGjbhbJ5B6akxv4jckjc0dOls3rEw2s=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -327,9 +327,10 @@ const A = {
     const n = ref('namen', m.wen), p = ref('pub', m.wen); if (await schreib(async t => { t.set(n, { name: m.name, at: Date.now() }); t.delete(p); }, 'Name gesperrt.')) meldLad();
   },
   env(d) { if (d.v === st.env || (offen() && !confirm('Deine Änderung ist noch nicht gespeichert. Trotzdem wechseln?'))) return; st.entw = {}; st.pf = null; st.kerr = ''; st.meld = undefined; st.env = d.v; localStorage.setItem('ht-admin-env', d.v); st.cfg = null; dWeg(); load(); },
-  pGen() { leer('pc'); st.pf.code = genCode(); draw(); },
-  pKind(d) { if (d.v === st.pf.kind) return; leer('pv'); st.pf.kind = d.v; st.pf.val = d.v === 'pct' ? 20 : 1; draw(); },
+  pGen() { if (!st.pf) return; leer('pc'); st.pf.code = genCode(); draw(); },
+  pKind(d) { if (!st.pf || d.v === st.pf.kind) return; leer('pv'); st.pf.kind = d.v; st.pf.val = d.v === 'pct' ? 20 : 1; draw(); },
   async pAdd() {
+    if (!st.pf) return; // gerade angelegt, die Liste lädt noch: ein zweiter Tipp zählt nicht
     const code = $('#pc').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''), pct = st.pf.kind === 'pct', v = ganz($('#pv').value, 1, pct ? 100 : 24), tier = $('#pt').value, mt = $('#pm').value.trim(), max = mt ? ganz(mt, 1, 1e6) : 0, exp = $('#pe').value;
     if (code.length < 6 || code.length > 20) return toast('Der Code braucht 6 bis 20 Buchstaben oder Zahlen. Ist er kürzer, kann man ihn erraten.');
     if (v === null) return toast(pct ? 'Der Rabatt muss eine ganze Zahl von 1 bis 100 sein.' : 'Bitte 1 bis 24 Monate eingeben.');
