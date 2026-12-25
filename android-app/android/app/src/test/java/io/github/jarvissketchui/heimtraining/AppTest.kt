@@ -43,7 +43,7 @@ class AppTest {
     @Before fun vorher() {
         ShadowWebView.setCurrentWebViewPackage(PackageInfo().apply { packageName = "com.google.android.webview"; versionName = "142.0.0.0" })
         shadowOf(c as Application).grantPermissions("android.permission.POST_NOTIFICATIONS", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION")
-        LaufService.datei(c).delete(); LaufService.altdatei(c).delete(); LaufService.punkte.clear(); MainActivity.wunsch = ""
+        LaufDatei.alleWeg(c.noBackupFilesDir); LaufService.punkte.clear(); MainActivity.wunsch = ""
     }
 
     private fun warte(n: Int = 10) = repeat(n) { ShadowLooper.idleMainLooper(); Thread.sleep(20) }

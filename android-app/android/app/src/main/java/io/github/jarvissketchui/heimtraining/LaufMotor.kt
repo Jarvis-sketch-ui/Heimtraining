@@ -27,6 +27,7 @@ class LaufMotor(private val auto: Boolean = true) {
     private var anker: DoubleArray? = null
     private var ruhe = doubleArrayOf(0.0, 0.0)
     private var aus = 0
+    private var zur = 0
     private val fen = ArrayDeque<DoubleArray>()
     private var letzt: Double? = null
     private var sv = 0.0
@@ -54,6 +55,9 @@ class LaufMotor(private val auto: Boolean = true) {
     fun punkt(t: Double, lat: Double, lon: Double, acc0: Double?, spd: Double?): Boolean {
         val acc = acc0 ?: 20.0
         if (!lat.isFinite() || !lon.isFinite() || acc > ACC) return false
+        // Uhr wurde zurückgestellt: ab dem dritten Punkt neu ansetzen, sonst zählt nichts mehr
+        if (tl != 0.0 && t < tl - 10000) { if (++zur < 3) return false; tl = 0.0; ax = null; anker = null; fen.clear() }
+        zur = 0
         if (tl != 0.0 && t - tl < 400) return false
         val n = o ?: doubleArrayOf(lat, lon, 111320 * cos(lat * PI / 180), 110574.0).also { o = it }
         val x0 = (lon - n[1]) * n[2]; val y0 = (lat - n[0]) * n[3]
@@ -62,9 +66,11 @@ class LaufMotor(private val auto: Boolean = true) {
         val a = ax; val b = ay
         if (a == null || b == null || dt > 25) {
             ax = doubleArrayOf(x0, 0.0, r, 0.0, 9.0); ay = doubleArrayOf(y0, 0.0, r, 0.0, 9.0); fen.clear(); if (dt > 25) anker = null
+            if (autoPause) ruhe = doubleArrayOf(x0, y0) // Lücke in der automatischen Pause zählt nicht als Strecke
         } else if (hypot(x0 - a[0] - a[1] * dt, y0 - b[0] - b[1] * dt) > TEMPO * dt + 3 * acc + 10) {
             if (++aus < 5) return false
             ax = doubleArrayOf(x0, 0.0, r, 0.0, 9.0); ay = doubleArrayOf(y0, 0.0, r, 0.0, 9.0); anker = null; fen.clear(); aus = 0
+            if (autoPause) ruhe = doubleArrayOf(x0, y0)
         } else { aus = 0; achse(a, x0, r, dt); achse(b, y0, r, dt) }
         val alt = tl; val x = ax!![0]; val y = ay!![0]; tl = t
         if (pause) { anker = null; fen.clear(); return true }
@@ -88,6 +94,7 @@ class LaufMotor(private val auto: Boolean = true) {
         if (sv > 0) { qv = qv * .97 + sv; qp = qp * .97 + d; val q = qv / qp; if (q > .84 && q < 1.12) { d = sv; hatD = true } }
         sv = 0.0
         if (!hatD) d *= 1 - min(.045, acc * .0034)
+        if (dt > 5) d = min(d, TEMPO * dt + 14) // kurze Lücke: höchstens so weit, wie ein Mensch laufen kann
         val m0 = m; anker = doubleArrayOf(x, y); m += d
         val s = ms / 1000; val s0 = letzt ?: 0.0
         while (floor(m / 1000) > km.size) km.add(jsRund(s0 + (s - s0) * ((km.size + 1) * 1000 - m0) / d))

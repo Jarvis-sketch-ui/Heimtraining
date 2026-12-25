@@ -87,7 +87,7 @@ class LaufPlugin : Plugin(), LocationListener {
         call.resolve(JSObject().put("da", true).put("start", r.first[1].toLong()).put("auto", r.first[2].toBoolean()).put("ziel", r.first[4]).put("p", a))
     }
 
-    @PluginMethod fun vergiss(call: PluginCall) { LaufService.vergiss(context); if (call.getBoolean("alles", false) == true) LaufService.altdatei(context).delete(); call.resolve() }
+    @PluginMethod fun vergiss(call: PluginCall) { LaufService.vergiss(context); if (call.getBoolean("alles", false) == true) LaufDatei.alleWeg(context.noBackupFilesDir); call.resolve() }
     private fun stand(): JSObject = JSObject().put("laeuft", LaufService.laeuft).put("pausiert", LaufService.pausiert).put("start", LaufService.start).put("auto", LaufService.auto).put("ziel", LaufService.ziel).put("n", LaufService.punkte.size)
 
     /** Punkte ab Nummer „ab“. So holt die App nach dem Aufwachen alles nach. */

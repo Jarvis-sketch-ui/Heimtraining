@@ -55,9 +55,9 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         when (i?.action) {
             START -> if (i.getBooleanExtra("fort", false) && lade(HALTBAR)) { stelle(i.getBooleanExtra("pause", false), true); los() } else {
-                heb(this)
                 synchronized(punkte) { punkte.clear() }; verwerfen = false; auto = i.getBooleanExtra("auto", true); ton = i.getBooleanExtra("ton", true); ziel = i.getStringExtra("ziel") ?: ""
                 start = System.currentTimeMillis(); motor = LaufMotor(auto); gesagt = 0; zielSchritt = 0; pausiert = false
+                LaufDatei.weglegen(noBackupFilesDir) // ein unterbrochener Lauf, über den noch nicht entschieden ist, bleibt liegen
                 runCatching { datei(this).writeText("S,$start,$auto,$ton,$ziel\n") }
                 los()
             }
@@ -128,8 +128,8 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
         fokus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attr).build()
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) {}
-            override fun onDone(id: String?) = leise(false)
-            @Deprecated("alte Schnittstelle") override fun onError(id: String?) = leise(false)
+            override fun onDone(id: String?) = fertig()
+            @Deprecated("alte Schnittstelle") override fun onError(id: String?) = fertig()
         })
         ttsDa = true
         if (ton && punkte.size < 3) sag("Los geht's.")
@@ -137,7 +137,10 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
 
     private fun leise(an: Boolean) { val f = fokus ?: return; val a = getSystemService(Context.AUDIO_SERVICE) as AudioManager; if (an) a.requestAudioFocus(f) else a.abandonAudioFocusRequest(f) }
 
-    private fun sag(s: String) { if (!ttsDa) return; leise(true); tts?.speak(s, TextToSpeech.QUEUE_ADD, null, "ansage") }
+    // Zwei Ansagen hintereinander: die Musik wird erst nach der letzten wieder laut
+    private val offen = java.util.concurrent.atomic.AtomicInteger()
+    private fun fertig() { if (offen.decrementAndGet() <= 0) { offen.set(0); leise(false) } }
+    private fun sag(s: String) { if (!ttsDa) return; leise(true); offen.incrementAndGet(); if (tts?.speak(s, TextToSpeech.QUEUE_ADD, null, "ansage") != TextToSpeech.SUCCESS) fertig() }
 
     private fun meldung(): Notification {
         val auf = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).setAction(MainActivity.LAUF_AUF), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -193,29 +196,20 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
         @Volatile private var verwerfen = false
 
         /** So lange bietet die App einen unterbrochenen Lauf noch an */
-        const val HALTBAR = 14 * 86400_000L
+        const val HALTBAR = LaufDatei.TAGE * 86_400_000L
 
         /** Lauf ist gespeichert oder verworfen: Datei löschen, notfalls erst, wenn der Dienst fertig ist */
         fun vergiss(c: Context) { if (laeuft) verwerfen = true else { datei(c).delete(); synchronized(punkte) { punkte.clear() } } }
 
-        fun datei(c: Context) = File(c.noBackupFilesDir, "lauf.csv")
+        fun datei(c: Context) = LaufDatei.jetzt(c.noBackupFilesDir)
 
-        /** Hier liegt ein unterbrochener Lauf, wenn man einen neuen beginnt, ohne den alten zu speichern oder zu verwerfen */
-        fun altdatei(c: Context) = File(c.noBackupFilesDir, "lauf-alt.csv")
 
-        private fun heb(c: Context) { if (!laeuft) runCatching { val f = datei(c); if (f.exists() && f.useLines { it.count() } > 30) f.renameTo(altdatei(c)) } }
-
-        private fun alter(f: File, start: Long) = System.currentTimeMillis() - maxOf(start, f.lastModified())
+        private fun alter(f: File, start: Long) = LaufDatei.alter(f, start, System.currentTimeMillis())
 
         /** Punkte eines Laufs, den Android unterbrochen hat. Leer, wenn es keinen gibt oder er zu alt ist. */
         fun rest(c: Context): Pair<List<String>, List<DoubleArray>>? {
-            if (laeuft) return null; lies(c)?.let { return it }
-            return if (altdatei(c).renameTo(datei(c))) lies(c) else null
-        }
-
-        private fun lies(c: Context): Pair<List<String>, List<DoubleArray>>? {
-            val z = runCatching { datei(c).readLines() }.getOrNull() ?: return null; val k = z.firstOrNull()?.split(",") ?: return null
-            if (k.size < 5 || k[0] != "S" || alter(datei(c), k[1].toLongOrNull() ?: 0L) > HALTBAR) { datei(c).delete(); return null }
+            if (laeuft) return null; LaufDatei.vorholen(c.noBackupFilesDir, System.currentTimeMillis()); val z = runCatching { datei(c).readLines() }.getOrNull() ?: return null; val k = z.firstOrNull()?.split(",") ?: return null
+            if (k.size < 5) return null
             return k to z.drop(1).map { r -> r.split(",").map { it.toDoubleOrNull() ?: Double.NaN }.toDoubleArray() }.filter { it.size >= 6 }
         }
 
@@ -240,5 +234,25 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
             val n = NotificationChannel(KANAL, "Laufaufzeichnung", NotificationManager.IMPORTANCE_LOW).apply { description = "Zeigt Strecke und Zeit, solange ein Lauf aufgezeichnet wird"; setShowBadge(false) }
             (c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(n)
         }
+    }
+}
+
+/** Unterbrochene Läufe: der neueste liegt als lauf.csv bereit, ältere daneben. Nach sieben Tagen verschwinden sie. */
+object LaufDatei {
+    const val TAGE = 7L
+    fun jetzt(ordner: File) = File(ordner, "lauf.csv")
+    /** Alter ab dem letzten Eintrag, denn die Datei wächst während des Laufs */
+    fun alter(f: File, start: Long, zeit: Long) = zeit - maxOf(start, f.lastModified())
+    fun alleWeg(ordner: File) { ordner.listFiles()?.filter { Regex("lauf(-\\d+)?\\.csv").matches(it.name) }?.forEach { it.delete() } }
+    private fun beginn(f: File): Long = runCatching { f.useLines { it.firstOrNull() } }.getOrNull()?.split(",")?.takeIf { it.size >= 5 && it[0] == "S" }?.get(1)?.toLongOrNull() ?: 0L
+
+    /** Vor einem neuen Lauf: den alten beiseitelegen */
+    fun weglegen(ordner: File) { val f = jetzt(ordner); if (f.exists()) f.renameTo(File(ordner, "lauf-${beginn(f)}.csv")) }
+
+    /** Zu alte oder kaputte Dateien löschen. Liegt kein Lauf bereit, den neuesten beiseitegelegten nehmen. */
+    fun vorholen(ordner: File, zeit: Long) {
+        val f = jetzt(ordner); val alle = (ordner.listFiles() ?: return).filter { it.name == f.name || Regex("lauf-\\d+\\.csv").matches(it.name) }
+        val gut = alle.filter { val s = beginn(it); if (s == 0L || zeit - s > TAGE * 86_400_000L) { it.delete(); false } else true }
+        if (gut.none { it.name == f.name }) gut.maxByOrNull { beginn(it) }?.renameTo(f)
     }
 }
