@@ -1836,8 +1836,8 @@ const plannedOn = d => vorher(d) || krank(d) ? 0 : saetzeVon(effItems(d)) || (d 
 const festT = d => { const f = (S.cfg.set || {}).tage, m = f && f.t && f.t[d.slice(0, 7)]; return m ? m[d.slice(8)] : undefined; };
 const festL = s => s.split('|').map(x => { const [id, ex, n] = x.split(':'); return { id: decodeURIComponent(id), x: decodeURIComponent(ex), sets: +n || 0, target: 0 }; });
 function festItems(d) {
-  const v = festT(d); if (v == null) return null; const p = S.cfg.set.tage.p || {}, L = String(v).replace(/^[!-]/, '').split('+').filter(k => k && k !== '0');
-  return L.every(k => k.includes(':') || p[k]) ? L.flatMap(k => festL(k.includes(':') ? k : p[k])) : null;
+  const v = festT(d); if (v == null) return null; try { const p = S.cfg.set.tage.p || {}, L = String(v).replace(/^[!-]/, '').split('+').filter(k => k && k !== '0');
+  return L.every(k => k.includes(':') || p[k]) ? L.flatMap(k => festL(k.includes(':') ? k : p[k])) : null; } catch (e) { return null; } // unlesbar: gilt als nicht festgeschrieben
 }
 function festSetz(d) {
   const s = S.cfg.set; if (!s.tage || typeof s.tage !== 'object' || !s.tage.t || !s.tage.p) s.tage = { p: {}, t: {} };
@@ -2517,9 +2517,10 @@ function uebungsCheck(x) {
   const its = Object.values(S.cfg.plan).flat().filter(it => it.x === x), S4 = S0.filter(e => e.d >= addDays(t, -27)), t4 = new Set(S4.map(e => e.d)).size / 4, pl = Object.values(S.cfg.plan).filter(d => d.some(it => it.x === x)).length;
   if (st !== 'auf') {
     const mu = exMu(ex), hm = Object.keys(mu).filter(m => mu[m] === 1), eff = muscleLoad().eff || {}, sw = hm.length ? avgOf(hm.map(m => eff[m] || 0)) : 0, tg = its.length ? its[0].target : 0, cap = capOf(x), r = tg / cap, F = S4.filter(e => e.f).map(e => e.f), hart = F.length >= 6 ? F.filter(f => f === 3).length / F.length : 0, leicht = F.length >= 6 ? F.filter(f => f === 1).length / F.length : 0;
-    if (pl && t4 < pl * .65) U.push([3.2, 'Zu viele Ausfälle', `Geplant sind ${pl} Tage pro Woche, geschafft hast du im Schnitt ${nf(t4)}.`]);
-    else if (pl >= 2 && t4 < 1.6) U.push([3, 'Einige Ausfälle', `Geplant sind ${pl} Tage pro Woche, geschafft hast du im Schnitt ${nf(t4)}. Verschieb einen Tag, der oft nicht passt.`]);
-    else if (t4 < 1.6) U.push([3, 'Zu selten', `Nur ${nf(t4)}-mal pro Woche. Mit einem zweiten Tag bekommst du mehr Sätze unter, ohne einzelne Tage zu überladen.`, `<button class="btn small" data-a="coTag" data-x="${esc(x)}">Zweiten Tag einplanen</button>`]);
+    const war = [...Array(28)].filter((_, i) => { const d = addDays(t, -i - 1); return plannedOn(d) > 0 && effItems(d).some(it => it.x === x); }).length / 4, gepl = `Geplant ${war === 1 ? 'war 1 Tag' : 'waren ' + nf(war) + ' Tage'} pro Woche,`;   // so war der Plan wirklich, ein neuer Tag zählt erst mit der Zeit
+    if (pl && t4 < war * .65) U.push([3.2, 'Zu viele Ausfälle', `${gepl} geschafft hast du im Schnitt ${nf(t4)}.`]);
+    else if (pl >= 2 && war >= 2 && t4 < 1.6) U.push([3, 'Einige Ausfälle', `${gepl} geschafft hast du im Schnitt ${nf(t4)}. Verschieb einen Tag, der oft nicht passt.`]);
+    else if (pl < 2 && t4 < 1.6) U.push([3, 'Zu selten', `Nur ${nf(t4)}-mal pro Woche. Mit einem zweiten Tag bekommst du mehr Sätze unter, ohne einzelne Tage zu überladen.`, `<button class="btn small" data-a="coTag" data-x="${esc(x)}">Zweiten Tag einplanen</button>`]);
     if (sw && sw < 5) U.push([2.6, 'Zu wenig Sätze', `Der Hauptmuskel bekommt etwa ${nf(sw)} harte Sätze pro Woche. Ab etwa 4 bis 10 wächst die Kraft verlässlicher.`]);
     if (tg && r < .55 && hart < .4) U.push([2.8, 'Zu leicht', `Die Vorgabe liegt bei ${Math.round(r * 100)} % deiner Höchstleistung. Dein Körper hat kaum Grund, stärker zu werden.`]); else if (leicht > .6) U.push([2.2, 'Zu leicht', `${Math.round(leicht * 100)} % der Sätze waren leicht. Nimm eine schwerere Variante oder mehr Wiederholungen.`]);
     if (hart > .65) U.push([2.4, 'Dauernd am Limit', `${Math.round(hart * 100)} % der Sätze waren hart. Lass öfter 1 bis 3 Wiederholungen übrig, dann erholst du dich besser.`]);
@@ -2699,7 +2700,7 @@ function deloadAdvice() {
   const t = today(), { all, byDay } = cache(); if (!all.length || activeDeload()) return { why: null, weeks: 0 };
   if ((S.cfg.deloads || []).some(r => r.b >= addDays(t, -21))) return { why: null, weeks: 0, recent: true };
   const mon = addDays(t, -wd(t)); let weeks = 0;
-  for (let k = 1; k <= 12; k++) { const m = addDays(mon, -7 * k); if (inDeload(m) || m < addDays(all[0].d, -6)) break; let n = 0, pl = 0; for (let i = 0; i < 7; i++) { if (byDay[addDays(m, i)]) n++; if ((S.cfg.plan[i] || []).length) pl++; } if (n >= Math.max(2, Math.ceil(pl * .75))) weeks++; else break; }
+  for (let k = 1; k <= 12; k++) { const m = addDays(mon, -7 * k); if (inDeload(m) || m < addDays(all[0].d, -6)) break; let n = 0, pl = 0; for (let i = 0; i < 7; i++) { const d = addDays(m, i); if (byDay[d]) n++; if (plannedOn(d) > 0) pl++; } if (n >= Math.max(2, Math.ceil(pl * .75))) weeks++; else break; }
   const hard = coachGroups().filter(g => analyze(g).state === 'hard').length;
   if (weeks >= 2 && hard >= 2) return { why: `Du trainierst seit ${weeks} Wochen am Stück und hast bei ${hard} Übungen die Vorgabe zuletzt zweimal klar verfehlt. Das spricht für Ermüdung.`, weeks };
   if (weeks >= dlWeeks()) return { why: `Du trainierst seit ${weeks} Wochen am Stück konstant. Eine leichte Woche hilft dem Körper, die Fortschritte zu festigen.`, weeks };
@@ -2870,7 +2871,7 @@ function rtTick() {
 }
 function drawRoutine() {
   const title = W.rk === 'warm' ? 'Aufwärmen' : 'Dehnen';
-  if (W.phase === 'done') { wo.innerHTML = `<div class="wo-mid"><p class="eyebrow">${title} geschafft</p><h1>${W.rk === 'warm' ? 'Bereit fürs Training' : 'Gut gemacht'}</h1><p class="muted">${W.steps.length} Übungen · ${Math.max(1, Math.round((Date.now() - W.t0) / 60000))} Min</p></div><div class="wo-bot">${W.rk === 'warm' && woQueue().length ? '<button class="btn primary" data-a="rtToWorkout">Training starten</button>' : ''}<button class="btn" data-a="woClose">Fertig</button></div>`; return; }
+  if (W.phase === 'done') { wo.innerHTML = `<div class="wo-mid"><p class="eyebrow">${title} geschafft</p><h1>${W.rk === 'warm' ? 'Bereit fürs Training' : 'Gut gemacht'}</h1><p class="muted">${W.steps.length} Übungen · ${Math.max(1, Math.round((Date.now() - W.t0) / 60000))} Min</p></div><div class="wo-bot">${W.rk === 'warm' && !chkOf(today()).k && woQueue().length ? '<button class="btn primary" data-a="rtToWorkout">Training starten</button>' : ''}<button class="btn" data-a="woClose">Fertig</button></div>`; return; }
   const st = W.steps[W.i], nx = W.steps[W.i + 1], paused = W.phase === 'pause';
   wo.innerHTML = `<div class="wo-top"><button class="icon" data-a="woClose" aria-label="Beenden">✕</button><span class="label">${title} · ${W.i + 1} von ${W.steps.length}</span><button class="btn small" data-a="rtSkip">Weiter</button></div><div class="wo-bar">${W.steps.map((q, i) => `<i class="${i < W.i ? 'd' : i === W.i ? 'c' : ''}"></i>`).join('')}</div>
     <div class="wo-mid"><p class="eyebrow">${title}</p><p class="routine-step">${esc(st.n)}</p><div class="wo-ring"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle id="wo-c" class="fg" cx="100" cy="100" r="88" stroke-dasharray="${WCIRC}" stroke-dashoffset="0"/></svg><b id="wo-t">${mmss(Math.ceil(((paused ? W.left : W.end - Date.now())) / 1000))}</b></div><p class="muted" style="max-width:320px">${esc(st.how)}</p>${nx ? `<p class="muted" style="font-size:13px">Danach: ${esc(nx.n)}</p>` : ''}</div>
@@ -3693,7 +3694,7 @@ function insights() {
 /* ---------- Bausteine ---------- */
 const fCol = v => v >= 70 ? '#30d158' : v >= 45 ? '#ffd60a' : '#ff453a';
 // Schmerzen eingetragen: welche Übungen von heute die Stelle belasten und was zu tun ist
-const schonL = r => { const P = SCHM[r.pain]; return P ? [...new Set(effItems(today()).map(it => exBy(it.x).name).filter(n => P[1].test(n)))] : []; };
+const schonL = r => [...new Set(effItems(today()).map(it => exBy(it.x)).filter(x => belastet(r.pain, x)).map(x => x.name))];
 const schonTxt = r => { const L = schonL(r); return `Du hast Schmerzen eingetragen${SCHM[r.pain] ? ' (' + SCHM[r.pain][0] + ')' : ''}. ${L.length ? `Lass heute weg: ${L.join(', ')}. ` : ''}Mach nur, was nicht wehtut. Bleibt es länger als eine Woche, lass es anschauen.`; };
 function readyCard() {
   const r = readiness(); if (!r) return ''; const weh = !r.sick && !!r.pain, R = weh && r.lvl > 1 ? ['Schonen', 'warn'] : RDY[r.lvl], z = tagesZiel(r), jung = cautious() || calJung(), schon = S.cfg.adj && S.cfg.adj[today()], easy = !r.sick && r.planned && !schon && (r.lvl <= 1 || z && z.s < z.sets - 1) && !(z && z.tun) ? `<button class="btn small" data-a="adjEasy">Heute leichter machen</button>` : '';
@@ -4477,7 +4478,7 @@ const wo = $('#wo'), WCIRC = 2 * Math.PI * 88, mmss = s => s >= 60 ? Math.floor(
 function woQueue() {
   const t = today(), day = cache().byDay[t] || [], q = [];
   let o = 0;
-  for (const it of effItems(t)) { const n = day.filter(e => e.p === it.id).length; for (let k = n; k < it.sets; k++) q.push({ p: it.id, x: it.x, k, o, sets: it.sets, target: it.target }); o++; }
+  for (const it of effItems(t)) { const n = day.filter(e => e.p === it.id).length; for (let k = n; k < it.sets; k++) q.push({ p: it.id, x: it.x, k, o, sets: it.sets, target: it.target, rest: it.rest }); o++; }
   if (S.cfg.set.circuit) q.sort((a, b) => a.k - b.k || a.o - b.o);   // circuit: round by round instead of exercise by exercise
   return q;
 }
@@ -4842,6 +4843,7 @@ const A = {
   kiUrlWeg() { ui.kiU = APPC.c.ki; APPC.c.ki = ''; ui.pOpen.kie = false; bleib(); },
   wipeAsk() { openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge und Einstellungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
   wipeDo() { KC.L = []; ui.undoPlan = null; kiMerk(); (S.cfg.runs || []).forEach(x => x.rt && rtWeg(x.id));
+    if (NAT()) NAT().lauf.vergiss(true); else try { for (const k of Object.keys(localStorage)) if (k === LS + ':lauf' || k.startsWith(LS + ':lauf:')) localStorage.removeItem(k); } catch (e) {} // auch unterbrochene Läufe
     const ids = [];
     for (const k in S.m) { const m = S.m[k]; m.del.push(...m.e.map(e => e.id)); m.e = []; m.u = Date.now(); ids.push('m-' + k); }
     uhrZu(); S.hk = normHk(); S.hk.u = S.hk.w0 = Date.now(); ids.push('hk'); const okA = S.cfg.ok; socWeg((S.cfg.soc || {}).code); S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Date.now(); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
@@ -4949,8 +4951,9 @@ function geraetLeer(uid) {
   clearTimeout(persistT); persistT = 0; const key = LS0 + ':' + uid;
   try {
     let gast = false; if (localStorage.getItem(LS0 + ':owner') === uid && localStorage.getItem(LS0)) { const K = S, G = loadLocal(LS0), da = new Set(), a = flach(K.cfg, K.cfg), g = flach(G.cfg, G.cfg); for (const k in K.m) { K.m[k].e.forEach(e => da.add(e.id)); K.m[k].del.forEach(i => da.add(i)); } gast = K.cfg.wipe > (G.cfg.u || 0) || (Object.values(G.m).every(m => m.e.every(e => da.has(e.id))) && [...g.m.keys()].every(p => !/^(runs|food|weight|meas|tests)\//.test(p) || a.m.has(p) || a.weg.has(p) || zuAlt(p))); }
-    for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key + ':') || k.includes(uid) || localStorage.getItem(k) === uid || (gast && (k === LS0 || /^:(rt:.*|rto|snap|pre|ki|lauf)$/.test(k.slice(LS0.length)) && k.startsWith(LS0)))) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key + ':') || k.includes(uid) || localStorage.getItem(k) === uid || (gast && (k === LS0 || /^:(rt:.*|rto|snap|pre|ki|lauf(:\d*)?)$/.test(k.slice(LS0.length)) && k.startsWith(LS0)))) localStorage.removeItem(k);
   } catch (e) {}
+  if (NAT()) { NAT().lauf.vergiss(true); for (const k of ['hc', 'hcw', 'hckg']) natL.set(k, {}); }
 }
 function onSnap(snap) {
   const def = !snap.metadata.fromCache, seen = new Set(); let ch = false;
@@ -5118,7 +5121,6 @@ Object.assign(A, {
       }
       await frist(u.delete()); clearTimeout(persistT); if (NAT()) hcMerk({ an: 0, w: 0, t: 0 }); KC.L = []; KC.fuer = null;
       geraetLeer(uid);
-      if (NAT()) { NAT().lauf.vergiss(true); for (const k of ['hc', 'hcw', 'hckg']) natL.set(k, {}); }
       closeSheet(); LS = LS0; S = loadLocal('__none__'); C = null; FB.user = null; APPC.sub = null; FB.mode = 'login'; render(); drawGate(); toast('Dein Konto und alle Daten sind gelöscht.');
     } catch (e) { S0.busy = false; S0.err = authErr(e) + ' Dein Konto gibt es noch. Versuch es gleich noch einmal, dann geht es weiter.'; if (FB.user && !col) fbStartSync(uid); if (sh === S0) drawSheet(); else toast(S0.err); }
   }
@@ -7063,8 +7065,8 @@ function calItems(d) {
   return M.cd[d] = out;
 }
 const calNext = () => { const t = today(); for (let i = 0; i < 9; i++) { const d = addDays(t, i); if ((calTag(d) && !(movedFrom(d) || {}).a || movedTo(d).length && effItems(d).some(q => q.cal)) && !(i === 0 && dayStatus(t) === 'done')) return d; } return ''; };
-const satzPause = p => { const r = +S.cfg.set.rest || 0; if (!r) return 0; const it = String(p || '').startsWith('cal-') && effItems(W && W.d || today()).find(i => i.id === p); return it && it.rest ? Math.max(r, it.rest) : r; };
-function calWarm() { const its = calItems(today()); if (!its.length) return null; const L = its.map(i => CX[i.key][3]).join(''), z = its.some(i => CX[i.key][4] === 'stange'); let r = CWARM.basis.slice(); if (L.includes('h')) r = r.concat(CWARM.h); if (L.includes('s') || L.includes('h')) r = r.concat(CWARM.s); if (z) r = r.concat(CWARM.zug); if (L.includes('k')) r = r.concat(CWARM.k); return r.map(([n, sec, how]) => ({ n, sec, how })); }
+const satzPause = p => { const r = +S.cfg.set.rest || 0; if (!r) return 0; const it = String(p || '').startsWith('cal-') && ((W && W.q || []).find(i => i.p === p) || effItems(today()).find(i => i.id === p)); return it && it.rest ? Math.max(r, it.rest) : r; };
+function calWarm() { const its = effItems(today()).filter(i => i.cal); if (!its.length) return null; const L = its.map(i => CX[i.key][3]).join(''), z = its.some(i => CX[i.key][4] === 'stange'); let r = CWARM.basis.slice(); if (L.includes('h')) r = r.concat(CWARM.h); if (L.includes('s') || L.includes('h')) r = r.concat(CWARM.s); if (z) r = r.concat(CWARM.zug); if (L.includes('k')) r = r.concat(CWARM.k); return r.map(([n, sec, how]) => ({ n, sec, how })); }
 function calGuide(key) { let vor = '', nach = ''; for (const s of (calC() ? calC().goals : []).concat(SKO)) { const P = SK[s][6], i = P.findIndex(q => q[0] === key); if (i < 0) continue; const a = P.slice(0, i).reverse().find(q => q[0] !== key), b = P.slice(i).find(q => q[0] !== key); if (!vor && a) vor = CX[a[0]][0]; if (!nach && b) nach = CX[b[0]][0]; if (vor && nach) break; } return { how: CX[key][6], err: CX[key][7], easy: vor ? vor + '.' : 'Kürzer oder mit weniger Wiederholungen.', hard: nach ? nach + '.' : 'Länger oder mehr Wiederholungen.' }; }
 /* ---------- Calisthenics: Ansichten ---------- */
 const planSeg = cur => `<div class="seg glass pseg" style="background:none">${[['plan', 'Wochenplan'], ['cal', 'Skills']].map(([k, l]) => `<button data-a="tab" data-t="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
@@ -7097,7 +7099,7 @@ function vCal() {
     <article class="card glass rec cheld">${figur('hs', 'gross')}<h3>Lern Handstand, Muscle-up und Co.</h3><p>Du sagst, was du lernen willst. Die App prüft, was du schon kannst, und baut dir einen Lernweg mit Wochenplan. Er passt sich nach jedem Training an.</p><button class="btn primary block" data-a="calStart">Lernplan erstellen</button></article>
     <h2>Alle Skills</h2><article class="card glass"><div class="list">${SKO.map(s => `<button data-a="calSk" data-s="${s}"><span class="cmini">${figur(SK[s][5], 'still')}</span><span style="flex:1;min-width:0;text-align:left"><b style="display:block;font-weight:600">${SK[s][0]}</b><span class="muted" style="font-size:13px">${SK[s][1]}</span></span><span class="muted">›</span></button>`).join('')}</div></article>
     <button class="card glass teaser" data-a="calQ"><span class="glyph">✓</span><span class="grow"><b>Worauf der Plan beruht</b><span class="muted">${Object.keys(CQ).length} Quellen und was daraus folgt.</span></span><span class="muted">›</span></button></div>`;
-  const t = today(), nx = calNext(), its = nx ? effItems(nx).filter(i => i.cal) : [], heute = nx === t, offen = heute && woQueue().length, weh = Object.keys(c.pain).filter(k => c.pain[k] >= t);
+  const t = today(), nx = calNext(), its = nx ? effItems(nx).filter(i => i.cal) : [], heute = nx === t, offen = heute && !chkOf(t).k && woQueue().length, weh = Object.keys(c.pain).filter(k => c.pain[k] >= t);
   return `<div class="wrap">${head('Skills', 'Calisthenics')}${planSeg('cal')}
   ${nx ? `<article class="card glass rec"><div class="row between"><div><p class="label" style="margin:0">Nächstes Training</p><h3>${heute ? 'Heute' : nx === addDays(t, 1) ? 'Morgen' : DAYS_L[wd(nx)]}</h3></div><span class="muted">etwa ${calMin(its)} Min</span></div>${its.length ? `<div class="list">${its.map(calZeile).join('')}</div>` : '<p>Wegen deiner Schmerzen fallen gerade alle Übungen weg. Gönn dir Pause.</p>'}${offen ? `<div class="row"><button class="btn" data-a="rtStart" data-k="warm">Aufwärmen</button><button class="btn primary grow" data-a="woStart">Training starten</button></div>` : ''}</article>` : ''}
   <h2>Deine Skills</h2>${c.goals.map(s => { const a = calStand(s), bereit = a.ok >= 2 && !a.fertig, lang = a.n >= 8 && !bereit && !a.fertig, reicht = a.ok >= 1; return `<article class="card glass rec cweiter"><div class="row between"><h3>${SK[s][0]}</h3><span class="st ${a.fertig ? 'good' : bereit ? 'ready' : ''}">${a.fertig ? 'Geschafft' : `Stufe ${a.k + 1} von ${a.von}`}</span></div>${calPunkte(s, a.k, a.fertig)}
@@ -7672,9 +7674,9 @@ async function hcLies(tage, laut) {
 }
 // nach dem Öffnen und beim Zurückkommen, höchstens alle 10 Minuten
 function hcSync() { const s = hcS(); if (NAT() && s.an && S.cfg.uhr && Date.now() - (s.t || 0) > 6e5) hcLies(clamp(Math.ceil((Date.now() - (s.t || 0)) / 864e5) + 2, 3, 200)); }
-function hcEintraege(tage) { // eigene Trainings der letzten Tage: Sätze mit weniger als 45 Minuten Abstand gehören zusammen
-  const von = addDays(today(), -tage), L = [], G = {}; for (const e of cache().all) if (e.d >= von && e.t && ymd(new Date(e.t)) === e.d) (G[e.d] = G[e.d] || []).push(e);
-  for (const d in G) { const s = G[d].slice().sort((a, b) => a.t - b.t); let a = 0; for (let i = 1; i <= s.length; i++) if (i === s.length || s[i].t - s[i - 1].t > 27e5) { const t0 = Math.round(s[a].t) - 6e4, sek = Math.round((s[i - 1].t - t0) / 1000); if (sek >= 180) L.push({ art: 'kraft', id: s[a].id, t: t0, s: sek, v: Math.round(s[i - 1].t), n: 'Heimtraining' }); a = i; } }
+function hcEintraege(tage) { // eigene Trainings der letzten Tage: Sätze mit weniger als 45 Minuten Abstand gehören zusammen, auch über Mitternacht
+  const von = addDays(today(), -tage), L = [], G = {}; const amTag = e => ymd(new Date(e.t)) === e.d; for (const e of cache().all) if (e.d >= von && e.t && (amTag(e) || ymd(new Date(e.t - 216e5)) === e.d)) (G[e.d] = G[e.d] || []).push(e);
+  for (const d in G) { const s = G[d].slice().sort((a, b) => a.t - b.t); let a = 0; for (let i = 1; i <= s.length; i++) if (i === s.length || s[i].t - s[i - 1].t > 27e5) { const t0 = Math.round(s[a].t) - 6e4, sek = Math.round((s[i - 1].t - t0) / 1000); if (sek >= 180 && amTag(s[a])) L.push({ art: 'kraft', id: s[a].id, t: t0, s: sek, v: Math.round(s[i - 1].t), n: 'Heimtraining' }); a = i; } }
   for (const r of S.cfg.runs || []) if (r.d >= von && r.t && r.g) L.push({ art: 'lauf', id: r.id, t: r.t + (parse(r.d) - parse(ymd(new Date(r.t)))), s: r.s, km: r.km, kc: laufKcal(r.km), v: 1, n: 'Lauf' });
   const gel = natL.get('hckg') || {}; for (const w of S.cfg.weight) if (w.d >= von && w.d < today() && gel[w.d] !== w.kg) L.push({ art: 'kg', id: 'kg' + w.d, t: natZeit(w.d, 720), kg: w.kg, v: Math.round(w.kg * 10) }); return L;
 }
