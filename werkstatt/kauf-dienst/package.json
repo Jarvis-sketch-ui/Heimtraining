@@ -1,0 +1,1 @@
+{ "name": "heimtraining-kauf-probe", "private": true, "description": "Lokaler Test des Kauf-Dienstes (server/kauf) mit nachgebautem Google, ohne echtes Cloudflare", "devDependencies": { "wrangler": "^4.177.0" } }

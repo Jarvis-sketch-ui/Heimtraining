@@ -12,7 +12,7 @@ shutil.copy(ROOT+'admin/index.html',ROOT+'test/admin/index.html')
 def csp(h,admin=False):
     H=' '.join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()+"'" for x in re.findall(r'<script>(.*?)</script>',h,re.S))
     G='https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com'
-    if admin: C=f"default-src 'none'; script-src {H} https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src {G}; base-uri 'none'; form-action 'none'"
+    if admin: C=f"default-src 'none'; script-src {H} https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src {G} https://*.workers.dev; base-uri 'none'; form-action 'none'" # workers.dev: Knopf „Dienst prüfen“ beim Bezahlen in der Android-App
     else: C=f"default-src 'none'; script-src 'self' 'wasm-unsafe-eval' {H} https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: {G} https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'"
     h,n=re.subn(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)',lambda m:m.group(1)+C+m.group(2),h,count=1); assert n==1; return h
 for q in ('admin/index.html','test/admin/index.html'):

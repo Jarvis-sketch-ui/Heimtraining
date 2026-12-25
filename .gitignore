@@ -27,3 +27,6 @@ werkstatt/**/.wrangler/
 android-app/www/
 android-app/android/.kotlin/
 .claude/settings.local.json
+werkstatt/kauf-dienst/firestore.rules
+werkstatt/kauf-dienst/*.log
+werkstatt/kauf-dienst/schluessel.json

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LAlJidZBWftcO/1+dlIpySQlSnUh2NH48WduqcR1otc=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qsR/VfLjx5zbis3e2NeNj/3/VutNJ/6r16LcQSxwmug=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -71,7 +71,7 @@ function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('o
 const fmtD = ms => ms ? new Date(ms).toLocaleDateString('de-DE') : '–', eur = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
 // Abos und Besuche schreiben die Nutzer selbst. Darum hier alles prüfen, bevor es angezeigt wird
 const zahl = v => { v = +v; return isFinite(v) && v > 0 ? Math.min(v, 9e15) : 0; }, wort = v => typeof v === 'string' ? v.slice(0, 40) : '';
-const subRein = (id, d) => ({ id, uid: id, tier: Object.prototype.hasOwnProperty.call(TN, d.tier) ? d.tier : 'free', per: d.per === 'y' ? 'y' : 'm', price: Math.min(zahl(d.price), 9999), since: Math.min(zahl(d.since), 8e15), until: Math.min(zahl(d.until), 8e15), renew: d.renew === false ? false : !!d.renew, trial: !!d.trial, gift: d.gift === true, test: !!d.test, promo: wort(d.promo) });
+const subRein = (id, d) => ({ id, uid: id, tier: Object.prototype.hasOwnProperty.call(TN, d.tier) ? d.tier : 'free', per: d.per === 'y' ? 'y' : 'm', price: Math.min(zahl(d.price), 9999), since: Math.min(zahl(d.since), 8e15), until: Math.min(zahl(d.until), 8e15), renew: d.renew === false ? false : !!d.renew, trial: !!d.trial, gift: d.gift === true, play: d.play === true && d.gift !== true, test: !!d.test, promo: wort(d.promo) });
 async function load() {
   st.busy = true; draw();
   try {
@@ -86,7 +86,8 @@ async function load() {
   } catch (e) { st.ok = false; st.err = 'Kein Admin-Zugriff. Prüfe, ob die Firebase-Regeln eingetragen sind und ob du mit deiner Admin-E-Mail angemeldet bist.'; }
   st.busy = false; draw();
 }
-async function saveCfg(msg) { try { await db.collection(R('config')).doc('app').set(st.cfg); toast(msg || 'Gespeichert.'); } catch (e) { toast('Speichern fehlgeschlagen.'); } }
+// Schreibt nur die genannten Felder. Alles andere in config/app bleibt, wie es gerade ist, auch wenn es inzwischen woanders geändert wurde (zum Beispiel die Adresse des KI-Coachs in der App)
+async function saveCfg(felder, msg) { const d = {}; for (const k of felder) d[k] = st.cfg[k]; try { await db.collection(R('config')).doc('app').set(d, { merge: true }); toast(msg || 'Gespeichert.'); return true; } catch (e) { toast('Speichern fehlgeschlagen.'); return false; } }
 const active = s => s.tier && s.tier !== 'free' && (!s.until || s.until > Date.now());
 function vHome() {
   const now = Date.now(), act = st.subs.filter(active), paid = act.filter(s => !s.trial && !s.gift);
@@ -120,7 +121,35 @@ function vPrice() {
     <div class="row" style="margin-top:10px"><label>Pro pro Monat (€)<input data-k="pro.0" type="number" step="0.01" value="${P.pro[0]}"></label><label>Pro pro Jahr (€)<input data-k="pro.1" type="number" step="0.01" value="${P.pro[1]}"></label></div>
     <div class="row" style="margin-top:10px"><label>Testphase in Tagen (0 = keine)<input id="trial" type="number" value="${c.trial}"></label><label>Fotos pro Tag (Pro)<input id="phmax" type="number" value="${c.photoMax || 20}"></label></div>
     <button class="btn p" data-a="priceSave" style="margin-top:14px;width:100%">Speichern</button></div>
-    <h2>Testmodus</h2><div class="card"><p class="muted" style="margin-bottom:10px">Im Testmodus kann jeder Abos abschließen, ohne zu zahlen. Ausschalten erst, wenn Stripe eingerichtet ist.</p><div class="seg"><button data-a="testSet" data-v="1" aria-pressed="${!!c.test}">Testmodus an</button><button data-a="testSet" data-v="0" aria-pressed="${!c.test}">Echte Zahlungen</button></div></div>`;
+    <h2>Testmodus</h2><div class="card"><p class="muted" style="margin-bottom:10px">Im Testmodus kann jeder Abos abschließen, ohne zu zahlen. Ausschalten erst, wenn Stripe eingerichtet ist.</p><div class="seg"><button data-a="testSet" data-v="1" aria-pressed="${!!c.test}">Testmodus an</button><button data-a="testSet" data-v="0" aria-pressed="${!c.test}">Echte Zahlungen</button></div></div>${vDroid()}`;
+}
+/* ---------- Bezahlen in der Android-App: config/app, Feld droid = { pruef: Adresse des Kauf-Dienstes, kauf: an oder aus } ---------- */
+const droid = () => Object.assign({ pruef: '', kauf: false }, st.cfg.droid || {});
+// Die Testseite spricht denselben Dienst unter /test an, dort liegen die Abos in den Test-Sammlungen. Die App darf nur Adressen auf workers.dev aufrufen
+function droidAdr(v) { const m = /^https:\/\/((?:[a-z0-9-]+\.)+workers\.dev)(?:\/(?:test|google|pruefen)?)?\/?$/i.exec(v.trim()); return m ? 'https://' + m[1].toLowerCase() : ''; }
+function vDroid() {
+  const d = droid(), basis = droidAdr(d.pruef || ''), an = d.kauf === true, wo = st.env === 't' ? 'Testversion der App' : 'echte App', P = st.dp;
+  const zeile = (k, gut, schlecht) => `<li style="color:var(${P[k] ? '--good' : '--bad'})">${P[k] ? '✓ ' + gut : '✗ ' + schlecht}</li>`;
+  return `<h2>Bezahlen in der Android-App</h2><div class="card" id="droid"><div class="row between"><b>${an ? 'Bezahlen ist an' : 'Bezahlen ist aus'}</b><span class="env" style="background:${an ? '#0c3318' : 'var(--well)'};color:var(${an ? '--good' : '--ink2'})">${an ? 'an' : 'aus'}</span></div>
+    <p class="muted" style="margin:6px 0 12px">${an ? `Die ${wo} verkauft Plus und Pro über Google Play. Wer kein Abo hat, sieht nur die kostenlosen Funktionen.` : `Solange es aus ist, hat jeder in der Android-App alles kostenlos. Einschalten erst, wenn du Geld verdienen willst und alles aus der Anleitung (server/kauf) eingerichtet ist.`}</p>
+    <label>Adresse des Kauf-Dienstes<input id="dadr" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….workers.dev" value="${esc(st.dadr != null ? st.dadr : basis || d.pruef || '')}"></label>
+    ${st.derr ? `<p role="alert" style="color:var(--bad);font-size:14px;margin-top:8px">${esc(st.derr)}</p>` : ''}
+    <div class="row" style="margin-top:12px"><button class="btn" data-a="dSave" style="flex:1" ${st.dbusy ? 'disabled' : ''}>Adresse speichern</button><button class="btn" data-a="dPruef" style="flex:1" ${st.dbusy || !basis ? 'disabled' : ''}>${st.dbusy ? 'Prüft…' : 'Dienst prüfen'}</button></div>
+    ${P ? `<ul style="list-style:none;padding:0;margin-top:12px;font-size:14px">${zeile('zugang', 'Anmeldung bei Google klappt', 'Anmeldung bei Google klappt nicht. Schau nach GOOGLE_KONTO.')}${P.zugang ? zeile('datenbank', 'Datenbank erreichbar', 'Kein Zugriff auf die Datenbank. Dem Dienstkonto fehlt ein Recht.') + zeile('play', 'Google Play erreichbar', 'Kein Zugriff auf Google Play. Dem Dienstkonto fehlt ein Recht.') : ''}<li class="muted">${P.meldung ? 'Letzte Meldung von Google: ' + new Date(P.meldung).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : 'Noch keine Meldung von Google angekommen. Das ist kein Hindernis, Änderungen kommen dann bis zu einen Tag später an.'}</li></ul>` : ''}
+    ${an ? '<button class="btn d" data-a="dAus" style="margin-top:14px;width:100%">Bezahlen ausschalten</button><p class="muted" style="margin-top:8px">Danach hat wieder jeder alles frei. Laufende Abos bucht Google trotzdem weiter ab, bis sie gekündigt werden.</p>'
+      : st.dfrag ? `<div role="alertdialog" aria-labelledby="dfrag-t" style="margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--warn)"><b id="dfrag-t">Bezahlen für die ${wo} wirklich einschalten?</b><ul style="margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.5">
+        <li>${st.env === 't' ? 'In der Testversion' : 'Ab sofort kostet es echtes Geld: In der Android-App'} kann man Plus und Pro kaufen.</li><li>Wer kein Abo hat, verliert dort die Funktionen, die zu Plus oder Pro gehören. Daten gehen dabei nicht verloren.</li><li>Sag es den Leuten vorher, das verspricht ihnen die App.</li><li>Du brauchst dafür ein Gewerbe, ein ausgefülltes Impressum und die Abos in der Play Console.</li><li>Website und iPhone ändern sich nicht.</li>${st.cfg.test ? '<li style="color:var(--warn)">Der Testmodus oben ist noch an. Solange kann sich auf der Website jeder kostenlos Plus oder Pro holen, auch für die App.</li>' : ''}</ul>
+        <div class="row" style="margin-top:14px"><button class="btn" data-a="dNein" style="flex:1">Abbrechen</button><button class="btn p" data-a="dJa" style="flex:1" ${st.dbusy ? 'disabled' : ''}>${st.dbusy ? 'Prüft…' : 'Ja, einschalten'}</button></div></div>`
+      : `<button class="btn p" data-a="dAn" style="margin-top:14px;width:100%${basis ? '' : ';opacity:.45'}" ${st.dbusy ? 'disabled' : ''}>Bezahlen einschalten</button>${basis ? '' : '<p class="muted" style="margin-top:8px">Dafür brauchst du zuerst die Adresse.</p>'}`}</div>`;
+}
+const dWeg = () => { st.dfrag = false; st.derr = ''; st.dp = null; st.dadr = null; };
+async function dTest() { // fragt den Dienst, ob er an alles herankommt. Nur der Admin bekommt eine Antwort
+  st.dbusy = true; st.derr = ''; st.dp = null; draw(); const env = st.env; let j = null;
+  try { const r = await fetch(droidAdr(droid().pruef) + '/pruefen', { method: 'POST', headers: { authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, signal: AbortSignal.timeout(20000) }); j = await r.json(); if (!r.ok) { st.derr = j.text || 'Der Dienst meldet einen Fehler.'; j = null; } else if (typeof j.zugang !== 'boolean') { st.derr = 'Unter dieser Adresse läuft ein anderer Dienst.'; j = null; } } catch (e) { st.derr = 'Der Dienst antwortet nicht. Prüf, ob du die Adresse ganz kopiert hast.'; }
+  st.dbusy = false; if (st.env !== env) { dWeg(); draw(); return false; } st.dp = j; draw(); return !!(j && j.ok);
+}
+async function dSchreib(neu, msg) { // liest vorher frisch, damit nur das geändert wird, was hier geändert werden soll
+  try { const c = await db.collection(R('config')).doc('app').get(), alt = (c.exists && c.data().droid) || {}, d = Object.assign({}, alt, neu); if (d.kauf && !droidAdr(d.pruef || '')) d.kauf = false; await db.collection(R('config')).doc('app').set({ droid: d }, { merge: true }); st.cfg.droid = d; toast(msg); return true; } catch (e) { st.derr = 'Speichern hat nicht geklappt. Versuch es noch einmal.'; return false; }
 }
 function vFeat() {
   const F = st.cfg.feat || {};
@@ -130,7 +159,7 @@ function vUsers() {
   const M = Object.fromEntries(st.meta.map(m => [m.id, m]));
   const L = st.subs.slice().sort((a, b) => (b.since || 0) - (a.since || 0));
   return `<h2>Abo verschenken</h2><div class="card"><div class="row"><label>Freundescode oder Nutzer-ID<input id="gid" placeholder="z. B. K7M2QX"></label></div><div class="row" style="margin-top:10px"><label>Abo<select id="gt"><option value="plus">Plus</option><option value="pro">Pro</option><option value="free">Abo entfernen</option></select></label><label>Monate<input id="gm" type="number" value="1"></label></div><button class="btn p" data-a="gift" style="margin-top:14px;width:100%">Übernehmen</button></div>
-    <h2>Abos (${L.length})</h2><div class="card">${L.length ? L.map(s => `<div class="li"><span style="min-width:0"><span class="tag ${esc(s.tier)}">${esc(TN[s.tier])}</span> ${active(s) ? '' : '<span class="tag off">abgelaufen</span>'} ${s.trial ? '<span class="tag">Test</span>' : ''}${s.gift ? '<span class="tag">Geschenk</span>' : ''}<br><code>${esc(s.id)}</code><br><span class="muted">${s.price ? eur(s.price) + (s.per === 'y' ? '/Jahr' : '/Monat') + ' · ' : ''}bis ${fmtD(s.until)}${s.renew === false && !s.gift ? ' · gekündigt' : ''}${s.promo ? ' · Code ' + esc(s.promo) : ''}${M[s.id] ? ' · zuletzt ' + fmtD(M[s.id].last) : ''}</span></span><button class="btn s d" data-a="subEnd" data-id="${esc(s.id)}">Beenden</button></div>`).join('') : '<p class="muted">Noch keine Abos.</p>'}</div>`;
+    <h2>Abos (${L.length})</h2><div class="card">${L.length ? L.map(s => `<div class="li"><span style="min-width:0"><span class="tag ${esc(s.tier)}">${esc(TN[s.tier])}</span> ${active(s) ? '' : '<span class="tag off">abgelaufen</span>'} ${s.trial ? '<span class="tag">Test</span>' : ''}${s.gift ? '<span class="tag">Geschenk</span>' : ''}${s.play ? '<span class="tag">Google Play</span>' : ''}<br><code>${esc(s.id)}</code><br><span class="muted">${s.price ? eur(s.price) + (s.per === 'y' ? '/Jahr' : '/Monat') + ' · ' : ''}bis ${fmtD(s.until)}${s.renew === false && !s.gift ? ' · gekündigt' : ''}${s.promo ? ' · Code ' + esc(s.promo) : ''}${M[s.id] ? ' · zuletzt ' + fmtD(M[s.id].last) : ''}</span></span><button class="btn s d" data-a="subEnd" data-id="${esc(s.id)}">Beenden</button></div>`).join('') : '<p class="muted">Noch keine Abos.</p>'}</div>`;
 }
 function vLegal() {
   const I = st.cfg.imp, F = (k, l, ph) => `<label>${l}<input data-i="${k}" value="${esc(I[k] || '')}" placeholder="${ph || ''}"></label>`;
@@ -158,8 +187,8 @@ function draw() {
 const A = {
   async in() { const m = $('#m').value.trim(), p = $('#pw').value; st.err = ''; try { await auth.signInWithEmailAndPassword(m, p); } catch (e) { st.err = 'Anmeldung fehlgeschlagen.'; draw(); } },
   async out() { await auth.signOut(); },
-  tab(d) { st.tab = d.v; draw(); scrollTo(0, 0); },
-  env(d) { st.env = d.v; localStorage.setItem('ht-admin-env', d.v); st.cfg = null; load(); },
+  tab(d) { st.tab = d.v; dWeg(); draw(); scrollTo(0, 0); },
+  env(d) { st.env = d.v; localStorage.setItem('ht-admin-env', d.v); st.cfg = null; dWeg(); load(); },
   pGen() { st.pf.code = genCode(); draw(); },
   pKind(d) { st.pf.kind = d.v; st.pf.val = d.v === 'pct' ? 20 : 1; draw(); },
   async pAdd() {
@@ -174,13 +203,23 @@ const A = {
   async pDel(d) { if (!confirm('Code ' + d.id + ' löschen?')) return; await db.collection(R('promo')).doc(d.id).delete(); load(); },
   async priceSave() {
     const P = JSON.parse(JSON.stringify(st.cfg.price)); document.querySelectorAll('[data-k]').forEach(i => { const [t, n] = i.dataset.k.split('.'); P[t][+n] = Math.round((+i.value || 0) * 100) / 100; });
-    st.cfg.price = P; st.cfg.trial = Math.max(0, Math.round(+$('#trial').value || 0)); st.cfg.photoMax = Math.max(1, Math.round(+$('#phmax').value || 20)); saveCfg(); draw();
+    st.cfg.price = P; st.cfg.trial = Math.max(0, Math.round(+$('#trial').value || 0)); st.cfg.photoMax = Math.max(1, Math.round(+$('#phmax').value || 20)); saveCfg(['price', 'trial', 'photoMax']); draw();
   },
-  testSet(d) { if (d.v === '0' && !confirm('Echte Zahlungen einschalten? Das geht erst, wenn Stripe eingerichtet ist.')) return; st.cfg.test = d.v === '1'; saveCfg(); draw(); },
-  featSet(d) { st.cfg.feat = Object.assign({}, st.cfg.feat || {}, { [d.k]: d.v }); saveCfg('Geändert.'); draw(); },
-  impSave() { document.querySelectorAll('[data-i]').forEach(i => st.cfg.imp[i.dataset.i] = i.value.trim()); saveCfg(); },
-  banSave() { st.cfg.banner = $('#ban').value.trim().slice(0, 300); saveCfg(); },
-  aiSave() { const v = $('#ai').value.trim(); if (v && !/^https:\/\//.test(v)) return toast('Die Adresse muss mit https:// beginnen.'); st.cfg.ai = v; saveCfg(); },
+  testSet(d) { if (d.v === '0' && !confirm('Echte Zahlungen einschalten? Das geht erst, wenn Stripe eingerichtet ist.')) return; st.cfg.test = d.v === '1'; saveCfg(['test']); draw(); },
+  async dSave() {
+    const v = $('#dadr').value.trim(), a = droidAdr(v); dWeg(); if (v && !a) { st.dadr = v; st.derr = 'Das ist keine gültige Adresse. Sie beginnt mit https:// und endet mit .workers.dev.'; return draw(); }
+    if (!a && droid().kauf) { st.derr = 'Schalte zuerst das Bezahlen aus, dann kannst du die Adresse löschen.'; return draw(); }
+    await dSchreib({ pruef: a ? a + (st.env === 't' ? '/test' : '') : '' }, a ? 'Adresse gespeichert.' : 'Adresse gelöscht.'); draw();
+  },
+  dPruef() { st.dadr = null; dTest(); },
+  dAn() { const v = $('#dadr').value.trim(); st.dadr = null; if (!droidAdr(droid().pruef || '')) { st.dadr = v; st.derr = 'Trag zuerst die Adresse ein und tippe auf „Adresse speichern“.'; } else if (droidAdr(v) !== droidAdr(droid().pruef)) { st.dadr = v; st.derr = 'Die Adresse ist geändert, aber noch nicht gespeichert.'; } else { st.derr = ''; st.dfrag = true; } draw(); },
+  dNein() { dWeg(); draw(); },
+  async dJa() { const env = st.env; if (!st.dfrag || st.dbusy) return; if (!await dTest()) { if (st.env !== env) return; st.dfrag = false; if (!st.derr) st.derr = 'Nicht eingeschaltet: Der Dienst ist noch nicht fertig eingerichtet, siehe unten.'; return draw(); } if (st.env !== env) return; st.dfrag = false; await dSchreib({ kauf: true }, 'Bezahlen ist an.'); draw(); },
+  async dAus() { if (!confirm('Bezahlen in der Android-App ausschalten? Danach hat dort wieder jeder alles kostenlos. Laufende Abos bucht Google weiter ab, bis sie gekündigt werden.')) return; dWeg(); await dSchreib({ kauf: false }, 'Bezahlen ist aus.'); draw(); },
+  featSet(d) { st.cfg.feat = Object.assign({}, st.cfg.feat || {}, { [d.k]: d.v }); saveCfg(['feat'], 'Geändert.'); draw(); },
+  impSave() { document.querySelectorAll('[data-i]').forEach(i => st.cfg.imp[i.dataset.i] = i.value.trim()); saveCfg(['imp']); },
+  banSave() { st.cfg.banner = $('#ban').value.trim().slice(0, 300); saveCfg(['banner']); },
+  aiSave() { const v = $('#ai').value.trim(); if (v && !/^https:\/\//.test(v)) return toast('Die Adresse muss mit https:// beginnen.'); st.cfg.ai = v; saveCfg(['ai']); },
   async gift() {
     let id = $('#gid').value.trim(); const t = $('#gt').value, m = Math.max(1, +$('#gm').value || 1); if (!id) return toast('Bitte Code oder ID eingeben.');
     if (/^[A-Za-z0-9]{6}$/.test(id)) { const c = await db.collection(R('fcodes')).doc(id.toUpperCase()).get(); if (c.exists) id = c.data().uid; }
@@ -188,7 +227,7 @@ const A = {
       else await db.collection(R('subs')).doc(id).set({ uid: id, tier: t, gift: true, trial: false, renew: false, since: Date.now(), until: Date.now() + m * 30.44 * 864e5, price: 0, u: Date.now() }, { merge: true });
       toast('Erledigt.'); load(); } catch (e) { toast('Fehlgeschlagen. Stimmt die ID?'); }
   },
-  async subEnd(d) { if (!confirm('Abo sofort beenden?')) return; await db.collection(R('subs')).doc(d.id).set({ until: Date.now(), renew: false, u: Date.now() }, { merge: true }); load(); }
+  async subEnd(d) { const s = st.subs.find(x => x.id === d.id); if (s && s.play && active(s)) return alert('Dieses Abo hat die Person bei Google Play bezahlt. Beenden und erstatten kannst du es nur in der Play Console unter „Bestellungen“. Hier ändert sich danach alles von selbst.'); if (!confirm('Abo sofort beenden?')) return; await db.collection(R('subs')).doc(d.id).set({ until: Date.now(), renew: false, u: Date.now() }, { merge: true }); load(); }
 };
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
 auth.onAuthStateChanged(u => { st.user = u; st.ok = false; st.cfg = null; if (u) load(); else draw(); });
