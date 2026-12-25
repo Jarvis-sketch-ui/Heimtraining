@@ -12,6 +12,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(GesundheitPlugin::class.java)
         registerPlugin(GeraetPlugin::class.java)
         registerPlugin(AboPlugin::class.java)
+        registerPlugin(GooglePlugin::class.java)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)

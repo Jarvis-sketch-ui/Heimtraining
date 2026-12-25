@@ -397,11 +397,16 @@ body.sheet-open .navbar,body.wo-open .navbar{opacity:0}
 .rec .glyph{width:38px;height:38px}
 .rec .prog i{background:linear-gradient(90deg,var(--c,var(--acc)),var(--c2,var(--acc-2)));box-shadow:0 0 10px color-mix(in srgb,var(--c,var(--acc)) 50%,transparent)}
 .rec .btn.primary{background:linear-gradient(160deg,var(--c2,var(--acc-2)) -40%,var(--c,var(--acc)) 60%);box-shadow:0 8px 24px color-mix(in srgb,var(--c,var(--acc)) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
-#auth{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;background:color-mix(in srgb,var(--base) 55%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);animation:fade .4s ease}
+#auth{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;background:color-mix(in srgb,var(--base) 55%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);animation:fade .4s ease}
 #auth[hidden]{display:none}
 #auth.out{opacity:0;transition:opacity .45s ease}
-.authbox{width:min(420px,100%);display:flex;flex-direction:column;gap:14px;padding:26px 22px;border-radius:32px;animation:rise .8s var(--soft) both}
+.authbox{margin:auto;width:min(420px,100%);display:flex;flex-direction:column;gap:14px;padding:26px 22px;border-radius:32px;animation:rise .8s var(--soft) both}
 .authbox h1{margin-top:4px}
+.oder{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:500;color:var(--ink-2)}.oder::before,.oder::after{content:"";flex:1;height:1px;background:var(--sep)}
+/* Farben, Rand und Schrift nach den Google-Vorgaben für eigene Knöpfe */
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;padding:6px 16px;border-radius:999px;font:500 16px/1.25 "Google Sans",Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fff;color:#1f1f1f;border:1px solid #747775}
+.gbtn svg{width:20px;height:20px;flex:none}.gbtn:disabled{opacity:.6}
+:root[data-mode="dark"] .gbtn{background:#131314;color:#e3e3e3;border-color:#8e918f}
 /* tap light inside buttons; it must stay out of the layout */
 .rip{position:absolute!important;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(255,255,255,.45),rgba(255,255,255,0) 62%);animation:rip .6s ease-out forwards}
 @keyframes rip{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}
@@ -1406,6 +1411,10 @@ const ACC_N = { blue: 'Blau', mint: 'Mint', orange: 'Orange', pink: 'Pink', viol
 
 /* ---------- state ---------- */
 const LS0 = 'heimtraining-v1';
+/* Anmelden mit Google: die Web-Client-ID aus Firebase (Authentication, Google). Leer: nirgends ein Google-Knopf. Dieselbe steht in admin/index.html */
+const GOOGLE_ID = '';
+// Kommt die Seite gerade von Google zurück? Die Antwort sofort aus Adresse und Verlauf nehmen. Sie bleibt nur im Arbeitsspeicher
+let gAntw = null; try { const h = new URLSearchParams(location.hash.slice(1)); if (h.has('state') && (h.has('id_token') || h.has('error'))) { history.replaceState(null, '', location.pathname + location.search); if (GOOGLE_ID) gAntw = { s: h.get('state'), tok: h.get('id_token') || '', err: h.get('error') || '' }; } } catch (e) {}
 let LS = LS0;
 function defCfg() {
   return { u: 0,
@@ -2212,7 +2221,7 @@ function vMore() {
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Abo</p><p class="muted">${natFrei() ? 'Alle Funktionen sind frei.' : `Heimtraining ${TIER_N[tier()]}${window.HT_SITE && APPC.admin ? ' (Admin)' : ''}`}</p></div><button class="btn small" data-a="aboOpen">${tier() === 'pro' ? 'Ansehen' : 'Upgrade'}</button></div></article>
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Profil</p><p class="muted">${prof().age || prof().h ? [prof().age ? prof().age + ' Jahre' : '', prof().h ? prof().h + ' cm' : ''].filter(Boolean).join(' · ') : 'Alter und Größe eintragen, damit der Coach besser zu dir passt.'}</p></div><button class="btn small" data-a="profile">${prof().age || prof().h ? 'Ändern' : 'Eintragen'}</button></div></article>
   ${window.HT_SITE && !FB.user && window.firebase ? `<article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Konto</p><p class="muted">Nicht angemeldet. Mit Konto sind deine Daten auf allen Geräten.</p></div><button class="btn small primary" data-a="fbLogin">Anmelden</button></div></article>` : ''}
-  ${window.HT_SITE && FB.user ? `<article class="card glass"><div class="row between"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Konto</p><p class="muted" style="overflow-wrap:anywhere">${esc(FB.user.email)}</p></div><button class="btn small" data-a="logout">Abmelden</button></div><button class="btn small danger" style="margin-top:12px" data-a="delAccAsk">Konto und Daten löschen</button></article>` : ''}
+  ${window.HT_SITE && FB.user ? `<article class="card glass"><div class="row between"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Konto</p><p class="muted" style="overflow-wrap:anywhere">${esc(FB.user.email)}</p></div><button class="btn small" data-a="logout">Abmelden</button></div>${gZeile()}<button class="btn small danger" style="margin-top:12px" data-a="delAccAsk">Konto und Daten löschen</button></article>` : ''}
   <article class="card glass"><div class="row between"><div style="min-width:0"><p class="label" style="margin-bottom:2px">${UHRN()}</p><p class="muted">${hkHat() ? Object.keys(S.hk.d).length + ' Tage mit Schlaf, Puls und mehr.' : 'Schlaf, HRV und Puls für den Coach.'}</p></div><button class="btn small" data-a="uhrAuf">${hkHat() ? 'Öffnen' : 'Verbinden'}</button></div></article>
   <article class="card glass"><div class="row between"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Hilfe und Führung</p><p class="muted">Wie alles funktioniert, Schritt für Schritt.</p></div><button class="btn small" data-a="hiAuf">Öffnen</button></div></article>
   <article class="card glass"><p class="label">Darstellung</p><div class="seg">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v, l]) => `<button data-a="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div><p class="label" style="margin-top:14px">Glas</p><div class="seg">${GLAS_ST.map(v => `<button data-a="glas" data-v="${v}" aria-pressed="${glasSt() === v}">${v}</button>`).join('')}</div>
@@ -4534,8 +4543,8 @@ function drawSheet() {
   } else if (SHX[sh.kind]) { h = SHX[sh.kind]();
   } else if (sh.kind === 'delacc') {
     h = `<h2>Konto und Daten löschen</h2><p class="muted">Gelöscht werden dein Konto, alle Trainings-, Essens- und Uhrdaten, dein Freunde-Profil und dein Abo-Eintrag. Das lässt sich nicht rückgängig machen. Wenn du etwas behalten willst, speichere vorher eine Sicherung.</p>${(APPC.sub || {}).play && APPC.sub.renew && APPC.sub.until > Date.now() ? '<p style="margin-top:8px"><b>Dein Abo läuft über Google Play.</b> Kündige es zuerst dort, sonst bucht Google weiter ab. <button class="lnk" data-a="aboCancel">Zu Google Play</button></p>' : ''}
-      <label class="field">Zur Sicherheit dein Passwort<input class="inp" id="del-pw" type="password" autocomplete="current-password"></label>${sh.err ? `<p class="uerr" role="alert">${esc(sh.err)}</p>` : ''}
-      <button class="btn danger block" data-a="delAccDo" ${sh.busy ? 'disabled' : ''}>${sh.busy ? 'Wird gelöscht …' : 'Endgültig löschen'}</button>`;
+      ${sh.gc ? '<p class="uok" role="status">Mit Google bestätigt. Willst du wirklich alles löschen?</p>' : gAn() && !gHat(FB.user, 'password') ? `<p class="muted">Bestätige zuerst mit Google, dass du es bist. Danach fragen wir noch einmal.</p>${gKnopf('gLoesch', 'Mit Google bestätigen')}` : `<label class="field">Zur Sicherheit dein Passwort<input class="inp" id="del-pw" type="password" autocomplete="current-password"></label>${gAn() && gHat(FB.user, 'google.com') ? gKnopf('gLoesch', 'Oder mit Google bestätigen') : ''}`}${sh.err ? `<p class="uerr" role="alert">${esc(sh.err)}</p>` : ''}
+      ${sh.gc || !gAn() || gHat(FB.user, 'password') ? `<button class="btn danger block" data-a="delAccDo" ${sh.busy ? 'disabled' : ''}>${sh.busy ? 'Wird gelöscht …' : 'Endgültig löschen'}</button>` : ''}`;
   } else if (sh.kind === 'confirm') {
     h = `<h2>${sh.title}</h2><p class="muted">${sh.msg}</p><button class="btn danger block" data-a="${sh.yes}">${sh.yesLabel}</button>`;
   }
@@ -5088,6 +5097,12 @@ function drawGate() {
   const logo = `<span class="logo" style="width:72px;height:72px;border-radius:18px;margin:0 auto"><img src="icons/icon-${iconCur()}-180.png" alt="" style="width:100%;height:100%;display:block"></span>`;
   let body;
   if (m === 'wait') body = `<div class="center">${logo}<p class="muted" style="margin-top:16px">Einen Moment …</p></div>`;
+  else if (m === 'neu' && FB.neu) body = `${logo}<h1 class="center" style="font-size:28px">Neues Konto?</h1>
+    <p class="muted center">Mit <b style="color:var(--ink);overflow-wrap:anywhere">${esc(FB.neu.email)}</b> gibt es noch kein Konto.</p>
+    <button class="btn primary block" data-a="gNeu" ${FB.busy || GG.geht ? 'disabled' : ''}>Neues Konto anlegen</button>
+    <button class="btn block" data-a="gSchon" ${FB.busy || GG.geht ? 'disabled' : ''}>${FB.busy || GG.geht ? 'Bitte warten …' : 'Ich habe schon ein Konto'}</button>
+    <p class="muted center" style="font-size:13px">Hast du schon mit einer anderen E-Mail trainiert? Dann nimm „Ich habe schon ein Konto“, sonst fängst du bei null an.</p>
+    <p class="muted center" style="font-size:13px">Für ein neues Konto gelten die <a href="${rechtAdr('agb', 1)}" target="_blank" rel="noopener">AGB</a> und die <a href="${rechtAdr('priv', 1)}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>`;
   else if (u && !u.emailVerified) body = `${logo}<h1 class="center" style="font-size:30px">Bestätige deine E-Mail</h1>
     <p class="muted center">Wir haben einen Link an <b style="color:var(--ink)">${esc(u.email)}</b> geschickt. Tippe in der E-Mail auf den Link und komm dann hierher zurück. Schau auch im Spam-Ordner nach.</p>
     <button class="btn primary block" data-a="fbCheck" ${FB.busy ? 'disabled' : ''}>Ich habe bestätigt</button>
@@ -5101,9 +5116,10 @@ function drawGate() {
     <label class="field">E-Mail<input id="fb-mail" type="email" autocomplete="email" inputmode="email" value="${esc(FB.mail || '')}" placeholder="name@beispiel.de"></label>
     <label class="field">Passwort<input id="fb-pass" type="password" autocomplete="${m === 'signup' ? 'new-password' : 'current-password'}" placeholder="${m === 'signup' ? 'mindestens 8 Zeichen' : 'dein Passwort'}"></label>
     ${m === 'signup' ? '<label class="field">Passwort wiederholen<input id="fb-pass2" type="password" autocomplete="new-password"></label>' : ''}
-    <button class="btn primary block" data-a="fbSubmit" ${FB.busy ? 'disabled' : ''}>${FB.busy ? 'Bitte warten …' : m === 'signup' ? 'Konto erstellen' : 'Anmelden'}</button>
+    <button class="btn primary block" data-a="fbSubmit" ${FB.busy ? 'disabled' : ''}>${FB.busy ? 'Bitte warten …' : m === 'signup' ? 'Konto erstellen' : 'Anmelden'}</button>${gAn() ? `<div class="oder">oder</div>${gKnopf('gAnmelden')}` : ''}
     ${m === 'login' ? '<button class="btn small" style="align-self:center" data-a="fbMode" data-m="reset">Passwort vergessen?</button>' : `<p class="muted center" style="font-size:13px">Du bekommst danach eine E-Mail mit einem Bestätigungslink. Es gelten die <a href="${rechtAdr('agb', 1)}" target="_blank" rel="noopener">AGB</a> und die <a href="${rechtAdr('priv', 1)}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>`}
     <button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="fbGuest">Ohne Konto weiter (nur dieses Gerät)</button>`;
+  if (m === 'login' && GG.gc && !(u && !u.emailVerified)) body += `<p class="muted center" style="font-size:13px">Danach wird Google verbunden (${esc(GG.gc.mail)}).</p>`;
   const keep = ['fb-pass', 'fb-pass2'].map(id => [id, ($('#' + id) || {}).value || '']), modeWas = g.dataset.mode; g.dataset.mode = m;
   g.innerHTML = `<div class="authbox card glass">${body}${FB.err ? `<p class="center" style="color:var(--bad);font-weight:600" role="alert">${esc(FB.err)}</p>` : ''}${FB.msg ? `<p class="center" style="color:var(--good);font-weight:600" role="status">${esc(FB.msg)}</p>` : ''}</div>`;
   if (modeWas === m) keep.forEach(([id, v]) => { const el = $('#' + id); if (el && v) el.value = v; });
@@ -5130,17 +5146,131 @@ function fbStartSync(uid) {
   const c0 = col; FB.unsub = col.onSnapshot({ includeMetadataChanges: true }, snap => onSnap({ metadata: snap.metadata, docs: snap.docs.map(d => ({ id: d.id, exists: d.exists, data: () => d.data(), metadata: d.metadata })) }), () => { clearTimeout(loadT); setSync('error'); setTimeout(() => { if (col === c0 && FB.user) fbStartSync(uid); }, 60000); });
 }
 function fbInit() {
-  if (!window.firebase || !firebase.initializeApp) { let last = null; try { last = localStorage.getItem(LS0 + ':last'); } catch (e) {} if (last) { LS = LS0 + ':' + last; S = loadLocal(LS); C = null; render(); } setSync('local'); return; }
+  if (!window.firebase || !firebase.initializeApp) { let last = null; try { last = localStorage.getItem(LS0 + ':last'); } catch (e) {} if (last) { LS = LS0 + ':' + last; S = loadLocal(LS); C = null; render(); } setSync('local'); if (gAntw) { gAntw = null; toast('Keine Internetverbindung. Versuch es mit Google gleich noch einmal.'); } return; }
   try { firebase.initializeApp(FB_CFG); } catch (e) {}
   FB.auth = firebase.auth(); FB.db = firebase.firestore(); FB.auth.languageCode = 'de';
   FB.mode = 'wait'; drawGate();
-  FB.auth.onAuthStateChanged(u => {
+  let a = gAntw; gAntw = null; if (a) FB.halt = true;
+  FB.auth.onAuthStateChanged(u => { if (a) { const x = a; a = null; return gZurueck(x, u); } if (!FB.halt) kontoDa(u); });
+}
+// Wer angemeldet ist, steht fest: Konto laden, Anmeldeseite zeigen oder erst fragen (neue Google-Adresse)
+function kontoDa(u) {
+    if (gOffen(u)) return; FB.neu = null; if (FB.mode === 'neu') FB.mode = 'login';
     FB.user = u; FB.busy = false; setTimeout(appcLoad, 0);
     if (!u) { if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; UHR.tok = ''; } if (FB.unsub) { FB.unsub(); FB.unsub = null; } col = null; FB.mode = FB.mode === 'wait' ? 'login' : FB.mode; setSync('local'); let guest = null; try { guest = localStorage.getItem(LS0 + ':guest'); } catch (e) {} if (guest && !FB.wantLogin) { persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; render(); return hideGate(); } return drawGate(); }
     if (!u.emailVerified) return drawGate();
-    FB.err = FB.msg = ''; try { localStorage.removeItem(LS0 + ':guest'); } catch (e) {} useAccount(u.uid); fbStartSync(u.uid); hideGate();
-  });
+    FB.err = FB.msg = ''; try { localStorage.removeItem(LS0 + ':guest'); } catch (e) {} useAccount(u.uid); fbStartSync(u.uid); hideGate(); gNach(u);
 }
+/* ---------- Anmelden mit Google. Ohne Fenster von Firebase: Die ganze Seite geht zu Google und kommt mit einem Ausweis (id_token) zurück, in der Android-App fragt Android.
+   Der Ausweis steht nie im Speicher des Geräts. Ablauf und Gründe: docs/TECHNIK.md ---------- */
+const GG = { geht: false, gc: null, msg: '', err: '' }; // gc: geprüfter Ausweis, mit dem Google nach der Passwort-Anmeldung verbunden wird
+const gAn = () => !!GOOGLE_ID && !!window.HT_SITE && (!NAT() || !!NAT().google);
+const gKnopf = (a, t) => `<button class="gbtn" data-a="${a}" ${FB.busy || GG.geht ? 'disabled' : ''}><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>${GG.geht ? 'Google wird geöffnet …' : t || 'Weiter mit Google'}</span></button>`;
+const gHat = (u, p) => !!u && (u.providerData || []).some(x => x && x.providerId === p), gHex = a => [...a].map(b => b.toString(16).padStart(2, '0')).join(''), gZuf = n => gHex(crypto.getRandomValues(new Uint8Array(n)));
+const gHash = async t => gHex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))));
+const gLies = t => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))) || {}; } catch (e) { return {}; } };
+const gCred = c => new firebase.auth.OAuthProvider('google.com').credential({ idToken: c.tok, rawNonce: c.roh });
+// Merkzettel: '?' heißt, die Anmeldung läuft gerade. Eine uid heißt, dieses neue Konto hat noch keine Antwort auf die Frage „Neues Konto?“
+const gMerk = v => { try { if (v === undefined) return localStorage.getItem('ht-gneu') || ''; if (v) localStorage.setItem('ht-gneu', v); else localStorage.removeItem('ht-gneu'); } catch (e) {} return ''; };
+const G_ERR = { 'auth/operation-not-allowed': 'Die Anmeldung mit Google ist noch nicht eingeschaltet. Nimm solange E-Mail und Passwort.', 'auth/user-disabled': 'Dieses Konto ist gesperrt.', 'auth/user-mismatch': 'Das war ein anderes Google-Konto. Nimm das, mit dem du hier angemeldet bist.', 'auth/requires-recent-login': 'Melde dich einmal ab und wieder an, dann geht es.', 'auth/provider-already-linked': 'Mit deinem Konto ist schon ein Google-Konto verbunden.' };
+G_ERR['auth/credential-already-in-use'] = G_ERR['auth/email-already-in-use'] = 'Dieses Google-Konto gehört schon zu einem anderen Heimtraining-Konto. Es wurde nichts geändert.';
+const gErr = e => (e && e.g) || G_ERR[e && e.code] || (/network|unavailable|too-many/.test((e && e.code) || '') ? authErr(e) : 'Google hat nicht geklappt. Versuch es noch einmal.');
+// Firebase nimmt denselben Ausweis nicht sicher zweimal an („Duplicate credential“). Darum gilt eine gelungene Bestätigung (da) für ihr Konto 3 Minuten
+const gFrisch = (c, u) => !!c && !!u && c.uid === u.uid && Date.now() - c.da < 18e4, gDa = (c, u) => { c.da = Date.now(); c.uid = u.uid; };
+// z: an (anmelden), verb (verbinden), weg (Konto löschen bestätigen), leer (gerade entstandenes leeres Konto wieder löschen)
+async function gStart(z) {
+  if (GG.geht || FB.busy) return; const u = FB.neu || FB.user, sag = e => gSag(z, e);
+  if (navigator.onLine === false) return sag({ g: 'Für Google brauchst du Internet. Prüf dein Netz und versuch es noch einmal.' });
+  if (/FBAN|FBAV|Instagram|TikTok|musical_ly|Bytedance|Snapchat/i.test(navigator.userAgent)) return sag({ g: 'In diesem Fenster lässt Google keine Anmeldung zu. Öffne die Seite in Safari oder Chrome, oder nimm E-Mail und Passwort.' });
+  GG.geht = true; GG.err = GG.msg = ''; persistJetzt(); gMal(z);
+  try {
+    const roh = gZuf(32), d = { s: gZuf(16), n: roh, z, t: Date.now(), u: u ? u.uid : '' }, n = await gHash(roh);
+    if (NAT()) { const tok = await NAT().google.anmelden(GOOGLE_ID, n); GG.geht = false; return await gFertig({ s: d.s, tok, err: '' }, d); }
+    localStorage.setItem('ht-g', JSON.stringify(d)); if (!localStorage.getItem('ht-g')) throw 0;
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_ID, redirect_uri: siteUrl(), response_type: 'id_token', scope: 'openid email', nonce: n, state: d.s, prompt: 'select_account' }));
+    setTimeout(() => { if (GG.geht) { GG.geht = false; gMal(z); } }, 20000);
+  } catch (e) { GG.geht = false; sag(e && e.code === 'abbruch' ? { ab: 1 } : { g: NAT() && e && e.message }); }
+}
+addEventListener('pageshow', e => { if (e.persisted && GG.geht) { GG.geht = false; gMal('an'); if (sh) drawSheet(); } }); // mit „Zurück“ von Google gekommen
+function gMal(z) { if (gate() && !gate().hidden) return drawGate(); if (sh && z === 'weg') return drawSheet(); if (ui.tab === 'more') render(); }
+// Meldung dort zeigen, wo man gerade ist. ab: selbst abgebrochen, das ist kein Fehler
+function gSag(z, e) {
+  const t = e.ab ? 'Abgebrochen. Es wurde nichts geändert.' : gErr(e);
+  if (z === 'verb' && FB.user) { GG.err = e.ab ? '' : t; GG.msg = e.ab ? t : ''; if (e.ab) setTimeout(() => { if (GG.msg === t) { GG.msg = ''; if (ui.tab === 'more' && !sh) render(); } }, 8000); ui.tab = 'more'; return render(); }
+  if (z === 'weg' && FB.user) return openSheet({ kind: 'delacc', err: e.ab ? '' : t, busy: false });
+  FB.busy = false; if (FB.mode === 'wait') FB.mode = 'login'; FB.err = e.ab ? '' : t; FB.msg = e.ab ? 'Abgebrochen.' : ''; drawGate();
+}
+// Passt die Antwort zu dem, was dieses Gerät gefragt hat? Jede Anfrage gilt einmal und 10 Minuten
+async function gPruef(a, d) {
+  if (!d || !d.s || d.s !== a.s) throw { g: 'Die Antwort von Google passt nicht zu deiner Anmeldung. Hast du in einem anderen Fenster angefangen, geh dorthin zurück. Oder tippe hier noch einmal auf „Weiter mit Google“.' };
+  if (a.err) throw a.err === 'access_denied' ? { ab: 1 } : {}; const alt = { g: 'Das hat zu lange gedauert. Versuch es noch einmal.' }; if (!(Date.now() - d.t < 6e5)) throw alt;
+  const c = gLies(a.tok); if (!/^(https:\/\/)?accounts\.google\.com$/.test(c.iss) || [].concat(c.aud).join() !== GOOGLE_ID || c.nonce !== await gHash(d.n)) throw { g: 'Die Antwort von Google passt nicht zu deiner Anmeldung. Versuch es noch einmal.' };
+  if (!(c.exp * 1000 > Date.now())) throw { g: 'Die Antwort von Google ist abgelaufen. Prüf, ob Datum und Uhrzeit auf deinem Gerät stimmen, und versuch es noch einmal.' }; return { tok: a.tok, roh: d.n, sub: String(c.sub || ''), mail: String(c.email || ''), bis: c.exp * 1000 };
+}
+async function gZurueck(a, u) { // die Seite kommt gerade von Google
+  let d = null; try { d = JSON.parse(localStorage.getItem('ht-g')); localStorage.removeItem('ht-g'); } catch (e) {}
+  const passt = !!d && d.s === a.s, z = passt ? d.z : 'an'; FB.wantLogin = true;
+  if (u && passt && z === 'leer' && d.u === u.uid) { FB.neu = u; FB.mode = 'neu'; }
+  else if (u) { FB.halt = false; kontoDa(u); if (z === 'an' || z === 'leer' || !FB.user) return; } // schon angemeldet: normal weiter
+  await gFertig(a, d); FB.halt = false; if (!FB.neu && !FB.user) kontoDa(FB.auth.currentUser);
+}
+async function gFertig(a, d) {
+  const z = (d && d.z) || 'an'; let c; if (z === 'an') FB.mode = 'login';
+  try { c = await gPruef(a, d); } catch (e) { return gSag(z, e); }
+  const u = FB.auth.currentUser;
+  if (z === 'an') return gRein(c);
+  if (!u || u.uid !== d.u) return gSag(z, { g: 'Du bist inzwischen nicht mehr mit demselben Konto angemeldet. Es wurde nichts geändert.' });
+  if (z !== 'verb' && (u.providerData.find(x => x.providerId === 'google.com') || {}).uid !== c.sub) return gSag(z, { code: 'auth/user-mismatch' }); // vor der Frage an Firebase, damit dort nie ein fremdes Konto entsteht
+  if (z === 'leer') { GG.gc = c; FB.busy = false; return A.gSchon(); }
+  try { if (z === 'verb') { ui.tab = 'more'; await u.linkWithCredential(gCred(c)); GG.err = ''; GG.msg = 'Google ist verbunden. Du kannst dich jetzt auch damit anmelden.'; render(); }
+    else { await u.reauthenticateWithCredential(gCred(c)); gDa(c, u); openSheet({ kind: 'delacc', err: '', busy: false, gc: c }); } } catch (e) { gSag(z, e); }
+}
+async function gRein(c) {
+  FB.halt = true; FB.busy = true; FB.err = FB.msg = ''; GG.gc = null; gMerk('?'); drawGate(); let r;
+  try { r = await FB.auth.signInWithCredential(gCred(c)); } catch (e) {
+    gMerk(''); FB.halt = false; FB.busy = false; FB.mode = 'login'; if (!e || e.code !== 'auth/account-exists-with-different-credential') return gSag('an', e || {});
+    GG.gc = c; FB.mail = c.mail; FB.err = ''; FB.msg = 'Zu dieser E-Mail gibt es schon ein Konto mit Passwort. Melde dich einmal damit an, dann ist Google verbunden.'; return drawGate();
+  }
+  const neu = !!(r.additionalUserInfo && r.additionalUserInfo.isNewUser); if (neu) gMerk(r.user.uid); GG.gc = c; gDa(c, r.user); gWeiter(r.user, await gFragen(r.user, neu));
+}
+// Gibt es zu diesem Google-Konto schon Daten? Wenn nicht, wird gefragt, bevor irgendetwas geladen, übernommen oder angelegt wird
+async function gFragen(u, neu, spaeter) {
+  if (!gHat(u, 'google.com') || gHat(u, 'password')) return false; try { if (localStorage.getItem(LS0 + ':' + u.uid)) return false; } catch (e) {}
+  if (neu && !spaeter) return true; const l = await gLeer(u.uid); return l === null ? neu : l;
+}
+async function gLeer(uid) { try { const L = await Promise.all(['', 'test_'].map(v => frist(FB.db.collection(v + 'users').doc(uid).collection('docs').get({ source: 'server' }), 9000))); return !L.some(x => x.docs.length); } catch (e) { return null; } }
+function gWeiter(u, frag) { FB.halt = false; if (frag) { gMerk(u.uid); FB.neu = u; FB.user = null; FB.busy = false; FB.mode = 'neu'; return drawGate(); } gMerk(''); GG.gc = null; kontoDa(u); }
+// Beim Start: War die Frage noch offen oder brach die Anmeldung mittendrin ab?
+function gOffen(u) {
+  const m = gMerk(); if (!u && m === '?') gMerk(''); if (!u || !m) return false; if (m !== '?' && m !== u.uid) { gMerk(''); return false; }
+  const t = u.metadata || {}, frisch = m === u.uid || Math.abs(Date.parse(t.lastSignInTime) - Date.parse(t.creationTime)) < 1e4; FB.halt = true;
+  gFragen(u, frisch, true).then(f => { const x = FB.auth.currentUser; if (x && x.uid === u.uid) return gWeiter(x, f); FB.halt = false; kontoDa(x); }); return true;
+}
+function gNach(u) { // nach der Passwort-Anmeldung
+  const c = GG.gc; GG.gc = null; if (!c || gHat(u, 'google.com')) return; if (c.bis < Date.now()) return toast('Google kannst du in den Einstellungen verbinden.');
+  u.linkWithCredential(gCred(c)).then(() => { toast('Google ist jetzt verbunden.'); if (ui.tab === 'more') render(); }, e => { GG.err = e && e.code === 'auth/missing-or-invalid-nonce' ? 'Fast fertig: Tippe hier auf „Verbinden“.' : gErr(e); if (ui.tab === 'more') render(); toast('Google ist nicht verbunden. Warum, steht in den Einstellungen.'); });
+}
+const gAb = () => { GG.gc = null; GG.err = GG.msg = ''; gMerk(''); try { if (NAT() && NAT().google) NAT().google.ab(); } catch (e) {} };
+function gZeile() { // Einstellungen, Konto
+  const u = FB.user; if (!gAn() || !u) return ''; const da = gHat(u, 'google.com'), pw = gHat(u, 'password'), g = da && u.providerData.find(x => x.providerId === 'google.com');
+  return `<div class="row between" id="gzeile" style="margin-top:14px;gap:10px"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Google</p><p class="muted" style="overflow-wrap:anywhere">${da ? 'Verbunden' + (g.email ? ' mit ' + esc(g.email) : '') : 'Anmelden ohne Passwort'}</p></div>${!da ? `<button class="btn small" data-a="gVerbinden" ${FB.busy || GG.geht ? 'disabled' : ''}>${GG.geht ? 'Öffnet …' : 'Verbinden'}</button>` : pw ? `<button class="btn small" data-a="gTrennFrag" ${FB.busy ? 'disabled' : ''}>Trennen</button>` : ''}</div>${da && !pw ? '<p class="muted" style="font-size:13px;margin-top:6px">Trennen geht erst mit einem Passwort. Du bekommst eins, wenn du dich abmeldest und auf „Passwort vergessen?“ tippst.</p>' : ''}${GG.err ? `<p class="uerr" role="alert">${esc(GG.err)}</p>` : ''}${GG.msg ? `<p class="uok" role="status">${esc(GG.msg)}</p>` : ''}`;
+}
+Object.assign(A, {
+  gAnmelden() { FB.mail = ($('#fb-mail') || {}).value || FB.mail; return gStart('an'); }, gVerbinden() { return gStart('verb'); }, gLoesch() { return gStart('weg'); },
+  gNeu() { const u = FB.neu; if (!u || FB.busy) return; gMerk(''); GG.gc = null; kontoDa(u); if (FB.user === u) toast('Willkommen bei Heimtraining.'); },
+  // Das gerade entstandene leere Konto verschwindet wieder. Vorher noch einmal nachsehen: Ein Konto mit Daten wird hier nie gelöscht
+  async gSchon() {
+    const u = FB.neu; if (!u || FB.busy) return; if (!GG.gc || (GG.gc.da && !gFrisch(GG.gc, u))) return gStart('leer');
+    FB.busy = true; FB.halt = true; FB.err = FB.msg = ''; drawGate();
+    try {
+      if (!GG.gc.da) { await u.reauthenticateWithCredential(gCred(GG.gc)); gDa(GG.gc, u); } const l = await gLeer(u.uid); if (l === null) throw { code: 'unavailable' }; if (!l) { gWeiter(u, false); return toast('Mit diesem Google-Konto gibt es schon Daten.'); }
+      await u.delete(); gMerk(''); FB.neu = null; FB.user = null; FB.mode = 'login'; FB.wantLogin = true; FB.mail = ''; FB.msg = 'Melde dich mit deiner E-Mail und deinem Passwort an.';
+    } catch (e) { FB.err = gErr(e); if (!/network|unavailable/.test((e && e.code) || '')) GG.gc = null; }
+    FB.halt = false; FB.busy = false; drawGate();
+  },
+  gTrennFrag() { openSheet({ kind: 'confirm', title: 'Google trennen?', msg: 'Du meldest dich dann nur noch mit E-Mail und Passwort an. Deine Daten bleiben.', yes: 'gTrenn', yesLabel: 'Trennen' }); },
+  async gTrenn() { closeSheet(); const u = FB.user; GG.err = GG.msg = ''; if (!u || !gHat(u, 'password')) return; try { await u.unlink('google.com'); GG.msg = 'Google ist getrennt.'; } catch (e) { GG.err = gErr(e); } render(); }
+});
 // Ohne Netz antwortet Firestore nie, darum gibt jeder Schritt nach 20 Sekunden auf
 const frist = (p, ms) => { let t; return Promise.race([p, new Promise((_, n) => { t = setTimeout(() => n({ code: 'unavailable' }), ms || 20000); })]).finally(() => clearTimeout(t)); };
 const wegOk = p => frist(p).catch(e => { if (!e || e.code !== 'permission-denied') throw e; }); // was es nicht mehr gibt, lehnen die Regeln ab
@@ -5156,9 +5286,9 @@ async function zgWeg(v, alle) {
 }
 async function pubWeg(v, L) { await wegOk(FB.db.collection(v + 'pub').doc(FB.user.uid).delete()); await Promise.all((await meineIds(v + 'fcodes', L)).map(id => wegOk(FB.db.collection(v + 'fcodes').doc(id).delete()))); }
 Object.assign(A, {
-  fbGuest() { try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; ui.enter = true; render(); hideGate(); },
+  fbGuest() { GG.gc = null; try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; ui.enter = true; render(); hideGate(); },
   fbLogin() { FB.wantLogin = true; FB.mode = 'login'; FB.err = FB.msg = ''; drawGate(); },
-  fbMode(d) { FB.mail = ($('#fb-mail') || {}).value || FB.mail; FB.mode = d.m; FB.err = FB.msg = ''; drawGate(); },
+  fbMode(d) { FB.mail = ($('#fb-mail') || {}).value || FB.mail; FB.mode = d.m; FB.err = FB.msg = ''; if (d.m === 'signup') GG.gc = null; drawGate(); },
   async fbSubmit() {
     const mail = ($('#fb-mail').value || '').trim(), pass = $('#fb-pass').value || ''; FB.mail = mail; FB.err = FB.msg = '';
     if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); }
@@ -5167,24 +5297,25 @@ Object.assign(A, {
     try {
       if (FB.mode === 'signup' && pass.length < 8) throw { code: 'auth/weak-password' }; if (FB.mode === 'signup') { const r = await FB.auth.createUserWithEmailAndPassword(mail, pass); await r.user.sendEmailVerification(); FB.user = r.user; FB.msg = ''; }
       else await FB.auth.signInWithEmailAndPassword(mail, pass);
-    } catch (e) { FB.err = authErr(e); }
+    } catch (e) { FB.err = authErr(e) + (gAn() && FB.mode === 'login' && /credential|wrong-password|user-not-found/.test((e && e.code) || '') ? ' Oder meldest du dich sonst mit Google an? Dann tippe unten darauf.' : ''); }
     FB.busy = false; drawGate();
   },
   async fbCheck() {
     FB.busy = true; FB.err = FB.msg = ''; drawGate();
-    try { await FB.user.reload(); FB.user = FB.auth.currentUser; if (FB.user.emailVerified) { await FB.user.getIdToken(true); FB.busy = false; useAccount(FB.user.uid); fbStartSync(FB.user.uid); toast('Willkommen bei Heimtraining.'); return hideGate(); } FB.err = 'Noch nicht bestätigt. Tippe zuerst auf den Link in der E-Mail.'; } catch (e) { FB.err = authErr(e); }
+    try { await FB.user.reload(); FB.user = FB.auth.currentUser; if (FB.user.emailVerified) { await FB.user.getIdToken(true); FB.busy = false; useAccount(FB.user.uid); fbStartSync(FB.user.uid); toast('Willkommen bei Heimtraining.'); gNach(FB.user); return hideGate(); } FB.err = 'Noch nicht bestätigt. Tippe zuerst auf den Link in der E-Mail.'; } catch (e) { FB.err = authErr(e); }
     FB.busy = false; drawGate();
   },
   async fbResend() { FB.busy = true; FB.err = FB.msg = ''; drawGate(); try { await FB.user.sendEmailVerification(); FB.msg = 'E-Mail ist unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
   async fbReset() { const mail = ($('#fb-mail').value || '').trim(); FB.mail = mail; FB.err = FB.msg = ''; if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); } FB.busy = true; drawGate(); try { await FB.auth.sendPasswordResetEmail(mail); FB.msg = 'Falls es ein Konto mit dieser E-Mail gibt, ist der Link unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
-  async logout() { closeSheet(); stopRest(); persistJetzt(); FB.mode = 'login'; FB.err = FB.msg = ''; try { await FB.auth.signOut(); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); drawGate(); },
+  async logout() { closeSheet(); stopRest(); gAb(); persistJetzt(); FB.mode = 'login'; FB.err = FB.msg = ''; try { await FB.auth.signOut(); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); drawGate(); },
   delAccAsk() { if (!FB.user) return; openSheet({ kind: 'delacc', err: '', busy: false }); },
   // Reihenfolge ist wichtig: erst Passwort prüfen, dann alle Daten (cfg zuletzt, dort stehen die Codes), dann das Konto.
   // Bricht es ab, bleibt das Konto bestehen und der nächste Versuch fängt vorne an.
   async delAccDo() {
-    const u = FB.user, S0 = sh, pw = ($('#del-pw') || {}).value || ''; if (!u || !S0 || S0.busy) return; if (!pw) { S0.err = 'Bitte gib dein Passwort ein.'; return drawSheet(); }
+    const u = FB.user, S0 = sh, pw = ($('#del-pw') || {}).value || ''; if (!u || !S0 || S0.busy) return; if (!pw && !S0.gc) { S0.err = 'Bitte gib dein Passwort ein.'; return drawSheet(); }
     S0.busy = true; S0.err = ''; drawSheet();
-    try { await frist(u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw))); } catch (e) { S0.busy = false; S0.err = /credential|password/.test(e && e.code || '') ? 'Das Passwort stimmt nicht.' : authErr(e); return sh === S0 && drawSheet(); }
+    if (S0.gc && !gFrisch(S0.gc, u)) { S0.gc = null; S0.busy = false; S0.err = 'Die Bestätigung gilt nicht mehr. Bestätige noch einmal mit Google.'; return drawSheet(); }
+    if (!S0.gc) try { await frist(u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw))); } catch (e) { S0.busy = false; S0.err = /credential|password/.test(e && e.code || '') ? 'Das Passwort stimmt nicht.' : authErr(e); return sh === S0 && drawSheet(); }
     const uid = u.uid, db = FB.db, hol = async q => (await frist(q.get({ source: 'server' }))).docs, weg = L => Promise.all(L.map(d => wegOk(d.ref.delete())));
     try {
       if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; } UHR.tok = ''; if (FB.unsub) { FB.unsub(); FB.unsub = null; } if (APPC.unsub) { APPC.unsub(); APPC.unsub = null; } clearTimeout(FR.pushT); col = null;
@@ -5203,12 +5334,12 @@ Object.assign(A, {
         await weg(L.filter(d => d.id !== 'cfg')); await weg(L.filter(d => d.id === 'cfg'));
       }
       await frist(u.delete()); clearTimeout(persistT); if (NAT()) hcMerk({ an: 0, w: 0, t: 0 }); KC.L = []; KC.fuer = null;
-      geraetLeer(uid);
+      geraetLeer(uid); gAb();
       closeSheet(); LS = LS0; S = loadLocal('__none__'); C = null; FB.user = null; APPC.sub = null; FB.mode = 'login'; render(); drawGate(); toast('Dein Konto und alle Daten sind gelöscht.');
     } catch (e) { S0.busy = false; S0.err = authErr(e) + ' Dein Konto gibt es noch. Versuch es gleich noch einmal, dann geht es weiter.'; if (FB.user && !col) fbStartSync(uid); if (sh === S0) drawSheet(); else toast(S0.err); }
   }
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && gate() && !gate().hidden && ev.target.closest && ev.target.closest('#auth')) { const b = $('#auth .btn.primary'); if (b) b.click(); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && gate() && !gate().hidden && ev.target.closest && ev.target.closest('#auth input')) { const b = $('#auth .btn.primary'); if (b) b.click(); } });
 
 const FOODS_TXT = `Apfel|52|0.3|12|0.2|150|1 Apfel
 Banane|93|1.1|20|0.2|120|1 Banane

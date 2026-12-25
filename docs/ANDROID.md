@@ -13,6 +13,7 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 | `GeraetPlugin` | Bildschirm anlassen, sprechen, Datei speichern, Einstellungen, Widget, Schnellstart |
 | `HeuteWidget` | Widget auf dem Startbildschirm |
 | `AboPlugin` | Google-Play-Abos `plus` und `pro`, noch ausgeschaltet |
+| `GooglePlugin` | Anmelden mit Google über den Android Credential Manager, gibt nur den Ausweis (idToken) an den Web-Teil |
 | `DatenschutzActivity` | Datenschutz für Health Connect |
 
 ## Bauen
@@ -21,7 +22,7 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 
 ## Geprüft und nicht geprüft
 
-- Geprüft: Bauen, 22 Tests (Lauf-Motor rechnet wie die Website, Schlaf, Konto-Code, Health Connect, unterbrochene Läufe, Schnellstart, Mitteilungen; `AppTest` läuft mit nachgebautem Android, Robolectric), Bedienung mit nachgebautem Android (`werkstatt/tests/nativ/`, `werkstatt/tests/neu33/android.py`).
+- Geprüft: Bauen, 25 Tests (Lauf-Motor rechnet wie die Website, Schlaf, Konto-Code, Fehler beim Anmelden mit Google, Health Connect, unterbrochene Läufe, Schnellstart, Mitteilungen; `AppTest` läuft mit nachgebautem Android, Robolectric), Bedienung mit nachgebautem Android (`werkstatt/tests/nativ/`, `werkstatt/tests/neu33/android.py`).
 - Emulator ohne Beschleunigung: Android 16 startete (`ANDROID_I_WANT_MY_TCG=yes`, danach als root `setprop ro.hw_timeout_multiplier 60; stop; start`), das Startbild der App erschien, dann stürzte der eingebaute Browser ab. Die Android-eigene HTML-Anzeige stürzte dort genauso ab, es lag also wohl am Emulator. Mit Android 14 stürzte sie nicht ab, die App wurde dort aber nicht mehr probiert.
 - Release-Paket (`bauen.py echt aab`, ohne Schlüssel): baut, 19 MB, alle Plugin-Klassen und ihre Funktionen sind nach dem Verkleinern noch da, die Google-Prüfung `lintVital` ist ohne Fehler. Gestartet wurde es noch nie.
 - **Nicht geprüft:** die App auf einem echten Handy, Health Connect mit echten Daten, GPS im Hintergrund, Mitteilungen, Widget, Käufe.
@@ -34,6 +35,8 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 - [ ] Bei jedem Hochladen `HT_CODE` in `android/gradle.properties` erhöhen
 - [x] KI-Dienst erlaubt die Android-App (`https://localhost`). Er muss einmal neu zu Cloudflare hochgeladen werden
 - [ ] Käufe: Der Kauf-Dienst ist fertig geschrieben (`server/kauf`), aber noch nicht eingerichtet und nicht mit dem echten Google getestet. Er prüft das Kauf-Token bei Google und trägt das Abo in `subs` ein. Die App ruft `config/app.droid.pruef` auf, `config/app.droid.kauf = true` schaltet Bezahlen ein. Der Schalter ist in der Admin-App unter „Preise“. Beim Start meldet die App (`abonNach`) Käufe nach, die noch nicht im Konto stehen. Solange `kauf` aus ist, sind alle Funktionen frei. Schritte: [server/kauf/README.md](../server/kauf/README.md).
+
+- [ ] Anmelden mit Google: Der Code ist fertig, auf einem echten Handy lief er noch nie. Er braucht die Web-Client-ID in `GOOGLE_ID` (index.html) und in Firebase je eine Android-App mit Paketnamen und SHA-1: `io.github.jarvissketchui.heimtraining` (SHA-1 aus der Play Console, „App-Signatur“) und zum Testen `io.github.jarvissketchui.heimtraining.test` (SHA-1 des Test-Schlüssels vom Rechner, auf dem gebaut wurde). Fehlt das, sagt die App „noch nicht eingerichtet“. Die Datei `google-services.json` wird nicht gebraucht. `googleid` bleibt bei 1.2.0, denn 1.2.1 verlangt Kotlin 2.4.
 
 ## Play Store
 

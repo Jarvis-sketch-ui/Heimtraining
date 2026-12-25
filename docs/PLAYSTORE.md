@@ -371,7 +371,7 @@ Auch unter „App-Inhalte“. Google meint mit **erhoben**: Daten verlassen das 
 |---|---|
 | Erhebt oder teilt die App Daten? | Ja |
 | Werden alle Daten verschlüsselt übertragen? | Ja, die App lässt nur sichere Verbindungen zu |
-| Wie legt man ein Konto an? | Mit E-Mail und Passwort |
+| Wie legt man ein Konto an? | Mit E-Mail und Passwort. Ist „Weiter mit Google“ eingeschaltet, zusätzlich „OAuth“ ankreuzen |
 | Können Nutzer ihre Daten löschen lassen? | Ja |
 | Unabhängig auf Sicherheit geprüft? | Nein |
 
@@ -390,9 +390,9 @@ Für alle gilt: **erhoben: ja**, **geteilt: nein**, **nur kurz verarbeitet: nein
 | Datenart bei Google | Was das in der App ist | Zweck ankreuzen |
 |---|---|---|
 | Standort: **Genauer Standort** | Weg eines Laufs im Konto; Ausschnitt der Karte, wenn man sie einschaltet | App-Funktionen |
-| Persönliche Angaben: **Name** | Spitzname für Freunde, kein echter Name nötig | App-Funktionen |
-| Persönliche Angaben: **E-Mail-Adresse** | Anmeldung | App-Funktionen, Kontoverwaltung |
-| Persönliche Angaben: **Nutzer-IDs** | zufällige Kennung des Kontos, Freundescode, wer wen gesperrt hat | App-Funktionen, Kontoverwaltung |
+| Persönliche Angaben: **Name** | Spitzname für Freunde, kein echter Name nötig. Beim Anmelden mit Google schickt Android auch den Namen des Google-Kontos mit, die App benutzt ihn nicht | App-Funktionen |
+| Persönliche Angaben: **E-Mail-Adresse** | Anmeldung, auch die vom Google-Konto | App-Funktionen, Kontoverwaltung |
+| Persönliche Angaben: **Nutzer-IDs** | zufällige Kennung des Kontos, Kennung des Google-Kontos beim Anmelden mit Google, Freundescode, wer wen gesperrt hat | App-Funktionen, Kontoverwaltung |
 | Persönliche Angaben: **Sonstige Angaben** | Alter und Geschlecht, wenn man sie einträgt | App-Funktionen, Personalisierung |
 | Gesundheit und Fitness: **Gesundheitsdaten** | Größe, Gewicht, Maße, Schlaf, Puls, Tagescheck, Essen, Supplements, Werte aus Health Connect | App-Funktionen, Personalisierung |
 | Gesundheit und Fitness: **Fitnessdaten** | Trainings, Läufe, Schritte, Rekorde, Pläne | App-Funktionen, Personalisierung |
@@ -422,6 +422,7 @@ Zu „Kontakte“ und „Suchverlauf“: Hier kann man streiten, ob sie dazugeh�
 | Firma | Was | Zählt als „geteilt“? |
 |---|---|---|
 | Google Firebase | Konto und alle Einträge, Datenbank in Frankfurt | Nein, arbeitet im Auftrag |
+| Google (Anmelden mit Google) | dass man sich bei Heimtraining anmeldet. Keine Trainings- oder Gesundheitsdaten | Nein, der Nutzer löst es aus |
 | OpenFreeMap | IP-Adresse und Kartenausschnitt, erst nach Tipp auf „Karte anzeigen“. Der Weg selbst nicht | Nein, der Nutzer löst es aus und wird vorher informiert |
 | Open Food Facts | Suchwort oder Barcode, IP-Adresse. Kein Name, kein Konto | Nein, der Nutzer löst es aus |
 | Cloudflare | nur für den KI-Coach, in Android aus | zurzeit gar nicht |

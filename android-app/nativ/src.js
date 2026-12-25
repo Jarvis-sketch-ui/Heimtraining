@@ -5,7 +5,7 @@ import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { LocalNotifications as LN } from '@capacitor/local-notifications';
 
-const Lauf = registerPlugin('Lauf'), Gesundheit = registerPlugin('Gesundheit'), Geraet = registerPlugin('Geraet'), Abo = registerPlugin('Abo');
+const Lauf = registerPlugin('Lauf'), Gesundheit = registerPlugin('Gesundheit'), Geraet = registerPlugin('Geraet'), Abo = registerPlugin('Abo'), Google = registerPlugin('Google');
 const still = p => Promise.resolve(p).catch(() => {});
 let app = null; const offen = []; // Wünsche, die ankommen, bevor die App bereit ist
 const wunsch = w => { if (!w) return; if (app) app.wunsch(w); else offen.push(w); };
@@ -79,6 +79,7 @@ window.HTNativ = {
   verbinde(a) { app = a; while (offen.length) app.wunsch(offen.shift()); },
   hc: { stand: () => Gesundheit.stand(), erlauben: schreiben => Gesundheit.erlauben({ schreiben: !!schreiben }), oeffnen: () => Gesundheit.oeffnen(), lesen: (tage, ab) => Gesundheit.lesen({ tage, ab: ab || 0 }), schreiben: (eintraege, weg) => Gesundheit.schreiben({ eintraege, weg: weg || [] }) },
   abo: { produkte: async () => (await Abo.produkte()).l, kaufen: (id, token, konto) => Abo.kaufen({ id, token, konto }), kaeufe: async () => (await Abo.kaeufe()).kaeufe, verwalten: () => still(Abo.verwalten()) },
+  google: { anmelden: async (id, nonce) => (await Google.anmelden({ id, nonce })).idToken, ab: () => still(Google.ab()) },
   sag: t => still(Geraet.sag({ t })), widget: o => still(Geraet.widget(o)),
   speichern: async (name, blob) => Geraet.speichern({ name: nameOk(name), typ: (blob.type || 'application/octet-stream').split(';')[0], daten: await b64(blob) }),
   version: async () => { const i = await App.getInfo(); return i.version + ' (' + i.build + ')'; }
