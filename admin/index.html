@@ -166,8 +166,8 @@ async function dTest() { // fragt den Dienst, ob er an alles herankommt. Nur der
   try { const r = await fetch(droidAdr(droid().pruef) + '/pruefen', { method: 'POST', headers: { authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, signal: AbortSignal.timeout(20000) }); j = await r.json(); if (!r.ok) { st.derr = j.text || 'Der Dienst meldet einen Fehler.'; j = null; } else if (typeof j.zugang !== 'boolean') { st.derr = 'Unter dieser Adresse läuft ein anderer Dienst.'; j = null; } } catch (e) { st.derr = 'Der Dienst antwortet nicht. Prüf, ob du die Adresse ganz kopiert hast.'; }
   st.dbusy = false; if (st.env !== env) { dWeg(); draw(); return false; } st.dp = j; draw(); return !!(j && j.ok);
 }
-async function dSchreib(neu, msg) { // liest vorher frisch, damit nur das geändert wird, was hier geändert werden soll
-  try { const c = await db.collection(R('config')).doc('app').get(), alt = (c.exists && c.data().droid) || {}, d = Object.assign({}, alt, neu); if (d.kauf && !droidAdr(d.pruef || '')) d.kauf = false; await db.collection(R('config')).doc('app').set({ droid: d }, { merge: true }); st.cfg.droid = d; toast(msg); return true; } catch (e) { st.derr = 'Speichern hat nicht geklappt. Versuch es noch einmal.'; return false; }
+async function dSchreib(neu, msg) { // schreibt nur pruef und kauf, droid.ki gehört dem KI-Schalter und bleibt stehen
+  try { const c = await db.collection(R('config')).doc('app').get(), alt = (c.exists && c.data().droid) || {}, d = Object.assign({}, alt, neu), nur = Object.assign({}, neu); if (d.kauf && !droidAdr(d.pruef || '')) d.kauf = nur.kauf = false; await db.collection(R('config')).doc('app').set({ droid: nur }, { merge: true }); st.cfg.droid = d; toast(msg); return true; } catch (e) { st.derr = 'Speichern hat nicht geklappt. Versuch es noch einmal.'; return false; }
 }
 function vFeat() {
   const F = st.cfg.feat || {};

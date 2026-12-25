@@ -31,6 +31,7 @@ const T = {
   pause: 'Dein Abo macht gerade Pause. In Google Play kannst du es fortsetzen.',
   test: 'Das war ein Testkauf. Er zählt nur, solange der Testmodus an ist.',
   echt: 'Das ist ein echter Kauf. Öffne dafür die normale App, nicht die Testversion.',
+  konto: 'Dein Konto ist noch nicht ganz gespeichert. Prüf dein Internet und versuch es gleich noch einmal. Dein Kauf ist nicht verloren.',
   weg: 'Das Abo ist abgelaufen.'
 };
 class Fehler extends Error { constructor(status, art) { super(art); this.status = status; this.art = art; } }
@@ -119,7 +120,7 @@ const setzen = (pfad, o, nur) => ({ update: { name: DB + '/' + pfad, fields: fel
 async function amStueck(env, f) {
   for (let n = 0; ; n++) { let tx = ''; try {
     tx = (await fs(env, ':beginTransaction', { options: { readWrite: {} } })).transaction; const W = [];
-    const lesen = async P => { const M = {}, r = await fs(env, ':batchGet', { documents: P.map(p => DB + '/' + p), transaction: tx }); for (const x of r) if (x.found) M[x.found.name.slice(DB.length + 1)] = daten(x.found.fields); return M; };
+    const lesen = async (P, nurDa) => { const M = {}, r = await fs(env, ':batchGet', { documents: P.map(p => DB + '/' + p), transaction: tx, ...(nurDa ? { mask: { fieldPaths: ['u'] } } : {}) }); for (const x of r) if (x.found) M[x.found.name.slice(DB.length + 1)] = daten(x.found.fields); return M; };
     const erg = await f(lesen, W); await fs(env, ':commit', { writes: W, transaction: tx }); return erg;
   } catch (e) {
     if (tx) try { await fs(env, ':rollback', { transaction: tx }); } catch {} // sonst bleiben die Einträge eine Weile gesperrt
@@ -133,18 +134,21 @@ const lebt = s => s === 'ACTIVE' || s === 'IN_GRACE_PERIOD' || s === 'CANCELED',
 // Dieselbe Frist hilft, wenn Google gerade nicht antwortet. Meldet Google ein Ende, gilt das sofort
 const bis = (e, t) => e.renew && lebt(e.status) && t > e.ende - 15 * MIN ? e.ende + (e.test ? 10 * MIN : 48 * STD) : e.ende;
 const laeuft = (e, t) => lebt(e.status) && bis(e, t) > t;
+// Diese Felder gehören zum eigentlichen Abo, nur sie werden geschrieben. Geschenk vom Admin (gTier, gBis) und Einladungs-Monat (refBis, refVon, refEin)
+// stehen in subs daneben und gelten für sich, siehe aboGilt() in index.html. Der Dienst liest sie, schreibt sie aber nie
 const BASIS = ['tier', 'per', 'price', 'since', 'until', 'renew', 'trial', 'gift', 'test', 'promo', 'cancelled', 'ref'];
-const basisZaehlt = (b, testAn, t) => !!(b && RANG[b.tier] && (!b.until || b.until > t) && (!b.test || testAn || b.gift || b.ref)); // gleiche Rechnung wie tier() in index.html
+const nurTest = (b, gBis) => !!b.test && !(b.gift && !gBis); // Test-Abo. Ältere Geschenke haben nur gift und gelten trotzdem
+const basisZaehlt = (b, gBis, testAn, t) => !!(b && RANG[b.tier] && (!b.until || b.until > t) && (testAn || !nurTest(b, gBis))); // gleiche Rechnung wie aboGilt() für tier
 
 // Bekommt den Stand (K = kaufkonto, s = subs) und sagt, was in subs geschrieben wird. Ein geschenktes oder von Hand eingetragenes Abo
 // bleibt stehen, solange es besser ist, und kommt zurück, wenn der Kauf endet
 function rechne(uid, K, s, E, t) {
   const w = K.wir, unser = !!(s && w && s.play === true && s.gift !== true && s.tier === w.tier && s.until === w.until);
   if (!unser) K.basis = s ? Object.fromEntries(BASIS.filter(f => s[f] !== undefined).map(f => [f, s[f]])) : null; if (K.basis && !(RANG[K.basis.tier] && (!K.basis.until || K.basis.until > t))) K.basis = null;
-  const L = Object.values(K.k), an = L.filter(e => laeuft(e, t) && (!e.test || E.test || E.testAn)).sort((a, b) => RANG[b.tier] - RANG[a.tier] || bis(b, t) - bis(a, t)), B = K.basis;
-  let e = an[0]; const nurTest = B && B.test && !B.gift && !B.ref; // im Testmodus selbst eingetragen: verdrängt nie einen Kauf
-  const basis = basisZaehlt(B, E.testAn, e ? t + 15 * MIN : t) && (!e || !nurTest && (RANG[B.tier] > RANG[e.tier] || (B.tier === e.tier && (!B.until || B.until >= bis(e, t)))));
-  K.naechst = pruefZeit(K, t); if (s) K.da = true;
+  const L = Object.values(K.k), an = L.filter(e => laeuft(e, t) && (!e.test || E.test || E.testAn)).sort((a, b) => RANG[b.tier] - RANG[a.tier] || bis(b, t) - bis(a, t)), B = K.basis, gBis = (s && s.gBis) || 0;
+  let e = an[0]; // ein im Testmodus selbst eingetragenes Abo verdrängt nie einen Kauf
+  const basis = basisZaehlt(B, gBis, E.testAn, e ? t + 15 * MIN : t) && (!e || !nurTest(B, gBis) && (RANG[B.tier] > RANG[e.tier] || (B.tier === e.tier && (!B.until || B.until >= bis(e, t)))));
+  K.naechst = pruefZeit(K, t); if (s) K.da = true; if (basis && e) K.naechst = Math.min(K.naechst, t + STD); // beendet der Admin das Geschenk, ist der Kauf spätestens nach einer Stunde wieder eingetragen
   if (basis) { K.wir = null; if (!s) return null; if (unser) return { set: { ...B, uid, u: t }, nur: [...BASIS, 'uid', 'u', 'play'] }; return s.play ? { set: {}, nur: ['play'] } : null; }
   if (!e && s && !unser) return null; // nichts läuft, und der Eintrag ist nicht von hier
   e ||= L.filter(x => x.status !== 'PENDING' && x.status !== 'PENDING_PURCHASE_CANCELED').sort((a, b) => b.ende - a.ende)[0]; if (!e && !s) return null;
@@ -166,8 +170,12 @@ async function eintragen(env, E, uid, P, selbst) {
   return amStueck(env, async (lesen, W) => {
     const t = Date.now(), kp = u => v + 'kaufkonto/' + u, sp = u => v + 'subs/' + u, M = await lesen([kp(uid), sp(uid), ...new Set([...P.map(p => p.hash), ...A.filter(Boolean)].map(h => v + 'kaeufe/' + h))]);
     const K = M[kp(uid)] || { k: {} }; K.k ||= {}; K.code = code; K.uid = uid; const da = !!M[kp(uid)];
-    const loeschen = () => { W.push({ delete: DB + '/' + kp(uid) }); for (const h of Object.keys(K.k)) W.push({ delete: DB + '/' + v + 'kaeufe/' + h }); };
-    if (!selbst && K.da && !M[sp(uid)]) { loeschen(); return { weg: true }; } // Konto wurde gelöscht: hier auch alles löschen und nichts neu anlegen
+    const lebtKonto = await lesen([v + 'users/' + uid + '/docs/cfg'], true); // Gibt es das Konto noch? Beim Löschen verschwindet cfg zuletzt. Geholt wird davon nur der Zeitstempel, nie der Inhalt
+    if (selbst && !Object.keys(lebtKonto).length) throw new Fehler(409, 'konto');
+    if (!selbst && (!Object.keys(lebtKonto).length || K.da && !M[sp(uid)])) { // Konto wurde gelöscht: hier auch alles löschen und nichts neu anlegen
+      if (da) W.push({ delete: DB + '/' + kp(uid) }); for (const h of new Set([...Object.keys(K.k), ...P.filter(p => (M[v + 'kaeufe/' + p.hash] || {}).uid === uid).map(p => p.hash)])) W.push({ delete: DB + '/' + v + 'kaeufe/' + h });
+      if (!Object.keys(lebtKonto).length && (M[sp(uid)] || {}).play === true) W.push({ delete: DB + '/' + sp(uid) }); return { weg: true };
+    }
     const andere = {};
     for (const [n, p] of P.entries()) {
       const wem = (M[v + 'kaeufe/' + p.hash] || {}).uid; if (wem && wem !== uid) throw new Fehler(403, 'fremd');
@@ -283,6 +291,8 @@ export default {
       if (req.method === 'GET') return gib(200, { dienst: 'heimtraining-kauf', text: 'Der Kauf-Dienst von Heimtraining läuft. Trag diese Adresse in der Admin-App unter „Bezahlen in der Android-App“ ein.' });
       if (req.method !== 'POST' || !['', '/test', '/pruefen'].includes(weg)) return gib(404, { fehler: 'adresse', text: T.format }); if (!ok) return gib(403, { fehler: 'seite', text: T.format });
       const p = await wer(req, env); if (!p) throw new Fehler(401, 'anmelden'); if (p.email_verified !== true) throw new Fehler(403, 'mail');
+      if (!/^[\w-]{1,128}$/.test(p.sub)) throw new Fehler(401, 'anmelden');
+      if (weg === '/pruefen') { const z = await zaehler(env).nimm(p.sub); if (z) throw new Fehler(429, z); } // auch das kostet Abfragen
       if (weg === '/pruefen') return await istAdmin(req, env) ? gib(200, await selbsttest(env)) : gib(403, { fehler: 'admin', text: 'Das darf nur der Admin.' });
       const d = await rumpf(req, 20000), L = [...new Set((Array.isArray(d && d.kaeufe) ? d.kaeufe : []).map(k => k && k.token))]; if (!L.length || L.length > KAEUFE || !L.every(x => typeof x === 'string' && TOKEN.test(x))) throw new Fehler(400, 'format');
       const z = await zaehler(env).nimm(p.sub); if (z) throw new Fehler(429, z);
