@@ -44,7 +44,7 @@ Szenen: Die erste hat `"art":"einstieg"` und einen Satz, der in 2 Sekunden neugi
 | Balken | `"zeigt":"balken","balken":[{"name":"…","wert":3,"text":"…"}]` |
 | Liste | `"zeigt":"liste","punkte":["…"]` |
 | Woche | `"zeigt":"woche","tage":[1,0,1,0,1,0,0]` |
-| Kurve | `"reihe":"Liegestütze","beispiel":true` (30 Tage aus den Beispieldaten) |
+| Kurve | `"reihe":"Liegestütze","beispiel":true` (30 Tage aus den Beispieldaten) oder `"zeigt":"kurve","werte":[[1,9],[3,11]],"einheit":"Sekunden","beispiel":true` |
 
 Schritte in der App: `["seite","today|plan|cal|coach|food|stats|recs"]`, `["tipp","css|Text"]`, `["rolle","css|Text",Sekunden,Abstand oben]`, `["schreibe","css","Text"]`, `["warte",Sekunden]`, `["ruf",{"a":"…"}]`. `vor` läuft unsichtbar vorher, `tun` sieht man.
 

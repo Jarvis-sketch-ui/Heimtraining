@@ -59,7 +59,7 @@
     {"art": "einstieg", "titel": "30 Tage *Liegestütze*. So kann das aussehen", "dauer": 4, "reihe": "Liegestütze", "einheit": "am Stück", "beispiel": true, "kette": "k"},
     {"titel": "Nicht jeder Tag ist ein *Rekord*. Das ist normal", "dauer": 4.4, "reihe": "Liegestütze", "einheit": "am Stück", "beispiel": true, "kette": "k"},
     {"titel": "Zwischen den Trainings liegen *Pausentage*", "dauer": 3.8, "zeigt": "woche", "tage": [1, 0, 1, 0, 1, 0, 0], "beispiel": true},
-    {"titel": "Jeder Satz landet mit *einem Tipp* in der App", "dauer": 4.4, "app": {"vor": [["seite", "today"], ["rolle", "[data-a=woStart]", 0, 150]], "tun": [["warte", 0.9], ["tipp", "[data-a=log]|18"], ["warte", 1.1]]}}
+    {"titel": "Jeder Satz ist in *Sekunden* eingetragen", "dauer": 5, "app": {"vor": [["seite", "today"], ["rolle", "[data-a=woStart]", 0, 150]], "tun": [["warte", 0.8], ["tipp", "[data-a=log]|18"], ["warte", 1], ["tipp", "#sheet button|Satz eintragen"]]}}
    ],
    "text": "So kann ein Verlauf über 30 Tage aussehen. Das sind Beispieldaten und kein Versprechen. Mal geht es hoch, mal runter. Wichtig ist, dass du dranbleibst und dir Pausentage gönnst.\n\nWo stehst du gerade?",
    "youtube": "30 Tage Liegestütze: So kann ein Verlauf aussehen",
@@ -72,7 +72,7 @@
    "abo": "Plus",
    "szenen": [
     {"art": "einstieg", "titel": "Heute trainieren oder lieber *ausruhen*?", "dauer": 3, "app": {"vor": [["seite", "coach"]]}},
-    {"titel": "Der Coach rechnet dir eine *Zahl* aus", "dauer": 3.6, "app": {"vor": [["frisch", "coach"]], "lupe": {"wahl": "article.card|Bereitschaft", "von": 1.1}}},
+    {"titel": "Der Coach rechnet dir eine *Zahl* aus", "dauer": 3.6, "app": {"vor": [["frisch", "coach"]], "lupe": {"wahl": "article.card|Bereitschaft", "von": 1.1, "kappe": 262}}},
     {"titel": "Schlaf, Muskeln, Gefühl: alles zählt *mit*", "dauer": 4.4, "app": {"tun": [["warte", 0.4], ["rolle", "button|Muskeln und Training", 1.3, 300]]}},
     {"titel": "Dazu bekommst du *kurze* Tipps für heute", "dauer": 4, "app": {"tun": [["warte", 0.3], ["rolle", "h2|Das bringt dir", 1.6, 110]]}}
    ],
@@ -272,11 +272,11 @@
    "name": "30 Tage Kniebeugen",
    "szenen": [
     {"art": "einstieg", "titel": "30 Tage *Kniebeugen* zu Hause, ohne Geräte", "dauer": 4, "reihe": "Kniebeugen", "einheit": "am Stück", "beispiel": true, "kette": "k"},
-    {"titel": "Es geht *langsam* voran, und das ist gut so", "dauer": 4.4, "reihe": "Kniebeugen", "einheit": "am Stück", "beispiel": true, "kette": "k"},
+    {"titel": "Mal hoch, mal *runter*. Das ist ganz normal", "dauer": 4.4, "reihe": "Kniebeugen", "einheit": "am Stück", "beispiel": true, "kette": "k"},
     {"titel": "Drei saubere *Sätze* sind ein guter Anfang", "dauer": 3.8, "figur": "knie"},
     {"titel": "In der *Statistik* siehst du, was du trainierst", "dauer": 4.4, "app": {"vor": [["frisch", "stats"]], "tun": [["warte", 3]]}}
    ],
-   "text": "Ein Monat Kniebeugen zu Hause. Das sind Beispieldaten und kein Versprechen. Manche Wochen bringen viel, andere wenig. Die Statistik zeigt dir, ob du auch den Rest nicht vergisst.\n\nWie viele Kniebeugen schaffst du am Stück?",
+   "text": "Ein Monat Kniebeugen zu Hause. Das sind Beispieldaten und kein Versprechen. Die Kurve geht nicht immer nach oben. Die Statistik zeigt dir, ob du auch den Rest nicht vergisst.\n\nWie viele Kniebeugen schaffst du am Stück?",
    "youtube": "30 Tage Kniebeugen zu Hause: So kann ein Verlauf aussehen",
    "tags": ["#kniebeugen", "#30tage"],
    "quellen": []},
@@ -362,10 +362,10 @@
    "farbe": "orange",
    "name": "Nicht bis zum Umfallen",
    "szenen": [
-    {"art": "einstieg", "titel": "Musst du *jeden* Satz bis zum Umfallen machen?", "dauer": 3, "zeigt": "ring", "zahl": "2", "einheit": "Wiederholungen übrig lassen", "anteil": 0.8},
+    {"art": "einstieg", "titel": "Musst du *jeden* Satz bis zum Umfallen machen?", "dauer": 3, "figur": "lieg"},
     {"titel": "Für mehr *Kraft* war es fast egal", "dauer": 4.4, "zeigt": "liste", "punkte": ["Kraft: ähnlicher Zuwachs", "Mehr Muskeln: näher ans Limit half"], "quelle": "Robinson und Kollegen, 2024"},
     {"titel": "Sag der App, wie *schwer* es war", "dauer": 4.8, "app": {"vor": [["seite", "today"], ["ruf", {"a": "woStart"}]], "tun": [["warte", 1.2], ["tipp", "[data-a=woDone]|Mittel"]]}},
-    {"titel": "Hör auf, solange es noch *sauber* ist", "dauer": 3.4, "figur": "lieg"}
+    {"titel": "Hör auf, solange es noch *sauber* ist", "dauer": 3.4, "figur": "knie"}
    ],
    "text": "Eine große Auswertung von 2024: Für mehr Kraft machte es kaum einen Unterschied, wie nah am Limit ein Satz endete. Wer vor allem mehr Muskeln will, sollte näher herangehen. Die Forscher raten zu Vorsicht bei der Deutung.\n\nHörst du früher auf oder gehst du ans Limit?",
    "youtube": "Musst du jeden Satz bis zum Limit machen?",
@@ -378,8 +378,8 @@
    "farbe": "violett",
    "name": "30 Tage Handstand an der Wand",
    "szenen": [
-    {"art": "einstieg", "titel": "30 Tage *Handstand* an der Wand", "dauer": 4, "reihe": "Handstand, Bauch zur Wand", "einheit": "Sekunden", "beispiel": true, "kette": "k"},
-    {"titel": "Sekunde für Sekunde, mit *Geduld*", "dauer": 4.4, "reihe": "Handstand, Bauch zur Wand", "einheit": "Sekunden", "beispiel": true, "kette": "k"},
+    {"art": "einstieg", "titel": "30 Tage *Handstand* an der Wand", "dauer": 4, "zeigt": "kurve", "werte": [[1, 9], [3, 11], [6, 10], [8, 13], [10, 14], [13, 13], [15, 16], [17, 18], [20, 17], [22, 20], [24, 19], [27, 23], [30, 25]], "einheit": "Sekunden", "beispiel": true, "kette": "k"},
+    {"titel": "Sekunde für Sekunde, mit *Geduld*", "dauer": 4.4, "zeigt": "kurve", "werte": [[1, 9], [3, 11], [6, 10], [8, 13], [10, 14], [13, 13], [15, 16], [17, 18], [20, 17], [22, 20], [24, 19], [27, 23], [30, 25]], "einheit": "Sekunden", "beispiel": true, "kette": "k"},
     {"titel": "*Herunterlaufen*, bevor die Kraft weg ist", "dauer": 3.8, "figur": "hsb"},
     {"titel": "Das nächste *Training* steht schon bereit", "dauer": 4.2, "app": {"vor": [["seite", "cal"]], "lupe": {"wahl": "article.card|Nächstes Training"}}}
    ],
@@ -422,7 +422,7 @@
    "farbe": "blau",
    "name": "Der Wenn-dann-Plan",
    "szenen": [
-    {"art": "einstieg", "titel": "Ein *Satz*, der beim Dranbleiben hilft", "dauer": 3, "zeigt": "liste", "punkte": ["Wenn … dann …"]},
+    {"art": "einstieg", "titel": "Ein *Satz*, der beim Dranbleiben hilft", "dauer": 3, "zeigt": "woche", "tage": [1, 1, 0, 1, 0, 0, 0]},
     {"titel": "„Wenn ich *heimkomme*, dann trainiere ich 10 Minuten“", "dauer": 4.8, "zeigt": "liste", "punkte": ["Wenn: ein fester Moment", "Dann: eine kleine Aufgabe"]},
     {"titel": "Studien zeigen einen kleinen, aber *echten* Effekt", "dauer": 4.2, "zeigt": "liste", "punkte": ["Schreib den Satz auf", "Häng ihn sichtbar hin", "Lass dich erinnern"], "quelle": "Übersicht in PLoS One, 2018"},
     {"titel": "Leg deine *Tage* in der App fest", "dauer": 4, "app": {"vor": [["seite", "plan"]], "lupe": {"wahl": "article.card|Diese Woche"}}}
@@ -442,7 +442,7 @@
     {"art": "einstieg", "titel": "Weißt du noch, was dein *Rekord* war?", "dauer": 3, "app": {"vor": [["seite", "recs"]]}},
     {"titel": "Hier steht jede *Verbesserung*", "dauer": 4, "app": {"lupe": {"wahl": "article.card|→"}}},
     {"titel": "Zu jeder Übung gibt es alle *Bestwerte*", "dauer": 4.4, "app": {"tun": [["warte", 0.4], ["rolle", "h2|Übungen", 1.8, 110]]}},
-    {"titel": "Und wer mag, teilt ihn als *Bild*", "dauer": 4, "app": {"tun": [["warte", 0.4], ["rolle", "[data-a=shareRec]", 1, 300]]}}
+    {"titel": "Und wer mag, teilt ihn als *Bild*", "dauer": 4, "app": {"lupe": {"wahl": "article.card|Rekord teilen", "kappe": 230}}}
    ],
    "text": "Die App merkt sich jeden Rekord und zeigt, wann er war. Vergleich dich am besten mit dir selbst von letztem Monat.\n\nAuf welchen Rekord bist du stolz?",
    "youtube": "Weißt du noch, was dein Rekord war?",
@@ -488,7 +488,7 @@
     {"art": "einstieg", "titel": "Kein Plan? *Vier Fragen* reichen", "dauer": 3, "app": {"vor": [["seite", "coach"], ["tipp", ".seg button|Training"], ["ruf", {"a": "planAsk"}]]}},
     {"titel": "Welche *Tage* passen dir?", "dauer": 3.8, "app": {"tun": [["warte", 0.7], ["tipp", "#sheet [data-a=copyT]|Sa"], ["warte", 0.4], ["tipp", "#sheet [data-a=copyT]|Mo"]]}},
     {"titel": "Wie viel *Zeit*, welches Ziel?", "dauer": 3.8, "app": {"tun": [["warte", 0.6], ["tipp", "#sheet .seg button|15 Min"], ["warte", 0.6], ["tipp", "#sheet .seg button|Kraft"]]}},
-    {"titel": "Und schon steht dein *Vorschlag*", "dauer": 4.6, "app": {"tun": [["warte", 0.7], ["tipp", "[data-a=planGen]"], ["warte", 1.2], ["rolle", 260, 1.4, 0]]}}
+    {"titel": "Und schon steht dein *Vorschlag*", "dauer": 4.6, "app": {"tun": [["warte", 0.7], ["tipp", "[data-a=planGen]"], ["warte", 0.8], ["rolle", "h2|Plan vom Coach", 1.5, 100]]}}
    ],
    "text": "Tage, Zeit, Ziel und ob du eine Stange hast. Mehr will die App nicht wissen, dann macht sie dir einen Vorschlag. Du kannst danach alles ändern.\n\nWie viele Tage pro Woche passen bei dir?",
    "youtube": "Trainingsplan in 4 Fragen, passend zu deiner Woche",
@@ -532,10 +532,10 @@
    "szenen": [
     {"art": "einstieg", "titel": "Warum *Mitschreiben* dich in Bewegung bringt", "dauer": 3, "zeigt": "ring", "zahl": "2500", "einheit": "Schritte mehr", "anteil": 0.8},
     {"titel": "Mit Schrittzähler liefen Menschen rund *2.500 Schritte* mehr am Tag", "dauer": 4.8, "zeigt": "balken", "balken": [{"name": "Ohne Zähler", "wert": 5, "text": "wie immer"}, {"name": "Mit Zähler", "wert": 7.5, "text": "+ 2.500"}], "quelle": "Bravata und Kollegen, 2007, Auswertung von 26 Studien"},
-    {"titel": "Beim *Training* geht das genauso leicht", "dauer": 4.4, "app": {"vor": [["seite", "today"], ["rolle", "[data-a=woStart]", 0, 150]], "tun": [["warte", 0.8], ["tipp", "[data-a=log]|18"], ["warte", 0.8]]}},
-    {"titel": "Und deine *Ringe* füllen sich", "dauer": 3.8, "app": {"vor": [["seite", "today"]], "lupe": {"wahl": "#ringsCard"}}}
+    {"titel": "Beim *Training* geht das genauso leicht", "dauer": 4.4, "app": {"vor": [["seite", "today"], ["rolle", "[data-a=woStart]", 0, 150]], "tun": [["warte", 0.7], ["tipp", "[data-a=log]|18"], ["warte", 1], ["tipp", "#sheet button|Satz eintragen"]]}},
+    {"titel": "Und deine *Ringe* füllen sich", "dauer": 3.8, "app": {"vor": [["ruf", {"a": "shClose"}], ["seite", "today"], ["rolle", "#ringsCard", 0, 150]], "lupe": {"wahl": "#ringsCard"}}}
    ],
-   "text": "Wer sieht, was er tut, tut oft mehr. In einer Auswertung von 26 Studien gingen Menschen mit Schrittzähler rund 2.500 Schritte am Tag mehr als andere. Mitschreiben geht auch beim Training, mit einem Tipp pro Satz.\n\nZählst du mit?",
+   "text": "Wer sieht, was er tut, tut oft mehr. In einer Auswertung von 26 Studien gingen Menschen mit Schrittzähler rund 2.500 Schritte am Tag mehr als andere. Mitschreiben geht auch beim Training, mit zwei Tipps pro Satz.\n\nZählst du mit?",
    "youtube": "Warum Mitschreiben hilft: rund 2.500 Schritte mehr am Tag",
    "tags": ["#schritte", "#motivation"],
    "quellen": [
@@ -549,7 +549,7 @@
     {"art": "einstieg", "titel": "„Warum werde ich nicht *stärker*?“", "dauer": 3, "app": {"vor": [["seite", "coach"], ["tipp", ".seg button|Fragen"]]}},
     {"titel": "Tipp die Frage an, die dich *beschäftigt*", "dauer": 4.2, "app": {"tun": [["warte", 0.8], ["tipp", "[data-a=coFrage]|Warum werde ich nicht"]]}},
     {"titel": "Die Antwort kommt aus *deinen* Daten", "dauer": 4.2, "app": {"tun": [["warte", 1]]}},
-    {"titel": "Auch zu Schlaf, Essen und deiner *Woche*", "dauer": 4.2, "app": {"tun": [["warte", 0.6], ["tipp", "[data-a=coFrage]|Was fehlt in meinem"]]}}
+    {"titel": "Auch zu Schlaf, Essen und deiner *Woche*", "dauer": 4.2, "app": {"tun": [["warte", 0.3], ["rolle", "[data-a=coFrage]|Was fehlt in meinem", 1, 260], ["warte", 0.1], ["tipp", "[data-a=coFrage]|Was fehlt in meinem"]]}}
    ],
    "text": "Warum bin ich so müde? Was fehlt in meinem Training? Neun kurze Fragen, und die App antwortet mit dem, was du eingetragen hast. Das sind Hinweise und kein ärztlicher Rat.\n\nWas würdest du fragen?",
    "youtube": "„Warum werde ich nicht stärker?“ Die App antwortet dir",

@@ -61,6 +61,8 @@ class App:
         if not r: raise SystemExit(f'In der App nicht gefunden: {w}')
         x, y = r['x'] + r['w'] / 2, r['y'] + r['h'] / 2
         if not 0 < y < H: raise SystemExit(f'Außerhalb des Bildes, vorher rollen: {w}')
+        # Liegt etwas darüber, zum Beispiel die Leiste unten, würde der Finger das Falsche treffen
+        if not self.pg.evaluate("([w, x, y]) => { const [css, text] = w.split('|'); const e = [...document.querySelectorAll(css)].find(e => e.getClientRects().length && (!text || (e.innerText || '').includes(text))), o = document.elementFromPoint(x, y); return !!o && (e.contains(o) || o.contains(e)); }", [w, x, y]): raise SystemExit(f'Verdeckt, vorher rollen: {w}')
         return x, y
     def vorher(self, schritte):
         for s in schritte or []:
@@ -119,5 +121,5 @@ class App:
     def reihe(self, name, tage=30):
         """Bester Satz je Trainingstag aus den Beispieldaten der App, für die Verlaufskurve."""
         return self.pg.evaluate("""([name, tage]) => { let cfg = null; const E = []; for (const k of Object.keys(localStorage)) { let o; try { o = JSON.parse(localStorage[k]); } catch (e) { continue; } (function geh(o, tiefe) { if (!o || typeof o !== 'object' || tiefe > 4) return; if (Array.isArray(o.ex) && o.plan) cfg = o; if (Array.isArray(o.e) && o.e.length && o.e[0].x) { E.push(...o.e); return; } for (const q in o) geh(o[q], tiefe + 1); })(o, 0); }
-          const x = cfg && cfg.ex.find(e => e.name === name); if (!x) return []; const heute = new Date(), M = {}; for (const e of E) if (e.x === x.id) M[e.d] = Math.max(M[e.d] || 0, e.v); return Object.keys(M).sort().map(d => { const p = d.split('-').map(Number); return [tage - Math.round((new Date(heute.getFullYear(), heute.getMonth(), heute.getDate()) - new Date(p[0], p[1] - 1, p[2])) / 864e5), M[d]]; }).filter(q => q[0] >= 1); }""", [name, tage])
+          const x = (cfg && cfg.ex.find(e => e.name === name)) || { id: name }; const heute = new Date(), M = {}; for (const e of E) if (e.x === x.id) M[e.d] = Math.max(M[e.d] || 0, e.v); return Object.keys(M).sort().map(d => { const p = d.split('-').map(Number); return [tage - Math.round((new Date(heute.getFullYear(), heute.getMonth(), heute.getDate()) - new Date(p[0], p[1] - 1, p[2])) / 864e5), M[d]]; }).filter(q => q[0] >= 1); }""", [name, tage])
     def zu(self): self.ctx.close(); self.srv.shutdown()
