@@ -99,7 +99,7 @@ if(__EMU__){const F=firebase.firestore;let db=null;Object.defineProperty(firebas
 def alt30():
     # die letzte Fassung mit APP_VER = 30, also was auf der echten Website läuft
     r=subprocess.run(['git','-C',WURZEL,'show','aaa96f0:index.html'],capture_output=True); return r.stdout.decode() if r.returncode==0 else None
-T_NEU="cfgMerge,flach,merkB,normCfg,defCfg,addDays,rtLege,RTK,bkMitWegen,persistJetzt,"
+T_NEU="falte,kan,cfgEin,cfgMerge,flach,merkB,normCfg,defCfg,addDays,rtLege,RTK,bkMitWegen,persistJetzt,"
 def seite(html,W,neu):
     html=re.sub(r' integrity="[^"]*"','',html); i=html.index('</script>',html.index('firebase-firestore-compat.js'))+9
     js=('' if EMU else FIRE)+AUTH; html=html[:i]+'<script>'+js.replace('__PORT__',str(W.port)).replace('__EMU__',EMU or '0').replace('__REG__','1' if REG else '0')+'</script>'+html[i:]

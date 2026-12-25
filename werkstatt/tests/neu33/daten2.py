@@ -1,0 +1,95 @@
+# Zweiter Teil zu daten.py: das Update der echten Nutzer (Version 30 -> neu), zwei Tabs, voller Speicher und Zufall über alle Felder.
+#   python3 neu33/daten2.py [Name ...]      HT_N=2000 rechnet mehr Zufallsgeschichten, HT_SEED ändert den Start
+import sys,os; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
+from geraete import *
+import time,datetime as D
+f=0; T0=time.time(); HEUTE=D.date.today().isoformat()
+def ok(n,b,mehr=''):
+    global f
+    print(('ok     ' if b else 'FEHLER ')+n+('' if b else '  '+str(mehr)[:900]),flush=True); f+=not b
+ids=lambda c:sorted(r['id'] for r in (c or {}).get('runs',[]))
+LEER={'u':1000,'ok':{'v':1,'t':1},'b2':1}
+LAUF="(id)=>{__t.S.cfg.runs.push({id,d:__t.today(),km:5,s:1500,t:Date.now(),g:1});__t.touchCfg();__t.addEntry(__t.today(),'pu',id.length)}"
+SAETZE="()=>Object.values(__t.S.m).reduce((a,m)=>a+m.e.length,0)"
+def neu(b,W,n,**k): g=Geraet(b,W,n,**k); g.los() if k.get('uid')=='' else (g.bereit(),g.ruhe()); return g
+UMSTIEG=r"""()=>{const T=__t,kl=o=>JSON.parse(JSON.stringify(o)),now=Date.now(),out={},id=(tage,s)=>(now-tage*864e5).toString(36)+s;
+const P=(o)=>Object.assign({0:[],1:[],2:[],3:[],4:[],5:[],6:[]},o),it=(i)=>({id:i,x:'pu',sets:3,target:9});
+const alt=[it(id(200,'aaaaa')),it(id(200,'bbbbb'))],neu=[it(id(20,'ccccc')),it(id(20,'ddddd'))];
+const V=o=>{const c=T.normCfg(o);for(const k of['weg','ok','ki'])delete c[k];return kl(c)};
+// Gerät mit neuer Fassung, frisch vom v30-Stand
+const G=c=>{const n=T.normCfg(kl(c));return{cfg:n,b:Object.assign(T.merkB(T.flach(n,n)),{neu:1,u0:n.u||0})}};
+let serv;const hol=g=>{const r=T.cfgMerge(g.cfg,kl(serv),g.b);g.b=T.merkB(T.flach(serv,serv),serv.u);if(r.ch)g.cfg=r.cfg;else{g.cfg.u=Math.max(g.cfg.u||0,r.cfg.u);g.cfg.weg=r.cfg.weg}return r.push};
+const sync=g=>{if(!hol(g))return;const r=T.cfgMerge(g.cfg,kl(serv),g.b);if(r.push)serv=kl(r.cfg);g.cfg=T.normCfg(kl(r.cfg));g.b=T.merkB(T.flach(serv,serv),serv.u);hol(g)};
+const pl=c=>[0,1,2,3,4,5,6].flatMap(d=>c.plan[d].map(x=>x.id.slice(8))).join(' ');
+const C0=V({u:now-30*864e5,plan:P({0:alt})}),I=V({u:now-864e5,plan:P({1:neu}),prof:{age:20,h:181,sex:'m',hs:[['2026-10-01',181]]},cal:{from:T.today(),goals:['hs'],days:[0,3]},goal:{d:3,km:10}});
+serv=C0;let a=G(C0),i=G(I);sync(a);sync(i);const r1=pl(i.cfg);sync(a);out['iPad neu, dann iPhone, dann iPad wieder']=[r1,pl(a.cfg),pl(serv)];
+const PCs=V(Object.assign(kl(C0),{u:now-36e5,runs:[{id:'pc',d:T.today(),km:3,s:900}]}));
+serv=PCs;i=G(I);sync(i);out['PC hat zuletzt geschrieben, alter Plan']=[pl(i.cfg),'Größe '+i.cfg.prof.h,'Lernplan '+!!i.cfg.cal,'Ziel '+i.cfg.goal.d,'Läufe '+i.cfg.runs.length];
+serv=C0;i=G(I);sync(i);const w=kl(PCs);w.u=now;serv=w;sync(i);out['iPhone neu, V30 schreibt veralteten Stand']=[pl(i.cfg),'Größe '+i.cfg.prof.h,'Lernplan '+!!i.cfg.cal,'Ziel '+i.cfg.goal.d,'Läufe '+i.cfg.runs.length];
+
+const E=(n,g)=>out[n]=[pl(g.cfg),'Größe '+g.cfg.prof.h,'Lernplan '+!!g.cfg.cal,'Ziel '+g.cfg.goal.d,'Läufe '+g.cfg.runs.length,'aktiv '+g.cfg.activePlan.slice(8)];
+// iPad öffnet die neue Fassung ohne Netz und ändert dort den alten Plan
+serv=kl(I);let p=G(C0);p.cfg.plan[2].push(it(id(0,'eigen')));p.cfg.u=now;sync(p);E('iPad ohne Netz geöffnet und eine Übung in den alten Plan getan',p);
+// neuer zweiter Plan am iPhone, aktiv
+const I2=V({u:now-864e5,plans:[{id:'p1',name:'Normal',plan:P({0:alt})},{id:id(10,'zweit'),name:'Neu',plan:P({3:neu})}],activePlan:id(10,'zweit'),plan:P({3:neu})});serv=PCs;i=G(I2);sync(i);E('iPhone hat einen neuen zweiten Plan, PC schrieb zuletzt',i);
+// V30 ersetzt den Plan mit Wissen des neuen Stands
+serv=C0;i=G(I);sync(i);const v=V(serv);v.u=now;v.plan=P({5:[it(id(0,'vneu1')),it(id(0,'vneu2'))]});serv=v;sync(i);E('V30 ersetzt den Plan ganz',i);
+// V30 fügt nur hinzu
+serv=C0;i=G(I);sync(i);const v2=V(serv);v2.u=now;v2.plan[1].push(it(id(0,'vplus')));serv=v2;sync(i);E('V30 fügt eine Übung an',i);
+serv=kl(I2);i=G(I2);sync(i);const v3=kl(PCs);v3.u=now;serv=v3;sync(i);E('V30 kennt den aktiven Plan noch gar nicht',i);
+// Lernplan am iPhone beendet nach dem Öffnen
+serv=kl(I);i=G(I);i.cfg.cal=null;i.cfg.u=now;sync(i);E('Lernplan nach dem Update beendet',i);
+return out}"""
+SOLL=json.loads("""{"iPad neu, dann iPhone, dann iPad wieder": ["ccccc ddddd", "ccccc ddddd", "ccccc ddddd"], "PC hat zuletzt geschrieben, alter Plan": ["ccccc ddddd", "Größe 181", "Lernplan true", "Ziel 3", "Läufe 1"], "iPhone neu, V30 schreibt veralteten Stand": ["ccccc ddddd", "Größe 181", "Lernplan true", "Ziel 3", "Läufe 1"], "iPad ohne Netz geöffnet und eine Übung in den alten Plan getan": ["ccccc ddddd eigen", "Größe 181", "Lernplan true", "Ziel 3", "Läufe 0", "aktiv "], "iPhone hat einen neuen zweiten Plan, PC schrieb zuletzt": ["ccccc ddddd", "Größe 0", "Lernplan false", "Ziel 0", "Läufe 1", "aktiv zweit"], "V30 ersetzt den Plan ganz": ["vneu1 vneu2", "Größe 181", "Lernplan true", "Ziel 3", "Läufe 0", "aktiv "], "V30 fügt eine Übung an": ["ccccc ddddd vplus", "Größe 181", "Lernplan true", "Ziel 3", "Läufe 0", "aktiv "], "V30 kennt den aktiven Plan noch gar nicht": ["ccccc ddddd", "Größe 0", "Lernplan false", "Ziel 0", "Läufe 1", "aktiv zweit"], "Lernplan nach dem Update beendet": ["ccccc ddddd", "Größe 181", "Lernplan false", "Ziel 3", "Läufe 0", "aktiv "]}""")
+def t_umstieg(b,W):
+    A=neu(b,W,'A',uid=''); r=A.ev(UMSTIEG)
+    for k in SOLL: ok('Update: '+k,r.get(k)==SOLL[k],(r.get(k),'soll',SOLL[k]))
+    r=A.ev("""()=>{const T=__t,kl=o=>JSON.parse(JSON.stringify(o)),c=T.normCfg({u:1000}),b=T.merkB(T.flach(c,c),1000),x=kl(c),y=kl(c);x.set.tage={p:{neu:'n:pu:5'},t:{'2026-12':{'20':'neu'}}};x.u=2000;y.set.tage={p:{alt:'a:pu:3'},t:{'2026-12':{'20':'alt'}}};y.u=3000;const t=T.cfgMerge(y,x,b).cfg.set.tage.t['2026-12']['20'];
+      T.S.cfg.myFood=[{n:'Mein Brot',k:1}];T.S.cfg.fr=[{uid:'f1',name:'F'}];T.S.cfg.supp=[{id:'eig',name:'Eigenes'}];const z=T.cfgEin({u:5,ex:[],plan:{}});return[t,z.myFood.length+z.fr.length+z.supp.length]}""")
+    ok('Vergangener Tag: Ein Gerät mit altem Plan schreibt ihn nicht um',r[0]=='neu',r); ok('Sicherung laden: eigene Lebensmittel, Supplemente und Freunde bleiben',r[1]==3,r); A.zu()
+def t_wasser(b,W):
+    # Der eigene Stand kommt vom Server zurück, bevor das Schreiben bestätigt ist, und genau dann wird noch einmal getippt
+    W.lege('u1','cfg',dict(LEER,water={HEUTE:250})); A=neu(b,W,'A'); DAZU="()=>{const t=__t.today();__t.S.cfg.water[t]=(__t.S.cfg.water[t]||0)+250;__t.touchCfg()}"
+    A.ev("dazu=>{const o=__db.runTransaction.bind(__db);__db.runTransaction=async f=>{const r=await o(f);if(!window.__zwei){window.__zwei=1;eval('('+dazu+')')()}await new Promise(q=>setTimeout(q,700));return r}}",DAZU); A.ev(DAZU); A.pg.wait_for_timeout(2600); A.ruhe()
+    ok('Zweimal schnell Wasser eingetragen: zählt genau zweimal',A.cfg()['water'][HEUTE]==750==W.lies('u1','cfg')['water'][HEUTE],A.cfg()['water']); A.zu()
+def t_voll(b,W):
+    W.lege('u1','cfg',LEER); A=neu(b,W,'A'); A.ev(LAUF,'v1'); A.pg.wait_for_timeout(400); g=lambda:A.ev("()=>JSON.parse(localStorage.getItem(__t.LS())).cfg.runs.map(r=>r.id)")
+    A.ev("""()=>{const L=__t.LS();localStorage.setItem(L+':pre','x'.repeat(3e5));localStorage.setItem(L+':snap','y'.repeat(3e5));const o=Storage.prototype.setItem;window.__grenze=2e5;Storage.prototype.setItem=function(k,v){let n=0;for(const q of Object.keys(this))if(q!==k)n+=this[q].length;if(n+String(v).length>__grenze)throw new DOMException('voll','QuotaExceededError');return o.call(this,k,v)}}""")
+    A.ev(LAUF,'v2'); A.pg.wait_for_timeout(500); ok('Speicher voll: Die Rückfall-Kopien machen Platz, der neue Stand ist gesichert',g()==['v1','v2'],g())
+    A.ev("()=>{__grenze=100}"); A.ev(LAUF,'v3'); A.pg.wait_for_timeout(500); m=A.ev("()=>document.querySelector('#toast').innerText"); A.ruhe(); ok('... geht gar nichts mehr: Der alte Stand bleibt ganz, es gibt eine Meldung, das Konto hat alles',g()==['v1','v2'] and 'voll' in m and ids(W.lies('u1','cfg'))==['v1','v2','v3'],(g(),m,ids(W.lies('u1','cfg')))); A.zu()
+def t_tabs(b,W):
+    def zwei(G): p=G.ctx.new_page(); p.goto(SITE); p.wait_for_function("()=>window.__t&&window.__db"); return p
+    G=neu(b,W,'Gast',uid=''); t=zwei(G); G.pg.wait_for_timeout(600); G.ev(LAUF,'eins'); G.pg.wait_for_timeout(500); t.evaluate(LAUF,'zwei2'); t.wait_for_timeout(500); G.ev(LAUF,'drei33'); G.pg.wait_for_timeout(500); t.close(); G.weg(); G.los(); ok('Zwei Tabs ohne Konto: Einträge aus beiden bleiben',ids(G.cfg())==['drei33','eins','zwei2'] and G.ev(SAETZE)==3,(ids(G.cfg()),G.ev(SAETZE))); G.zu()
+    W.lege('u1','cfg',dict(LEER,runs=[{'id':'alt','d':HEUTE,'km':3,'s':900}])); A=neu(b,W,'A'); t=zwei(A); t.wait_for_function("()=>__t.sync()==='ok'"); t.wait_for_timeout(1500); A.netz(False); A.ev(LAUF,'eins'); A.pg.wait_for_timeout(400); t.evaluate(LAUF,'zwei2'); t.evaluate("()=>{__t.S.cfg.runs=__t.S.cfg.runs.filter(r=>r.id!=='alt');__t.touchCfg()}"); t.wait_for_timeout(700)
+    A.weg(); t.goto('about:blank'); t.close(); A.netz(True); A.bereit(); A.ruhe(); ok('Zwei Tabs mit Konto ohne Netz, beide zu: alles da, Gelöschtes weg',ids(A.cfg())==['eins','zwei2']==ids(W.lies('u1','cfg')) and A.ev(SAETZE)==2,(ids(A.cfg()),ids(W.lies('u1','cfg')),A.ev(SAETZE)))
+    t=zwei(A); t.wait_for_timeout(800); A.ev(LAUF,'x1'); t.evaluate(LAUF,'x22'); A.ruhe(); t.wait_for_timeout(2000); n=W.n; t.wait_for_timeout(1500); ok('... und online schreiben sie nicht im Kreis',ids(A.cfg())==['eins','x1','x22','zwei2']==ids(t.evaluate('()=>__t.S.cfg')) and W.n==n and not A.ev('__fehler'),(ids(A.cfg()),W.n-n,A.ev('__fehler'))); t.close(); A.zu()
+ALLES=r"""([N,start,schritte])=>{const T=__t,kl=o=>JSON.parse(JSON.stringify(o)),t0=T.today(),aus=[],tg=n=>T.addDays(t0,-n),jetzt=Date.now();
+for(let nr=start;nr<start+N;nr++){let z=nr*7919+17;const R=n=>{z=(z*1103515245+12345)%2147483648;return Math.floor(z/65536)%n},W=L=>L[R(L.length)];let uhr=jetzt-1e9,n=0;const art=nr%3; /* 0 = drei neue Geräte, 1 = drei Geräte kommen mit eigenem Stand aus Version 30, 2 = Uhren gehen falsch */
+const id=()=>(uhr+(++n)).toString(36)+'q'+n.toString(36),neu=c=>({cfg:c,b:null}),leer=()=>({0:[],1:[],2:[],3:[],4:[],5:[],6:[]});let serv=null;const soll=new Set(),weg=new Set(),planWeg=new Set(),prot=[];
+const pl=c=>{if(!c.plans.length){c.plans=[{id:'p1',name:'Normal',plan:c.plan}];c.activePlan='p1'}const a=c.plans.find(p=>p.id===c.activePlan)||c.plans[0];a.plan=c.plan;return a},akt=c=>c.plans.length?(c.plans.find(p=>p.id===c.activePlan)||c.plans[0]).id:'p1';
+const LISTE={run:c=>{const k=id();c.runs.push({id:k,d:tg(R(300)),km:5,s:900,t:n,g:1,sp:[300]});return'runs/'+k},food:c=>{const k=id(),d=tg(R(90));(c.food[d]=c.food[d]||[]).push({id:k,t:n,n:'x',g:1});return'food/'+d+'/'+k},supp:c=>{const k=id();c.supp.push({id:k,name:k});return'supp/'+k},ex:c=>{const k=id();c.ex.push({id:k,name:k,type:'reps',goal:0});return'ex/'+k},
+item:c=>{const k=id(),d=R(7);c.plan[d].push({id:k,x:'pu',sets:3,target:R(30)});return'pl/'+akt(c)+'/'+d+'/'+k},gew:c=>{const d=tg(100+(++n));c.weight.push({d,kg:60+R(9)});return'weight/'+d},test:c=>{const d=tg(100+(++n));c.tests.push({d,x:'pu',v:n});return'tests/'+d+'|pu'},umzug:c=>{const d=tg(-20+(++n));c.moves.push({from:d,to:T.addDays(d,1),a:1});if(R(2))c.moves=c.moves.concat();return'moves/'+d},
+adj:c=>{const d=tg(++n);c.adj[d]={m:10,e:1,no:[]};return'adj/'+d},tag:c=>{const d=tg(1+(++n));const f=c.set.tage=c.set.tage||{p:{},t:{}},h='h'+R(9);f.p[h]='x:pu:'+h;(f.t[d.slice(0,7)]=f.t[d.slice(0,7)]||{})[d.slice(8)]=h;return'tag/'+d},essen:c=>{const k='brot'+(++n);if(c.myFood.length<150)c.myFood.push({n:k,k:1});else return'';return'myFood/n'+k},mass:c=>{const d=tg(++n);c.meas[d]={waist:80};return'meas/'+d+'/waist'},
+chk:c=>{const d=tg(R(90)),q='k'+(++n);(c.chk[d]=c.chk[d]||{})[q]=1;return'chk/'+d+'/'+q},slog:c=>{const d=tg(R(90)),q='s'+(++n);(c.suppLog[d]=c.suppLog[d]||{})[q]={c:1};return'suppLog/'+d+'/'+q},fr:c=>{const k=id();c.fr.push({uid:k,name:k});return'fr/'+k},seen:c=>{const k='b'+(++n);c.seenB.push(k);return'seenB/'+k},ch:c=>{const k='c'+(++n);(c.ch['2026-12']=c.ch['2026-12']||[]).push(k);return'ch/2026-12/'+k},
+plan:c=>{pl(c);const k=id(),p={id:k,name:k,plan:leer()};c.plans.push(p);c.activePlan=k;c.plan=p.plan;return'plans/'+k}};
+const WERT=[c=>{pl(c);const p=W(c.plans);c.activePlan=p.id;c.plan=p.plan},c=>{c.set[W(['theme','rest','accent'])]=++n},c=>{c.prof={age:20+R(9),h:150+R(50),sex:'m',hs:c.prof.hs}},c=>{c.goal={d:R(5),km:R(30),hit:'',since:''}},c=>{c.prog=R(3)?{id:id(),k:'a',x:'pu',start:t0,mon:t0,days:[0,2],m:1,g:2}:null},c=>{c.cal=R(4)?{from:t0,goals:['hs'],days:[0,3],dur:30,mode:'solo',bar:1,lv:{hs:[[tg(R(20)),1]]},pain:{},fertig:{},up:[],off:0}:null},c=>{c.water[tg(R(9))]=250*(1+R(9))},c=>{c.eq=['stuhl','band','stange'].filter(()=>R(2))},c=>{for(let d=0;d<7;d++)if(c.plan[d].length>1)c.plan[d].reverse()},c=>{c.nut={goal:'z'+R(4)}},c=>{c.moves.reverse()}];
+const hol=g=>{if(!serv)return;const s=kl(serv);if(g.b&&!g.b.neu&&Array.isArray(s.weg)&&s.u<g.b.u)return;const r=T.cfgMerge(g.cfg,s,g.b);g.b=T.merkB(T.flach(s,s),s.u);if(r.ch)g.cfg=r.cfg;else{g.cfg.u=Math.max(g.cfg.u||0,r.cfg.u);g.cfg.weg=r.cfg.weg}g.an=1;g.sch=g.sch||r.push};
+const send=g=>{if(!g.an&&serv)return;if(!serv){serv=kl(T.normCfg(g.cfg));g.b=T.merkB(T.flach(serv,serv),serv.u);g.an=1;g.sch=0;return}const r=T.cfgMerge(g.cfg,kl(serv),g.b);if(r.push){serv=kl(r.cfg);g.n=(g.n||0)+1}g.cfg=T.normCfg(kl(r.cfg));g.b=T.merkB(T.flach(serv,serv),serv.u);g.sch=0};
+const tu=(g,i)=>{const c=g.cfg;uhr+=1e3+R(1e5);const v=R(10);let k='';if(v<6){const q=W(Object.keys(LISTE));k=LISTE[q](c);if(k)soll.add(k)}else if(v<8){const f=[...T.flach(c,c).m.keys()].filter(p=>soll.has(p)&&!p.startsWith('seenB')&&!p.startsWith('ch/')&&!p.startsWith('tag/')&&!(p.startsWith('plans/')&&c.plans.length<2));if(f.length){const p=W(f),m=T.flach(c,c).m;if(p.startsWith('plans/')){const q=p.slice(6);planWeg.add(q);pl(c);c.plans=c.plans.filter(x=>x.id!==q);if(c.activePlan===q){c.activePlan=c.plans[0].id;c.plan=c.plans[0].plan}}else{m.delete(p);const u=c.u,w=c.weg;g.cfg=T.normCfg(T.falte(m));g.cfg.weg=w}soll.delete(p);weg.add(p);k='-'+p}}else{const q=R(WERT.length);WERT[q](c);k='w'+q}g.cfg.u=uhr+(art===2?[0,9e8,-9e8][i]:0);g.sch=1;prot.push(i+':'+k)};
+const G=[0,1,2].map(()=>neu(T.normCfg({})));
+if(art===1){for(let i=0;i<8;i++)tu(G[0],0);const u=G[0].cfg.u;serv=kl(G[0].cfg);['weg','ok','ki'].forEach(k=>delete serv[k]);G[1].cfg=T.normCfg(kl(serv));G[2].cfg=T.normCfg(kl(serv));const s0=new Set(soll);weg.clear();G.forEach((g,i)=>{for(let q=0;q<8;q++){uhr+=1e4;const k=LISTE[W(Object.keys(LISTE).filter(x=>x!=='item'&&x!=='plan'))](g.cfg);if(k)soll.add(k)}if(R(3))g.cfg.u=uhr;if(i&&R(2))g.cfg.u=u});for(const p of [...soll])if(/^pl(ans)?\//.test(p))soll.delete(p)}
+G.forEach(g=>{g.b=Object.assign(T.merkB(T.flach(g.cfg,g.cfg)),{neu:1,u0:art===1?g.cfg.u:0});if(art===1){g.cfg=T.normCfg(kl(g.cfg))}});if(art===1)G.forEach(hol);
+for(let s=0;s<schritte;s++){const i=R(3),g=G[i],a=R(5);if(a===0)hol(g);else if(a===1){if(g.sch){if(R(2))hol(g);send(g)}}else tu(g,i)}
+for(let q=0;q<2;q++)for(const g of G){hol(g);if(g.sch)send(g)}G.forEach(hol);G.forEach(hol);const f=[],M=G.map(g=>T.flach(g.cfg,g.cfg).m);const ms=T.flach(serv,serv).m;
+for(const m of M){for(const[k,v]of m)if(ms.get(k)!==v){f.push('ungleich '+k+' '+String(v).slice(0,80)+' <> '+String(ms.get(k)).slice(0,80));break}for(const k of ms.keys())if(!m.has(k)){f.push('hier fehlt '+k);break}const x=[...soll].filter(k=>!m.has(k)&&!(k.startsWith('pl/')&&planWeg.has(k.split('/')[1])));if(x.length)f.push('verloren '+x.slice(0,3));const y=[...weg].filter(k=>m.has(k));if(y.length)f.push('wieder da '+y.slice(0,3))}
+G.forEach(g=>{if(T.cfgMerge(g.cfg,kl(serv),g.b).push)f.push('keine Ruhe')});if(f.length)aus.push([nr,'art '+art,[...new Set(f)].slice(0,4),prot.slice(-9).join(' ')])}return [aus.length,aus.slice(0,6)]}"""
+def t_alles(b,W):
+    n=int(os.environ.get('HT_N') or 300); A=neu(b,W,'A',uid=''); r=A.ev(ALLES,[n,int(os.environ.get('HT_SEED') or 1)*1000,70]); ok(f'{n} Zufallsgeschichten über alle Felder (drei Geräte, auch mit Stand aus Version 30 und falschen Uhren)',not r[0],r); A.zu()
+with sync_playwright() as p:
+    b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--proxy-server=direct://","--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests","--disable-web-security"]); W=Wolke()
+    for n in sys.argv[1:] or [k[2:] for k in list(globals()) if k.startswith('t_')]:
+        W.leer()
+        try: globals()['t_'+n](b,W)
+        except Exception as e: ok(n+' läuft durch',False,repr(e))
+    b.close()
+print('Dauer',round(time.time()-T0),'s'); sys.exit(1 if f else 0)

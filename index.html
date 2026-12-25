@@ -1746,6 +1746,7 @@ function cfgMerge(L, R, B) {
     if ((x === null || y === null || x === WEGX || y === WEGX) && zuAlt(p)) continue;
     if (x === y || y === null) z = x; else if (x === null) z = y;
     else if ((erst || alt) && CLEER.test(p) && x !== WEGX && y !== WEGX && (x === leer.get(p)) !== (y === leer.get(p)) && !(x === leer.get(p) && p in h0 && kurzH(x) !== h0[p])) { z = x === leer.get(p) ? y : x; if (p === 'prog' && [l0, r0].some(m => m.has('progDone/' + JSON.parse(z).id))) z = 'null'; } // leer gegen eingetragen: eingetragen
+    else if (alt && !erst && p === 'activePlan' && x !== WEGX && !r0.has('plans/' + JSON.parse(x))) z = x; // Version 30 kennt den Plan noch gar nicht
     else if (erst && p === 'activePlan' && kurzH(x) === h0[p] && plZ(l0, 'pl/', h0) !== plZ(r0, 'pl/')) z = plZ(l0, 'pl/', h0) > plZ(r0, 'pl/') ? x : y;
     else {
       const xn = kurzH(x) !== b, yn = kurzH(y) !== b;
