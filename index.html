@@ -254,6 +254,7 @@ button.ex-name{text-align:left;color:inherit}
 .sheet{overscroll-behavior:contain;width:min(540px,100%);max-height:88%;overflow-y:auto;border-radius:30px 30px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));background:var(--sheet);box-shadow:0 -10px 50px rgba(0,0,0,.3),inset 0 .5px 0 var(--edge);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);display:flex;flex-direction:column;gap:16px;animation:up .6s var(--soft)}
 .sheet::before{content:"";align-self:center;width:38px;height:5px;border-radius:9px;background:var(--ink-3);flex:none}
 .sheet h2{padding:0}
+.sheet>*{flex-shrink:0}
 @keyframes up{from{transform:translateY(100%)}}
 @media (min-width:700px){.sheet-wrap{align-items:center}.sheet{border-radius:30px}}
 .stepper{display:flex;align-items:center;justify-content:center;gap:16px}
@@ -899,7 +900,7 @@ h2{letter-spacing:-.022em}
 .tloch{position:absolute;box-shadow:0 0 0 200vmax rgba(3,6,14,.74),0 0 0 2.5px rgba(255,255,255,.92);transition:left .42s var(--soft),top .42s var(--soft),width .42s var(--soft),height .42s var(--soft),border-radius .42s var(--soft)}
 .tkarte{position:absolute;left:14px;right:14px;max-width:440px;margin:0 auto;border-radius:26px;padding:16px 18px 18px;background:var(--tkarte,#1d2335);color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px}
 .tkarte.mitte{top:50%;transform:translateY(-50%);padding:24px 22px 20px;text-align:center}
-.tkarte h2{font-size:21px;padding:0;color:#fff}.tkarte p{font-size:16px;line-height:1.45;color:rgba(255,255,255,.86)}.tkarte .btn{background:rgba(255,255,255,.14);color:#fff}.tkarte .btn.primary{background:var(--acc);box-shadow:none}.tkarte .eskip{color:rgba(255,255,255,.78);padding:8px 2px}.tkarte:focus{outline:none}.tkarte .ebar{background:rgba(255,255,255,.2)}
+.tkarte h2{font-size:21px;padding:0;color:#fff}.tkarte p{font-size:16px;line-height:1.45;color:rgba(255,255,255,.86)}.tkarte .btn{background:rgba(255,255,255,.14);color:#fff}.tkarte .btn.primary{background:var(--acc);box-shadow:none}.tkarte .eskip{color:rgba(255,255,255,.78);padding:12px 2px;margin:-4px 0}.tkarte:focus{outline:none}.tkarte .ebar{background:rgba(255,255,255,.2)}
 @media (prefers-reduced-motion:reduce){.ebody.neu,#einr,.evoll,#tour{animation:none}.tloch,.ebar i{transition:none}}
 /* ---------- v31: Aufstehzeiten, mehrere Lebensmittel, Chat mit dem Coach ---------- */
 .weck{display:flex;flex-direction:column;gap:10px;margin-top:12px;font-weight:500}.weck select{min-width:0;max-width:190px;height:44px;border:0;border-radius:16px;padding:0 12px;background:var(--knopf);color:var(--ink);font:600 16px var(--font)}.weck select option{color:#111;background:#fff}
@@ -1026,23 +1027,26 @@ h1{overflow-wrap:break-word}
 .btn.grow,.btn.block{white-space:normal;line-height:1.2;padding-top:6px;padding-bottom:6px}
 .btn.grow{padding-left:12px;padding-right:12px}
 .mini button,.icon,.stepper button{line-height:1}.mini button{font-size:calc(21px*var(--tk,1))}.icon{font-size:calc(15px*var(--tk,1))}.stepper button{font-size:calc(30px*var(--tk,1))}
-button.ex-name{min-height:44px}.pikopf{flex-wrap:nowrap}.pikopf h3{flex:1;min-width:0}.eng .pikopf{flex-wrap:wrap}.eng .pikopf h3{flex:1 1 auto}#dim{min-height:44px}.eng .cal{gap:2px}
+button.ex-name{min-height:44px}.pikopf{flex-wrap:nowrap}.pikopf h3{flex:1;min-width:0}.eng .pikopf{flex-wrap:wrap}.eng .pikopf h3{flex:1 1 auto}#dim{min-height:44px}.eng .cal{gap:2px}.eng .lgross~.row .btn,.eng #lauf .btn{padding-left:8px;padding-right:8px}.eng .stepper{gap:6px}.eng .stepper input{flex:0 1 160px;min-width:0}
 .info{font-size:calc(13px*var(--tk,1))}.glyph{font-size:calc(16px*var(--tk,1))}.chev{font-size:calc(20px*var(--tk,1))}.effort button b{font-size:calc(26px*var(--tk,1))}
 .mring .rc span,.dring .rc span{font-size:calc(17px*var(--tk,1))}.ring b{font-size:calc(24px*var(--tk,1))}.mring .rc small,.ring small{font-size:calc(11px*var(--tk,1))}.dring .rc b{font-size:calc(24px*var(--tk,1))}.dring .rc small,.dring .rc .muted{font-size:calc(12.5px*var(--tk,1))!important}
 .wo-ring b{font-size:calc(80px*var(--tk,1))}.wo-num{font-size:calc(120px*var(--tk,1))}.stepper input{font-size:calc(64px*var(--tk,1))}.cal button{font-size:calc(14px*var(--tk,1))}.chart text{font-size:calc(11px*var(--tk,1))}
 #nav.glas-tabs>*{font-size:calc(10.5px*var(--tk,1))!important}
-.eng h1{font-size:calc(38px*var(--tk,1))}.eng h2{font-size:calc(22px*var(--tk,1))}
+.eng #view h1{font-size:calc(38px*var(--tk,1))}.eng h2{font-size:calc(22px*var(--tk,1))}
 .eng .btn{white-space:normal;line-height:1.2;padding-top:6px;padding-bottom:6px;max-width:100%}.eng .row>.btn.grow{flex:1 1 auto}
 .eng .w-ring{gap:12px}.eng .w-ring .rings3{width:108px;height:108px}.eng .rk .l{font-size:14px;letter-spacing:-.02em}
 .eng .wd svg{width:100%;max-width:36px;height:auto}
 .eng .chk .crow{grid-template-columns:minmax(0,1fr) auto}.eng .chk .crow>em{grid-column:2;grid-row:1}.eng .chk .crow>:nth-child(2){grid-column:1/-1}.eng .dots button{margin:0}
 .eng .set{flex:1 1 auto;max-width:none;padding:0 10px}.eng .ex-head,.eng .ex-head .ex-name{flex-wrap:wrap}.eng .ex-head .ex-name{flex:1 1 auto}
-.eng .seg:not(.pseg){flex-wrap:wrap;border-radius:24px}.eng .seg:not(.pseg) button{flex:1 0 auto;padding:0 9px}
+.eng .seg:not(.pseg){flex-wrap:wrap;border-radius:24px}.eng .seg:not(.pseg) button{flex:1 0 auto;padding:0 5px}
 .eng .looks,.eng .mrings{grid-template-columns:repeat(3,minmax(0,1fr))}
-.eng .eyebrow{white-space:normal}.eng .list>button,.eng .list>div{flex-wrap:wrap}.eng .list>*>span:first-child:not([class]){flex:1 1 55%;min-width:0}.eng .list span.muted{margin-left:auto}.eng .list .num{white-space:normal;margin-left:auto}
+.eng .eyebrow{white-space:normal}.eng .list>button,.eng .list>div{flex-wrap:wrap}.eng .list>*>span:first-child:not([class]){flex:1 1 40%;min-width:0}.eng .list>div>.row{margin-left:auto}.eng .list span.muted{margin-left:auto}.eng .list .num{white-space:normal;margin-left:auto}
 .riesig .w-ring{flex-direction:column;align-items:flex-start}.riesig .widgets,.riesig .tiles,.riesig .pi-ctl{grid-template-columns:minmax(0,1fr)}.riesig .w-ring,.riesig .w-week{grid-column:auto}
 .riesig .looks,.riesig .mrings,.riesig .medals{grid-template-columns:repeat(2,minmax(0,1fr))!important}.riesig .dleg{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;flex:1 1 100%}.riesig .card>div:has(>.dring){flex-wrap:wrap}.riesig .seg{flex-wrap:wrap;border-radius:24px}.riesig .seg button{flex:1 0 auto;padding:0 9px}
-.riesig .teaser,.riesig .prhead{flex-wrap:wrap}.riesig .cjetzt{flex-direction:column;align-items:flex-start}.riesig .btn{overflow-wrap:anywhere}
+.riesig .teaser,.riesig .prhead{flex-wrap:wrap}.riesig .cjetzt{flex-direction:column;align-items:flex-start}.riesig .btn{overflow-wrap:break-word;flex:1 1 auto!important}.riesig .fplus{line-height:1}
+.wo-mid{justify-content:flex-start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}.wo-mid::-webkit-scrollbar{display:none}#wo>.wo-mid{width:calc(100% + 44px);max-width:604px;margin:0 -22px;padding:0 22px}.wo-mid>*{flex-shrink:0}.wo-mid>:first-child{margin-top:auto}.wo-mid>:last-child{margin-bottom:auto}
+.evoll h1{font-size:calc(30px*var(--tk,1))}.wo-mid h1{font-size:calc(34px*var(--tk,1));max-width:100%}.wo-top .btn{flex:none;font-size:calc(15px*var(--tk,1))}.wo-top .label{font-size:calc(14px*var(--tk,1))}.eng .wo-top{gap:4px}.eng .wo-top .btn{padding:0 10px;white-space:nowrap}.eng .wo-sum .tile{padding-left:14px;padding-right:12px}.riesig .wo-sum{grid-template-columns:minmax(0,1fr)}.wo-sum{text-align:left}.wo-mid .row:has(>.icon){flex-wrap:nowrap;max-width:100%}.wo-mid .row .icon{flex:none}.eng .wo-mid .row:has(>.icon){gap:8px!important}.eng .wo-mid .btn.small{font-size:calc(14px*var(--tk,1));padding:0 12px}#unlock h2{font-size:calc(26px*var(--tk,1))}
+@media (max-height:640px){#wo{gap:10px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.wo-mid{gap:8px}.wo-mid h1{font-size:calc(26px*var(--tk,1))}.wo-ring{width:min(56vw,24vh)}.wo-ring b{font-size:calc(52px*var(--tk,1))}.wo-mid .icon{width:50px!important;height:50px!important}.wo-bot .btn{min-height:52px}}
 </style>
 </head>
 <body>
@@ -1999,7 +2003,7 @@ function vToday() {
     }
     if (es.length >= it.sets) b += `<button class="set add" data-a="log" data-p="${it.id}" aria-label="Zusatzsatz eintragen">+</button>`;
     const ok = es.length >= it.sets;
-    return `<article class="card glass" style="${exStyle(it.x)}"><div class="ex-head"><button class="ex-name" data-a="guide" data-x="${it.x}" aria-label="Anleitung für ${esc(ex.name)}"><span class="glyph${ok ? ' ok' : ''}">${ok ? '✓' : esc(ex.name.trim().charAt(0).toUpperCase())}</span><h3>${esc(ex.name)}</h3>${it.prog ? '<span class="st almost" style="margin-left:2px">Programm</span>' : ''}<span class="info">i</span></button><span class="muted num">${es.length} / ${it.sets} Sätze</span></div><div class="sets">${b}</div></article>`;
+    return `<article class="card glass" style="${exStyle(it.x)}"><div class="ex-head"><button class="ex-name" data-a="guide" data-x="${it.x}" aria-label="Anleitung für ${esc(ex.name)}"><span class="glyph${ok ? ' ok' : ''}">${ok ? '✓' : esc(ex.name.trim().charAt(0).toUpperCase())}</span><h3>${esc(ex.name)}</h3>${it.prog ? '<span class="st almost" style="margin-left:2px">Programm</span>' : ''}<span class="info">i</span></button><span class="muted num" style="white-space:nowrap">${es.length} / ${it.sets} Sätze</span></div><div class="sets">${b}</div></article>`;
   }).join('');
   const free = day.filter(e => !e.p || !items.some(it => it.id === e.p));
   const st = streaks(), mon = addDays(t, -w);
@@ -2652,7 +2656,7 @@ function profileCard() {
   if (p.age) {
     L.push(['Erholung', `${Math.round(48 * ageF())} bis ${Math.round(72 * ageF())} Std.`, ageF() > 1 ? `Mit ${p.age} Jahren rechnet die App mit ${Math.round((ageF() - 1) * 100)} % längerer Erholung pro Muskel als bei Jüngeren.` : 'Kleine Muskeln brauchen in der Rechnung etwa 48 Stunden, große etwa 72.']);
     L.push(['Steigerung', cautious() ? 'Kleine Schritte' : 'Normale Schritte', cautious() ? (p.age < 16 ? 'Immer nur eine Wiederholung oder 5 Sekunden mehr. Im Wachstum zählt saubere Technik mehr als hohe Zahlen.' : 'Immer nur eine Wiederholung oder 5 Sekunden mehr, das schont Sehnen und Gelenke.') : 'Je nach Reserve 1 bis 2 Wiederholungen oder 5 bis 10 Sekunden mehr.']);
-    L.push(['Deload', `nach ${dlWeeks()} Wochen`, `Eine leichte Woche wird nach ${dlWeeks()} konstanten Trainingswochen empfohlen.`]);
+    L.push(['Leichte Woche', `nach ${dlWeeks()} Wochen`, `Eine leichte Woche wird nach ${dlWeeks()} konstanten Trainingswochen empfohlen.`]);
     L.push(['Häufigkeit', `${days} ${days === 1 ? 'Tag' : 'Tage'} · ${days >= need ? 'passt' : 'zu wenig'}`, `Die WHO empfiehlt ${minor ? 'für 5- bis 17-Jährige' : 'Erwachsenen'} Kräftigung an mindestens ${need} Tagen pro Woche. Dein Plan hat ${days} ${days === 1 ? 'Trainingstag' : 'Trainingstage'}.`]);
     if (minor) L.push(['Hinweis', 'Technik vor Leistung', 'Trainiere nicht bis zur völligen Erschöpfung und lass Maximalversuche weg. Bei Schmerzen an Gelenken oder Wachstumsfugen pausieren.']);
     if (p.age >= 60) L.push(['Hinweis', 'Beine und Gleichgewicht', 'Beinkraft und Gleichgewicht sind jetzt besonders wertvoll: Kniebeugen, Ausfallschritte und Wadenheben gehören in jede Woche.']);

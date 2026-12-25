@@ -1,0 +1,40 @@
+# v33: Aussehen und Bedienung. Farbige Balken, Knopfgrößen, schmaler Bildschirm (320), große Schrift (200 %), Texte.  HT_PLUS=... python3 oberflaeche.py
+import os, sys; T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [T, os.path.join(T, 'sim')]
+from basis import *
+schlecht = 0
+def ok(n, b, x=''):
+    global schlecht; print(('ok     ' if b else 'FEHLER ') + n, '' if b else x, flush=True); schlecht += not b
+D0 = json.load(open('demo.json')); C0 = dict(D0['cfg'], ok={'v': 1, 't': 1}); C0['set'] = dict(C0.get('set') or {}, start=1)
+ST = {'test_users/u1/docs/cfg': C0, **{'test_users/u1/docs/m-' + k: {'u': v['u'], 'e': v['e'], 'del': v['del']} for k, v in D0['m'].items()}}
+# Text, der über den Rand von Knopf, Karte oder Bild hinausgeht
+RAUS = """()=>{const o=[],w=document.createTreeWalker(document.querySelector('#sheet').getClientRects().length?document.querySelector('#sheet'):document.querySelector('#view'),4);while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!n.data.trim()||!e.getClientRects().length||e.closest('svg,.odo,.icpick'))continue;
+const g=document.createRange();g.selectNodeContents(n);for(const r of g.getClientRects()){if(r.width<2)continue;let raus=r.right>innerWidth+1||r.left<-1;for(let p=e;p&&p!==document.body;p=p.parentElement){const c=getComputedStyle(p),b=p.getBoundingClientRect();if(/auto|scroll/.test(c.overflowX)&&p.scrollWidth>p.clientWidth+1){raus=0;break}if(/hidden|clip/.test(c.overflowX)&&(r.right>b.right+1.5||r.left<b.left-1.5)){raus=1;break}}if(raus)o.push(n.data.trim().slice(0,40))}}return [...new Set(o)]}"""
+KLEIN = """()=>[...document.querySelectorAll('#view .btn,#view .seg button,#view .chips button,#view .mini button,#view .icon,#view .dots button,#view button.ex-name,#dim')].filter(e=>e.getClientRects().length&&e.offsetHeight<44).map(e=>(e.dataset.a||e.id)+' '+e.offsetHeight)"""
+def gross(ctx, k):
+    # wie die große Schrift in Android: jede Schrift mal k, alle anderen Maße bleiben
+    f = lambda m: m[1] + '%gpx' % (float(m[2]) * k)
+    def h(r):
+        x = r.fetch(); b = x.text(); b = re.sub(r'(font-size:\s*(?:calc\()?)([0-9.]+)px', f, b); r.fulfill(response=x, body=re.sub(r'(font:\s*[^;"}]*?)([0-9.]+)px', f, b))
+    ctx.route(re.compile(r'/test/$'), h)
+def neu(p, w, h, k=1):
+    u = Nutzer(p, 'o', '2026-12-23', w=w, h=h, store=json.loads(json.dumps(ST)), csp=k == 1); k != 1 and gross(u.ctx, k); u.heute('2026-12-23'); return u
+def tu(u, a, w=450, **d): u.ev("([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.assign(b.dataset,d);document.querySelector('#page').append(b);b.click();b.remove()}", [a, d]); u.pg.wait_for_timeout(w)
+with sync_playwright() as p:
+    u = neu(p, 390, 844); k = u.ev(KLEIN)
+    for t in ('plan', 'more', 'food'): tu(u, 'tab', t=t); k += u.ev(KLEIN)
+    ok('Knöpfe sind mindestens 44 Pixel hoch', not k, k[:8]); tu(u, 'tab', t='stats')
+    f = u.ev("()=>[...document.querySelectorAll('#barg stop')].map(e=>getComputedStyle(e).stopColor)"); ok('Balken im Verlauf haben die Farbe der Übung', len(f) == 2 and f[0] != f[1] and 'rgb(0, 0, 0)' not in f, f)
+    g = u.ev("()=>{const c=[...document.querySelectorAll('.two>.card')].map(e=>e.getBoundingClientRect());return c[1].top-c[0].bottom}"); ok('Ziel und Körpergewicht kleben nicht aneinander', g >= 10, g)
+    tu(u, 'planNew'); ok('Einzahl und Mehrzahl beim Abo-Hinweis', 'Mehrere Pläne gehören' in u.text('#toast'), u.text('#toast')); tu(u, 'calQ'); ok('Quellen: der Knopf heißt Schließen', 'Schließen' in u.text('#sheet'), u.text('#sheet')[-40:]); tu(u, 'close')
+    tu(u, 'profile'); ok('Profil behauptet nicht, die Angaben lägen nur in der App', 'nur in deiner App' not in u.text('#sheet')); tu(u, 'close'); tu(u, 'tab', t='coach'); u.k('[data-a=ctab][data-k=koerper]'); ok('Leichte Woche statt Deload', 'Deload' not in u.text('#page') and 'Leichte Woche' in u.text('#page')); u.zu()
+    for w, h, z in ((320, 568, 1), (390, 844, 2)):
+        u = neu(p, w, h, z); n = f'{w} Pixel, Schrift {z * 100} %: '; L = []
+        for t in ('today', 'plan', 'cal', 'stats', 'more'): tu(u, 'tab', t=t); L += [t + ': ' + x for x in u.ev(RAUS)]
+        ok(n + 'kein Text ist abgeschnitten', not L, L[:8]); tu(u, 'logFree', 700); r = u.ev("()=>{const s=document.querySelector('#sheet').getBoundingClientRect(),b=[...document.querySelectorAll('#sheet .stepper button')].map(e=>e.getBoundingClientRect());return {c:document.querySelector('#sheet .chips').offsetHeight,b:b.every(x=>x.left>=s.left+8&&x.right<=s.right-8)}}")
+        ok(n + 'Übung wählen ist sichtbar, Plus und Minus sind ganz im Fenster', r['c'] >= 44 and r['b'], r); L = u.ev(RAUS); ok(n + 'Satz eintragen passt', not L, L); tu(u, 'close'); u.heute('2026-12-24'); tu(u, 'woStart', 800)
+        for _ in range(12):
+            if u.da('#wo .effort'): break
+            u.k('#wo [data-a=woSkip]', 250, False)
+        r = u.ev("()=>{const q=s=>document.querySelector('#wo '+s).getBoundingClientRect(),b=q('.wo-bot'),t=q('.wo-bar'),h=q('h1'),p=q('[data-a=woStep][data-d=\"1\"]'),m=q('[data-a=woStep][data-d=\"-1\"]');return {name:h.top>=t.bottom,plus:p.bottom<=b.top&&p.right<=innerWidth,reihe:Math.abs(p.top-m.top)<2,knopf:b.bottom<=innerHeight}}")
+        ok(n + 'Training: Name frei, Plus und Minus nebeneinander und sichtbar', all(r.values()), r); ok(n + 'keine Programmfehler', not u.ev("window.__fehler.splice(0)")); u.zu()
+sys.exit(1 if schlecht else 0)
