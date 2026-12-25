@@ -1753,11 +1753,13 @@ const merkB = (f, u) => { const h = {}; for (const [p, s] of f.m) h[p] = kurzH(s
 const gleichM = (a, b) => { if (a.size !== b.size) return false; for (const [k, v] of a) if (b.get(k) !== v) return false; return true; };
 // So alt, dass die App es ohnehin wegräumt (fPrune, Tagescheck, normAdj, moveDo)
 function zuAlt(p) { const x = /^(food|water|suppLog|chk|adj|moves)\/(\d{4}-\d\d-\d\d)/.exec(p); return !!x && x[2] < addDays(today(), -({ chk: 180, adj: 400, moves: 400 }[x[1]] || 120)); }
+// Gelöscht, aber Version 30 schickt es noch mit: ihr alter Stand. Nur was sich leicht neu eintragen lässt (heute, eigene Lebensmittel), darf wiederkommen. d = Tag des Löschens
+const nieNeu = (p, d) => { const x = /^(?:weight|tests|meas|chk|suppLog|adj|moves)\/(\d{4})-(\d\d)-(\d\d)/.exec(p); return CZUF.test(p) || (p.startsWith('ex/') && idZeit(p.slice(3)) > 0) || (!!x && x[1] + x[2] + x[3] < d); };
 // L = dieses Gerät, R = Wolke, B = letzter gemeinsamer Stand. cfg = Ergebnis, ch = hier ändert sich etwas, push = die Wolke braucht es noch
 function cfgMerge(L, R, B) {
-  const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu);
-  if (lw > rw) { r.m = new Map([...r0].filter(([p, s]) => !alt && ru > lw && kurzH(s) !== h[p])); r.weg = new Map(); h = {}; neu = false; }
-  else if (rw > lw && !(B && B.gast)) { l.m = new Map([...l0].filter(([p, s]) => lu > rw && kurzH(s) !== h[p])); l.weg = new Map(); h = {}; neu = false; }
+  const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu), vs = (B && B.v) || {};
+  if (lw > rw) { r.m = new Map([...r0].filter(([p, s]) => !alt && ru > lw && kurzH(s) !== h[p])); r.weg = new Map(); h = vs = {}; neu = false; }
+  else if (rw > lw && !(B && B.gast)) { l.m = new Map([...l0].filter(([p, s]) => lu > rw && kurzH(s) !== h[p])); l.weg = new Map(); h = vs = {}; neu = false; }
   // Erster Abgleich dieses Geräts seit dem Update (h ist nur der Stand beim Öffnen) oder ein Stand von Version 30: Die Uhrzeit des Stands sagt wenig,
   // ein Gerät mit wochenaltem Plan kann als letztes geschrieben haben. Einträge kommen zusammen, ein Plan kommt ganz von der Seite mit der neuesten Übung darin.
   const h0 = h, erst = neu && B.u0 > 0; let lz = lu, u0 = (B && B.u0) || 0;
@@ -1770,7 +1772,7 @@ function cfgMerge(L, R, B) {
     if (!l0.has('plans/' + pid) || !r0.has('plans/' + pid) || !(erst || (alt && !neu && H.length && hat(r0) && !H.some(p => r0.has(p))))) return seiten[pid] = '';
     const x = plZ(l0, a, erst ? h0 : null), y = plZ(r0, a); return seiten[pid] = !hat(l0) ? 'r' : !hat(r0) ? 'l' : (x !== y ? x > y : erst && u0 > ru) ? 'l' : 'r';
   };
-  const leer = leerM(), M = new Map(), weg = new Map(), n = {}, tag = today().replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
+  const leer = leerM(), M = new Map(), weg = new Map(), n = {}, tag = ymd(new Date(Math.max(Date.now(), ru))).replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
   const kapp = p => { const k = liste(p), c = CVOLL[k.startsWith('cal/lv') ? 'cal/lv' : k]; return !!c && n[k] >= c; };
   for (const p of new Set([...l.m.keys(), ...r.m.keys(), ...Object.keys(h), ...l.weg.keys(), ...r.weg.keys()])) {
     const sp = /^#?pl\//.test(p) && seite(p.split('/')[1]);
@@ -1779,8 +1781,8 @@ function cfgMerge(L, R, B) {
       if (x === undefined ? p in h0 && h0[p] !== WEGX : !(p in h0) || (y !== undefined && kurzH(x) !== h0[p])) x === undefined ? weg.set(p, tag) : M.set(p, x); // hier seither geändert
       else if (y !== undefined) M.set(p, y); else if (!erst) weg.set(p, tag); continue;
     }
-    const b = h[p]; let x = l.m.has(p) ? l.m.get(p) : l.weg.has(p) || (b !== undefined && b !== WEGX && p[0] !== '#' && !kapp(p)) ? WEGX : null, y = r.m.has(p) ? r.m.get(p) : r.weg.has(p) ? WEGX : null, z;
-    if (alt && y !== null && x !== null && y !== WEGX) { if (x === WEGX && CZUF.test(p)) y = WEGX; else if (x !== WEGX && x !== y && p.startsWith('runs/')) { const a = JSON.parse(x), q = JSON.parse(y); for (const k of ['rt', 'hm', 'sp']) if (a[k] !== undefined && q[k] === undefined) q[k] = a[k]; y = kan(q); } }
+    const b = h[p] === undefined && !l.m.has(p) && p in vs && r.m.has(p) && kurzH(r.m.get(p)) === vs[p] ? vs[p] : h[p]; let x = l.m.has(p) ? l.m.get(p) : l.weg.has(p) || (b !== undefined && b !== WEGX && p[0] !== '#' && !kapp(p)) ? WEGX : null, y = r.m.has(p) ? r.m.get(p) : r.weg.has(p) ? WEGX : null, z;
+    if (alt && y !== null && x !== null && y !== WEGX) { if (x === WEGX && nieNeu(p, l.weg.get(p) || r.weg.get(p) || tag)) y = WEGX; else if (x !== WEGX && x !== y && p.startsWith('runs/')) { const a = JSON.parse(x), q = JSON.parse(y); for (const k of ['rt', 'hm', 'sp']) if (a[k] !== undefined && q[k] === undefined) q[k] = a[k]; y = kan(q); } }
     if ((x === null || y === null || x === WEGX || y === WEGX) && zuAlt(p)) continue;
     if (x === y || y === null) z = x; else if (x === null) z = y;
     else if ((erst || alt) && CLEER.test(p) && x !== WEGX && y !== WEGX && (x === leer.get(p)) !== (y === leer.get(p)) && !(x === leer.get(p) && p in h0 && kurzH(x) !== h0[p])) { z = x === leer.get(p) ? y : x; if (p === 'prog' && [l0, r0].some(m => m.has('progDone/' + JSON.parse(z).id))) z = 'null'; } // leer gegen eingetragen: eingetragen
@@ -1794,12 +1796,14 @@ function cfgMerge(L, R, B) {
     }
     if (z === WEGX) weg.set(p, l.weg.get(p) || r.weg.get(p) || tag); else if (z !== null) M.set(p, z);
   }
-  const lim = addDays(today(), -400).replace(/-/g, ''), W = [...weg].filter(([p, d]) => d >= lim).sort((a, b) => a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : a[0] < b[0] ? -1 : 1).slice(0, 1200);
-  const cfg = normCfg(falte(M)); cfg.weg = W.map(([p, d]) => p + ' ' + d); cfg.wipe = Math.max(lw, rw); const f = flach(cfg, cfg), push = !gleichM(f.m, vollst(r0, f.m)) || lw > rw || W.some(([p]) => !rweg0.has(p));
-  cfg.u = push ? Math.max(lu, ru + 1) : Math.max(lu, ru); return { cfg, f, ch: !gleichM(f.m, vollst(l0, f.m)), push };
+  const zur = !!B && !neu && ru < (B.u || 0), W = [...weg].sort((a, b) => a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : a[0] < b[0] ? -1 : 1).slice(0, 1200);
+  const cfg = normCfg(falte(M)); cfg.weg = W.map(([p, d]) => p + ' ' + d); cfg.wipe = Math.max(lw, rw); const f = flach(cfg, cfg), push = !gleichM(f.m, vollst(r0, f.m)) || lw > rw || zur || W.some(([p]) => !rweg0.has(p)); // zur: Version 30 hat die Uhrzeit in der Wolke zurückgedreht, der nächste Stand muss für alle wieder neuer sein
+  cfg.u = Math.max(lu, push ? ru + 1 : ru, zur ? B.u + 1 : 0); return { cfg, f, ch: !gleichM(f.m, vollst(l0, f.m)), push };
 }
 // Felder, die im rohen Stand fehlten und im Ergebnis nur den Leerwert haben, sind kein Unterschied
 const leerM = () => vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m);
+// Was gerade zum ersten Mal zum Server geht (b.v). Kommt die Antwort nie an und du löschst es gleich danach, weiß cfgMerge so, dass es weg soll
+function vorm(b, L) { if (!b || b.neu) return; for (const [p, s] of L.m) if (p[0] !== '#' && !(p in b.h)) (b.v = b.v || {})[p] = kurzH(s); }
 function vollst(m, f) { let o = m; const leer = leerM(); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
 // Beim Laden einer Sicherung bleiben Einträge, die es nur auf diesem Gerät gibt
 function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
@@ -4987,7 +4991,7 @@ function uebernimm(id, z, L) {
 async function flush(id) {
   if (!col || busy[id] || !dirty[id] || !gesehen || WEGT) return;
   clearTimeout(timers[id]); busy[id] = true; dirty[id] = false; const c0 = col, S0 = S, ref = col.doc(id), db = FB.db; let z = null, L = null, uhr;
-  const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); if (id === 'cfg') fahrt = z && { z, L }; return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
+  const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); if (id === 'cfg') { fahrt = z && { z, L }; if (z) { vorm(S.b, L); persist(); } } return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
   try {
     if (window.HT_SITE && db && db.runTransaction) await Promise.race([db.runTransaction(async t => { const d = await t.get(ref), neu = mach(d.exists ? d.data() : null); if (neu) t.set(ref, neu); }), new Promise((ok, no) => { uhr = setTimeout(() => no({ code: 'unavailable' }), 25000); })]);
     else { const neu = mach(letzt[id] || null); if (neu) await ref.set(neu); }
@@ -5032,7 +5036,7 @@ function onSnap(snap) {
     const id = d.id, data = fsAuf(JSON.parse(JSON.stringify(d.data() || {}))), pending = d.metadata && d.metadata.hasPendingWrites;
     seen.add(id); if (pending) continue; letzt[id] = data;
     if (id === 'cfg') {
-      if (Array.isArray(data.weg) && S.b && !S.b.neu && ((data.u || 0) < S.b.u || (gesehen && data.u === S.b.u))) continue; // kennt dieses Gerät schon oder ist älter
+      if (Array.isArray(data.weg) && S.b && !S.b.neu && ((data.u || 0) < S.b.u || (gesehen && data.u === S.b.u))) { if (def && data.u < S.b.u && !busy.cfg) dirty.cfg = true; continue; } // kennt dieses Gerät schon oder ist älter. Wirklich älter oder von Version 30 zurückgedreht? Das klärt flush direkt am Server
       const fd = flach(data, data); if (fahrt && fahrt.z.doc.u === data.u && gleichM(fahrt.z.f.m, fd.m)) { const x = fahrt; fahrt = null; if (uebernimm('cfg', x.z, x.L)) ch = true; continue; } // der eigene Stand kommt zurück, oft bevor flush ihn bestätigt hat
       const r = cfgMerge(S.cfg, data, S.b); S.b = merkB(fd, data.u);
       if (r.ch) { S.cfg = r.cfg; C = null; ch = true; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (r.push && !busy.cfg) dirty.cfg = true;
