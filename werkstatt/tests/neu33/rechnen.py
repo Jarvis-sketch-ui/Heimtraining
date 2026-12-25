@@ -9,7 +9,7 @@ def ok(n, g, x=''):
     global fehler
     print(('ok     ' if g else 'FEHLER ') + n + ('' if g else '  -> ' + str(x)[:400])); fehler += 0 if g else 1
 UHR = """(()=>{window.__R=window.__R||Date;const R=window.__R;window.__o=+(localStorage.getItem('__off')||0);class N extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+window.__o)}static now(){return R.now()+window.__o}}N.UTC=R.UTC;N.parse=R.parse;window.Date=N;})();"""
-MEHR = 'dayStatus, plannedOn, effItems, streaks, badgeStats, xpInfo, weekStats, tageFest, tageMisch, calSichern, langePause, chartSvg, trainiert, recCtx, woQueue, '
+MEHR = 'dayStatus, plannedOn, effItems, streaks, badgeStats, xpInfo, weekStats, tageFest, cfgMerge, merkB, flach, calSichern, langePause, chartSvg, trainiert, recCtx, woQueue, '
 JS = """window.H={leer(cfg){const t=__t;t.S={cfg:t.normCfg(Object.assign({set:{theme:'dark',rest:60}},cfg||{})),m:{},hk:t.normHk()};t.neu()},
  satz(d,x,v,p,f,h){const k=d.slice(0,7),S=__t.S;S.m[k]=S.m[k]||{u:0,e:[],del:[]};S.m[k].e.push({id:__t.newId(),d,x,v,t:__t.parse(d).getTime()+(h||17)*36e5+(S.m[k].e.length%50)*18e4,...(p?{p}:{}),...(f?{f}:{})})},
  zeig(t){__t.ui.tab=t||'today';__t.S.cfg.u=Date.now()+Math.floor(Math.random()*1e6);__t.neu();__t.render();return document.querySelector('#view').innerText},
@@ -52,7 +52,9 @@ with sync_playwright() as p:
       for(let i=0;i<7;i++){t.S.cfg.prog={id:'mfg3k2ab9'+i,k:'pu',x:'pu',start:t.addDays(m,56*i),mon:t.addDays(m,56*i),days:[0,2,4],m:20,g:40};t.neu();const o=window.__o;window.__o=o-(365-Math.min(365,56*(i+1)))*864e5;t.neu();t.tageFest();window.__o=o}t.neu();t.tageFest()}""")
     gr = ev("JSON.stringify(H.tage()).length"); ok(f'ein Jahr mit Plan und Programmen unter 10 KB ({gr} Zeichen)', 2000 < gr < 10240, gr)
     # Vereinen
-    ok('zwei Stände vereinen: Neuerer gilt, Fehlendes kommt dazu', ev("""()=>JSON.stringify(__t.tageMisch({p:{x:'a:pu:3'},t:{'2026-12':{'01':'x','02':0}}},{p:{y:'b:pu:2'},t:{'2026-12':{'02':'y','03':'y'},'2026-11':{'30':'y'}}}))""") == '{"p":{"y":"b:pu:2","x":"a:pu:3"},"t":{"2026-12":{"02":0,"03":"y","01":"x"},"2026-11":{"30":"y"}}}'); ok('vereinen mit leerem Stand', ev("JSON.stringify(__t.tageMisch(undefined,{p:{},t:{}}))") == '{"p":{},"t":{}}')
+    TG="""(q)=>{const {cfgMerge:M,merkB:B,flach:F}=__t,mk=(u,t,p,mv)=>({u,weg:[],moves:mv||[],set:{tage:{t,p}}}),b=mk(1,{'2026-12':{'01':'x','02':'x'}},{x:'a:pu:3'}),L=mk(5,{'2026-12':{'01':'x','02':0}},{x:'a:pu:3'},[{from:'2026-12-22',to:'2026-12-23',a:1},{from:'2026-12-21',to:'2026-12-22',a:1}]),R=mk(9,{'2026-11':{'30':'y'},'2026-12':{'01':'x','02':'x','03':'y'}},{x:'a:pu:3',y:'b:pu:2'});const c=(q?M(R,L,B(F(b,b),1)):M(L,R,B(F(b,b),1))).cfg;return JSON.stringify([c.set.tage,c.moves.map(m=>m.from)])}"""
+    soll='[{"p":{"x":"a:pu:3","y":"b:pu:2"},"t":{"2026-12":{"01":"x","02":0,"03":"y"},"2026-11":{"30":"y"}}},["2026-12-22","2026-12-21"]]'; g=[json.loads(ev(TG,q)) for q in (0,1)]
+    ok('Abgleich: jeder festgeschriebene Tag zählt einzeln, Umzüge behalten ihre Reihenfolge', g == [json.loads(soll)]*2, g)
 
     # ---- 2 alte Vermerke
     ev("()=>{H.basis(70);const S=__t.S;S.m['2026-11'].e.filter(e=>e.d==='2026-11-16').forEach(e=>e.d='2026-11-17');S.cfg.moves=[{from:'2026-11-16',to:'2026-11-17'}];H.zeig()}"); v = ev("H.stand()")

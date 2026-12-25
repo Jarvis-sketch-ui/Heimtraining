@@ -16,6 +16,7 @@ with sync_playwright() as p:
     kn=lambda a,w=500,**d:(u.ev("([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.assign(b.dataset,d);document.querySelector('#page').append(b);b.click();b.remove()}",[a,d]),u.pg.wait_for_timeout(w))
     log=lambda n:u.nat()['log'].count(n); schr=lambda:u.nat()['schr']; leer=lambda:u.ev("()=>{__nat.schr=[]}"); wieder=lambda w=3600:(u.ev("()=>document.dispatchEvent(new Event('visibilitychange'))"),u.pg.wait_for_timeout(w))
     ein=lambda art:{e['id']:e for x in schr() for e in x['eintraege'] if e['art']==art}; weg=lambda:[i for x in schr() for i in x['weg']]
+    da=lambda f,n=90:any(f() or u.pg.wait_for_timeout(100) for _ in range(n)) # der Eintrag geht 2,5 Sekunden nach der letzten Änderung raus, auch der Abgleich zählt als Änderung
     # Mitteilungen
     kn('melAuf'); u.k('[data-a=melOk]',900); m=u.nat()['mel']; soll(len(m)>3 and all(x.get('isExactNotification') is False for x in m),'Mitteilungen ohne genauen Wecker',m[:1]); kn('melAus',300)
     # Health Connect
@@ -23,8 +24,8 @@ with sync_playwright() as p:
     kn('uhrAuf'); x=u.text('#page'); soll('Strecke' in x and 'Energie' not in x,'Text vor dem Verbinden'); u.k('[data-a=hcVerb]',900); l=u.nat()['lies']; jetzt=u.ev('()=>Date.now()'); soll(l['tage']==30 and abs(jetzt-30*864e5-l['ab'])<6e4,'liest höchstens 30 Tage vor der Erlaubnis',l)
     u.k('[data-a=hcW]',900); soll('nur einen Teil' in u.text('#page'),'Hinweis bei halber Erlaubnis'); a=ein('kg'); soll('kg2026-12-22' not in a,'gelesenes Gewicht wird nicht zurückgeschrieben',a); soll('kg2026-12-21' in a,'eigenes Gewicht wird eingetragen',a); r1=ein('lauf').get('lauf1'); soll(r1 and r1['km']==5 and r1['t']==t,'Lauf wird eingetragen',r1)
     leer(); u.ev("()=>{__nat.hc.schreiben=4}"); wieder(); soll('lauf1' in ein('lauf') and 'nur einen Teil' not in u.text('#page'),'nach voller Erlaubnis wird alles nachgetragen',schr())
-    leer(); kn('runEdit',id='lauf1'); u.pg.fill('#sh-km','7'); u.pg.fill('#sh-min','42'); u.k('[data-a=runSave]',3400); r2=ein('lauf').get('lauf1'); soll(r2 and r2['km']==7 and r2['v']>r1['v'],'korrigierter Lauf kommt mit höherer Nummer an',r2)
-    leer(); kn('weight',400); kn('weightDel',3400,d='2026-12-21'); soll(weg()==['kg2026-12-21'],'gelöschtes Gewicht wird entfernt',schr()); u.k('#sheet [data-a=close]',300,False)
+    leer(); kn('runEdit',id='lauf1'); u.pg.fill('#sh-km','7'); u.pg.fill('#sh-min','42'); u.k('[data-a=runSave]',300); da(lambda:'lauf1' in ein('lauf')); r2=ein('lauf').get('lauf1'); soll(r2 and r2['km']==7 and r2['v']>r1['v'],'korrigierter Lauf kommt mit höherer Nummer an',r2)
+    leer(); kn('weight',400); kn('weightDel',300,d='2026-12-21'); da(weg); soll(weg()==['kg2026-12-21'],'gelöschtes Gewicht wird entfernt',schr()); u.k('#sheet [data-a=close]',300,False)
     u.tab('coach'); u.k('[data-a=ctab][data-k=koerper]',600); x=u.text('#schritte'); soll('8.432' in x and 'gestern 9.100' in x,'Schritte im Coach',x); u.pruef('Coach')
     # Standort-Hinweis
     b0=log('Lauf.bereit'); kn('runLive',800); x=u.text('#lauf'); soll('Dein Standort beim Laufen' in x and 'auch wenn der Bildschirm aus ist' in x and log('Lauf.bereit')==b0 and not u.da('[data-a=lfStart]'),'Hinweis kommt vor der Frage von Android',x)

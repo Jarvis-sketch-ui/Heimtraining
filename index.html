@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-eM68eGwFaSVJQqxywVH4AZAocbC/1vMAY6pQl4zBWlg=' 'sha256-+jBLXY7cpJLujrYiYFWyBR/cnSSIFwZMKhcyoXIIRsg=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-j5E+EtXE9x6SmyrGwZ8OTQ7itbQmaic/dwFxGzyMqao=' 'sha256-LyHTsWtN38mCSerSTv3C13XTdsYtaqCD4i4zLJ24D4Y=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1675,8 +1675,8 @@ const fsAuf = v => Array.isArray(v) ? v.map(fsAuf) : v && typeof v === 'object' 
 // Wer etwas geändert hat, gewinnt. Haben beide geändert, zählt der neuere Stand. Gelöscht ist nur, was einen Löschvermerk hat (cfg.weg).
 // cfg.weg zeigt auch, wer geschrieben hat: Version 30 kennt es nicht und lässt es weg.
 const CLI = { ex: x => x.id, supp: x => x.id, runs: x => x.id, fr: x => x.uid, weight: x => x.d, tests: x => x.d + '|' + x.x, deloads: x => x.a, moves: x => x.from, progDone: x => x.id || x.d + '|' + x.x, myFood: x => x.b ? 'b' + x.b : 'n' + String(x.n || '').trim().toLowerCase(), seenB: x => x, eq: x => x };
-const CORD = ['ex', 'supp', 'fr', 'myFood'], CREG = ['goal', 'rem', 'nut', 'soc', 'uhr', 'ok', 'ki', 'prog', 'bk', 'demo', 'b2', 'refUsed', 'refN', 'photoN'], CVOLL = { progDone: 30, 'prof/hs': 12, 'cal/up': 100, 'cal/lv': 40, myFood: 200, deloads: 12 };
-const CZUF = /^(runs|food|pl|plans|supp|fr)\//, CLOG = /^(runs|food|water|fsum|weight|meas|chk|tests|suppLog|progDone|seenB|ch|ex|prof\/hs|cal\/(lv|up|fertig))\//, WEGX = '-';
+const CORD = ['ex', 'supp', 'fr', 'myFood', 'moves'], CREG = ['goal', 'rem', 'nut', 'soc', 'uhr', 'ok', 'ki', 'prog', 'bk', 'demo', 'b2', 'refUsed', 'refN', 'photoN'], CVOLL = { progDone: 30, 'prof/hs': 12, 'cal/up': 100, 'cal/lv': 40, myFood: 200, deloads: 12 };
+const CZUF = /^(runs|food|pl|plans|supp|fr)\//, CLOG = /^(tag|tagp|runs|food|water|fsum|weight|meas|chk|tests|suppLog|progDone|seenB|ch|ex|prof\/hs|cal\/(lv|up|fertig))\//, WEGX = '-';
 function kan(v) { if (Array.isArray(v)) return '[' + v.map(x => x === undefined ? 'null' : kan(x)).join(',') + ']'; if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + kan(v[k])).join(',') + '}'; const s = JSON.stringify(v); return s === undefined ? 'null' : s; }
 function kurzH(s) { if (s.length < 12) return s; let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return 'h' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
 // roh = der Stand, wie er ankam: Was dort ganz fehlt, ist nicht „leer“, sondern unbekannt
@@ -1684,7 +1684,8 @@ function flach(c0, roh) {
   roh = roh || {}; const c = normCfg(c0), m = new Map(), set = (p, v) => { while (m.has(p)) p += '~'; m.set(p, kan(v)); }, obj = (n, o) => { for (const k in o || {}) set(n + '/' + k, o[k]); };
   for (const n in CLI) { const L = c[n].filter(x => x != null); L.forEach(x => set(n + '/' + CLI[n](x), x)); if (CORD.includes(n)) set('#' + n, L.map(CLI[n])); }
   for (const n of CREG) if (n in roh) set(n, c[n]);
-  for (const k in roh.set || {}) set('set/' + k, roh.set[k]);
+  for (const k in roh.set || {}) if (k !== 'tage') set('set/' + k, roh.set[k]);
+  const T = (roh.set || {}).tage; if (T && T.t && T.p) { for (const k in T.t) for (const d in T.t[k]) set('tag/' + k + '-' + d, T.t[k][d]); obj('tagp', T.p); } // festgeschriebene Tage, siehe festT
   if (roh.prof) { for (const k of ['age', 'h', 'sex']) if (k in roh.prof) set('prof/' + k, c.prof[k]); c.prof.hs.forEach(x => set('prof/hs/' + x[0], x[1])); }
   for (const n of ['water', 'fsum', 'adj']) obj(n, c[n]); for (const n of ['chk', 'meas', 'suppLog']) for (const d in c[n]) obj(n + '/' + d, c[n][d]);
   for (const d in c.food) (Array.isArray(c.food[d]) ? c.food[d] : []).forEach(x => x && set('food/' + d + '/' + (x.id || kurzH(kan(x))), x)); for (const d in c.ch) (Array.isArray(c.ch[d]) ? c.ch[d] : []).forEach(x => set('ch/' + d + '/' + x, x));
@@ -1695,24 +1696,24 @@ function flach(c0, roh) {
   const weg = new Map(); c.weg.forEach(z => { const i = z.lastIndexOf(' '); weg.set(z.slice(0, i), z.slice(i + 1)); }); return { m, weg };
 }
 function falte(M) {
-  const c = { plans: [], cal: null, prof: { hs: [] }, set: {} }, O = {}, P = {}, K = { lv: {}, pain: {}, fertig: {}, up: [] }; for (const n in CLI) c[n] = []; for (const n of ['water', 'fsum', 'adj', 'chk', 'meas', 'suppLog', 'food', 'ch']) c[n] = {};
+  const c = { plans: [], cal: null, prof: { hs: [] }, set: {} }, O = {}, P = {}, T = { p: {}, t: {} }, K = { lv: {}, pain: {}, fertig: {}, up: [] }; for (const n in CLI) c[n] = []; for (const n of ['water', 'fsum', 'adj', 'chk', 'meas', 'suppLog', 'food', 'ch']) c[n] = {};
   const reihe = (L, o) => { const ix = new Map((o || []).map((k, i) => [k, i])); return L.map((x, i) => [ix.has(x[0]) ? ix.get(x[0]) : 1e6 + i, x[1]]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }, nach = k => (a, b) => a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : (a.t || 0) - (b.t || 0);
   for (const [p, s] of M) {
     const v = JSON.parse(s); if (p[0] === '#') { O[p.slice(1)] = v; continue; } const i = p.indexOf('/'); if (i < 0) { c[p] = v; continue; }
     const n = p.slice(0, i), q = p.slice(i + 1), j = q.indexOf('/'), d = q.slice(0, j), e = q.slice(j + 1);
-    if (CLI[n]) c[n].push([q, v]); else if (n === 'plans') c.plans.push([q, v]); else if (n === 'food' || n === 'ch') (c[n][d] = c[n][d] || []).push(v); else if (n === 'chk' || n === 'meas' || n === 'suppLog') (c[n][d] = c[n][d] || {})[e] = v;
+    if (CLI[n]) c[n].push([q, v]); else if (n === 'tag') (T.t[q.slice(0, 7)] = T.t[q.slice(0, 7)] || {})[q.slice(8)] = v; else if (n === 'tagp') T.p[q] = v; else if (n === 'plans') c.plans.push([q, v]); else if (n === 'food' || n === 'ch') (c[n][d] = c[n][d] || []).push(v); else if (n === 'chk' || n === 'meas' || n === 'suppLog') (c[n][d] = c[n][d] || {})[e] = v;
     else if (n === 'prof') { if (d === 'hs') c.prof.hs.push([e, v]); else c.prof[q] = v; } else if (n === 'cal') { if (d === 'up') K.up.push(v); else if (d === 'lv') { const x = e.lastIndexOf('/'), sk = e.slice(0, x); (K.lv[sk] = K.lv[sk] || []).push([e.slice(x + 1), v]); } else K[d][e] = v; }
     else if (n === 'pl') { const [, a, t, k] = p.match(/^pl\/([^/]*)\/(\d)\/(.*)$/s); ((P[a] = P[a] || {})[t] = P[a][t] || []).push([k, v]); } else c[n][q] = v;
   }
-  for (const n in CLI) c[n] = CORD.includes(n) ? reihe(c[n], O[n]) : c[n].map(x => x[1]); for (const [n, k] of [['runs', 'd'], ['weight', 'd'], ['tests', 'd'], ['progDone', 'd'], ['deloads', 'a'], ['moves', 'from']]) c[n].sort(nach(k)); for (const d in c.food) c.food[d].sort((a, b) => (a.t || 0) - (b.t || 0));
-  c.prof.hs.sort(nach(0)); K.up.sort(nach('d')); for (const s in K.lv) K.lv[s].sort(nach(0)); if (c.cal) Object.assign(c.cal, K);
+  for (const n in CLI) c[n] = CORD.includes(n) ? reihe(c[n], O[n]) : c[n].map(x => x[1]); for (const [n, k] of [['runs', 'd'], ['weight', 'd'], ['tests', 'd'], ['progDone', 'd'], ['deloads', 'a']]) c[n].sort(nach(k)); for (const d in c.food) c.food[d].sort((a, b) => (a.t || 0) - (b.t || 0));
+  if (Object.keys(T.t).length) c.set.tage = T; c.prof.hs.sort(nach(0)); K.up.sort(nach('d')); for (const s in K.lv) K.lv[s].sort(nach(0)); if (c.cal) Object.assign(c.cal, K);
   c.plans = reihe(c.plans, O.plans); for (const p of c.plans) { p.plan = {}; for (let d = 0; d < 7; d++) p.plan[d] = reihe((P[p.id] || {})[d] || [], O[`pl/${p.id}/${d}`]); }
   const a = c.plans.find(p => p.id === c.activePlan) || c.plans[0]; c.plan = a ? a.plan : {}; c.activePlan = a ? a.id : ''; if (!c.mehrPl && c.plans.length < 2) { c.plans = []; c.activePlan = ''; } delete c.mehrPl; return c;
 }
 const merkB = (f, u) => { const h = {}; for (const [p, s] of f.m) h[p] = kurzH(s); for (const p of f.weg.keys()) if (!f.m.has(p)) h[p] = WEGX; return { u: u || 0, h }; };
 const gleichM = (a, b) => { if (a.size !== b.size) return false; for (const [k, v] of a) if (b.get(k) !== v) return false; return true; };
 // So alt, dass die App es ohnehin wegräumt (fPrune, Tagescheck, normAdj, moveDo)
-function zuAlt(p) { const x = /^(food|water|suppLog|chk|adj|moves)\/(\d{4}-\d\d-\d\d)/.exec(p); return !!x && x[2] < addDays(today(), -({ chk: 180, adj: 7, moves: 30 }[x[1]] || 120)); }
+function zuAlt(p) { const x = /^(food|water|suppLog|chk|adj|moves)\/(\d{4}-\d\d-\d\d)/.exec(p); return !!x && x[2] < addDays(today(), -({ chk: 180, adj: 400, moves: 400 }[x[1]] || 120)); }
 // L = dieses Gerät, R = Wolke, B = letzter gemeinsamer Stand. cfg = Ergebnis, ch = hier ändert sich etwas, push = die Wolke braucht es noch
 function cfgMerge(L, R, B) {
   const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu), seite = '';
@@ -1861,11 +1862,6 @@ function tageFest() {
     if (n && geschafftVon(its, c.byDay[t] || []) >= n) { festSetz(t); if (festT(t) !== da) neu = true; } else if (da != null && !heuteFest()) { festWeg(t); neu = true; }
     if (neu) persist();
   } catch (e) {}
-}
-// zwei Stände von set.tage vereinen: a ist der neuere und gilt bei Widerspruch, b ergänzt die Tage, die in a fehlen
-function tageMisch(a, b) {
-  const o = { p: Object.assign({}, (b || {}).p, (a || {}).p), t: {} }, A = (a || {}).t || {}, B = (b || {}).t || {};
-  for (const k of new Set(Object.keys(A).concat(Object.keys(B)))) o.t[k] = Object.assign({}, B[k], A[k]); return o;
 }
 
 /* ---------- calculations ---------- */
