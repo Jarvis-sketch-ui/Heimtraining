@@ -1,0 +1,8 @@
+Die erste Version von Heimtraining für Android.
+
+• Trainingsplan und Übungen für zu Hause
+• Läufe aufzeichnen, auch bei ausgeschaltetem Bildschirm
+• Werte aus Health Connect, wenn du es erlaubst
+• Erinnerungen und Widget
+
+Etwas klappt nicht? Schreib uns. Die Adresse steht im Play Store beim Kontakt zum Entwickler.

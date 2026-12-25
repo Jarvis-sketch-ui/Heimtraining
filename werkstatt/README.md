@@ -16,6 +16,7 @@ Alles, was man zum Weiterbauen braucht, aber nicht auf die Website gehört. Zuer
 | `ferien/` | Baut die Ferien- und Feiertagsdaten |
 | `foto-ki/` | Skripte, mit denen die Bilderkennung gebaut wurde |
 | `symbol/` | App-Symbole |
+| `playstore/` | Texte und Bilder für den Play Store, `pruefen.py` prüft Längen und Größen |
 
 ## Tests
 
