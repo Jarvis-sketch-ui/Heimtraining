@@ -21,7 +21,10 @@ def tag(n,i): n.k(f'#page [data-a=planDay][data-d="{i}"]',350); return n.text('#
 def bis(n,sel): t=n.text('#page'); return t
 BILD=os.environ.get('BILD')
 with sync_playwright() as p:
-    n=start(p,cfg()); n.tab('plan'); t=tag(n,4); o=t.split('ÜBUNGSBIBLIOTHEK')[0].split('Übungsbibliothek')[0]
+    n=start(p,cfg()); st=lambda: json.dumps(n.store()['test_users/u1/docs/cfg'],sort_keys=True)
+    def neustart(): n.pg.reload(); n.pg.wait_for_timeout(3500); return st()
+    a=neustart(); b=neustart(); ok('Umbenennung wird einmal gespeichert, danach ist Ruhe','Krähe, Zehen' not in a and a==b,(a[:300],b[:300]))   # der erste Start schreibt einmal den heutigen Stand fest
+    n.tab('plan'); t=tag(n,4); o=t.split('ÜBUNGSBIBLIOTHEK')[0].split('Übungsbibliothek')[0]
     ok('Freitag: Skill-Übungen stehen im Wochenplan','Skill-Training' in o and 'Frogstand' in o,o)
     ok('Freitag: der normale Plan ist weg','Liegestütze' not in o and 'Burpees' not in o,o); ok('Freitag: Hinweis, dass er gespeichert bleibt','Er bleibt gespeichert' in o)
     ok('Freitag: kein Knopf, der in den versteckten Plan schreibt',not n.da('#page [data-a=pAdd]') and not n.da('#page [data-a=pCopy]') and not n.da('#page [data-a=pInc]'))
@@ -63,7 +66,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(bypass_csp=True); g=c.new_page(); E=[]; g.on('pageerror',lambda e:E.append(str(e)))
     html=open('int.html',encoding='utf-8').read(); assert html.count('window.__t = { ')==1; html=html.replace('window.__t = { ','window.__t = { calX, calKey, istSuppe, mengeG, planItems, belastet: typeof belastet === "function" ? belastet : 0, ')
     c.route('**/int.html',lambda r:r.fulfill(body=html,content_type='text/html; charset=utf-8')); g.goto('http://localhost:8767/int.html'); g.wait_for_function("window.__t&&__t.S"); g.wait_for_timeout(500)
-    JA=['Gemüsesuppe','Hühnersuppe','Asia-Nudelsuppe','Pfannkuchensuppe','Fleischbrühe','Suppe','Kürbissüppchen','Bouillon','Tomato Soup','Ramen','Minestrone','Gulaschsuppe','Suppe mit Nudeln']
+    JA=['Gemüsesuppe','Hühnersuppe','Asia-Nudelsuppe','Pfannkuchensuppe','Fleischbrühe','Suppe','Kürbissüppchen','Bouillon','Tomato Soup','Ramen','Minestrone','Gulaschsuppe','Suppe mit Nudeln','Tom Kha Gai','Erdbeerkaltschale']
     NEIN=['Suppengrün','Suppenhuhn','Suppennudeln','Brühwürfel','Gemüsebrühe Pulver','Suppenpulver','Brühwurst','Linseneintopf','Suppengewürz']
     r=g.evaluate("L=>L.map(n=>__t.isDrink({n,k:45,p:2,c:6,f:1})?1:0)",JA); ok('Suppen erkannt',all(r),dict(zip(JA,r))); r=g.evaluate("L=>L.map(n=>__t.isDrink({n,k:45,p:2,c:6,f:1})?1:0)",NEIN); ok('Zutaten und Pulver nicht',not any(r),dict(zip(NEIN,r)))
     ok('trockene Nudelsuppe nicht, gescannte Suppe schon',g.evaluate("()=>[__t.isDrink({n:'Nudelsuppe Huhn',k:440,p:9,c:62,f:17}),__t.isDrink({n:'Tomatensuppe',k:45,p:1,c:7,f:1,tr:0})].join()")=='false,true')
