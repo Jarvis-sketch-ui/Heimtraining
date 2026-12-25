@@ -68,8 +68,10 @@ service cloud.firestore {
         && zahl(d, 'pts', 99999) && zahl(d, 'sets', 9999) && zahl(d, 'days', 7) && zahl(d, 'lpts', 99999) && zahl(d, 'lvl', 999) && zahl(d, 'ri', 99) && zahl(d, 'streak', 9999) && zahl(d, 'u', 9000000000000);
     }
 
-    // Gemeldeter Spitzname (namen/{uid} schreibt der Admin): Mit genau diesem Namen geht kein Profil und kein neuer Eintrag bei anderen
-    function nameFrei(namen) { return !exists(/databases/$(database)/documents/$(namen)/$(request.auth.uid)) || get(/databases/$(database)/documents/$(namen)/$(request.auth.uid)).data.get('name', '') != request.resource.data.get('name', ''); }
+    // Gemeldeter Spitzname (namen/{uid} schreibt der Admin): Mit diesem Namen geht kein Profil und kein neuer Eintrag bei anderen, auch nicht anders groß geschrieben oder mit Leerzeichen
+    // lower() lässt Umlaute, wie sie sind
+    function nameKern(d) { return d.get('name', '').lower().replace('Ä', 'ä').replace('Ö', 'ö').replace('Ü', 'ü').replace('[ \\t\\n\\f\\r]+', ''); }
+    function nameFrei(namen) { return !exists(/databases/$(database)/documents/$(namen)/$(request.auth.uid)) || nameKern(get(/databases/$(database)/documents/$(namen)/$(request.auth.uid)).data) != nameKern(request.resource.data); }
 
     // Zugang: Wer einen Freundescode benutzt (gast), trägt sich beim Besitzer ein. Das geht nur mit dem Code, der jetzt gilt, und nur, wenn er nicht gesperrt ist.
     // Der Besitzer sieht die Liste, löscht Einträge oder ersetzt sie durch eine Sperre ohne Namen. Der Gast kann seinen Eintrag löschen, aber keine Sperre.

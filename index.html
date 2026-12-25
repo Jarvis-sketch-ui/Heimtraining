@@ -1719,7 +1719,7 @@ function kurzH(s) { if (s.length < 12) return s; let a = 0xdeadbeef, b = 0x41c6c
 function flach(c0, roh) {
   roh = roh || {}; const c = normCfg(c0), m = new Map(), set = (p, v) => { while (m.has(p)) p += '~'; m.set(p, kan(v)); }, obj = (n, o) => { for (const k in o || {}) set(n + '/' + k, o[k]); };
   for (const n in CLI) { const L = c[n].filter(x => x != null); L.forEach(x => set(n + '/' + CLI[n](x), x)); if (CORD.includes(n)) set('#' + n, L.map(CLI[n])); }
-  for (const n of CREG) if (n in roh) set(n, n === 'soc' ? Object.assign({}, c.soc, { sp: undefined }) : c[n]); obj('sperr', c.soc.sp); // Gesperrte einzeln, damit zwei Geräte sich nichts wegnehmen
+  for (const n of CREG) if (n in roh) set(n, n === 'soc' ? Object.assign({}, c.soc, { sp: undefined, name: undefined }) : c[n]); if ('soc' in roh && typeof c.soc.name === 'string') set('sname', c.soc.name); obj('sperr', c.soc.sp); // Spitzname, Code und Gesperrte einzeln, damit zwei Geräte sich nichts wegnehmen
   for (const k in roh.set || {}) if (k !== 'tage') set('set/' + k, roh.set[k]);
   const T = (roh.set || {}).tage; if (T && T.t && T.p) { for (const k in T.t) for (const d in T.t[k]) set('tag/' + k + '-' + d, T.t[k][d]); obj('tagp', T.p); } // festgeschriebene Tage, siehe festT
   if (roh.prof) { for (const k of ['age', 'h', 'sex']) if (k in roh.prof) set('prof/' + k, c.prof[k]); c.prof.hs.forEach(x => set('prof/hs/' + x[0], x[1])); }
@@ -1742,7 +1742,7 @@ function falte(M) {
     else if (n === 'pl') { const [, a, t, k] = p.match(/^pl\/([^/]*)\/(\d)\/(.*)$/s); ((P[a] = P[a] || {})[t] = P[a][t] || []).push([k, v]); } else c[n][q] = v;
   }
   for (const n in CLI) c[n] = CORD.includes(n) ? reihe(c[n], O[n]) : c[n].map(x => x[1]); for (const [n, k] of [['runs', 'd'], ['weight', 'd'], ['tests', 'd'], ['progDone', 'd'], ['deloads', 'a']]) c[n].sort(nach(k)); for (const d in c.food) c.food[d].sort((a, b) => (a.t || 0) - (b.t || 0));
-  if (Object.keys(sp).length) c.soc = Object.assign(normSoc(c.soc), { sp }); if (Object.keys(T.t).length) c.set.tage = T; c.prof.hs.sort(nach(0)); K.up.sort(nach('d')); for (const s in K.lv) K.lv[s].sort(nach(0)); if (c.cal) Object.assign(c.cal, K);
+  if ('sname' in c) { c.soc = Object.assign(normSoc(c.soc), { name: c.sname }); delete c.sname; } if (Object.keys(sp).length) c.soc = Object.assign(normSoc(c.soc), { sp }); if (Object.keys(T.t).length) c.set.tage = T; c.prof.hs.sort(nach(0)); K.up.sort(nach('d')); for (const s in K.lv) K.lv[s].sort(nach(0)); if (c.cal) Object.assign(c.cal, K);
   c.plans = reihe(c.plans, O.plans); for (const p of c.plans) { p.plan = {}; for (let d = 0; d < 7; d++) p.plan[d] = reihe((P[p.id] || {})[d] || [], O[`pl/${p.id}/${d}`]); }
   const a = c.plans.find(p => p.id === c.activePlan) || c.plans[0]; c.plan = a ? a.plan : {}; c.activePlan = a ? a.id : ''; if (!c.mehrPl && c.plans.length < 2) { c.plans = []; c.activePlan = ''; } delete c.mehrPl; return c;
 }
@@ -1799,7 +1799,7 @@ function cfgMerge(L, R, B) {
 const leerM = () => vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m);
 function vollst(m, f) { let o = m; const leer = leerM(); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
 // Beim Laden einer Sicherung bleiben Einträge, die es nur auf diesem Gerät gibt
-function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); } /* der Code in der Datei gilt vielleicht nicht mehr */ return c; }
+function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
 
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
 function loadLocal(key) {
@@ -6715,7 +6715,7 @@ window.addEventListener('online', () => setTimeout(frNach, 3000));
 // Beim Besitzer eintragen. true = eingetragen, false = abgelehnt (falscher Code, gesperrt oder alte Regeln), sonst kein Netz
 async function zgEin(uid, code) {
   if (typeof code !== 'string' || !code || !UIDR.test(uid)) return false; const p = zgP(uid, FB.user.uid), n = S.cfg.soc && S.cfg.soc.name ? frNam(S.cfg.soc.name) : ''; frNachX(p);
-  try { await frist(frDoc(p).set(Object.assign({ code, at: Date.now() }, n && n !== FR.nameW ? { name: n } : {}))); return true; } catch (e) { if (e && e.code === 'permission-denied') return false; throw e; }
+  try { await frist(frDoc(p).set(Object.assign({ code, at: Date.now() }, n && nmK(n) !== FR.nameW ? { name: n } : {}))); return true; } catch (e) { if (e && e.code === 'permission-denied') return false; throw e; }
 }
 const zgAlle = () => { for (const f of S.cfg.fr || []) zgEin(f.uid, f.code).catch(() => {}); }; // neuer Spitzname
 // Profil eines Freundes holen. Wird es abgelehnt, einmal je Sitzung eintragen und noch einmal lesen. Ergebnis: ok, leer, zu oder netz
@@ -6730,26 +6730,28 @@ async function frHol(uid, code) {
 const gesperrte = () => { const L = Object.assign({}, S.cfg.soc && S.cfg.soc.sp); for (const x of FR.sicht || []) if (x.sperr && !(x.uid in L)) L[x.uid] = ''; return L; };
 // Wer sieht mich? Alte Regeln lehnen das ab, dann in dieser Sitzung nicht noch einmal fragen
 async function zgLad() {
-  const u = FB.user, me = u.uid; if (FR.sichtU !== me) { FR.sichtU = me; FR.sicht = null; FR.sichtN = 0; } if (FR.sichtN) return;
+  const u = FB.user, me = u.uid; if (FR.sichtN) return;
   try {
-    const q = await frist(FB.db.collection(RTN('zugang')).doc(me).collection('von').limit(200).get()); if (FB.user !== u) return;
+    const q = await frist(FB.db.collection(RTN('zugang')).doc(me).collection('von').limit(200).get({ source: 'server' })); if (FB.user !== u) return;
     FR.sicht = q.docs.map(d => { const x = d.data() || {}; return { uid: d.id, name: typeof x.name === 'string' && x.name.trim() ? frNam(x.name) : '', code: x.code, at: +x.at || 0, sperr: x.sperr === true }; }).filter(x => UIDR.test(x.uid));
     // auf einem anderen Gerät oder vor den neuen Regeln gesperrt: hier nachtragen
     const da = new Set(FR.sicht.filter(x => x.sperr).map(x => x.uid)), fehlt = () => Object.keys((S.cfg.soc || {}).sp || {}).filter(x => !da.has(x)); if (q.docs.length < 200 && fehlt().length) whenSynced(() => { if (FB.user === u && fehlt().length) frNach(Object.fromEntries(fehlt().map(x => [zgP(me, x), 1]))); });
   } catch (e) { if (e && e.code === 'permission-denied' && FB.user === u) { FR.sicht = null; FR.sichtN = 1; } }
 }
 // Hat der Admin meinen Spitznamen gesperrt?
-async function nameWeg(n) { try { const d = await frist(FB.db.collection(RTN('namen')).doc(FB.user.uid).get()); if (d.exists && d.data().name === n) { FR.nameW = n; return true; } } catch (e) {} return false; }
+const nmK = n => String(n || '').toLowerCase().replace(/[ \t\n\f\r]+/g, ''); // wie nameKern in den Regeln
+async function nameWeg(n) { try { const d = await frist(FB.db.collection(RTN('namen')).doc(FB.user.uid).get()); if (d.exists && nmK(d.data().name) === nmK(n)) { FR.nameW = nmK(n); return true; } } catch (e) {} return false; }
 const NAMEW = 'Dein Spitzname wurde gemeldet. Bitte wähl einen anderen.';
 async function frNein(e, n) { if (!e || e.code !== 'permission-denied' || FR.nameG === n) return; FR.nameG = n; if (await nameWeg(n)) nameFrag(); }
 function nameFrag() {
-  if (!FB.user || !frOn() || frNam(S.cfg.soc.name) !== FR.nameW) return; if (sh || W || LAUF.an || EIN.d || TOUR.an || $('#onb') || $('#zust')) return setTimeout(nameFrag, 3000);
+  if (!FB.user || !frOn() || nmK(frNam(S.cfg.soc.name)) !== FR.nameW) return; if (sh || W || LAUF.an || EIN.d || TOUR.an || $('#onb') || $('#zust')) return setTimeout(nameFrag, 3000);
   openSheet({ kind: 'frname', v: '', hin: NAMEW });
 }
 async function freiCode() { for (let i = 0; i < 5; i++) { const c = mkCode(), d = await frist(FB.db.collection(RTN('fcodes')).doc(c).get()); if (!d.exists) return c; } return ''; }
 async function frLoad(force) {
+  if (FB.user && FR.fuer !== FB.user.uid) Object.assign(FR, { fuer: FB.user.uid, sicht: null, sichtN: 0, zu: {}, nameW: '', nameG: '', at: 0 }); // anderes Konto
   if (!frOn() || !FB.db || !FB.user || FR.loading) return; if (!force && Date.now() - FR.at < 60000) return; FR.loading = true;
-  try { await Promise.all((S.cfg.fr || []).map(f => frHol(f.uid, f.code)).concat(zgLad())); } catch (e) {}
+  try { await Promise.all((S.cfg.fr || []).map(f => frHol(f.uid, f.code)).concat(FR.sicht && ui.tab !== 'friends' ? [] : zgLad())); } catch (e) {}
   FR.loading = false; FR.at = Date.now(); if (ui.tab === 'friends' || ui.tab === 'today') render();
 }
 function board(key) {
@@ -6777,8 +6779,8 @@ function frMehrSheet() {
 }
 const NGR = [['beleidigend', 'Beleidigend'], ['jemand', 'Gibt sich als jemand anderes aus'], ['anderes', 'Etwas anderes']];
 function frMeldSheet() {
-  return sh.da ? `<h2>Danke für die Meldung</h2><p class="muted">Wir sehen uns den Spitznamen an. Möchtest du „${esc(sh.n)}“ auch sperren?</p><button class="btn danger block" data-a="frSpDo">Sperren</button>`
-    : `<h2>Spitznamen melden</h2><p class="muted">Was ist an „${esc(sh.n)}“ nicht in Ordnung? Wer meldet, wird nicht mitgeschickt.</p><div class="list">${NGR.map(([k, n]) => `<button data-a="frMeldG" data-k="${k}" ${sh.busy ? 'disabled' : ''}><span>${n}</span></button>`).join('')}</div>`;
+  return sh.da ? `<h2>Danke für die Meldung</h2><p class="muted" style="overflow-wrap:anywhere">Wir sehen uns den Spitznamen an. Möchtest du „${esc(sh.n)}“ auch sperren?</p><button class="btn danger block" data-a="frSpDo">Sperren</button>`
+    : `<h2>Spitznamen melden</h2><p class="muted" style="overflow-wrap:anywhere">Was ist an „${esc(sh.n)}“ nicht in Ordnung? Wer meldet, wird nicht mitgeschickt.</p><div class="list">${NGR.map(([k, n]) => `<button data-a="frMeldG" data-k="${k}" ${sh.busy ? 'disabled' : ''}><span>${n}</span></button>`).join('')}</div>`;
 }
 function friendsTeaser() {
   if (!window.HT_SITE || !frOn() || !(S.cfg.fr || []).length) return ''; frLoad();
@@ -6799,7 +6801,7 @@ function vFriends() {
     ${n ? `<article class="card glass">${podium(board(key).filter(r => !r.zu), key, units[key])}</article>` : ''}
     <article class="card glass">${n ? boardRows(key, units[key]) : '<p class="muted">Noch keine Freunde. Gib unten den Code von jemandem ein oder schick deinen Code weiter.</p>'}<p class="muted" style="font-size:13px;margin-top:10px">Punkte: Satz 10, Trainingstag 5, Tagescheck 5, Lauf 15, Kilometer 5.</p></article>
     <article class="card glass"><p class="label">Freund hinzufügen</p>${n >= max ? `<p class="muted">Kostenlos sind bis zu 3 Freunde möglich.</p><button class="btn small" style="margin-top:10px" data-a="aboOpen">Plus ansehen</button>` : `<div class="row" style="gap:8px"><input class="inp" id="fr-code" maxlength="6" autocapitalize="characters" placeholder="Code, z. B. K7M2QX" style="flex:1"><button class="btn small" data-a="frAdd">Hinzufügen</button></div>`}</article>
-    <article class="card glass"><p class="label">Dein Code</p><p class="frcode">${S.cfg.soc.code}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-a="frShare">Code teilen</button><button class="btn small" data-a="frName">Spitzname ändern</button><button class="btn small" data-a="frNeu">Neuer Code</button><button class="btn small danger" data-a="frOff">Freunde ausschalten</button></div><p class="muted" style="font-size:13px;margin-top:8px">Spitzname: ${esc(S.cfg.soc.name)}${FR.nameW && frNam(S.cfg.soc.name) === FR.nameW ? ' (gemeldet, bitte ändern)' : ''}</p></article>${sichtCard()}${sperrCard()}</div>`;
+    <article class="card glass"><p class="label">Dein Code</p><p class="frcode">${S.cfg.soc.code}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-a="frShare">Code teilen</button><button class="btn small" data-a="frName">Spitzname ändern</button><button class="btn small" data-a="frNeu">Neuer Code</button><button class="btn small danger" data-a="frOff">Freunde ausschalten</button></div><p class="muted" style="font-size:13px;margin-top:8px">Spitzname: ${esc(S.cfg.soc.name)}${FR.nameW && nmK(frNam(S.cfg.soc.name)) === FR.nameW ? ' (gemeldet, bitte ändern)' : ''}</p></article>${sichtCard()}${sperrCard()}</div>`;
 }
 Object.assign(A, {
   frKey(d) { ui.frk = d.k; render(); },
@@ -6852,7 +6854,7 @@ Object.assign(A, {
   frDel(d) { closeSheet(); S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== d.id); touchCfg(); if (FB.user) frNach({ [zgP(d.id, FB.user.uid)]: 0 }); },
   frShare() { const txt = 'Trainier mit mir bei Heimtraining! Mein Freundescode: ' + S.cfg.soc.code + '\n' + siteUrl(); try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Kopiert.')); } catch (e) {} },
   frName() { openSheet({ kind: 'frname', v: S.cfg.soc.name }); },
-  frNameSave() { const v = String(sh.v || '').trim().slice(0, 20); const nf = nameFehler(v); if (nf) return toast(nf); if (FR.nameW && frNam(v) === FR.nameW) return toast('Bitte wähl einen anderen Spitznamen.'); const neu = v !== S.cfg.soc.name; S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); if (neu) zgAlle(); },
+  frNameSave() { const v = String(sh.v || '').trim().slice(0, 20); const nf = nameFehler(v); if (nf) return toast(nf); if (FR.nameW && nmK(frNam(v)) === FR.nameW) return toast('Bitte wähl einen anderen Spitznamen.'); const neu = v !== S.cfg.soc.name; S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); if (neu) zgAlle(); },
   frOff() { openSheet({ kind: 'confirm', title: 'Freunde ausschalten?', msg: 'Dein Freunde-Profil mit deinen Punkten wird gelöscht, dein Code gilt nicht mehr und niemand sieht dich mehr. Deine Freundesliste bleibt gespeichert.', yes: 'frOffDo', yesLabel: 'Ausschalten' }); },
   frOffDo() { closeSheet(); socWeg(S.cfg.soc.code); S.cfg.soc = Object.assign({}, S.cfg.soc, { on: 0, code: '' }); if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.sperr); touchCfg(); toast('Freunde sind aus.'); }
 });
@@ -7762,7 +7764,7 @@ const HILFE = [
   ['Essen', 'Woher weiß die App, wie viel ich essen soll?', 'Aus Alter, Größe, Gewicht, Geschlecht und deiner Bewegung. Unter 18 zeigt sie bewusst keine Ziele zum Abnehmen, weil du noch wächst.'],
   ['Essen', 'Mein Essen wird nicht gefunden', 'Such ohne Marke, zum Beispiel „Joghurt“. Oder tippe auf „Online nach Produkten suchen“, scanne den Barcode oder leg es unter „Eigenes“ selbst an.'],
   ['Punkte', 'Wie funktioniert die Serie?', 'Jeder Tag mit Training oder Lauf zählt. Geplante Ruhetage machen nichts kaputt. Erst wenn du ein geplantes Training auslässt, beginnt sie neu.'],
-  ['Freunde', 'Wer sieht mich in der Rangliste?', 'Nur wer deinen Freundescode benutzt hat. Unter „Statistik“ und „Freunde“ steht, wer dich sieht. Sie sehen deinen Spitznamen, deinen Rang, deine Punkte und deine Serie. Mit „Neuer Code“ fängst du von vorne an.'],
+  ['Freunde', 'Wer sieht mich in der Rangliste?', 'Nur wer deinen Freundescode benutzt hat. Unter „Fortschritt“ und „Freunde“ steht, wer dich sieht. Sie sehen deinen Spitznamen, deinen Rang, deine Punkte und deine Serie. Mit „Neuer Code“ fängst du von vorne an.'],
   ['Freunde', 'Wie melde oder sperre ich jemanden?', 'Tippe unter „Freunde“ neben dem Namen auf ⋯. Dort kannst du einen Spitznamen melden oder die Person sperren. Gesperrte sehen dich nicht mehr.'],
   ['Konto', 'Wo sind meine Daten?', 'Mit Konto liegen sie geschützt in der Cloud und sind auf allen deinen Geräten da. Ohne Konto liegen sie nur auf diesem Gerät. Eine Sicherung kannst du in den Einstellungen speichern.'],
   ['Konto', 'Geht die App ohne Internet?', 'Ja. Du kannst alles eintragen. Sobald du wieder Netz hast, wird es übertragen.'],
