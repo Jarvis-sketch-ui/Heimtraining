@@ -1718,7 +1718,7 @@ function cfgMerge(L, R, B) {
   else if (rw > lw && !(B && B.gast)) { l.m = new Map([...l0].filter(([p, s]) => lu > rw && kurzH(s) !== h[p])); l.weg = new Map(); h = {}; neu = false; }
   if (neu) {
     // Erster Abgleich dieses Geräts seit dem Update: h ist nur der Stand beim Öffnen. Einträge kommen zusammen, der Plan kommt ganz vom neueren Stand.
-    const pp = p => /^#?pl\//.test(p), diff = [...l0].some(([p, s]) => pp(p) && kurzH(s) !== h[p]) || Object.keys(h).some(p => pp(p) && !l0.has(p)), voll = m => [...m.keys()].some(p => p[0] === 'p' && pp(p)); seite = (diff ? lu : B.u0) > ru ? 'l' : 'r'; if (!voll(seite === 'l' ? l0 : r0)) seite = seite === 'l' ? 'r' : 'l';
+    const pp = p => /^#?pl\//.test(p), diff = [...l0].some(([p, s]) => pp(p) && kurzH(s) !== h[p]) || Object.keys(h).some(p => pp(p) && !l0.has(p)), voll = m => [...m.keys()].some(p => p[0] === 'p' && pp(p)); seite = (diff ? lu : B.u0) > ru ? 'l' : 'r'; if (!voll(seite === 'l' ? l0 : r0)) seite = seite === 'l' ? 'r' : 'l'; if (!B.u0) seite = ''; /* ganz neu: hier ist alles eben erst eingetragen */
     if (!B.u0) l.m = new Map([...l0].filter(([p, s]) => kurzH(s) !== h[p])); if (!B.u0 || B.u0 > ru) h = Object.fromEntries(Object.entries(h).filter(([p]) => !l0.has(p)));
   }
   const M = new Map(), weg = new Map(), n = {}, tag = today().replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
@@ -4776,7 +4776,7 @@ function geraetLeer(uid) {
   clearTimeout(persistT); persistT = 0; const key = LS0 + ':' + uid;
   try {
     let gast = false; if (localStorage.getItem(LS0 + ':owner') === uid && localStorage.getItem(LS0)) { const K = S, G = loadLocal(LS0), da = new Set(), a = flach(K.cfg, K.cfg), g = flach(G.cfg, G.cfg); for (const k in K.m) { K.m[k].e.forEach(e => da.add(e.id)); K.m[k].del.forEach(i => da.add(i)); } gast = K.cfg.wipe > (G.cfg.u || 0) || (Object.values(G.m).every(m => m.e.every(e => da.has(e.id))) && [...g.m.keys()].every(p => !/^(runs|food|weight|meas|tests)\//.test(p) || a.m.has(p) || a.weg.has(p) || zuAlt(p))); }
-    for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key + ':') || k.includes(uid) || localStorage.getItem(k) === uid || (gast && (k === LS0 || /^:(rt:.*|snap|pre|ki|lauf)$/.test(k.slice(LS0.length)) && k.startsWith(LS0)))) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key + ':') || k.includes(uid) || localStorage.getItem(k) === uid || (gast && (k === LS0 || /^:(rt:.*|rto|snap|pre|ki|lauf)$/.test(k.slice(LS0.length)) && k.startsWith(LS0)))) localStorage.removeItem(k);
   } catch (e) {}
 }
 function onSnap(snap) {

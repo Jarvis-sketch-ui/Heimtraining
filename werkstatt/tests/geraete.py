@@ -1,12 +1,22 @@
 # Mehrere Geräte an einer Wolke, für daten.py. Die Wolke ist ein kleiner Server in diesem Programm (Nachbau) oder der echte Firestore-Emulator
-# mit der echten Bibliothek (HT_EMU=8285). Jedes Gerät ist ein eigener Browser-Bereich mit eigenem Speicher und kann offline gehen.
+# mit der echten Bibliothek (HT_EMU=1, startet und beendet ihn selbst, Java 25 nötig, siehe werkstatt/regeln/test.sh). Jedes Gerät ist ein eigener Browser-Bereich mit eigenem Speicher und kann offline gehen.
 import sys,os,json,re,threading,subprocess,urllib.request,urllib.error
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-HIER=os.path.dirname(os.path.abspath(__file__)); WURZEL=os.path.abspath(os.path.join(HIER,'..','..','..')); sys.path.insert(0,os.path.join(HIER,'..'))
+HIER=os.path.dirname(os.path.abspath(__file__)); WURZEL=os.path.abspath(os.path.join(HIER,'..','..')); sys.path.insert(0,HIER)
 import pfad; from pfad import sync_playwright
 pfad.AUTO=False
-EMU=os.environ.get('HT_EMU') or ''; PROJ='heimtraining-d3218'
+EMU='8285' if os.environ.get('HT_EMU') else ''; PROJ='heimtraining-d3218'
 SITE='http://localhost:%d/test/'%(8765+pfad.PLUS)
+def emulator():
+    import glob,tempfile,atexit,time
+    jar=sorted(glob.glob(os.path.expanduser('~/.cache/firebase/emulators/cloud-firestore-emulator-*.jar')))[-1]; java=(sorted(glob.glob('/usr/lib/jvm/java-2[5-9]-*/bin/java')) or ['java'])[-1]
+    r=os.path.join(tempfile.mkdtemp(),'offen.rules'); open(r,'w').write("rules_version='2';service cloud.firestore{match /databases/{d}/documents{match /{x=**}{allow read,write:if true;}}}")
+    e=subprocess.Popen([java,'-jar',jar,'--host','127.0.0.1','--port',EMU,'--rules',r],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); atexit.register(e.terminate)
+    for i in range(80):
+        try: urllib.request.urlopen(f'http://127.0.0.1:{EMU}/',timeout=2); return
+        except OSError: time.sleep(.5)
+    sys.exit('FEHLER Der Emulator startet nicht')
+if EMU: emulator()
 class Wolke:
     """Dokumente mit Zählerstand. bremse = Fehlercode, den jedes Schreiben bekommt (zum Prüfen des Hinweises)."""
     def __init__(s):
@@ -84,7 +94,7 @@ if(__EMU__){const F=firebase.firestore;let db=null;Object.defineProperty(firebas
 def alt30():
     # die letzte Fassung mit APP_VER = 30, also was auf der echten Website läuft
     r=subprocess.run(['git','-C',WURZEL,'show','aaa96f0:index.html'],capture_output=True); return r.stdout.decode() if r.returncode==0 else None
-T_NEU="cfgMerge,flach,rtLege,RTK,bkMitWegen,persistJetzt,"
+T_NEU="cfgMerge,flach,merkB,normCfg,defCfg,addDays,rtLege,RTK,bkMitWegen,persistJetzt,"
 def seite(html,W,neu):
     html=re.sub(r' integrity="[^"]*"','',html); i=html.index('</script>',html.index('firebase-firestore-compat.js'))+9
     js=('' if EMU else FIRE)+AUTH; html=html[:i]+'<script>'+js.replace('__PORT__',str(W.port)).replace('__EMU__',EMU or '0')+'</script>'+html[i:]
