@@ -1,0 +1,26 @@
+{
+  "appId": "io.github.jarvissketchui.heimtraining",
+  "appName": "Heimtraining",
+  "webDir": "www",
+  "backgroundColor": "#05060b",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false,
+    "adjustMarginsForEdgeToEdge": "disable"
+  },
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DEFAULT"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_glocke",
+      "iconColor": "#0A84FF"
+    }
+  }
+}

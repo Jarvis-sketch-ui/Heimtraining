@@ -1,0 +1,1 @@
+{ "name": "heimtraining-pruefen", "private": true, "description": "Sucht Fehler im Programmcode", "devDependencies": { "eslint": "^9.39.5", "globals": "^17.15.1" } }

@@ -2,15 +2,16 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LAlJidZBWftcO/1+dlIpySQlSnUh2NH48WduqcR1otc=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HT Admin">
 <meta name="theme-color" content="#101114">
 <title>Heimtraining Admin</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
 <style>
 :root{--bg:#101114;--card:#1b1d22;--well:#272a31;--ink:#f2f3f5;--ink2:#9aa0aa;--acc:#3d8bff;--good:#30d158;--bad:#ff453a;--warn:#ffd60a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -53,7 +54,7 @@ code{font-size:13px;color:var(--ink2);word-break:break-all}
 'use strict';
 const FB_CFG = { apiKey: 'AIzaSyAZ5xSx2ZcSBqvkRq9O9ZK9lT1W8QEl53Y', authDomain: 'heimtraining-d3218.firebaseapp.com', projectId: 'heimtraining-d3218', storageBucket: 'heimtraining-d3218.firebasestorage.app', messagingSenderId: '188469733897', appId: '1:188469733897:web:bda5a0c49713e8df2ce6d8' };
 const FEAT = [
-  ['plans', 'Mehrere Trainingspläne', 'plus'], ['progs', '8-Wochen-Programme', 'plus'], ['gps', 'Joggen mit GPS-Aufzeichnung', 'plus'],
+  ['plans', 'Mehrere Trainingspläne', 'plus'], ['progs', '8-Wochen-Programme', 'plus'], ['gps', 'Laufen mit GPS und Karte', 'plus'],
   ['coachFull', 'Coach: Bereitschaft, Erholung, Zielprognose', 'plus'], ['sleep', 'Schlafanalyse', 'plus'], ['recsAll', 'Alle Rekorde und Verlauf', 'plus'],
   ['themes', 'Akzentfarben', 'plus'], ['barcode', 'Barcode-Scanner', 'plus'], ['offSearch', 'Online-Suche in Produkten', 'plus'],
   ['supp', 'Supplements mit Coach-Auswertung', 'plus'], ['friends', 'Unbegrenzt Freunde', 'plus'],
@@ -68,6 +69,9 @@ const R = n => (st.env === 't' ? 'test_' : '') + n;
 firebase.initializeApp(FB_CFG); const auth = firebase.auth(), db = firebase.firestore();
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); }
 const fmtD = ms => ms ? new Date(ms).toLocaleDateString('de-DE') : '–', eur = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+// Abos und Besuche schreiben die Nutzer selbst. Darum hier alles prüfen, bevor es angezeigt wird
+const zahl = v => { v = +v; return isFinite(v) && v > 0 ? Math.min(v, 9e15) : 0; }, wort = v => typeof v === 'string' ? v.slice(0, 40) : '';
+const subRein = (id, d) => ({ id, uid: id, tier: Object.prototype.hasOwnProperty.call(TN, d.tier) ? d.tier : 'free', per: d.per === 'y' ? 'y' : 'm', price: Math.min(zahl(d.price), 9999), since: Math.min(zahl(d.since), 8e15), until: Math.min(zahl(d.until), 8e15), renew: d.renew === false ? false : !!d.renew, trial: !!d.trial, gift: d.gift === true, test: !!d.test, promo: wort(d.promo) });
 async function load() {
   st.busy = true; draw();
   try {
@@ -77,7 +81,7 @@ async function load() {
     st.cfg.imp = Object.assign({}, DEF.imp, st.cfg.imp || {}); st.cfg.price = Object.assign({}, DEF.price, st.cfg.price || {});
     const [p, s, m] = await Promise.all([db.collection(R('promo')).get(), db.collection(R('subs')).get(), db.collection(R('meta')).get()]);
     st.promo = p.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.c || 0) - (a.c || 0));
-    st.subs = s.docs.map(d => Object.assign({ id: d.id }, d.data())); st.meta = m.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    st.subs = s.docs.map(d => subRein(d.id, d.data())); st.meta = m.docs.map(d => ({ id: d.id, last: Math.min(zahl(d.data().last), 8e15) }));
     st.err = '';
   } catch (e) { st.ok = false; st.err = 'Kein Admin-Zugriff. Prüfe, ob die Firebase-Regeln eingetragen sind und ob du mit deiner Admin-E-Mail angemeldet bist.'; }
   st.busy = false; draw();
@@ -96,10 +100,10 @@ function vHome() {
     <div class="card stat"><span class="muted">In Testphase</span><b>${act.filter(s => s.trial).length}</b></div>
     <div class="card stat"><span class="muted">Umsatz pro Monat</span><b>${eur(mrr)}</b></div></div>
     <p class="muted">${st.env === 't' ? 'Testseite: alle Zahlen sind Testdaten, es fließt kein Geld.' : st.cfg.test ? 'Echte Seite, aber Testmodus ist an: Abos kosten nichts.' : 'Echte Seite im Live-Betrieb.'}</p>
-    <h2>Rabattcodes</h2><div class="card">${st.promo.length ? st.promo.slice(0, 5).map(p => `<div class="li"><span><b>${esc(p.id)}</b> <span class="muted">${pTxt(p)}</span></span><span class="muted">${p.used || 0}${p.max ? ' / ' + p.max : ''} eingelöst</span></div>`).join('') : '<p class="muted">Noch keine.</p>'}</div>`;
+    <h2>Rabattcodes</h2><div class="card">${st.promo.length ? st.promo.slice(0, 5).map(p => `<div class="li"><span><b>${esc(p.id)}</b> <span class="muted">${pTxt(p)}</span></span><span class="muted">${zahl(p.used)}${p.max ? ' / ' + zahl(p.max) : ''} eingelöst</span></div>`).join('') : '<p class="muted">Noch keine.</p>'}</div>`;
 }
 const pTxt = p => p.months ? `${p.months} Monat${p.months > 1 ? 'e' : ''} ${TN[p.tier || 'plus']} gratis` : `${p.pct} %${p.tier ? ' auf ' + TN[p.tier] : ''}`;
-const genCode = () => { const C = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...Array(8)].map(() => C[Math.floor(Math.random() * C.length)]).join(''); };
+const genCode = () => { const C = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', a = new Uint8Array(1); let c = ''; while (c.length < 10) { crypto.getRandomValues(a); if (a[0] < 248) c += C[a[0] % 31]; } return c; };
 function vPromo() {
   const f = st.pf || (st.pf = { code: genCode(), kind: 'pct', val: 20, tier: '', max: '', exp: '' });
   return `<h2>Neuer Rabattcode</h2><div class="card"><div class="row"><label>Code<input id="pc" value="${esc(f.code)}" autocapitalize="characters"></label><button class="btn s" data-a="pGen" style="margin-top:18px">Neu würfeln</button></div>
@@ -108,7 +112,7 @@ function vPromo() {
     <label>Gilt für<select id="pt"><option value="" ${!f.tier ? 'selected' : ''}>${f.kind === 'pct' ? 'Plus und Pro' : 'Plus'}</option><option value="plus" ${f.tier === 'plus' ? 'selected' : ''}>nur Plus</option><option value="pro" ${f.tier === 'pro' ? 'selected' : ''}>nur Pro</option></select></label></div>
     <div class="row" style="margin-top:10px"><label>Max. Einlösungen (leer = unbegrenzt)<input id="pm" type="number" inputmode="numeric" value="${esc(f.max)}"></label><label>Gültig bis (optional)<input id="pe" type="date" value="${esc(f.exp)}"></label></div>
     <button class="btn p" data-a="pAdd" style="margin-top:14px;width:100%">Code anlegen</button></div>
-    <h2>Alle Codes</h2><div class="card">${st.promo.length ? st.promo.map(p => `<div class="li"><span style="min-width:0"><b>${esc(p.id)}</b> ${p.on === false ? '<span class="tag off">aus</span>' : ''}<br><span class="muted">${pTxt(p)} · ${p.used || 0}${p.max ? ' / ' + p.max : ''} eingelöst${p.exp ? ' · bis ' + new Date(p.exp).toLocaleDateString('de-DE') : ''}</span></span><span class="row" style="flex-wrap:nowrap"><button class="btn s" data-a="pTog" data-id="${esc(p.id)}">${p.on === false ? 'An' : 'Aus'}</button><button class="btn s" data-a="pCopy" data-id="${esc(p.id)}">Kopieren</button><button class="btn s d" data-a="pDel" data-id="${esc(p.id)}">Löschen</button></span></div>`).join('') : '<p class="muted">Noch keine Codes.</p>'}</div>`;
+    <h2>Alle Codes</h2><div class="card">${st.promo.length ? st.promo.map(p => `<div class="li"><span style="min-width:0"><b>${esc(p.id)}</b> ${p.on === false ? '<span class="tag off">aus</span>' : ''}<br><span class="muted">${pTxt(p)} · ${zahl(p.used)}${p.max ? ' / ' + zahl(p.max) : ''} eingelöst${p.exp ? ' · bis ' + new Date(p.exp).toLocaleDateString('de-DE') : ''}</span></span><span class="row" style="flex-wrap:nowrap"><button class="btn s" data-a="pTog" data-id="${esc(p.id)}">${p.on === false ? 'An' : 'Aus'}</button><button class="btn s" data-a="pCopy" data-id="${esc(p.id)}">Kopieren</button><button class="btn s d" data-a="pDel" data-id="${esc(p.id)}">Löschen</button></span></div>`).join('') : '<p class="muted">Noch keine Codes.</p>'}</div>`;
 }
 function vPrice() {
   const c = st.cfg, P = c.price;
@@ -126,7 +130,7 @@ function vUsers() {
   const M = Object.fromEntries(st.meta.map(m => [m.id, m]));
   const L = st.subs.slice().sort((a, b) => (b.since || 0) - (a.since || 0));
   return `<h2>Abo verschenken</h2><div class="card"><div class="row"><label>Freundescode oder Nutzer-ID<input id="gid" placeholder="z. B. K7M2QX"></label></div><div class="row" style="margin-top:10px"><label>Abo<select id="gt"><option value="plus">Plus</option><option value="pro">Pro</option><option value="free">Abo entfernen</option></select></label><label>Monate<input id="gm" type="number" value="1"></label></div><button class="btn p" data-a="gift" style="margin-top:14px;width:100%">Übernehmen</button></div>
-    <h2>Abos (${L.length})</h2><div class="card">${L.length ? L.map(s => `<div class="li"><span style="min-width:0"><span class="tag ${s.tier}">${TN[s.tier] || s.tier}</span> ${active(s) ? '' : '<span class="tag off">abgelaufen</span>'} ${s.trial ? '<span class="tag">Test</span>' : ''}${s.gift ? '<span class="tag">Geschenk</span>' : ''}<br><code>${esc(s.id)}</code><br><span class="muted">${s.price ? eur(s.price) + (s.per === 'y' ? '/Jahr' : '/Monat') + ' · ' : ''}bis ${fmtD(s.until)}${s.renew === false && !s.gift ? ' · gekündigt' : ''}${s.promo ? ' · Code ' + esc(s.promo) : ''}${M[s.id] ? ' · zuletzt ' + fmtD(M[s.id].last) : ''}</span></span><button class="btn s d" data-a="subEnd" data-id="${esc(s.id)}">Beenden</button></div>`).join('') : '<p class="muted">Noch keine Abos.</p>'}</div>`;
+    <h2>Abos (${L.length})</h2><div class="card">${L.length ? L.map(s => `<div class="li"><span style="min-width:0"><span class="tag ${esc(s.tier)}">${esc(TN[s.tier])}</span> ${active(s) ? '' : '<span class="tag off">abgelaufen</span>'} ${s.trial ? '<span class="tag">Test</span>' : ''}${s.gift ? '<span class="tag">Geschenk</span>' : ''}<br><code>${esc(s.id)}</code><br><span class="muted">${s.price ? eur(s.price) + (s.per === 'y' ? '/Jahr' : '/Monat') + ' · ' : ''}bis ${fmtD(s.until)}${s.renew === false && !s.gift ? ' · gekündigt' : ''}${s.promo ? ' · Code ' + esc(s.promo) : ''}${M[s.id] ? ' · zuletzt ' + fmtD(M[s.id].last) : ''}</span></span><button class="btn s d" data-a="subEnd" data-id="${esc(s.id)}">Beenden</button></div>`).join('') : '<p class="muted">Noch keine Abos.</p>'}</div>`;
 }
 function vLegal() {
   const I = st.cfg.imp, F = (k, l, ph) => `<label>${l}<input data-i="${k}" value="${esc(I[k] || '')}" placeholder="${ph || ''}"></label>`;
@@ -160,7 +164,7 @@ const A = {
   pKind(d) { st.pf.kind = d.v; st.pf.val = d.v === 'pct' ? 20 : 1; draw(); },
   async pAdd() {
     const code = $('#pc').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''), v = +$('#pv').value, tier = $('#pt').value, max = +$('#pm').value || 0, exp = $('#pe').value;
-    if (code.length < 4) return toast('Der Code braucht mindestens 4 Zeichen.'); if (!(v > 0)) return toast('Bitte einen Wert eingeben.'); if (st.pf.kind === 'pct' && v > 100) return toast('Höchstens 100 %.');
+    if (code.length < 6) return toast('Der Code braucht mindestens 6 Zeichen, sonst kann man ihn erraten.'); if (!(v > 0)) return toast('Bitte einen Wert eingeben.'); if (st.pf.kind === 'pct' && v > 100) return toast('Höchstens 100 %.');
     if (st.promo.some(p => p.id === code)) return toast('Diesen Code gibt es schon.');
     const d = { on: true, used: 0, c: Date.now() }; if (st.pf.kind === 'pct') d.pct = v; else d.months = v; if (tier) d.tier = tier; else if (st.pf.kind === 'months') d.tier = 'plus'; if (max) d.max = max; if (exp) d.exp = exp;
     try { await db.collection(R('promo')).doc(code).set(d); st.pf = null; toast('Code ' + code + ' angelegt.'); load(); } catch (e) { toast('Anlegen fehlgeschlagen.'); }

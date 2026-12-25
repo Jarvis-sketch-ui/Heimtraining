@@ -1,0 +1,4 @@
+def M = 'https://maven-central.storage-download.googleapis.com/maven2'
+def umbiegen = { repos -> repos.all { r -> if (r instanceof MavenArtifactRepository && (r.url.toString().contains('repo.maven.apache.org') || r.url.toString().contains('repo1.maven.org'))) r.url = uri(M) } }
+beforeSettings { s -> umbiegen(s.pluginManagement.repositories); umbiegen(s.dependencyResolutionManagement.repositories) }
+allprojects { buildscript { umbiegen(repositories) }; umbiegen(repositories) }

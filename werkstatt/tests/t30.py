@@ -1,0 +1,58 @@
+exec(open('t26.py').read().split("from pfad")[0])
+import json
+from pfad import sync_playwright
+o=json.loads(build(15,28,5,20)); o["cfg"]["weight"]=[{"d":today.isoformat(),"kg":68}]
+seed=json.dumps(o)
+errs=[]
+OFF={"status":1,"product":{"code":"4008400401621","product_name":"Testmüsli","brands":"Testmarke","nutriments":{"energy-kcal_100g":380,"proteins_100g":10,"carbohydrates_100g":60,"fat_100g":8},"serving_quantity":50,"serving_size":"50 g"}}
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={"width":390,"height":844},device_scale_factor=2)
+    pg.on("pageerror",lambda e:errs.append(str(e)))
+    pg.route("**/openfoodfacts.org/**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(OFF if "product/" in r.request.url else {"products":[OFF["product"]]})))
+    pg.goto("http://localhost:8767/art.html")
+    pg.evaluate("s=>{localStorage.setItem('heimtraining-v1',s);localStorage.setItem('heimtraining-seen','999')}",seed); pg.reload(); pg.wait_for_timeout(1000)
+    print("today food card:", pg.locator("#view .card", has_text="Essen & Trinken").inner_text().replace("\n"," | ")[:200])
+    pg.locator("#view [data-a=water][data-v='250']").first.click(); pg.wait_for_timeout(300)
+    pg.locator("#view [data-a=fAdd]").first.click(); pg.wait_for_timeout(300)
+    pg.fill("#fq","hafer"); pg.wait_for_timeout(200)
+    print("search:", pg.locator("#fq-list button").count(), pg.locator("#fq-list button").first.inner_text().replace("\n"," "))
+    pg.locator("#fq-list [data-a=fPick]").click(); pg.wait_for_timeout(200)
+    pg.locator("[data-a=fPort]").nth(2).click(); pg.wait_for_timeout(200)
+    print("item:", pg.locator("#fi-tot").inner_text().replace("\n"," "))
+    pg.locator("[data-a=fSave]").click(); pg.wait_for_timeout(300)
+    # online search + barcode via mocked OFF
+    pg.locator("#view [data-a=fAdd]").first.click(); pg.wait_for_timeout(200)
+    pg.fill("#fq","müsli"); pg.locator("[data-a=fOnline]").click(); pg.wait_for_timeout(500)
+    print("online:", pg.locator("#fq-list").inner_text().replace("\n"," ")[-260:])
+    pg.locator("[data-a=scanOpen]").click(); pg.wait_for_timeout(400)
+    pg.fill("#scan-code","4008400401621"); pg.locator("[data-a=scanCode]").click(); pg.wait_for_timeout(600)
+    print("scan ->", pg.locator("#sheet h2").inner_text())
+    pg.locator("[data-a=fSave]").click(); pg.wait_for_timeout(300)
+    pg.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.t='more';document.body.appendChild(b);b.click();b.remove();})()"); pg.wait_for_timeout(300)
+    pg.locator(".tabbar [data-t=food]").click(); pg.wait_for_timeout(400)
+    print("food view:", pg.evaluate("document.querySelector('#view').innerText").replace("\n"," | ")[:600])
+    pg.screenshot(path="v17_food.png")
+    # supplements
+    pg.locator("#view [data-a=suppNew]").first.scroll_into_view_if_needed()
+    pg.locator("#view [data-a=suppNew]").first.click(); pg.locator("[data-a=suppPick][data-k=whey]").click(); pg.wait_for_timeout(200)
+    pg.locator("[data-a=suppProd]").first.click(); pg.locator("[data-a=suppSet][data-k=freq][data-v=daily]").click(); pg.locator("[data-a=suppSave]").click(); pg.wait_for_timeout(300)
+    pg.locator("#view [data-a=tab][data-t=supp]").click(); pg.wait_for_timeout(300)
+    pg.locator("[data-a=suppNew]").click(); pg.locator("[data-a=suppPick][data-k=kreatin]").click(); pg.wait_for_timeout(200)
+    print("creatine warn:", pg.locator("#sheet .warnbox").count())
+    pg.locator("[data-a=suppSave]").click(); pg.wait_for_timeout(300)
+    print("supp view:", pg.evaluate("document.querySelector('#view').innerText").replace("\n"," | ")[:400])
+    pg.locator(".tabbar [data-t=today]").click(); pg.wait_for_timeout(300)
+    pg.locator("#view [data-a=suppTake]").first.click(); pg.wait_for_timeout(300)
+    print("supp today:", pg.locator("#view .card", has_text="Supplements heute").inner_text().replace("\n"," | "))
+    print("protein incl whey:", pg.locator("#view .card", has_text="Essen & Trinken").inner_text().replace("\n"," | ")[:200])
+    # records, abo, friends (artifact)
+    for t in ["recs","abo","friends"]:
+        pg.evaluate(f"(()=>{{const b=document.createElement('button');b.dataset.a='tab';b.dataset.t='{t}';document.body.appendChild(b);b.click();b.remove();}})()"); pg.wait_for_timeout(400)
+        print(t, ":", pg.evaluate("document.querySelector('#view').innerText").replace("\n"," | ")[:300])
+        pg.screenshot(path=f"v17_{t}.png",full_page=True)
+    # backup file
+    pg.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.t='more';document.body.appendChild(b);b.click();b.remove();})()"); pg.wait_for_timeout(300)
+    with pg.expect_download() as dl: pg.locator("[data-a=bkFile]").click()
+    print("download:", dl.value.suggested_filename)
+    pg.screenshot(path="v17_more.png",full_page=True)
+    print("errors", errs)

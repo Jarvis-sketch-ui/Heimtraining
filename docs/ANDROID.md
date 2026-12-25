@@ -1,0 +1,43 @@
+# Android-App
+
+Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui.heimtraining` (nach dem ersten Hochladen nicht mehr änderbar, also vorher über den Namen entscheiden). Android 8 bis 17 (minSdk 26, Ziel 37).
+
+## Aufbau
+
+`bauen.py` macht aus der Website die Dateien in `www/`. `nativ/src.js` verbindet sie mit Android und legt `window.HTNativ` an. Der Teil in `index.html` steht unter „v32: Android-App“.
+
+| Kotlin-Datei | Aufgabe |
+|---|---|
+| `LaufService`, `LaufMotor`, `LaufPlugin` | zeichnet Läufe mit ausgeschaltetem Bildschirm auf, spricht Ansagen, sichert jeden Punkt in eine Datei |
+| `GesundheitPlugin`, `SchlafRechner` | Health Connect lesen und schreiben |
+| `GeraetPlugin` | Bildschirm anlassen, sprechen, Datei speichern, Einstellungen, Widget, Schnellstart |
+| `HeuteWidget` | Widget auf dem Startbildschirm |
+| `AboPlugin` | Google-Play-Abos `plus` und `pro`, noch ausgeschaltet |
+| `DatenschutzActivity` | Datenschutz für Health Connect |
+
+## Bauen
+
+`bash werkstatt/einrichten.sh android`, dann `ANDROID_HOME=... python3 android-app/bauen.py test apk`. Ergebnis: `android-app/android/app/build/outputs/apk/debug/`. Ist Maven Central gesperrt, `spiegel.gradle` nach `~/.gradle/init.d/` kopieren. In der Cloud-Umgebung von Claude Code muss `dl.google.com` erlaubt sein, am einfachsten Netzwerkzugriff „Full“.
+
+## Geprüft und nicht geprüft
+
+- Geprüft: Bauen, 10 Tests (Lauf-Motor rechnet wie die Website, Schlaf, Konto-Code), Bedienung mit nachgebautem Android (`werkstatt/tests/nativ/`).
+- Emulator ohne Beschleunigung: Android 16 startete (`ANDROID_I_WANT_MY_TCG=yes`, danach als root `setprop ro.hw_timeout_multiplier 60; stop; start`), das Startbild der App erschien, dann stürzte der eingebaute Browser ab. Die Android-eigene HTML-Anzeige stürzte dort genauso ab, es lag also wohl am Emulator. Mit Android 14 stürzte sie nicht ab, die App wurde dort aber nicht mehr probiert.
+- **Nicht geprüft:** die App auf einem echten Handy, Health Connect mit echten Daten, GPS im Hintergrund, Mitteilungen, Widget, Käufe, Release-Paket.
+
+## Noch offen
+
+- [ ] Auf einem echten Handy testen
+- [ ] Release-Paket bauen (`bauen.py echt aab`). Den Schlüssel erst nach Rücksprache erzeugen und außerhalb des Repos sicher aufbewahren. Umgebungswerte: `HT_KEYSTORE`, `HT_KEYSTORE_PASS`, `HT_KEY_ALIAS`, `HT_KEY_PASS`
+- [ ] Bei jedem Hochladen `HT_CODE` in `android/gradle.properties` erhöhen
+- [ ] KI-Dienst: Herkunft `https://localhost` erlauben
+- [ ] Käufe: Server schreiben, der das Kauf-Token bei Google prüft und das Abo in `subs` einträgt. Die App ruft `config/app.droid.pruef` auf, `config/app.droid.kauf = true` schaltet Bezahlen ein. Dafür fehlt noch ein Schalter in der Admin-App. Solange `kauf` aus ist, sind alle Funktionen frei.
+
+## Play Store
+
+- Das Entwicklerkonto gibt es erst ab 18 und es kostet einmalig 25 US-Dollar ([Quelle](https://support.google.com/googleplay/android-developer/answer/6112435)). Google prüft dabei die Identität.
+- Neue private Konten brauchen vor der Veröffentlichung einen geschlossenen Test mit mindestens 12 Testern, 14 Tage am Stück ([Quelle](https://support.google.com/googleplay/android-developer/answer/14151465)).
+- Datenschutz-Adresse: `https://jarvis-sketch-ui.github.io/Heimtraining/recht/datenschutz.html`, Konto löschen: `.../recht/konto-loeschen.html`. Beide sind erst online, wenn Version 32 hochgeladen ist, und brauchen das ausgefüllte Impressum.
+- Formulare: Datensicherheit, Gesundheits-Apps mit Health Connect ([Quelle](https://support.google.com/googleplay/android-developer/answer/12991134)), Dienst im Vordergrund mit Standort, Zielgruppe ab 13, Altersfreigabe.
+- Noch nötig: Symbol 512 × 512, Titelbild 1024 × 500, mindestens 2 Bildschirmfotos, Kurz- und Langtext.
+- Empfehlung: kostenlos starten, Bezahlen später.

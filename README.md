@@ -1,5 +1,5 @@
 # Heimtraining
 
-Persönliche Trainings-App für das Heimtraining: Wochenplan, Trainingsmodus, Coach, Statistik.
+Trainings-App für zu Hause: Wochenplan, geführtes Training, Coach, Laufen mit Karte, Essen, Schlaf. Läuft als Website und wird gerade zur Android-App.
 
-Die Daten bleiben im Browser des jeweiligen Geräts gespeichert.
+Zum Weiterbauen: [CLAUDE.md](CLAUDE.md), Stand der Dinge: [docs/STAND.md](docs/STAND.md).

@@ -1,0 +1,29 @@
+node_modules/
+__pycache__/
+*.pyc
+*.log
+
+# Private Sachen: Admin-Adresse, Schlüssel, Zugangsdaten. Das Repo ist öffentlich!
+privat/
+*.jks
+*.keystore
+*.p12
+.env*
+werkstatt/regeln/firestore.rules
+Firestore-Regeln.txt
+
+# Wird beim Bauen und Testen erzeugt
+werkstatt/aus/
+werkstatt/tests/*.html
+werkstatt/tests/**/*.png
+werkstatt/tests/**/*.jpg
+werkstatt/tests/*.png
+werkstatt/tests/*.jpg
+werkstatt/pruefen/*.js
+werkstatt/foto-ki/daten/
+werkstatt/ki-dienst/jwk/
+werkstatt/ki-dienst/tok.json
+werkstatt/**/.wrangler/
+android-app/www/
+android-app/android/.kotlin/
+.claude/settings.local.json

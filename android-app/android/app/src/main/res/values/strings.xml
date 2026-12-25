@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Heimtraining</string>
+    <string name="title_activity_main">Heimtraining</string>
+    <string name="custom_url_scheme">heimtraining</string>
+    <string name="datenschutz">Datenschutz</string>
+    <string name="kurz_training">Training starten</string>
+    <string name="kurz_laufen">Lauf starten</string>
+    <string name="kurz_essen">Essen eintragen</string>
+    <string name="widget_info">Dein Training heute und deine Serie</string>
+    <string name="widget_auf">Bereit?</string>
+    <string name="widget_neu">Tippen für dein Training</string>
+    <string name="widget_pause">Ruhetag</string>
+    <string name="widget_saetze">Sätze heute</string>
+    <string name="widget_fertig">Alles geschafft</string>
+    <plurals name="widget_serie"><item quantity="one">%d Tag Serie</item><item quantity="other">%d Tage Serie</item></plurals>
+</resources>

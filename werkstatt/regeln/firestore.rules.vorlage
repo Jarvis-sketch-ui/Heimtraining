@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email_verified == true && request.auth.token.email.lower() == 'ADMIN-MAIL-HIER'; }
+    function me(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Prüfungen: Zahlen sind Zahlen, Texte sind kurz und enthalten keinen Programmcode
+    function zahl(d, k, max) { return !(k in d) || (d[k] is number && d[k] >= 0 && d[k] <= max); }
+    function wort(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max && !d[k].matches('(?s).*[<>].*')); }
+    function janein(d, k) { return !(k in d) || d[k] is bool; }
+    // Testmodus: nur solange er in der Admin-App an ist, dürfen Leute ihr Abo selbst eintragen
+    function testAn(sammlung) { return !exists(/databases/$(database)/documents/$(sammlung)/app) || get(/databases/$(database)/documents/$(sammlung)/app).data.get('test', true) == true; }
+
+    // Trainingsdaten: nur die Person selbst (echte Seite und Testseite)
+    match /users/{uid}/{doc=**} { allow read, write: if me(uid); }
+    match /test_users/{uid}/{doc=**} { allow read, write: if me(uid); }
+
+    // Einladungen: der neue Nutzer meldet sich beim Einladenden, nur der Einladende liest und löscht
+    function einladung(uid, from) { return signedIn() && request.auth.uid == from && uid != from && request.resource.data.keys().hasOnly(['from', 'name', 'at']) && request.resource.data.from == from && wort(request.resource.data, 'name', 20) && zahl(request.resource.data, 'at', 9000000000000); }
+    match /rewards/{uid}/items/{from} { allow create: if einladung(uid, from); allow read, delete: if me(uid); }
+    match /test_rewards/{uid}/items/{from} { allow create: if einladung(uid, from); allow read, delete: if me(uid); }
+
+    // Apple Watch: Der Kurzbefehl am iPhone ist nicht angemeldet. Er kennt nur den langen Zufallscode und darf
+    // damit einzig das Feld t ändern. Anlegen, lesen und löschen kann nur die Person, der die Uhr gehört.
+    function watchText() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t']) && request.resource.data.t is string && request.resource.data.t.size() < 60000; }
+    function watchNeu(tok) { return signedIn() && tok.size() >= 32 && request.resource.data.keys().hasOnly(['uid', 't']) && request.resource.data.uid == request.auth.uid && request.resource.data.t is string && request.resource.data.t.size() < 60000; }
+    match /watch/{tok} { allow create: if watchNeu(tok); allow get, delete: if signedIn() && resource.data.uid == request.auth.uid; allow update: if watchText(); }
+    match /test_watch/{tok} { allow create: if watchNeu(tok); allow get, delete: if signedIn() && resource.data.uid == request.auth.uid; allow update: if watchText(); }
+
+    // Abo: nur das eigene, nur im Testmodus, nie als Geschenk, höchstens gut zwei Jahre in die Zukunft
+    function aboOk(alt) {
+      let d = request.resource.data;
+      return d.test == true && d.get('gift', false) == alt
+        && d.keys().hasOnly(['uid', 'u', 'test', 'tier', 'per', 'price', 'since', 'until', 'renew', 'trial', 'trialUsed', 'promo', 'minorOk', 'cancelled', 'ref', 'gift'])
+        && d.get('uid', request.auth.uid) == request.auth.uid && d.get('tier', 'free') in ['free', 'plus', 'pro'] && d.get('per', 'm') in ['m', 'y']
+        && zahl(d, 'price', 1000) && zahl(d, 'u', 9000000000000) && zahl(d, 'since', 9000000000000) && zahl(d, 'cancelled', 9000000000000)
+        && zahl(d, 'until', request.time.toMillis() + 70000000000) && janein(d, 'renew') && janein(d, 'trial') && janein(d, 'trialUsed') && janein(d, 'ref') && wort(d, 'promo', 30);
+    }
+
+    // Öffentliches Profil für Freunde: nur diese Felder, nur Zahlen und ein kurzer Spitzname
+    function profilOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'code', 'wk', 'pts', 'sets', 'days', 'lwk', 'lpts', 'lvl', 'rank', 'ri', 'streak', 'u'])
+        && wort(d, 'name', 20) && wort(d, 'code', 6) && wort(d, 'wk', 10) && wort(d, 'lwk', 10) && wort(d, 'rank', 30)
+        && zahl(d, 'pts', 99999) && zahl(d, 'sets', 9999) && zahl(d, 'days', 7) && zahl(d, 'lpts', 99999) && zahl(d, 'lvl', 999) && zahl(d, 'ri', 99) && zahl(d, 'streak', 9999) && zahl(d, 'u', 9000000000000);
+    }
+
+    match /{col}/{id} {
+      // Admin darf alles in diesen Sammlungen
+      allow read, write: if isAdmin() && col in ['config', 'test_config', 'promo', 'test_promo', 'subs', 'test_subs', 'meta', 'test_meta', 'pub', 'test_pub', 'fcodes', 'test_fcodes'];
+
+      // Einstellungen der App (Preise, Impressum): jeder darf lesen
+      allow get: if col in ['config', 'test_config'] && id == 'app';
+
+      // Abo
+      allow get: if col in ['subs', 'test_subs'] && me(id);
+      allow create: if col == 'subs' && me(id) && testAn('config') && aboOk(false);
+      allow create: if col == 'test_subs' && me(id) && testAn('test_config') && aboOk(false);
+      allow update: if col == 'subs' && me(id) && testAn('config') && aboOk(resource.data.get('gift', false));
+      allow update: if col == 'test_subs' && me(id) && testAn('test_config') && aboOk(resource.data.get('gift', false));
+
+      // Rabattcodes: einzeln abrufen (keine Liste). Zähler nur um 1 erhöhen und nur, wenn der Code gerade im eigenen Abo steht
+      allow get: if col in ['promo', 'test_promo'] && signedIn();
+      allow update: if ((col == 'promo' && get(/databases/$(database)/documents/subs/$(request.auth.uid)).data.promo == id)
+                     || (col == 'test_promo' && get(/databases/$(database)/documents/test_subs/$(request.auth.uid)).data.promo == id)) && signedIn()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+                    && request.resource.data.used == resource.data.get('used', 0) + 1;
+
+      // Freunde: Code -> Nutzer, öffentliches Profil
+      allow get: if col in ['fcodes', 'test_fcodes', 'pub', 'test_pub'] && signedIn();
+      allow create: if col in ['fcodes', 'test_fcodes'] && signedIn() && id.matches('[A-Z0-9]{6}') && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow delete: if col in ['fcodes', 'test_fcodes'] && signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if col in ['pub', 'test_pub'] && me(id) && profilOk();
+      allow delete: if col in ['pub', 'test_pub'] && me(id);
+
+      // Letzter Besuch für die Statistik im Admin
+      allow create, update: if col in ['meta', 'test_meta'] && me(id) && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['last', 'ver', 'tier'])
+                    && zahl(request.resource.data, 'last', 9000000000000) && zahl(request.resource.data, 'ver', 99999) && wort(request.resource.data, 'tier', 10);
+      allow delete: if col in ['meta', 'test_meta', 'subs', 'test_subs'] && me(id);
+    }
+  }
+}

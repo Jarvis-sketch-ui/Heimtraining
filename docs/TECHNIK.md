@@ -1,0 +1,113 @@
+# Technik
+
+## Bausteine
+
+- **App:** eine Datei, `index.html`, ohne Framework. Vorn CSS, dann `glas.js` (WebGL-Glas), dann das Hauptprogramm. Namen im Code sind deutsch.
+- **Daten:** `S.cfg` (Plan, Einstellungen, Läufe, Essen), `S.m` (Trainingssätze je Monat), `S.hk` (Uhr-Werte). Lokal in `localStorage`, mit Konto in Firestore. `persist()` speichert lokal, `markDirty()` merkt für die Cloud vor, `touchCfg()` macht beides und zeichnet neu.
+- **Knöpfe:** `data-a="name"` ruft `A.name(d)` auf. Seiten stehen in `views`, Fenster von unten in `openSheet({kind})` und `SHX`.
+- **Firebase** (`heimtraining-d3218`, Frankfurt): Anmeldung mit E-Mail, Firestore. Sammlungen: `users/{uid}/docs` (cfg, m-JJJJ-MM, hk), `users/{uid}/routes`, `config`, `subs`, `promo`, `pub`, `fcodes`, `rewards`, `watch`, `meta`. Die Testseite nutzt dieselben mit `test_` davor. Der Web-Schlüssel im Code ist öffentlich und das ist richtig so, geschützt wird über die Regeln.
+- **Admin:** `admin/index.html`, wer Admin ist, entscheidet nur die Regel in Firestore.
+- **KI-Coach:** `server/ki` (Cloudflare Worker mit Workers AI). Er prüft Anmeldung und Pro, begrenzt Fragen und hilft bei Krisenwörtern mit Notrufnummern. Für die Android-App muss dort noch die Herkunft `https://localhost` erlaubt werden.
+- **Bilderkennung:** `ki/` läuft auf dem Gerät. Karte: MapLibre in `karte/`, Kacheln von OpenFreeMap, nur nach Zustimmung.
+- **Läufe:** `LM` rechnet Strecke und Zeit, `RTE` speichert den Weg klein, einzeln unter `routes`.
+- **Rechtstexte:** `werkstatt/recht/texte.py` ist die Quelle, `recht/*.html` das Ergebnis, die App zeigt dieselben Seiten. Name und Anschrift kommen aus der Admin-App (`config/app`, Feld `imp`).
+- **Fassungen:** Website (`HT_SITE`), private Artifact-Fassung (alles frei, ohne Firebase), Vorschau (`HT_DEMO`, Beispieldaten), Android (`HTNativ`).
+- **Schutz:** CSP mit Prüfsummen, SRI, `esc()` für alle Eingaben, `rein()` für Sicherungen, `frRein()` für Daten von Freunden.
+
+## Wo steht was in index.html (Zeilen am 25.12.2026)
+
+- 1372: state
+- 1380: v28: Calisthenics lernen
+- 1516: v29: Daten von der Apple Watch
+- 1554: sammelt einzelne Messungen und rechnet daraus Tageswerte
+- 1593: Text aus dem Kurzbefehl
+- 1626: Export aus der Health-App: export.zip auf dem Gerät lesen
+- 1721: deload: a lighter week that leaves the plan itself untouched
+- 1736: calculations
+- 1818: views
+- 2040: muscles
+- 2107: coach engine: personal strength, load, recovery, readiness
+- 2219: v29: Vitalwerte, dein eigener Normalbereich
+- 2241: andere Sportarten von der Uhr zählen in Belastung und Erholung
+- 2260: Bereitschaft aus bis zu 21 Faktoren
+- 2311: Leistung je Tag und was bei dir einen Unterschied macht
+- 2348: Form: Fitness (42 Tage) gegen Müdigkeit (7 Tage)
+- 2356: jede Übung: geht es voran, und wenn nicht, warum?
+- 2380: Ferien und Feiertage: Tage ab 1.12.2026, Quelle OpenHolidays (ODbL), reicht bis Sommer 2030
+- 2391: Schlafplan für heute Abend
+- 2400: Gleichgewicht
+- 2405: Wachstum: nur für 10 bis 17 Jahre, aus deinen Größen-Einträgen
+- 2443: profile: age and height tune recovery, step size, deload timing
+- 2497: weekly review
+- 2539: deload advice
+- 2559: exercise guides
+- 2585: exercise library: 100 exercises, text only, with equipment and muscles
+- 2691: 3: warm-up and stretching, chosen by today's muscles
+- 2724: 2: badges and records
+- 2760: "what is new": shown once per device after each update
+- 2825: monthly goals: targets come from last month, finished ones are stored and give points
+- 2849: jogging, body measurements, weekly goal, reminders
+- 2961: rank, badges, daily check, widget details
+- 3230: 4: monthly max test
+- 3242: 5: move a training
+- 3252: exercise library: search, filter by muscle, level and equipment
+- 3269: adjust today: shorter, easier, without a muscle group
+- 3297: 8-week programs: test, plan, final test
+- 3352: 6: several plans
+- 3363: one plan proposal from the coach
+- 3405: coach: rule-based progression + optional answers from Claude
+- 3469: v29: Coach, Hinweise nach Wichtigkeit
+- 3525: Bausteine
+- 3590: Fragen, ohne KI aus deinen Daten beantwortet
+- 3606: worauf sich der Coach stützt
+- 3665: KI-Coach: freie Fragen. Website: eigener Dienst bei Cloudflare, Claude-Version: Claude
+- 3777: Glas zum Anfassen: alles bleibt an seinem Platz, dehnt sich aber leicht; Linsen lassen sich ziehen
+- 3866: Hintergrund und Widgets in einem Bild: weiches Farblicht, das sich in den Glaskarten wirklich bricht
+- 4059: rest timer
+- 4072: sheets
+- 4229: workout mode: guided, full screen, every set saved at once
+- 4321: actions
+- 4619: sync (per-person data in the artifact's database)
+- 4698: website: accounts with Firebase (e-mail, password, confirmation link)
+- 5116: v29: Apple Watch verbinden
+- 5207: v17: subscriptions, legal, backup, records
+- 5349: legal texts (operator data comes from the admin app)
+- 5354: backup: file, text, automatic snapshots
+- 5411: personal records
+- 5460: v17: supplements
+- 5565: v17: food and drinks
+- 5570: Getränke: zählen mit ihrem Wasseranteil zum Trinken, egal ob gesucht, gescannt oder fotografiert
+- 5631: Portionen: zu jedem Lebensmittel passende Mengen
+- 5783: Zählen: aus 17 Körperpunkten wird eine Bewegung von 0 (Start) bis 1 (ganz ausgeführt)
+- 5837: Kamera zählt mit: Bild bleibt auf dem Gerät, die Punkte rechnet ein Hintergrund-Arbeiter aus
+- 5934: Foto: Bilderkennung direkt auf dem Gerät (Website) oder über Claude (private Version)
+- 5953: Foto: ganze Teller. Aus den Bereichen im Bild wird eine Liste, ohne Doppeltes und ohne Zutaten eines fertigen Gerichts
+- 6125: nutrition and supplements inside the coach
+- 6144: v17: friends and leaderboard (website with account)
+- 6235: v17: charts, section looks, motion
+- 6317: example data for the private preview
+- 6359: v18: invite friends, first-run intro, share pictures
+- 6403: share pictures
+- 6446: intro on the very first start
+- 6547: Calisthenics: Stand, Steigerung und Wochenplan
+- 6608: Calisthenics: Ansichten
+- 6696: Lauf-Motor: macht aus GPS-Punkten Strecke, Zeit und Kilometerzeiten. Gleiche Rechnung wie in der Android-App
+- 6743: Strecken: liegen einzeln, damit die App beim Start schnell bleibt
+- 6751: Karte: wird erst geladen, wenn man sie erlaubt. Sonst zeichnet die App nur die Linie
+- 6787: Lauf aufzeichnen
+- 6890: gespeicherten Lauf ansehen
+- 6912: v32: Einrichtung, Plan-Baukasten, Führung und Hilfe
+- 6913: Plan-Baukasten: wählt Übungen nach Stand, Geräten, Zeit und Ziel
+- 6961: Einrichtung nach der ersten Anmeldung
+- 7021: Führung: dunkelt ab und zeigt nacheinander die wichtigen Stellen
+- 7086: Hilfe: Führungen und häufige Fragen
+- 7110: v32: Rechtstexte. Die App zeigt dieselben Seiten, die auch öffentlich unter recht/ stehen
+- 7121: Einwilligung: einmal, bevor etwas gespeichert wird. Danach kommt für Neue die Einrichtung
+- 7146: v32: Android-App. Alles hier läuft nur in der installierten App (window.HTNativ), nie auf der Website
+- 7148: Mitteilungen: Training, Serie und Schlafenszeit. Die nächsten 14 Tage werden bei jeder Änderung neu geplant
+- 7161: Widget auf dem Startbildschirm
+- 7168: Health Connect: die Sammelstelle von Android für Gesundheitsdaten (früher Google Fit)
+- 7226: Zurück-Taste: schließt immer das Oberste. false heißt: App in den Hintergrund
+- 7240: Lauf: Anschluss an den Dienst, der im Hintergrund aufzeichnet
+- 7250: Abo in der App: solange Bezahlen aus ist, sind alle Funktionen frei
+- 7267: Start der App

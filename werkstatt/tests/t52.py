@@ -1,0 +1,15 @@
+from pfad import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=2)
+    ctx.route("**/www.gstatic.com/**", lambda r: r.abort()); ctx.add_init_script(path="./fbmock.js")
+    pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    pg.goto("http://localhost:8765/index.html")
+    pg.evaluate("()=>{localStorage.clear();localStorage.setItem('__fbstore','{}');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('heimtraining-seen','999');localStorage.setItem('ht-onb','1')}")
+    pg.reload(); pg.wait_for_timeout(1500)
+    pg.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.t='more';document.body.appendChild(b);b.click();b.remove();})()"); pg.wait_for_timeout(800)
+    pg.locator(".icpick").scroll_into_view_if_needed(); pg.locator("[data-a=iconSet][data-v=puls]").click(); pg.wait_for_timeout(500)
+    print("ati:", pg.evaluate("document.getElementById('ati').getAttribute('href')"))
+    pg.locator(".icpick").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+    pg.locator(".icpick").locator("xpath=..").screenshot(path="iconcard.png")
+    pg.reload(); pg.wait_for_timeout(800); print("after reload:", pg.evaluate("document.getElementById('ati').getAttribute('href')"))
+    print(errs)
