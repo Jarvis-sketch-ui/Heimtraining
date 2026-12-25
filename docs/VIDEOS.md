@@ -8,7 +8,7 @@ Stand: 25. Dezember 2026. Der Skill heißt `tagesvideo` und steht in `.claude/sk
 - Ordner `werkstatt/aus/video/<Datum>-<Thema>/` (nicht in git): `video.mp4` (1080 × 1920, 30 Bilder je Sekunde), `titelbild.png`, `texte.md`.
 - Alles entsteht auf diesem Rechner: App mit erfundenen Beispieldaten, eigene Figuren aus der App, Musik aus eigener Rechnung. Keine fremden Bilder, keine fremde Musik, keine echten Personen, keine Kosten.
 - `werkstatt/video/gemacht.json` merkt sich, was schon dran war. Name, Adresse und Store-Hinweis stehen nur in `werkstatt/video/einstellungen.json`.
-- Test: `python3 werkstatt/video/test.py`.
+- Test: `python3 werkstatt/video/test.py` (etwa eine Minute). Jedes Thema in der App durchklicken: `--teil 1/3`, `--teil 2/3`, `--teil 3/3` (je etwa 4 Minuten, höchstens zwei gleichzeitig).
 
 ## Mindestalter
 

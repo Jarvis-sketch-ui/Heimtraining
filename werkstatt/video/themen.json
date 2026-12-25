@@ -7,15 +7,16 @@
    "name": "Trinken eintragen",
    "szenen": [
     {"art": "einstieg", "titel": "Hast du heute *genug* getrunken?", "dauer": 3, "app": {"vor": [["seite", "food"]]}},
-    {"titel": "Ein Tipp, und das *Glas* füllt sich", "dauer": 4.2, "app": {"tun": [["warte", 0.8], ["tipp", "button|+ 250 ml"], ["warte", 1], ["tipp", "button|+ 500 ml"]]}},
+    {"titel": "Ein Tipp, und das *Glas* füllt sich", "dauer": 4.2, "app": {"vor": [["rolle", "article.card|kcal", 0, 90]], "tun": [["warte", 0.8], ["tipp", "button|+ 250 ml"], ["warte", 1], ["tipp", "button|+ 500 ml"]]}},
     {"titel": "Du siehst sofort, was noch *fehlt*", "dauer": 3.4, "app": {"lupe": {"wahl": "article.card|kcal"}}},
-    {"titel": "Rund *1,5 Liter* am Tag sind ein guter Richtwert", "dauer": 4.2, "zeigt": "ring", "zahl": "1,5", "einheit": "Liter am Tag", "anteil": 0.75, "quelle": "Deutsche Gesellschaft für Ernährung"}
+    {"titel": "Rund *1,5 Liter* am Tag sind ein guter Richtwert", "dauer": 4.2, "unter": "Bei Hitze und beim Sport darf es mehr sein.", "zeigt": "ring", "zahl": "1,5", "einheit": "Liter am Tag", "anteil": 0.75, "quelle": "Deutsche Gesellschaft für Ernährung"}
    ],
    "text": "Ein Glas getrunken? Ein Tipp reicht. Die App füllt das Glas auf und zeigt, was heute noch fehlt. Als Richtwert nennt die Deutsche Gesellschaft für Ernährung rund 1,5 Liter am Tag. Bei Hitze und beim Sport braucht der Körper mehr.\n\nWie viel hast du heute schon?",
    "youtube": "Hast du heute genug getrunken? So trägst du es mit einem Tipp ein",
    "tags": ["#wassertrinken", "#trinken"],
    "quellen": [
-    {"name": "Deutsche Gesellschaft für Ernährung", "url": "https://www.dge.de/gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/", "aussage": "Rund 1,5 Liter am Tag trinken, am besten Wasser oder andere kalorienfreie Getränke.", "gelesen": "2026-12-25"}
+    {"name": "Deutsche Gesellschaft für Ernährung", "url": "https://www.dge.de/gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/", "aussage": "Rund 1,5 Liter am Tag trinken, am besten Wasser oder andere kalorienfreie Getränke.", "gelesen": "2026-12-25"},
+    {"name": "Deutsche Gesellschaft für Ernährung, Referenzwert Wasser", "url": "https://www.dge.de/wissenschaft/referenzwerte/wasser/", "aussage": "Bei Hitze und bei hohem Energieumsatz, also auch beim Sport, braucht der Körper mehr Wasser.", "gelesen": "2026-12-25"}
    ]},
   {"id": "kniebeuge",
    "format": "uebung",
@@ -43,7 +44,7 @@
     {"art": "einstieg", "titel": "Wie lange *Pause* zwischen zwei Sätzen?", "dauer": 3, "zeigt": "ring", "zahl": "90", "einheit": "Sekunden", "anteil": 0.75},
     {"titel": "Am Anfang reichen wohl *1 bis 2 Minuten*", "dauer": 4.4, "zeigt": "balken", "balken": [{"name": "Neu dabei", "wert": 90, "text": "1 bis 2 Min"}, {"name": "Schon lange dabei", "wert": 150, "text": "über 2 Min"}], "quelle": "Grgic und Kollegen, 2018, Übersicht über 23 Studien"},
     {"titel": "Die Pause läuft in der App *von selbst*", "dauer": 4.8, "app": {"vor": [["seite", "today"], ["ruf", {"a": "woStart"}]], "tun": [["warte", 0.9], ["tipp", "[data-a=woDone]|Mittel"]]}},
-    {"titel": "Ist sie um, geht es *weiter*", "dauer": 3.2, "app": {}}
+    {"titel": "Noch müde? Häng *15 Sekunden* dran", "dauer": 3.2, "app": {"tun": [["warte", 1], ["tipp", "[data-a=woPlus]"]]}}
    ],
    "text": "Eine Übersicht über 23 Studien sagt: Wer neu dabei ist, kommt mit 60 bis 120 Sekunden gut hin. Wer schon lange trainiert, braucht für mehr Kraft eher über 2 Minuten.\n\nWie lange machst du Pause?",
    "youtube": "Wie lange Pause zwischen den Sätzen? Das sagen 23 Studien",
@@ -96,7 +97,8 @@
    "youtube": "Noch kein Liegestütz? So fängst du an",
    "tags": ["#übung", "#ohnegeräte", "#liegestütze", "#anfänger"],
    "quellen": [
-    {"name": "NHS, britischer Gesundheitsdienst", "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/", "aussage": "Beschreibt Mini-Kniebeugen und Liegestütze an der Wand Schritt für Schritt.", "gelesen": "2026-12-25"}
+    {"name": "NHS, britischer Gesundheitsdienst", "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/", "aussage": "Beschreibt Mini-Kniebeugen und Liegestütze an der Wand Schritt für Schritt.", "gelesen": "2026-12-25"},
+    {"name": "Ebben und Kollegen, 2011", "url": "https://pubmed.ncbi.nlm.nih.gov/21873902/", "aussage": "Kleine Studie mit 23 Menschen: Liegen die Hände erhöht, drückt weniger Gewicht auf die Arme als beim normalen Liegestütz.", "gelesen": "2026-12-25"}
    ]},
   {"id": "schlaf",
    "format": "tipp",
@@ -109,10 +111,10 @@
     {"titel": "Im *Tagescheck* trägst du deinen Schlaf ein", "dauer": 4.2, "app": {"vor": [["seite", "today"], ["rolle", "[data-a=pTog]|Tagescheck", 0, 150]], "tun": [["warte", 0.8], ["tipp", "[data-a=pTog]|Tagescheck"]]}}
    ],
    "text": "Der britische Gesundheitsdienst nennt 7 bis 9 Stunden Schlaf für die meisten gesunden Erwachsenen. Kinder und Jugendliche brauchen meist mehr. In der App trägst du morgens ein, wie lange du geschlafen hast.\n\nWie viele Stunden waren es letzte Nacht?",
-   "youtube": "Wie viel Schlaf brauchst du, wenn du trainierst?",
+   "youtube": "Wie viel Schlaf brauchst du? 7 bis 9 Stunden sind normal",
    "tags": ["#schlaf", "#regeneration"],
    "quellen": [
-    {"name": "NHS, britischer Gesundheitsdienst", "url": "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/", "aussage": "Die meisten gesunden Erwachsenen brauchen etwa 7 bis 9 Stunden Schlaf. Kinder und Jugendliche meist mehr.", "gelesen": "2026-12-25"}
+    {"name": "NHS, britischer Gesundheitsdienst", "url": "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/", "aussage": "Die meisten gesunden Erwachsenen brauchen etwa 7 bis 9 Stunden Schlaf. Kinder und Jugendliche meist mehr. Hilfreich: feste Zeiten, Handy vor dem Schlafen weglegen, abends kein Koffein.", "gelesen": "2026-12-25"}
    ]},
   {"id": "essen-text",
    "format": "app",
