@@ -87,7 +87,7 @@ async function load() {
     st.subs = s.docs.map(d => subRein(d.id, aboJetzt(d.data()))); st.meta = m.docs.map(d => ({ id: d.id, last: Math.min(zahl(d.data().last), 8e15) }));
     st.err = '';
   } catch (e) { st.ok = false; st.err = 'Kein Admin-Zugriff. Prüfe, ob die Firebase-Regeln eingetragen sind und ob du mit deiner Admin-E-Mail angemeldet bist.'; }
-  st.busy = false; draw();
+  st.busy = false; draw(); if (st.ok) meldLad();
 }
 async function saveCfg(msg) { try { await db.collection(R('config')).doc('app').set(st.cfg); toast(msg || 'Gespeichert.'); } catch (e) { toast('Speichern fehlgeschlagen.'); } }
 const active = s => s.tier && s.tier !== 'free' && (!s.until || s.until > Date.now());
@@ -103,7 +103,7 @@ function vHome() {
     <div class="card stat"><span class="muted">In Testphase</span><b>${act.filter(s => s.trial).length}</b></div>
     <div class="card stat"><span class="muted">Umsatz pro Monat</span><b>${eur(mrr)}</b></div></div>
     <p class="muted">${st.env === 't' ? 'Testseite: alle Zahlen sind Testdaten, es fließt kein Geld.' : st.cfg.test ? 'Echte Seite, aber Testmodus ist an: Abos kosten nichts.' : 'Echte Seite im Live-Betrieb.'}</p>
-    <h2>Rabattcodes</h2><div class="card">${st.promo.length ? st.promo.slice(0, 5).map(p => `<div class="li"><span><b>${esc(p.id)}</b> <span class="muted">${pTxt(p)}</span></span><span class="muted">${zahl(p.used)}${p.max ? ' / ' + zahl(p.max) : ''} eingelöst</span></div>`).join('') : '<p class="muted">Noch keine.</p>'}</div>`;
+    <h2>Rabattcodes</h2><div class="card">${st.promo.length ? st.promo.slice(0, 5).map(p => `<div class="li"><span><b>${esc(p.id)}</b> <span class="muted">${pTxt(p)}</span></span><span class="muted">${zahl(p.used)}${p.max ? ' / ' + zahl(p.max) : ''} eingelöst</span></div>`).join('') : '<p class="muted">Noch keine.</p>'}</div>` + vMeld();
 }
 const pTxt = p => p.months ? `${p.months} Monat${p.months > 1 ? 'e' : ''} ${TN[p.tier || 'plus']} gratis` : `${p.pct} %${p.tier ? ' auf ' + TN[p.tier] : ''}`;
 const genCode = () => { const C = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', a = new Uint8Array(1); let c = ''; while (c.length < 10) { crypto.getRandomValues(a); if (a[0] < 248) c += C[a[0] % 31]; } return c; };
@@ -123,7 +123,22 @@ function vPrice() {
     <div class="row" style="margin-top:10px"><label>Pro pro Monat (€)<input data-k="pro.0" type="number" step="0.01" value="${P.pro[0]}"></label><label>Pro pro Jahr (€)<input data-k="pro.1" type="number" step="0.01" value="${P.pro[1]}"></label></div>
     <div class="row" style="margin-top:10px"><label>Testphase in Tagen (0 = keine)<input id="trial" type="number" value="${c.trial}"></label><label>Fotos pro Tag (Pro)<input id="phmax" type="number" value="${c.photoMax || 20}"></label></div>
     <button class="btn p" data-a="priceSave" style="margin-top:14px;width:100%">Speichern</button></div>
-    <h2>Testmodus</h2><div class="card"><p class="muted" style="margin-bottom:10px">Im Testmodus kann jeder Abos abschließen, ohne zu zahlen. Ausschalten erst, wenn Stripe eingerichtet ist.</p><div class="seg"><button data-a="testSet" data-v="1" aria-pressed="${!!c.test}">Testmodus an</button><button data-a="testSet" data-v="0" aria-pressed="${!c.test}">Echte Zahlungen</button></div></div>`;
+    <h2>Testmodus</h2><div class="card"><p class="muted" style="margin-bottom:10px">Im Testmodus kann jeder Abos abschließen, ohne zu zahlen. Ausschalten erst, wenn Stripe eingerichtet ist.</p><div class="seg"><button data-a="testSet" data-v="1" aria-pressed="${!!c.test}">Testmodus an</button><button data-a="testSet" data-v="0" aria-pressed="${!c.test}">Echte Zahlungen</button></div></div>` + vDroidKi();
+}
+// KI-Coach in der Android-App. Hier wird nur droid.ki geändert, alles andere unter droid bleibt stehen
+function vDroidKi() {
+  const c = st.cfg, an = !!(c.droid && c.droid.ki === true);
+  return `<h2>KI-Coach in der Android-App</h2><div class="card"><p class="muted" style="margin-bottom:10px">Schalte ihn erst ein, wenn der KI-Dienst mit der Freigabe für Android bei Cloudflare läuft. Solange Bezahlen in Android aus ist, dürfen ihn dort alle kostenlos nutzen.${c.ki ? '' : ' Im Moment ist noch kein KI-Dienst verbunden.'}</p><div class="seg"><button data-a="droidKi" data-v="1" aria-pressed="${an}">An</button><button data-a="droidKi" data-v="0" aria-pressed="${!an}">Aus</button></div></div>`;
+}
+// Meldungen aus der App. Alles darin haben Fremde geschrieben, darum immer mit esc() und gekürzt anzeigen
+const MART = { ki: 'KI-Antwort' }, MGR = { gefaehrlich: 'gefährlich', falsch: 'falsch', beleidigend: 'beleidigend', anderes: 'anderes' }, aus = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : 'unbekannt', lang = v => typeof v === 'string' ? v.slice(0, 4000) : '';
+async function meldLad() {
+  const env = st.env; let L = null; try { const q = await db.collection(R('meldungen')).get(); L = q.docs.map(d => { const x = d.data(); return { id: d.id, art: aus(MART, x.art), grund: aus(MGR, x.grund), frage: lang(x.frage), antwort: lang(x.antwort), at: Math.min(zahl(x.at), 8e15) }; }).sort((a, b) => (b.grund === 'gefährlich') - (a.grund === 'gefährlich') || b.at - a.at); } catch (e) {}
+  if (env !== st.env) return; st.meld = L; if (st.ok && st.tab === 'home') draw();
+}
+function vMeld() {
+  const L = st.meld; if (L === undefined) return '';
+  return `<h2>Meldungen${L && L.length ? ` (${L.length})` : ''}</h2><div class="card">${!L ? '<p class="muted">Lassen sich nicht laden. Sind die neuen Firebase-Regeln eingetragen?</p>' : L.length ? L.slice(0, 50).map(m => `<div class="li" style="align-items:flex-start"><span style="min-width:0;overflow-wrap:anywhere"><span class="tag">${esc(m.grund)}</span> <span class="muted">${esc(m.art)} · ${fmtD(m.at)}</span>${m.frage ? `<br><b>Frage:</b> <span style="white-space:pre-wrap">${esc(m.frage)}</span>` : ''}<br><b>Antwort:</b> <span style="white-space:pre-wrap">${esc(m.antwort)}</span></span><button class="btn s d" data-a="meldDel" data-id="${esc(m.id)}">Löschen</button></div>`).join('') : '<p class="muted">Keine.</p>'}</div>`;
 }
 function vFeat() {
   const F = st.cfg.feat || {};
@@ -162,7 +177,9 @@ const A = {
   async in() { const m = $('#m').value.trim(), p = $('#pw').value; st.err = ''; try { await auth.signInWithEmailAndPassword(m, p); } catch (e) { st.err = 'Anmeldung fehlgeschlagen.'; draw(); } },
   async out() { await auth.signOut(); },
   tab(d) { st.tab = d.v; draw(); scrollTo(0, 0); },
-  env(d) { st.env = d.v; localStorage.setItem('ht-admin-env', d.v); st.cfg = null; load(); },
+  async droidKi(d) { const ki = d.v === '1'; try { await db.collection(R('config')).doc('app').set({ droid: { ki } }, { merge: true }); st.cfg.droid = Object.assign({}, st.cfg.droid, { ki }); toast('Gespeichert.'); } catch (e) { toast('Speichern fehlgeschlagen.'); } draw(); },
+  async meldDel(d) { if (!confirm('Meldung löschen?')) return; try { await db.collection(R('meldungen')).doc(d.id).delete(); toast('Gelöscht.'); } catch (e) { toast('Löschen fehlgeschlagen.'); } meldLad(); },
+  env(d) { st.meld = undefined; st.env = d.v; localStorage.setItem('ht-admin-env', d.v); st.cfg = null; load(); },
   pGen() { st.pf.code = genCode(); draw(); },
   pKind(d) { st.pf.kind = d.v; st.pf.val = d.v === 'pct' ? 20 : 1; draw(); },
   async pAdd() {

@@ -12,7 +12,7 @@
     const snap = () => ({ id, exists: path in store, data: () => store[path] ? JSON.parse(JSON.stringify(store[path])) : undefined, ref: docRef(path), metadata: { hasPendingWrites: false, fromCache: false } });
     return { id, path,
       async get() { if (path.endsWith('config/admin') && !ADMIN) throw { code: 'permission-denied' }; return snap(); },
-      async set(d, o) { pruef(d); const inc = v => v && v.__inc; const cur = o && o.merge ? (store[path] || {}) : {}; store[path] = Object.assign({}, cur, JSON.parse(JSON.stringify(d))); save(); fire(path); fire(parent); },
+      async set(d, o) { pruef(d); const inc = v => v && v.__inc; const cur = o && o.merge ? (store[path] || {}) : {}; const tief = (a, b) => { const z = Object.assign({}, a); for (const k in b) z[k] = o && o.merge && b[k] && a && a[k] && typeof b[k] === 'object' && typeof a[k] === 'object' && !Array.isArray(b[k]) && !Array.isArray(a[k]) && !b[k].__inc ? tief(a[k], b[k]) : b[k]; return z; }; store[path] = tief(cur, JSON.parse(JSON.stringify(d))); save(); fire(path); fire(parent); },
       async update(d) { if (!(path in store)) throw { code: 'not-found' }; for (const k in d) store[path][k] = d[k] && d[k].__inc ? (store[path][k] || 0) + d[k].__inc : d[k]; save(); fire(path); },
       async delete() { delete store[path]; save(); fire(path); fire(parent); },
       onSnapshot(cb, err) { const f = () => cb(snap()); (listeners[path] = listeners[path] || []).push(f); setTimeout(f, 10); return () => {}; },
