@@ -26,7 +26,8 @@ def mitte(n,sel):
     return a
 def finger(n,b,g):
     # Fingertipps in der Seite selbst auslösen: So stimmt der Abstand auch, wenn der Rechner gerade viel zu tun hat
-    n.ev("""([x,y,g])=>new Promise(f=>{const t=()=>document.elementFromPoint(x,y).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:x,clientY:y}));t();let i=0;const w=()=>{if(i>=g.length)return f();setTimeout(()=>{t();i++;w()},g[i])};w()})""",[*b,g])
+    # und jeder weitere Tipp trägt genau den gewünschten Abstand als Zeit
+    n.ev("""([x,y,g])=>new Promise(f=>{let z=0;const t=s=>{const e=new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:x,clientY:y});if(s)Object.defineProperty(e,'timeStamp',{value:s});document.elementFromPoint(x,y).dispatchEvent(e);z=performance.now()};t();let i=0;const w=()=>{if(i>=g.length)return f();const s=z+g[i];setTimeout(()=>{t(s);i++;w()},g[i])};w()})""",[*b,g])
 def tap2(n,sel,gap=150): finger(n,mitte(n,sel),[gap]); n.pg.wait_for_timeout(700)
 def tap(n,sel,w=700): finger(n,mitte(n,sel),[]); n.pg.wait_for_timeout(w)
 def setz(n,sel,v): n.ev("([s,v])=>{const i=document.querySelector(s);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}",[sel,str(v)])
