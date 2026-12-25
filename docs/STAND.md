@@ -29,7 +29,7 @@ App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple s
 6. [ ] KI-Dienst bei Cloudflare einrichten (`server/ki/README.md`), sonst antwortet der Chat nur mit den eingebauten Antworten.
 7. [ ] Bezahlen: App-Seite ist vorbereitet und ausgeschaltet, der Server zum Prüfen der Käufe fehlt.
 8. [ ] Neue Namen vorschlagen und prüfen, ob sie frei sind. Noch nichts recherchiert.
-9. [ ] Video-Skill bauen, siehe `docs/VIDEOS.md`. Noch nicht begonnen.
+9. [x] Video-Skill: fertig, siehe `docs/VIDEOS.md` und Skill `tagesvideo`.
 10. [ ] Einfache Schritt-für-Schritt-Anleitung für alles, was nur der Nutzer selbst machen kann.
 
 ## Bekannte Kleinigkeiten

@@ -29,10 +29,11 @@ def apptag(d):
 def schreibe_texte(th, E, pfad, tag):
     T = E['hashtags']; eig = th.get('tags', []); q = th.get('quellen', [])
     def tags(p, k): return ' '.join(list(dict.fromkeys(eig[:2] + T[p] + eig[2:]))[:k])
-    beispiel = 'Alle Zahlen in der App sind Beispieldaten.' if any(s.get('app') or s.get('beispiel') for s in th['szenen']) else ''
+    abo = f"Die gezeigte Funktion gehört zu {th['abo']}, das ist ein Abo in der App." if th.get('abo') else ''
+    beispiel = 'Alle Zahlen in der App sind Beispieldaten.' if any('app' in s or s.get('beispiel') for s in th['szenen']) else ''
     quelle = '\n'.join('Quelle: ' + x['name'] + (' ' + x['url'] if x.get('url') else '') for x in q)
-    haupt = '\n\n'.join(x for x in (th['text'], f"{E['app_name']}: {E['hinweis_store']}", beispiel, quelle, E['werbehinweis'] + '.') if x)
-    yt = '\n\n'.join(x for x in (th['text'], f"{E['app_name']}: {E['hinweis_store']}\n{E['adresse']}", beispiel, quelle, E['werbehinweis'] + '.') if x)
+    haupt = '\n\n'.join(x for x in (th['text'], f"{E['app_name']}: {E['hinweis_store']}", abo, beispiel, quelle, ('Hör auf, wenn etwas wehtut.' if th['format'] == 'uebung' else ''), E['werbehinweis'] + '.') if x)
+    yt = '\n\n'.join(x for x in (th['text'], f"{E['app_name']}: {E['hinweis_store']}\n{E['adresse']}", abo, beispiel, quelle, ('Hör auf, wenn etwas wehtut.' if th['format'] == 'uebung' else ''), E['werbehinweis'] + '.') if x)
     aus = f"""# {th['name']} · {tag.day}. {MONATE[tag.month - 1]} {tag.year}
 
 Zum Kopieren. Erst Video und Titelbild ansehen, dann mit Buffer hochladen.
@@ -83,6 +84,7 @@ def baue(th, E, ordner, tag, probe=False, bilder=None):
     bpm, bj = ton.tempo(f"{tag}{th['id']}"); schlag = bj / FPS
     S = [dict(s) for s in th['szenen']] + [{'art': 'schluss', 'titel': th.get('schluss', 'Probier es *heute* aus.'), 'dauer': 3.4}]
     if probe: S = S[:2] + S[-1:]
+    for s in S: s['oben'] = ' · '.join(x for x in (E['werbehinweis'], 'Beispieldaten' if 'app' in s or s.get('beispiel') or s.get('reihe') else '', f"Teil von {th['abo']}" if 'app' in s and th.get('abo') else '') if x)
     t = 0.
     for i, s in enumerate(S): s['von'] = t; t = round(t + max(2, round(s['dauer'] / schlag)) * schlag, 4); s['bis'] = t
     S[-1]['bis'] = dauer = round(t + (.6 if not probe else 0), 4); N = round(dauer * FPS)
@@ -91,12 +93,12 @@ def baue(th, E, ordner, tag, probe=False, bilder=None):
         try:
             tipps = []
             for i, s in enumerate(S):
-                if s.get('app') or s.get('figur') or s.get('reihe'): app = app or aufnahme.App(b, apptag(tag))
+                if 'app' in s or s.get('figur') or s.get('reihe'): app = app or aufnahme.App(b, apptag(tag))
                 if s.get('figur'): s['svg'] = app.figur(s['figur']); s['zeigt'] = 'figur'
                 if s.get('reihe'):
-                    s['werte'] = app.reihe(s['reihe']); s['zeigt'] = 'kurve'
+                    w = app.reihe(s['reihe'], 34); letzte = max([x[0] for x in w] or [0]); s['werte'] = [[x[0] + 30 - letzte, x[1]] for x in w if x[0] + 30 - letzte >= 1]; s['zeigt'] = 'kurve'
                     if len(s['werte']) < 5: raise SystemExit(f"Zu wenige Beispielwerte für {s['reihe']}")
-                if s.get('app'):
+                if 'app' in s:
                     ziel = os.path.join(arbeit, f'{i:02d}'); a = app.szene(s['app'], ziel, s['bis'] - s['von'] + .34)
                     rt = [a['rechtecke'].get(k) for k in range(a['n'])]; s['clip'] = {'pfad': '/' + os.path.relpath(ziel, WURZEL), 'n': a['n'], 'tipps': a['tipps'], 'rechtecke': rt}
                     s['lupe'] = s['app'].get('lupe'); tipps += [s['von'] + x[0] for x in a['tipps']]

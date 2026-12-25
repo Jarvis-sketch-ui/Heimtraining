@@ -105,7 +105,10 @@ class App:
             self.pg.evaluate('ms => __uhr.schritt(ms)', 1000 / FPS)
             if nur is None or i in nur:
                 self.bild(os.path.join(ordner, f'{i:04d}.jpg')); aus['bilder'].append(i)
-            if lupe: aus['rechtecke'][i] = self.finde(lupe['wahl'])
+            if lupe:
+                q = self.finde(lupe['wahl'])
+                if q: q['h'] = min(q['h'], lupe.get('kappe', 320))   # hohe Karten: nur der obere Teil, sonst wird nichts größer
+                aus['rechtecke'][i] = q
         if lupe and not any(aus['rechtecke'].values()): raise SystemExit(f"Lupe findet nichts: {lupe['wahl']}")
         return aus
     def figur(self, k):
