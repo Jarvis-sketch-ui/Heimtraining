@@ -23,7 +23,7 @@ Alles andere macht Claude. Geh einfach von oben nach unten durch. Hängst du fes
 
 In der App, die bis jetzt online ist (Version 30), steckt ein Fehler: Hast du deine Körpergröße eingetragen, kommen Plan, Läufe, Essen und Gewicht nicht mehr in deinem Konto an. Auf deinem Handy ist alles da.
 
-1. App öffnen, „Mehr“, dann „Sicherung“, dann „Als Datei sichern“.
+1. App öffnen, auf das Zahnrad tippen, dann „Alle Einstellungen“. Weiter unten bei „Sicherung“ auf „Als Datei sichern“ tippen.
 2. Bis zum Update weder die App noch die Browserdaten löschen.
 
 Nach dem Update kommt alles von selbst ins Konto.
