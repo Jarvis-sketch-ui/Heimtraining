@@ -916,7 +916,7 @@ h2{letter-spacing:-.022em}
 .kif textarea{flex:1;min-width:0;min-height:44px;height:44px;max-height:150px;resize:none;border:0;background:none;color:var(--ink);font:500 16px/1.35 var(--font);padding:11px 4px 11px 14px;outline:none}
 .kis{flex:none;width:44px;height:44px;border-radius:50%;background:#0a63cf;color:#fff;display:grid;place-items:center}.kis svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .kin{flex-wrap:nowrap;gap:12px}.kin .muted{font-size:13px;line-height:1.35}.kin .btn{flex:none}
-.kimeld{align-self:flex-start;min-height:44px;margin:-10px 0 -4px 6px;padding:0 9px;font-size:14px;color:var(--ink-2);text-align:left}p.kimeld{display:flex;align-items:center}.kimp{align-self:stretch;display:flex;flex-direction:column;gap:10px;padding:14px 15px;border-radius:22px;background:var(--knopf)}.kimp .muted{font-size:14px;line-height:1.4}.kimp .kimeld{margin:-4px 0 -8px -9px}
+.kimeld{align-self:flex-start;min-height:44px;margin:-10px 0 -4px 6px;padding:0 9px;font-size:14px;color:var(--ink-2);text-align:left}p.kimeld{display:flex;align-items:center}.kimp{align-self:stretch;display:flex;flex-direction:column;gap:10px;padding:14px 15px;border-radius:22px;background:var(--knopf)}.kimp .chips{flex-wrap:wrap;overflow:visible;padding:0;margin:0}.kimp .chips button{min-height:44px}.kimp .muted{font-size:14px;line-height:1.4}.kimp .kimeld{margin:-4px 0 -8px -9px}
 .kiw{display:flex;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:14px}.kiw .muted{display:block;font-size:14px}
 .schalt{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:99px;background:var(--well);position:relative;transition:background .2s;cursor:pointer}.schalt::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.28);transition:transform .25s var(--soft)}.schalt:checked{background:#2fae52}.schalt:checked::after{transform:translateX(20px)}
 /* ---------- Kamera zählt mit ---------- */
@@ -1332,7 +1332,8 @@ function start(o={}){if(cv)return;page=q1(o.seite||'[data-glas-seite]')||documen
   DARK=farbe('--glas-dunkel','#08202a');ACC=farbe('--glas-akzent','#ffd24a');ACCL=farbe('--glas-akzent-hell','#d83a20');
   cv=document.createElement('canvas');cv.className='glas-canvas';cv.setAttribute('aria-hidden','true');document.body.append(cv);gl=o.ohneWebGL?null:cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)document.documentElement.classList.add('glas-ersatz');
   if(o.werte)werte(o.werte);for(const k in gs)gs[k].v=gs[k].t;
-  if(gl){initGL();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false});cv.addEventListener('webglcontextrestored',()=>{initGL();ready=true;layout()})}
+  // Grafikspeicher weg: so lange wie ohne WebGL weiterarbeiten, eine verlorene Fläche malt der Browser weiß
+  if(gl){initGL();const g0=gl,er=document.documentElement.classList;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;er.add('glas-ersatz');cv.style.visibility='hidden';neu()});cv.addEventListener('webglcontextrestored',()=>{gl=g0;try{initGL()}catch(e){gl=null;return}er.remove('glas-ersatz');cv.style.visibility='';layout()})}
   const los=()=>{ready=true;layout();const ro=new ResizeObserver(neu);ro.observe(page);ro.observe(cv);
     new MutationObserver(m=>{if(m.some(x=>!(x.target.closest?.('[data-glas]'))))neu()}).observe(page,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','src','hidden']});
     new MutationObserver(m=>{if(m.some(x=>x.type==='attributes'?x.attributeName==='hidden':[...x.addedNodes,...x.removedNodes].some(n=>n.nodeType===1)))neu()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
@@ -4034,8 +4035,10 @@ void main(){
   const init = () => { P = { bg: prog(F_BG, gl), glas: prog(F_GLAS, gl) }; gl.bindVertexArray(gl.createVertexArray()); tx = fb = null; tw = 0; };
   try { init(); init2(); } catch (e) { console.warn(e); return null; }
   // Nimmt das System den Grafikspeicher weg, gilt sofort das einfache Glas aus dem CSS. Das gerechnete kommt erst zurück, wenn beide Flächen wieder da sind
-  let zurueck = 0; const weg = e => { e.preventDefault(); if (e.target === cv) P = null; else P2 = null; tot = true; document.documentElement.classList.remove('wglas'); };
-  const da = e => { try { if (e.target === cv) init(); else init2(); if (!P || !P2 || ++zurueck > 5) return; tot = false; W = 0; neuBg = such = true; document.documentElement.classList.add('wglas'); mal(true); los(); } catch (x) { console.warn('Glas:', x); } };
+  // Eine verlorene Fläche malt der Browser weiß, darum bleibt sie so lange unsichtbar
+  const einfach = () => { tot = true; document.documentElement.classList.remove('wglas'); cv.style.visibility = 'hidden'; };
+  let zurueck = 0; const weg = e => { e.preventDefault(); if (e.target === cv) P = null; else P2 = null; einfach(); };
+  const da = e => { try { if (e.target === cv) init(); else init2(); if (!P || !P2 || ++zurueck > 5) return; tot = false; cv.style.visibility = ''; W = 0; neuBg = such = true; document.documentElement.classList.add('wglas'); mal(true); los(); } catch (x) { console.warn('Glas:', x); } };
   for (const c of [cv, fest]) { c.addEventListener('webglcontextlost', weg); c.addEventListener('webglcontextrestored', da); }
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), page = $('#page');
   function maße() {
@@ -4049,7 +4052,7 @@ void main(){
   const nimm = (x, q) => { gl.useProgram(x.p); gl.uniform4fv(x.u.uQ, q); gl.uniform2f(x.u.uRes, W, HH); const R = document.documentElement.dataset; gl.uniform1f(x.u.uDark, R.mode === 'dark' ? 1 : 0); gl.uniform1f(x.u.uSchwarz, R.accent === 'black' ? 1 : 0); };
   function malBg(gl, x, vh) { const u = x.u, R = document.documentElement.dataset; gl.useProgram(x.p); gl.uniform4f(u.uQ, 0, 0, W, BH); gl.uniform2f(u.uRes, W, BH); gl.uniform1f(u.uDark, R.mode === 'dark' ? 1 : 0); gl.uniform1f(u.uSchwarz, R.accent === 'black' ? 1 : 0); gl.uniform1f(u.uT, T); gl.uniform1f(u.uOben, 0); gl.uniform1f(u.uW, W); gl.uniform1f(u.uVh, vh); gl.uniform1i(u.uLook, lookNr()); gl.uniform1f(u.uDim, dimW()); gl.uniform3fv(u.uC, C.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   // ein Fehler hier darf nie die App anhalten: dann gilt wieder das einfache Glas aus dem CSS
-  function mal(alles) { if (!tot) try { malen(alles); } catch (e) { console.warn('Glas:', e); tot = true; document.documentElement.classList.remove('wglas'); } }
+  function mal(alles) { if (!tot) try { malen(alles); } catch (e) { console.warn('Glas:', e); einfach(); } }
   function malen(alles) {
     if (tot || !page.offsetWidth) return; const y0 = oben, h0 = HH; maße(); if (oben !== y0 || HH !== h0) alles = true; const PF = lookNr() === 4 ? WRUHIG : WFARB, pal = (PF[document.body.dataset.sec] || PF.today).map(rgb);
     farbt = false; if (!C) C = pal; else if (C.some((c, i) => c.some((v, j) => Math.abs(v - pal[i][j]) > .004))) { C = C.map((c, i) => c.map((v, j) => v + (pal[i][j] - v) * (REDUCE ? 1 : .22))); neuBg = true; farbt = true; }
@@ -4655,7 +4658,7 @@ const A = {
     touchCfg(); toast(`Plan geändert: ${a.ex.name} ${planTxt(a.ex, a.change.sets, a.change.target)}`); if (a.state === 'ready') confetti();
   },
   ask(d) { kiFrage(d.q); }, kiSend() { const q = (($('#ki-t') || {}).value || '').trim(); if (!q) return ($('#ki-t') || { focus() {} }).focus(); kiFrage(q); }, kiStop() { if (KC.ab) KC.ab.abort(); },
-  kiMeld(d) { ui.kiM = ui.kiM === +d.i ? null : +d.i; bleib(); },
+  kiMeld(d) { ui.kiM = ui.kiM === +d.i ? null : +d.i; bleib(); const p = $('.kimp'); if (p) p.scrollIntoView({ block: 'center' }); },
   async kiMeldG(d) {
     const L = kiListe(), i = ui.kiM, m = L[i]; if (!m || KC.meld) return; let j = i; while (j >= 0 && L[j].v !== 'ich') j--; KC.meld = 1; bleib();
     const e = await melden('ki', { grund: d.k, frage: L[j] ? L[j].t : '', antwort: m.t }); KC.meld = 0; if (e === 'ok' || e === 'spaeter') { m.g = 1; if (ui.kiM === i) ui.kiM = null; kiMerk(); } bleib();
