@@ -16,6 +16,14 @@
 - **Fassungen:** Website (`HT_SITE`), private Artifact-Fassung (alles frei, ohne Firebase), Vorschau (`HT_DEMO`, Beispieldaten), Android (`HTNativ`).
 - **Schutz:** CSP mit Prüfsummen, SRI, `esc()` für alle Eingaben, `rein()` für Sicherungen, `frRein()` für Daten von Freunden.
 
+## Abgleich zwischen Geräten
+- Jedes Schreiben ist eine Transaktion: Stand vom Server lesen, zusammenführen, schreiben (`flush`). Vor dem ersten Stand vom Server wird nichts geschrieben (`gesehen`), auf dem Gerät wird immer sofort gespeichert.
+- Einstellungen (`cfg`, mit Läufen, Essen, Gewicht, Plan ...) führt `cfgMerge` Eintrag für Eintrag zusammen. Jeder Eintrag hat einen Pfad (`flach`, zurück mit `falte`), verglichen wird mit dem letzten gemeinsamen Stand `S.b` (nur auf dem Gerät, je Pfad ein kurzer Prüfwert). Haben beide Seiten denselben Eintrag geändert, gilt der neuere Stand.
+- Gelöschtes steht als Vermerk „Pfad Tag“ in `cfg.weg` (höchstens 1200, höchstens 400 Tage). Fehlt ein Eintrag ohne Vermerk, gilt er nicht als gelöscht, denn Version 30 kennt die Vermerke nicht.
+- Neue Listen in `cfg` brauchen einen Platz in `normCfg` und in `flach`/`falte` (Listen mit Kennung: `CLI`, einzelne Werte: `CREG`), sonst werden sie nicht abgeglichen. `set.*` geht von selbst.
+- Listen in Listen lehnt Firestore ab, in der Wolke stehen sie als `{_l:[...]}` (`fsZu`, `fsAuf`).
+- Test: `werkstatt/tests/neu33/daten.py`, mit `HT_EMU=1` gegen den echten Emulator.
+
 ## Wo steht was in index.html (Zeilen am 25.12.2026)
 
 - 1372: state
