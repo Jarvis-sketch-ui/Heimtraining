@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xnWW1XWBfvxlB1YkMVJ4Y35+jUI1NOm9vlnBYXrSxUI=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pXX3BVNiIeBAB1/+gvgRqynVVgsU+p4DzTQR/5lQlR0=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -132,14 +132,18 @@ function vDroidKi() {
   return `<h2>KI-Coach in der Android-App</h2><div class="card"><p class="muted" style="margin-bottom:10px">Schalte ihn erst ein, wenn der KI-Dienst mit der Freigabe für Android bei Cloudflare läuft. Solange Bezahlen in Android aus ist, dürfen ihn dort alle kostenlos nutzen.${c.ki ? '' : ' Im Moment ist noch kein KI-Dienst verbunden.'}</p><div class="seg"><button data-a="droidKi" data-v="1" aria-pressed="${an}">An</button><button data-a="droidKi" data-v="0" aria-pressed="${!an}">Aus</button></div></div>`;
 }
 // Meldungen aus der App. Alles darin haben Fremde geschrieben, darum immer mit esc() und gekürzt anzeigen
-const MART = { ki: 'KI-Antwort' }, MGR = { gefaehrlich: 'gefährlich', falsch: 'falsch', beleidigend: 'beleidigend', anderes: 'anderes' }, aus = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : 'unbekannt', lang = v => typeof v === 'string' ? v.slice(0, 4000) : '';
+const MART = { ki: 'KI-Antwort', name: 'Spitzname' }, MGR = { jemand: 'gibt sich als jemand anderes aus', gefaehrlich: 'gefährlich', falsch: 'falsch', beleidigend: 'beleidigend', anderes: 'anderes' }, aus = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : 'unbekannt', lang = v => typeof v === 'string' ? v.slice(0, 4000) : '';
 async function meldLad() {
-  const env = st.env; let L = null; try { const q = await db.collection(R('meldungen')).get(); L = q.docs.map(d => { const x = d.data(); return { id: d.id, art: aus(MART, x.art), grund: aus(MGR, x.grund), frage: lang(x.frage), antwort: lang(x.antwort), at: Math.min(zahl(x.at), 8e15) }; }).sort((a, b) => (b.grund === 'gefährlich') - (a.grund === 'gefährlich') || b.at - a.at); } catch (e) {}
+  const env = st.env; let L = null; try { const q = await db.collection(R('meldungen')).get(); L = q.docs.map(d => { const x = d.data(); const wen = x.art === 'name' && typeof x.wen === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(x.wen) ? x.wen : ''; return { id: d.id, wen, name: lang(x.name).slice(0, 20), art: aus(MART, x.art), grund: aus(MGR, x.grund), frage: lang(x.frage), antwort: lang(x.antwort), at: Math.min(zahl(x.at), 8e15) }; }).sort((a, b) => (b.grund === 'gefährlich') - (a.grund === 'gefährlich') || b.at - a.at);
+    // Wie heißt die Person jetzt, und ist der Name schon gesperrt? In einer Meldung kann irgendetwas stehen
+    const hol = async (n, id) => { try { const d = await db.collection(R(n)).doc(id).get(); return d.exists ? lang((d.data() || {}).name).slice(0, 20) : null; } catch (e) { return null; } };
+    await Promise.all(L.slice(0, 50).filter(m => m.wen).map(async m => { [m.jetzt, m.zu] = await Promise.all([hol('pub', m.wen), hol('namen', m.wen)]); }));
+  } catch (e) {}
   if (env !== st.env) return; st.meld = L; if (st.ok && st.tab === 'home') draw();
 }
 function vMeld() {
   const L = st.meld; if (L === undefined) return '';
-  return `<h2>Meldungen${L && L.length ? ` (${L.length})` : ''}</h2><div class="card">${!L ? '<p class="muted">Lassen sich nicht laden. Sind die neuen Firebase-Regeln eingetragen?</p>' : L.length ? L.slice(0, 50).map(m => `<div class="li" style="align-items:flex-start"><span style="min-width:0;overflow-wrap:anywhere"><span class="tag">${esc(m.grund)}</span> <span class="muted">${esc(m.art)} · ${fmtD(m.at)}</span>${m.frage ? `<br><b>Frage:</b> <span style="white-space:pre-wrap">${esc(m.frage)}</span>` : ''}<br><b>Antwort:</b> <span style="white-space:pre-wrap">${esc(m.antwort)}</span></span><button class="btn s d" data-a="meldDel" data-id="${esc(m.id)}">Löschen</button></div>`).join('') : '<p class="muted">Keine.</p>'}</div>`;
+  return `<h2>Meldungen${L && L.length ? ` (${L.length})` : ''}</h2><div class="card">${!L ? '<p class="muted">Lassen sich nicht laden. Sind die neuen Firebase-Regeln eingetragen?</p>' : L.length ? L.slice(0, 50).map(m => `<div class="li" style="align-items:flex-start"><span style="min-width:0;overflow-wrap:anywhere"><span class="tag">${esc(m.grund)}</span> <span class="muted">${esc(m.art)} · ${fmtD(m.at)}</span>${m.wen ? `<br><b>Spitzname:</b> ${esc(m.name)}${m.zu === m.name ? ' <span class="tag off">gesperrt</span>' : ''}${m.jetzt != null && m.jetzt !== m.name ? `<br><span class="muted">Heißt jetzt: ${esc(m.jetzt)}</span>` : ''}<br><code>${esc(m.wen)}</code></span><span class="row" style="flex-direction:column;align-items:stretch;flex:none">${m.zu === m.name ? '' : `<button class="btn s d" data-a="nameZu" data-id="${esc(m.id)}">Namen sperren</button>`}` : `${m.frage ? `<br><b>Frage:</b> <span style="white-space:pre-wrap">${esc(m.frage)}</span>` : ''}<br><b>Antwort:</b> <span style="white-space:pre-wrap">${esc(m.antwort)}</span></span><span class="row" style="flex:none">`}<button class="btn s d" data-a="meldDel" data-id="${esc(m.id)}">Löschen</button></span></div>`).join('') : '<p class="muted">Keine.</p>'}</div>`;
 }
 /* ---------- Bezahlen in der Android-App: config/app, Feld droid = { pruef: Adresse des Kauf-Dienstes, kauf: an oder aus } ---------- */
 const droid = () => Object.assign({ pruef: '', kauf: false }, st.cfg.droid || {});
@@ -208,6 +212,11 @@ const A = {
   tab(d) { st.tab = d.v; dWeg(); draw(); scrollTo(0, 0); },
   async droidKi(d) { const ki = d.v === '1'; try { await db.collection(R('config')).doc('app').set({ droid: { ki } }, { merge: true }); st.cfg.droid = Object.assign({}, st.cfg.droid, { ki }); toast('Gespeichert.'); } catch (e) { toast('Speichern fehlgeschlagen.'); } draw(); },
   async meldDel(d) { if (!confirm('Meldung löschen?')) return; try { await db.collection(R('meldungen')).doc(d.id).delete(); toast('Gelöscht.'); } catch (e) { toast('Löschen fehlgeschlagen.'); } meldLad(); },
+  // Der Name geht dann nicht mehr. Das Profil verschwindet, bis die Person einen anderen wählt
+  async nameZu(d) {
+    const m = (st.meld || []).find(x => x.id === d.id); if (!m || !m.wen || !m.name || !confirm(`Namen „${m.name}“ für diese Person sperren?` + (m.jetzt != null && m.jetzt !== m.name ? ` Sie heißt jetzt „${m.jetzt}“.` : ''))) return;
+    try { const b = db.batch(); b.set(db.collection(R('namen')).doc(m.wen), { name: m.name, at: Date.now() }); b.delete(db.collection(R('pub')).doc(m.wen)); await b.commit(); toast('Name gesperrt.'); } catch (e) { toast('Sperren fehlgeschlagen. Sind die neuen Firebase-Regeln eingetragen?'); } meldLad();
+  },
   env(d) { st.meld = undefined; st.env = d.v; localStorage.setItem('ht-admin-env', d.v); st.cfg = null; dWeg(); load(); },
   pGen() { st.pf.code = genCode(); draw(); },
   pKind(d) { st.pf.kind = d.v; st.pf.val = d.v === 'pct' ? 20 : 1; draw(); },
