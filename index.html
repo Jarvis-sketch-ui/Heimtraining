@@ -1700,7 +1700,8 @@ const fsAuf = v => Array.isArray(v) ? v.map(fsAuf) : v && typeof v === 'object' 
 // cfg.weg zeigt auch, wer geschrieben hat: Version 30 kennt es nicht und lässt es weg.
 const CLI = { ex: x => x.id, supp: x => x.id, runs: x => x.id, fr: x => x.uid, weight: x => x.d, tests: x => x.d + '|' + x.x, deloads: x => x.a, moves: x => x.from, progDone: x => x.id || x.d + '|' + x.x, myFood: x => x.b ? 'b' + x.b : 'n' + String(x.n || '').trim().toLowerCase(), seenB: x => x, eq: x => x };
 const CORD = ['ex', 'supp', 'fr', 'myFood', 'moves'], CREG = ['goal', 'rem', 'nut', 'soc', 'uhr', 'ok', 'ki', 'prog', 'bk', 'demo', 'b2', 'refUsed', 'refN', 'photoN'], CVOLL = { progDone: 30, 'prof/hs': 12, 'cal/up': 100, 'cal/lv': 40, myFood: 200, deloads: 12 };
-const CZUF = /^(runs|food|pl|plans|supp|fr)\//, CLOG = /^(tag|tagp|runs|food|water|fsum|weight|meas|chk|tests|suppLog|progDone|seenB|ch|ex|prof\/hs|cal\/(lv|up|fertig))\//, WEGX = '-';
+const CZUF = /^(runs|food|pl|plans|supp|fr)\//, CLOG = /^(tag|tagp|runs|food|water|fsum|weight|meas|chk|tests|suppLog|progDone|seenB|ch|ex|supp|myFood|fr|prof\/hs|cal\/(lv|up|fertig))\//, WEGX = '-', CLEER = /^(goal|nut|cal|prog|soc|uhr|photoN|refUsed|prof\/(age|h|sex))$/;
+const idZeit = k => { const t = /^[a-z0-9]{8,14}$/.test(k) ? parseInt(k.slice(0, 8), 36) : 0; return t > 16e11 && t < Date.now() + 864e5 ? t : 0; }; // newId() fängt mit der Uhrzeit an
 function kan(v) { if (Array.isArray(v)) return '[' + v.map(x => x === undefined ? 'null' : kan(x)).join(',') + ']'; if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + kan(v[k])).join(',') + '}'; const s = JSON.stringify(v); return s === undefined ? 'null' : s; }
 function kurzH(s) { if (s.length < 12) return s; let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return 'h' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
 // roh = der Stand, wie er ankam: Was dort ganz fehlt, ist nicht „leer“, sondern unbekannt
@@ -1740,25 +1741,42 @@ const gleichM = (a, b) => { if (a.size !== b.size) return false; for (const [k, 
 function zuAlt(p) { const x = /^(food|water|suppLog|chk|adj|moves)\/(\d{4}-\d\d-\d\d)/.exec(p); return !!x && x[2] < addDays(today(), -({ chk: 180, adj: 400, moves: 400 }[x[1]] || 120)); }
 // L = dieses Gerät, R = Wolke, B = letzter gemeinsamer Stand. cfg = Ergebnis, ch = hier ändert sich etwas, push = die Wolke braucht es noch
 function cfgMerge(L, R, B) {
-  const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu), seite = '';
+  const l = flach(L, L), r = flach(R, R), alt = !Array.isArray(R.weg), lu = L.u || 0, ru = R.u || 0, lw = L.wipe || 0, rw = R.wipe || 0, l0 = l.m, r0 = r.m, rweg0 = r.weg; let h = (B && B.h) || {}, neu = !!(B && B.neu);
   if (lw > rw) { r.m = new Map([...r0].filter(([p, s]) => !alt && ru > lw && kurzH(s) !== h[p])); r.weg = new Map(); h = {}; neu = false; }
   else if (rw > lw && !(B && B.gast)) { l.m = new Map([...l0].filter(([p, s]) => lu > rw && kurzH(s) !== h[p])); l.weg = new Map(); h = {}; neu = false; }
-  if (neu) {
-    // Erster Abgleich dieses Geräts seit dem Update: h ist nur der Stand beim Öffnen. Einträge kommen zusammen, der Plan kommt ganz vom neueren Stand.
-    const pp = p => /^#?pl\//.test(p), diff = [...l0].some(([p, s]) => pp(p) && kurzH(s) !== h[p]) || Object.keys(h).some(p => pp(p) && !l0.has(p)), voll = m => [...m.keys()].some(p => p[0] === 'p' && pp(p)); seite = (diff ? lu : B.u0) > ru ? 'l' : 'r'; if (!voll(seite === 'l' ? l0 : r0)) seite = seite === 'l' ? 'r' : 'l'; if (!B.u0) seite = ''; /* ganz neu: hier ist alles eben erst eingetragen */
-    if (!B.u0) l.m = new Map([...l0].filter(([p, s]) => kurzH(s) !== h[p])); if (!B.u0 || B.u0 > ru) h = Object.fromEntries(Object.entries(h).filter(([p]) => !l0.has(p)));
-  }
-  const M = new Map(), weg = new Map(), n = {}, tag = today().replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
+  // Erster Abgleich dieses Geräts seit dem Update (h ist nur der Stand beim Öffnen) oder ein Stand von Version 30: Die Uhrzeit des Stands sagt wenig,
+  // ein Gerät mit wochenaltem Plan kann als letztes geschrieben haben. Einträge kommen zusammen, ein Plan kommt ganz von der Seite mit der neuesten Übung darin.
+  const h0 = h, erst = neu && B.u0 > 0; let lz = lu, u0 = (B && B.u0) || 0;
+  // Version 30 konnte Größe und Lernplan nicht hochladen: Kennt die Wolke sie nicht, war dieses Gerät ausgesperrt, und sein Stand gilt als der neuere
+  if (erst && [...l0.keys()].some(p => /^(prof\/hs|cal\/lv)\//.test(p) && !r0.has(p))) { lz = Math.max(lu, ru + 1); u0 = Math.max(u0, ru + 1); }
+  if (neu) { if (!u0) l.m = new Map([...l0].filter(([p, s]) => kurzH(s) !== h[p])); if (!u0 || u0 > ru) h = Object.fromEntries(Object.entries(h).filter(([p]) => !l0.has(p))); }
+  const plZ = (m, a, nur) => { let t = 0; for (const p of m.keys()) if (p.startsWith(a) || (a === 'pl/' && p.startsWith('plans/'))) if (!nur || p in nur) t = Math.max(t, idZeit(p.slice(p.lastIndexOf('/') + 1))); return t; };
+  const seiten = {}, seite = pid => { // l, r oder '' = Übung für Übung
+    if (pid in seiten) return seiten[pid]; const a = 'pl/' + pid + '/', hat = m => [...m.keys()].some(p => p.startsWith(a)), H = Object.keys(h0).filter(p => p.startsWith(a) && h0[p] !== WEGX);
+    if (!l0.has('plans/' + pid) || !r0.has('plans/' + pid) || !(erst || (alt && !neu && H.length && hat(r0) && !H.some(p => r0.has(p))))) return seiten[pid] = '';
+    const x = plZ(l0, a, erst ? h0 : null), y = plZ(r0, a); return seiten[pid] = !hat(l0) ? 'r' : !hat(r0) ? 'l' : (x !== y ? x > y : erst && u0 > ru) ? 'l' : 'r';
+  };
+  const leer = leerM(), M = new Map(), weg = new Map(), n = {}, tag = today().replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
   const kapp = p => { const k = liste(p), c = CVOLL[k.startsWith('cal/lv') ? 'cal/lv' : k]; return !!c && n[k] >= c; };
   for (const p of new Set([...l.m.keys(), ...r.m.keys(), ...Object.keys(h), ...l.weg.keys(), ...r.weg.keys()])) {
-    if (seite && /^#?pl\//.test(p)) { const pid = p.split('/')[1]; if (l0.has('plans/' + pid) && r0.has('plans/' + pid)) { const s = (seite === 'l' ? l0 : r0).get(p); if (s !== undefined) M.set(p, s); continue; } }
+    const sp = /^#?pl\//.test(p) && seite(p.split('/')[1]);
+    if (sp) {
+      const x = l0.get(p), y = r0.get(p); if (sp === 'l') { if (x !== undefined) M.set(p, x); continue; } if (p[0] === '#') { if (y !== undefined) M.set(p, y); continue; }
+      if (x === undefined ? p in h0 && h0[p] !== WEGX : !(p in h0) || (y !== undefined && kurzH(x) !== h0[p])) x === undefined ? weg.set(p, tag) : M.set(p, x); // hier seither geändert
+      else if (y !== undefined) M.set(p, y); else if (!erst) weg.set(p, tag); continue;
+    }
     const b = h[p]; let x = l.m.has(p) ? l.m.get(p) : l.weg.has(p) || (b !== undefined && b !== WEGX && p[0] !== '#' && !kapp(p)) ? WEGX : null, y = r.m.has(p) ? r.m.get(p) : r.weg.has(p) ? WEGX : null, z;
     if (alt && y !== null && x !== null && y !== WEGX) { if (x === WEGX && CZUF.test(p)) y = WEGX; else if (x !== WEGX && x !== y && p.startsWith('runs/')) { const a = JSON.parse(x), q = JSON.parse(y); for (const k of ['rt', 'hm', 'sp']) if (a[k] !== undefined && q[k] === undefined) q[k] = a[k]; y = kan(q); } }
     if ((x === null || y === null || x === WEGX || y === WEGX) && zuAlt(p)) continue;
-    if (x === y || y === null) z = x; else if (x === null) z = y; else {
+    if (x === y || y === null) z = x; else if (x === null) z = y;
+    else if ((erst || alt) && CLEER.test(p) && x !== WEGX && y !== WEGX && (x === leer.get(p)) !== (y === leer.get(p)) && !(x === leer.get(p) && p in h0 && kurzH(x) !== h0[p])) { z = x === leer.get(p) ? y : x; if (p === 'prog' && [l0, r0].some(m => m.has('progDone/' + JSON.parse(z).id))) z = 'null'; } // leer gegen eingetragen: eingetragen
+    else if (alt && !erst && p === 'activePlan' && x !== WEGX && !r0.has('plans/' + JSON.parse(x))) z = x; // Version 30 kennt den Plan noch gar nicht
+    else if (erst && p === 'activePlan' && kurzH(x) === h0[p] && plZ(l0, 'pl/', h0) !== plZ(r0, 'pl/')) z = plZ(l0, 'pl/', h0) > plZ(r0, 'pl/') ? x : y;
+    else {
       const xn = kurzH(x) !== b, yn = kurzH(y) !== b;
       if (xn !== yn) z = xn ? x : y; else if (/^(water\/|refN$)/.test(p) && x !== WEGX && y !== WEGX) z = kan(b === undefined || b === WEGX ? Math.max(+x || 0, +y || 0) : Math.max(0, (+x || 0) + (+y || 0) - (+b || 0)));
-      else z = b === undefined && y === WEGX && CZUF.test(p) ? y : lu > ru ? x : y;
+      else if (!erst && b === undefined && /^tagp?\//.test(p)) z = y; // vergangener Tag: wer ihn zuerst festgeschrieben hat, kannte den richtigen Plan
+      else z = b === undefined && y === WEGX && CZUF.test(p) ? y : lz > ru ? x : y;
     }
     if (z === WEGX) weg.set(p, l.weg.get(p) || r.weg.get(p) || tag); else if (z !== null) M.set(p, z);
   }
@@ -1767,7 +1785,8 @@ function cfgMerge(L, R, B) {
   cfg.u = push ? Math.max(lu, ru + 1) : Math.max(lu, ru); return { cfg, f, ch: !gleichM(f.m, vollst(l0, f.m)), push };
 }
 // Felder, die im rohen Stand fehlten und im Ergebnis nur den Leerwert haben, sind kein Unterschied
-function vollst(m, f) { let o = m; const leer = vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
+const leerM = () => vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m);
+function vollst(m, f) { let o = m; const leer = leerM(); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
 // Beim Laden einer Sicherung bleiben Einträge, die es nur auf diesem Gerät gibt
 function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (!n.m.has(p) && CLOG.test(p)) n.m.set(p, s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; return c; }
 
@@ -1785,8 +1804,15 @@ function persist() { try { frPush(); if (NAT()) natNach(); } catch (e) {} clearT
 // Wartet noch etwas, wird es sofort geschrieben (App geht zu, Konto wechselt). Ist der Speicher voll, machen alte Strecken und automatische Stände Platz.
 function persistJetzt() {
   if (!persistT) return; clearTimeout(persistT); persistT = 0; const s = JSON.stringify(S); const setz = () => { try { localStorage.setItem(LS, s); return true; } catch (e) { return false; } };
-  if (setz()) return; rtPutz(); if (setz()) return; try { localStorage.removeItem(LS + ':snap'); } catch (e) {} if (!setz()) toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
+  if (setz()) return; rtPutz(); if (setz()) return; for (const k of [':snap', ':pre']) { try { localStorage.removeItem(LS + k); } catch (e) {} if (setz()) return; } toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
 }
+// Dieselbe App in einem zweiten Tab: beide schreiben in denselben Speicher. Ohne Konto gilt, was dort steht, mit Konto wird es zusammengeführt.
+addEventListener('storage', e => {
+  if (e.key !== LS || !e.newValue) return; const N = loadLocal(LS); if (!FB.user) { if (persistT) return; S = N; C = null; applyTheme(); return render(); }
+  if (!S.b || S.b.neu || N.b.neu || N.b.u !== S.b.u) return; let ch = false; const nm = flach(N.cfg, N.cfg).m, h = S.b.h, tag = today().replace(/-/g, '');
+  N.cfg.weg = N.cfg.weg.concat(Object.keys(h).filter(p => p[0] !== '#' && h[p] !== WEGX && !nm.has(p)).map(p => p + ' ' + tag)); const r = cfgMerge(S.cfg, N.cfg, S.b); if (r.ch) { S.cfg = r.cfg; ch = true; markDirty('cfg'); }
+  for (const k in N.m) { const q = mergeMonth(S.m[k] || normMonth(), N.m[k]); if (q.localChanged) { S.m[k] = q.doc; ch = true; markDirty('m-' + k); } } if (ch) { C = null; persist(); render(); }
+});
 addEventListener('pagehide', persistJetzt); document.addEventListener('visibilitychange', () => { if (document.hidden) { persistJetzt(); for (const id in dirty) if (dirty[id]) flush(id); } });
 
 const ui = { rp:[0,0,0], odo:{}, pOpen:{}, wk:0, guides:{}, guideBusy:false, pp:{ days:[0,2,4], dur:30, goal:'all', bar:false }, lib:{ q:'', mu:'', lv:0, all:false }, ct:'heute', recOpen:{}, prop:null, propBusy:false, undoPlan:null, mSel:null, mMode:'done', aiQ:'', aiA:'', aiBusy:false, enter:true, pop:null, tab:'today', planDay: wd(today()), statEx: null, range: 30, metric: 'sum', sel: null, cal: today().slice(0, 7) };
@@ -4908,7 +4934,7 @@ document.addEventListener('visibilitychange', () => { try { if (!document.hidden
 
 /* ---------- sync (per-person data in the artifact's database) ---------- */
 let col = null, loadT;
-const dirty = {}, busy = {}, tries = {}, timers = {}, letzt = {};
+const dirty = {}, busy = {}, tries = {}, timers = {}, letzt = {}; let fahrt = null; // fahrt: was gerade zum Server unterwegs ist und der Stand davor
 let gesehen = false, WEGT = 0, wegT, syncToast = false; // gesehen: der erste Stand vom Server ist da, vorher wird nichts geschrieben
 function setSync(s) { if (syncState === s) return; syncState = s; if (s === 'error' && !syncToast) { syncToast = true; toast('Speichern im Konto klappt gerade nicht. Auf diesem Gerät ist alles sicher.'); } if (!sh || ui.tab === 'more') render(); else render(); }
 function norm(m) { return JSON.stringify([m.e.slice().sort((a, b) => a.id < b.id ? -1 : 1).map(e => [e.id, e.d, e.x, e.v, e.t, e.m || 0, e.p || '', e.f || 0]), m.del.slice().sort()]); }
@@ -4945,7 +4971,7 @@ function uebernimm(id, z, L) {
 async function flush(id) {
   if (!col || busy[id] || !dirty[id] || !gesehen || WEGT) return;
   clearTimeout(timers[id]); busy[id] = true; dirty[id] = false; const c0 = col, S0 = S, ref = col.doc(id), db = FB.db; let z = null, L = null, uhr;
-  const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
+  const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); if (id === 'cfg') fahrt = z && { z, L }; return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
   try {
     if (window.HT_SITE && db && db.runTransaction) await Promise.race([db.runTransaction(async t => { const d = await t.get(ref), neu = mach(d.exists ? d.data() : null); if (neu) t.set(ref, neu); }), new Promise((ok, no) => { uhr = setTimeout(() => no({ code: 'unavailable' }), 25000); })]);
     else { const neu = mach(letzt[id] || null); if (neu) await ref.set(neu); }
@@ -4956,7 +4982,7 @@ async function flush(id) {
     clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), kurz ? Math.min(60000, 4000 * tries[id]) : 60000); if (!kurz) setSync('error'); else if (tries[id] > 3) setSync(/exhausted|internal|unknown/.test(code) ? 'error' : 'offline');
     return;
   }
-  busy[id] = false; const ch = z ? uebernimm(id, z, L) : false; persist(); if (ch) { applyTheme(); render(); }
+  busy[id] = false; const ch = z && (id !== 'cfg' || fahrt) ? uebernimm(id, z, L) : false; if (id === 'cfg') fahrt = null; persist(); if (ch) { applyTheme(); render(); }
   if (dirty[id]) timers[id] = setTimeout(() => flush(id), 900); else fertigSync();
 }
 const allesLos = () => { for (const id in dirty) if (dirty[id]) { clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), 300); } };
@@ -4990,8 +5016,9 @@ function onSnap(snap) {
     const id = d.id, data = fsAuf(JSON.parse(JSON.stringify(d.data() || {}))), pending = d.metadata && d.metadata.hasPendingWrites;
     seen.add(id); if (pending) continue; letzt[id] = data;
     if (id === 'cfg') {
-      if (Array.isArray(data.weg) && S.b && !S.b.neu && (data.u || 0) < S.b.u) continue; // älter als das, was dieses Gerät schon kennt
-      const r = cfgMerge(S.cfg, data, S.b); S.b = merkB(flach(data, data), data.u);
+      if (Array.isArray(data.weg) && S.b && !S.b.neu && ((data.u || 0) < S.b.u || (gesehen && data.u === S.b.u))) continue; // kennt dieses Gerät schon oder ist älter
+      const fd = flach(data, data); if (fahrt && fahrt.z.doc.u === data.u && gleichM(fahrt.z.f.m, fd.m)) { const x = fahrt; fahrt = null; if (uebernimm('cfg', x.z, x.L)) ch = true; continue; } // der eigene Stand kommt zurück, oft bevor flush ihn bestätigt hat
+      const r = cfgMerge(S.cfg, data, S.b); S.b = merkB(fd, data.u);
       if (r.ch) { S.cfg = r.cfg; C = null; ch = true; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (r.push && !busy.cfg) dirty.cfg = true;
     } else if (id === 'hk') {
       const r = normHk(data), m = hkMerge(S.hk, r), k = hkKey(m); if (k !== hkKey(S.hk) || m.w0 !== S.hk.w0) { S.hk = m; C = null; ch = true; } else S.hk.u = m.u;
@@ -5089,7 +5116,7 @@ function fbInit() {
   FB.mode = 'wait'; drawGate();
   FB.auth.onAuthStateChanged(u => {
     FB.user = u; FB.busy = false; setTimeout(appcLoad, 0);
-    if (!u) { if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; UHR.tok = ''; } if (FB.unsub) { FB.unsub(); FB.unsub = null; } col = null; FB.mode = FB.mode === 'wait' ? 'login' : FB.mode; setSync('local'); let guest = null; try { guest = localStorage.getItem(LS0 + ':guest'); } catch (e) {} if (guest && !FB.wantLogin) { LS = LS0; S = loadLocal(LS0); C = null; render(); return hideGate(); } return drawGate(); }
+    if (!u) { if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; UHR.tok = ''; } if (FB.unsub) { FB.unsub(); FB.unsub = null; } col = null; FB.mode = FB.mode === 'wait' ? 'login' : FB.mode; setSync('local'); let guest = null; try { guest = localStorage.getItem(LS0 + ':guest'); } catch (e) {} if (guest && !FB.wantLogin) { persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; render(); return hideGate(); } return drawGate(); }
     if (!u.emailVerified) return drawGate();
     FB.err = FB.msg = ''; try { localStorage.removeItem(LS0 + ':guest'); } catch (e) {} useAccount(u.uid); fbStartSync(u.uid); hideGate();
   });
