@@ -43,7 +43,6 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
     private var ttsDa = false
     private var wach: PowerManager.WakeLock? = null
     private var ton = true
-    private var ziel = ""
     private var zielSchritt = 0
     private var gesagt = 0
     private var gps = false
@@ -55,7 +54,8 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         when (i?.action) {
-            START -> if (i.getBooleanExtra("fort", false) && lade()) { stelle(false, true); los() } else {
+            START -> if (i.getBooleanExtra("fort", false) && lade(HALTBAR)) { stelle(i.getBooleanExtra("pause", false), true); los() } else {
+                heb(this)
                 synchronized(punkte) { punkte.clear() }; verwerfen = false; auto = i.getBooleanExtra("auto", true); ton = i.getBooleanExtra("ton", true); ziel = i.getStringExtra("ziel") ?: ""
                 start = System.currentTimeMillis(); motor = LaufMotor(auto); gesagt = 0; zielSchritt = 0; pausiert = false
                 runCatching { datei(this).writeText("S,$start,$auto,$ton,$ziel\n") }
@@ -67,7 +67,7 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
             // Die Datei bleibt liegen, bis der Lauf gespeichert oder verworfen ist (vergiss)
             STOPP -> { ende(behalten = true); return START_NOT_STICKY }
             // Android hat den Dienst neu gestartet: aus der Datei weitermachen. Darf er das nicht, bleibt die Datei liegen und die App bietet den Lauf später an.
-            else -> if (!lade()) { ende(behalten = true); return START_NOT_STICKY } else los()
+            else -> if (!lade(14 * 3600_000L)) { ende(behalten = true); return START_NOT_STICKY } else los()
         }
         return START_STICKY
     }
@@ -107,12 +107,14 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
             zeige()
         }
         if (ziel.isNotEmpty()) {
-            val z = ziel.drop(1).toDoubleOrNull() ?: return
-            val a = if (ziel[0] == 'k') motor.m / (z * 1000) else motor.ms / 60000 / z
+            val a = anteil() ?: return
             if (a >= .5 && zielSchritt < 1) { zielSchritt = 1; if (ton && a < .98) sag("Halbzeit. Weiter so.") }
             if (a >= 1 && zielSchritt < 2) { zielSchritt = 2; if (ton) { sag("Ziel geschafft. Stark!"); brumm() } }
         }
     }
+
+    /** Wie viel vom Ziel geschafft ist, 1 heißt ganz */
+    private fun anteil(): Double? { val z = ziel.drop(1).toDoubleOrNull() ?: return null; return if (ziel[0] == 'k') motor.m / (z * 1000) else motor.ms / 60000 / z }
 
     private fun brumm() { runCatching { @Suppress("DEPRECATION") (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator).vibrate(VibrationEffect.createWaveform(longArrayOf(0, 90, 60, 90), -1)) } }
 
@@ -149,14 +151,14 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
 
     private fun zeige() { if (laeuft) (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NR, meldung()) }
 
-    /** Stand aus der Datei wiederherstellen */
-    private fun lade(): Boolean {
+    /** Stand aus der Datei wiederherstellen, wenn der letzte Eintrag nicht älter ist als max */
+    private fun lade(max: Long): Boolean {
         val z = runCatching { datei(this).readLines() }.getOrNull() ?: return false; val k = z.firstOrNull()?.split(",") ?: return false
         if (k.size < 5 || k[0] != "S") return false
-        start = k[1].toLongOrNull() ?: return false; if (System.currentTimeMillis() - start > 14 * 3600_000L) return false
+        start = k[1].toLongOrNull() ?: return false; if (alter(datei(this), start) > max) return false
         auto = k[2].toBoolean(); ton = k[3].toBoolean(); ziel = k[4]; motor = LaufMotor(auto); pausiert = false; synchronized(punkte) { punkte.clear() }
         for (r in z.drop(1)) { val p = r.split(",").map { it.toDoubleOrNull() ?: Double.NaN }.toDoubleArray(); if (p.size < 6) continue; synchronized(punkte) { punkte.add(p) }; if (p[1].isNaN()) { pausiert = p[2] == 1.0; motor.setzePause(pausiert) } else motor.punkt(p[0], p[1], p[2], p[3], p[5].takeIf { !it.isNaN() }) }
-        gesagt = motor.km.size; return true
+        gesagt = motor.km.size; zielSchritt = (anteil() ?: 0.0).let { if (it >= 1) 2 else if (it >= .5) 1 else 0 }; return true
     }
 
     private fun ende(behalten: Boolean = false) {
@@ -186,18 +188,34 @@ class LaufService : Service(), LocationListener, TextToSpeech.OnInitListener {
         @Volatile var pausiert = false; private set
         @Volatile var start = 0L; private set
         @Volatile var auto = true; private set
+        @Volatile var ziel = ""; private set
         @Volatile var hoerer: (() -> Unit)? = null
         @Volatile private var verwerfen = false
+
+        /** So lange bietet die App einen unterbrochenen Lauf noch an */
+        const val HALTBAR = 14 * 86400_000L
 
         /** Lauf ist gespeichert oder verworfen: Datei löschen, notfalls erst, wenn der Dienst fertig ist */
         fun vergiss(c: Context) { if (laeuft) verwerfen = true else { datei(c).delete(); synchronized(punkte) { punkte.clear() } } }
 
         fun datei(c: Context) = File(c.noBackupFilesDir, "lauf.csv")
 
+        /** Hier liegt ein unterbrochener Lauf, wenn man einen neuen beginnt, ohne den alten zu speichern oder zu verwerfen */
+        fun altdatei(c: Context) = File(c.noBackupFilesDir, "lauf-alt.csv")
+
+        private fun heb(c: Context) { if (!laeuft) runCatching { val f = datei(c); if (f.exists() && f.useLines { it.count() } > 30) f.renameTo(altdatei(c)) } }
+
+        private fun alter(f: File, start: Long) = System.currentTimeMillis() - maxOf(start, f.lastModified())
+
         /** Punkte eines Laufs, den Android unterbrochen hat. Leer, wenn es keinen gibt oder er zu alt ist. */
         fun rest(c: Context): Pair<List<String>, List<DoubleArray>>? {
-            if (laeuft) return null; val z = runCatching { datei(c).readLines() }.getOrNull() ?: return null; val k = z.firstOrNull()?.split(",") ?: return null
-            if (k.size < 5 || k[0] != "S" || System.currentTimeMillis() - (k[1].toLongOrNull() ?: 0L) > 14 * 3600_000L) { datei(c).delete(); return null }
+            if (laeuft) return null; lies(c)?.let { return it }
+            return if (altdatei(c).renameTo(datei(c))) lies(c) else null
+        }
+
+        private fun lies(c: Context): Pair<List<String>, List<DoubleArray>>? {
+            val z = runCatching { datei(c).readLines() }.getOrNull() ?: return null; val k = z.firstOrNull()?.split(",") ?: return null
+            if (k.size < 5 || k[0] != "S" || alter(datei(c), k[1].toLongOrNull() ?: 0L) > HALTBAR) { datei(c).delete(); return null }
             return k to z.drop(1).map { r -> r.split(",").map { it.toDoubleOrNull() ?: Double.NaN }.toDoubleArray() }.filter { it.size >= 6 }
         }
 
