@@ -21,11 +21,13 @@ App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple s
 - **Rund 120 Fehler behoben** in acht Bereichen (Daten, Rechnen, Konto, Coach, Android, Essen, Laufen, Training). Die ausführliche Liste steht in den Nachrichten der Sicherungen: `git log 4ba9199..HEAD`.
 - **Android:** Test-App und Release-Paket bauen, siehe `docs/ANDROID.md`.
 - **Play Store:** alle Antworten, Texte und Bilder fertig, siehe `docs/PLAYSTORE.md`.
+- **Freunde:** melden, sperren, neuer Code, „Diese Leute sehen dich“ (Google verlangt Melden und Sperren).
+- **Bezahlen:** Kauf-Dienst `server/kauf` mit Anleitung, Karte in der Admin-App. Alles ausgeschaltet.
+- **Tagesvideo:** Skill `tagesvideo`, 36 Themen, siehe `docs/VIDEOS.md`. Buffer verlangt 18 Jahre.
 - **Anleitung für den Nutzer:** `docs/SELBER-MACHEN.md`.
 
 ## Als Nächstes, in dieser Reihenfolge
 
-<<<<<<< unser
 1. [ ] Version 33 auf die Testseite laden, vom Nutzer ansehen lassen, dann fragen, ob sie online darf.
 2. [ ] Version 33 auf die echte Website laden (`veroeffentlichen.sh echt`), nur nach seinem Ja.
 3. [ ] Erst danach die neuen Regeln in Firebase eintragen (macht der Nutzer). Die Datei mit Admin-Adresse bekommt er im Chat, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
@@ -39,29 +41,6 @@ App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple s
 
 - Kein Test auf einem echten Handy, weder iPhone noch Android.
 - Rechtstexte hat niemand geprüft, der sich mit Recht auskennt.
-||||||| vorher
-1. [ ] Version 32 auf die Testseite laden, vom Nutzer ansehen lassen, dann fragen, ob sie online darf.
-2. [ ] Regeln in Firebase eintragen (macht der Nutzer: Firebase-Konsole, Firestore, Regeln, alles ersetzen, Veröffentlichen). Datei mit Admin-Adresse hat er privat bekommen, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
-3. [ ] Noch prüfen: Konto löschen in der Oberfläche, Aussehen der Hilfe-Seite, große Systemschrift, 320 Pixel („Wiederholungen“ war in der Ringkarte abgeschnitten).
-4. [ ] Android auf einem echten Handy testen, dann Play-Store-Schritte aus `docs/ANDROID.md`.
-5. [ ] Impressum: Name und Anschrift der verantwortlichen Person in der Admin-App eintragen. Erst dann sind die Rechtstexte vollständig. Vor dem Start prüfen lassen, sie sind keine Rechtsberatung.
-6. [ ] KI-Dienst bei Cloudflare einrichten (`server/ki/README.md`), sonst antwortet der Chat nur mit den eingebauten Antworten.
-7. [ ] Bezahlen: App-Seite ist vorbereitet und ausgeschaltet, der Server zum Prüfen der Käufe fehlt.
-8. [ ] Neue Namen vorschlagen und prüfen, ob sie frei sind. Noch nichts recherchiert.
-9. [ ] Video-Skill bauen, siehe `docs/VIDEOS.md`. Noch nicht begonnen.
-10. [ ] Einfache Schritt-für-Schritt-Anleitung für alles, was nur der Nutzer selbst machen kann.
-=======
-1. [ ] Version 32 auf die Testseite laden, vom Nutzer ansehen lassen, dann fragen, ob sie online darf.
-2. [ ] Regeln in Firebase eintragen (macht der Nutzer: Firebase-Konsole, Firestore, Regeln, alles ersetzen, Veröffentlichen). Datei mit Admin-Adresse hat er privat bekommen, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
-3. [ ] Noch prüfen: Konto löschen in der Oberfläche, Aussehen der Hilfe-Seite, große Systemschrift, 320 Pixel („Wiederholungen“ war in der Ringkarte abgeschnitten).
-4. [ ] Android auf einem echten Handy testen, dann Play-Store-Schritte aus `docs/ANDROID.md`.
-5. [ ] Impressum: Name und Anschrift der verantwortlichen Person in der Admin-App eintragen. Erst dann sind die Rechtstexte vollständig. Vor dem Start prüfen lassen, sie sind keine Rechtsberatung.
-6. [ ] KI-Dienst bei Cloudflare einrichten (`server/ki/README.md`), sonst antwortet der Chat nur mit den eingebauten Antworten.
-7. [ ] Bezahlen: App-Seite ist vorbereitet und ausgeschaltet, der Server zum Prüfen der Käufe fehlt.
-8. [ ] Neue Namen vorschlagen und prüfen, ob sie frei sind. Noch nichts recherchiert.
-9. [x] Video-Skill: fertig, siehe `docs/VIDEOS.md` und Skill `tagesvideo`.
-10. [ ] Einfache Schritt-für-Schritt-Anleitung für alles, was nur der Nutzer selbst machen kann.
->>>>>>> ihr
 
 ## Bekannte Kleinigkeiten
 
