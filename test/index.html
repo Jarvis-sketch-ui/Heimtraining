@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-j5E+EtXE9x6SmyrGwZ8OTQ7itbQmaic/dwFxGzyMqao=' 'sha256-RrxN3SAazEa1OoeflsQ/pdQukOFPc3CPk8Ety8VkG68=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-j5E+EtXE9x6SmyrGwZ8OTQ7itbQmaic/dwFxGzyMqao=' 'sha256-Q5ZIoQbkFflWaVMo7/Z+Ime0V786bIHbIYzF33turfk=' https://www.gstatic.com/firebasejs/ https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5811,7 +5811,7 @@ function vAbo() {
   const cur = tier(), s = APPC.sub, P = APPC.c.price, yr = !!ui.yr, site = !!window.HT_SITE, gilt = aboGilt(s), dTxt = t => new Date(t).toLocaleDateString('de-DE');
   const promo = ui.promo; const pr = (t) => { const b = P[t][yr ? 1 : 0]; return promo && promo.pct && (!promo.tier || promo.tier === t) ? b * (1 - promo.pct / 100) : b; };
   const card = (t) => {
-    const feats = t === 'free' ? FREE_LIST : FEAT.filter(f => featTier(f[0]) === t).map(f => f[1]);
+    const mein = FEAT.filter(f => featTier(f[0]) === t).map(f => f[1]), feats = t === 'free' ? FREE_LIST.concat(mein) : mein;
     const price = t === 'free' ? '0 €' : eur(pr(t)), old = t !== 'free' && promo && promo.pct && (!promo.tier || promo.tier === t) ? `<s class="muted" style="font-size:15px;margin-left:6px">${eur(P[t][yr ? 1 : 0])}</s>` : '';
     const btn = cur === t ? `<span class="st good">Dein Abo</span>` : t === 'free' ? '' : !site ? '' : `<button class="btn ${t === 'pro' ? 'primary' : ''} block" data-a="aboBuy" data-k="${t}">${TIER_R[t] > TIER_R[cur] ? (cur === 'free' && APPC.c.trial && !(s && s.trialUsed) ? APPC.c.trial + ' Tage gratis testen' : t + ' wählen') : 'Wechseln'}</button>`;
     return `<article class="card glass tier tier-${t}${cur === t ? ' cur' : ''}"><div class="row between"><h3>${TIER_N[t]}</h3>${t === 'pro' ? '<span class="st almost">Alles drin</span>' : ''}</div>
@@ -5823,7 +5823,7 @@ function vAbo() {
   const status = !site ? `<article class="card glass"><p class="muted">In deiner privaten Version ist alles freigeschaltet. Abos gibt es nur auf der Website.</p></article>`
     : APPC.admin ? `<article class="card glass"><p class="muted">Du bist Admin: alles ist für dich kostenlos freigeschaltet.</p></article>`
     : !FB.user ? `<article class="card glass"><p class="muted">Melde dich an, um ein Abo abzuschließen.</p><button class="btn small" data-a="fbLogin" style="margin-top:10px">Anmelden</button></article>`
-    : gilt && gilt.a !== 'abo' ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[gilt.t]}</b> geschenkt, endet am ${dTxt(gilt.b)}.</p><p class="muted" style="margin-top:6px">Es kostet nichts und verlängert sich nicht.</p></article>`
+    : gilt && (gilt.a !== 'abo' || (s.gift && s.gBis === s.until)) ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[gilt.t]}</b> geschenkt, endet am ${dTxt(gilt.b)}.</p><p class="muted" style="margin-top:6px">Es kostet nichts und verlängert sich nicht.</p></article>`
     : gilt ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>${s.trial ? ' (Testphase)' : ''}${s.until ? `, ${s.renew ? 'verlängert sich am' : 'endet am'} ${dTxt(s.until)}` : ''}.</p>${s.renew ? `<button class="btn small" style="margin-top:12px" data-a="aboCancel">${s.play ? 'Bei Google Play kündigen' : 'Verträge hier kündigen'}</button>` : `<p class="muted" style="margin-top:6px">${s.cancelled > (s.since || 0) ? 'Gekündigt. ' : ''}Bis dahin kannst du alles weiter nutzen.</p>`}</article>`
     : s && TIER_R[s.tier] ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>, ${s.until > Date.now() ? 'war nur zum Testen und gilt nicht mehr' : 'abgelaufen am ' + dTxt(s.until)}.</p></article>` : '';
   return `<div class="wrap">${head('Abo', 'Heimtraining')}
