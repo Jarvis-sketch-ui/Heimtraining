@@ -647,7 +647,7 @@ Heimtraining nutzt die Kamera, um Barcodes zu lesen, Essen zu erkennen und Wiede
 - **Versprechen im Store:** Die Bilder dürfen nur zeigen, was die Android-App wirklich kann. Also kein KI-Coach und keine Apple Watch.
 - **Texte auf Bildern:** kein „kostenlos“, „neu“, „Nr. 1“ oder „jetzt laden“.
 - **Codes und Abos:** Schaltet man Bezahlen ein, muss es über Google Play laufen. Codes, die außerhalb verkauft werden, sind dann ein Problem.
-- **Gewicht doppelt, für Claude:** Gewicht aus einer anderen App landet in derselben Liste wie eigenes (`index.html`, Zeile 7173) und wird danach als eigener Eintrag zurückgeschrieben (Zeile 7186). Gelesene Werte markieren und nicht schreiben, sonst stimmt die Begründung zu `WRITE_WEIGHT` nicht. Im Code gelesen, nicht ausprobiert.
+- **Gewicht doppelt, für Claude:** Gewicht aus einer anderen App landet in derselben Liste wie eigenes (`index.html`, Zeile 7175) und wird danach als eigener Eintrag zurückgeschrieben (Zeile 7186). Gelesene Werte markieren und nicht schreiben, sonst stimmt die Begründung zu `WRITE_WEIGHT` nicht. Im Code gelesen, nicht ausprobiert.
 - **Speicher:** Ab dem 15. Februar 2027 gelten Grenzen für den Speicherverbrauch. Ob die App sie einhält, ist nicht gemessen.
 - **Android-Version:** in Ordnung. Google verlangt Ziel 36, die App hat 37.
 
