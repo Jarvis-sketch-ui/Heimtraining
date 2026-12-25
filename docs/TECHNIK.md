@@ -4,6 +4,7 @@
 
 - **App:** eine Datei, `index.html`, ohne Framework. Vorn CSS, dann `glas.js` (WebGL-Glas), dann das Hauptprogramm. Namen im Code sind deutsch.
 - **Daten:** `S.cfg` (Plan, Einstellungen, Läufe, Essen), `S.m` (Trainingssätze je Monat), `S.hk` (Uhr-Werte). Lokal in `localStorage`, mit Konto in Firestore. `persist()` speichert lokal, `markDirty()` merkt für die Cloud vor, `touchCfg()` macht beides und zeichnet neu.
+- **Vergangene Tage:** `S.cfg.set.tage` hält je Tag fest, was geplant war (`p` = Listen `id:übung:sätze`, `t` = Monat, Tag, Kürzel; `0` nichts geplant, `!` krank, `-` vor der Einrichtung). `tageFest()` schreibt fehlende Tage fest, bevor etwas den Plan ändert, `tageMisch(neu, alt)` vereint zwei Stände. Serie, Kalender, Abzeichen und Punkte rechnen für alte Tage nur damit.
 - **Knöpfe:** `data-a="name"` ruft `A.name(d)` auf. Seiten stehen in `views`, Fenster von unten in `openSheet({kind})` und `SHX`.
 - **Firebase** (`heimtraining-d3218`, Frankfurt): Anmeldung mit E-Mail, Firestore. Sammlungen: `users/{uid}/docs` (cfg, m-JJJJ-MM, hk), `users/{uid}/routes`, `config`, `subs`, `promo`, `pub`, `fcodes`, `rewards`, `watch`, `meta`. Die Testseite nutzt dieselben mit `test_` davor. Der Web-Schlüssel im Code ist öffentlich und das ist richtig so, geschützt wird über die Regeln.
 - **Admin:** `admin/index.html`, wer Admin ist, entscheidet nur die Regel in Firestore.
