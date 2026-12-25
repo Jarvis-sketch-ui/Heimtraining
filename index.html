@@ -1781,6 +1781,13 @@ function persistJetzt() {
   if (!persistT) return; clearTimeout(persistT); persistT = 0; const s = JSON.stringify(S); const setz = () => { try { localStorage.setItem(LS, s); return true; } catch (e) { return false; } };
   if (setz()) return; rtPutz(); if (setz()) return; for (const k of [':snap', ':pre']) { try { localStorage.removeItem(LS + k); } catch (e) {} if (setz()) return; } toast('Der Speicher auf diesem Gerät ist voll. Mach eine Sicherung unter Mehr.');
 }
+// Dieselbe App in einem zweiten Tab: beide schreiben in denselben Speicher. Ohne Konto gilt, was dort steht, mit Konto wird es zusammengeführt.
+addEventListener('storage', e => {
+  if (e.key !== LS || !e.newValue) return; const N = loadLocal(LS); if (!FB.user) { if (persistT) return; S = N; C = null; applyTheme(); return render(); }
+  if (!S.b || S.b.neu || N.b.neu || N.b.u !== S.b.u) return; let ch = false; const nm = flach(N.cfg, N.cfg).m, h = S.b.h, tag = today().replace(/-/g, '');
+  N.cfg.weg = N.cfg.weg.concat(Object.keys(h).filter(p => p[0] !== '#' && h[p] !== WEGX && !nm.has(p)).map(p => p + ' ' + tag)); const r = cfgMerge(S.cfg, N.cfg, S.b); if (r.ch) { S.cfg = r.cfg; ch = true; markDirty('cfg'); }
+  for (const k in N.m) { const q = mergeMonth(S.m[k] || normMonth(), N.m[k]); if (q.localChanged) { S.m[k] = q.doc; ch = true; markDirty('m-' + k); } } if (ch) { C = null; persist(); render(); }
+});
 addEventListener('pagehide', persistJetzt); document.addEventListener('visibilitychange', () => { if (document.hidden) { persistJetzt(); for (const id in dirty) if (dirty[id]) flush(id); } });
 
 const ui = { rp:[0,0,0], odo:{}, pOpen:{}, wk:0, guides:{}, guideBusy:false, pp:{ days:[0,2,4], dur:30, goal:'all', bar:false }, lib:{ q:'', mu:'', lv:0, all:false }, ct:'heute', recOpen:{}, prop:null, propBusy:false, undoPlan:null, mSel:null, mMode:'done', aiQ:'', aiA:'', aiBusy:false, enter:true, pop:null, tab:'today', planDay: wd(today()), statEx: null, range: 30, metric: 'sum', sel: null, cal: today().slice(0, 7) };
