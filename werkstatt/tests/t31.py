@@ -5,7 +5,7 @@ with sync_playwright() as p:
     pg.route("**/openfoodfacts.org/**", lambda r: (print("ROUTE",r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin":"*"}, body=json.dumps(OFF if "product/" in r.request.url else {"products":[OFF["product"]]}))))
     pg.goto("http://localhost:8767/art.html")
     pg.evaluate("s=>{localStorage.setItem('heimtraining-v1',s);localStorage.setItem('heimtraining-seen','999')}",seed); pg.reload(); pg.wait_for_timeout(1000)
-    pg.locator("#view [data-a=fAdd]").first.click(); pg.wait_for_timeout(300)
+    pg.locator("#nav [data-t=food]").click(); pg.wait_for_timeout(500); pg.locator("#view [data-a=fAdd]").first.click(); pg.wait_for_timeout(300)
     pg.locator("[data-a=scanOpen]").click(); pg.wait_for_timeout(600)
     print(pg.locator("#sheet").inner_text()[:200])
     pg.fill("#scan-code","4008400401621"); pg.locator("[data-a=scanCode]").click(); pg.wait_for_timeout(800)
