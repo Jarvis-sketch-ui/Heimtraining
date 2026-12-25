@@ -68,11 +68,15 @@ with sync_playwright() as p:
     n.k('#page [data-a=tab][data-t=supp]',400); n.k('[data-a=suppEdit][data-id=w1]',300); n.k('[data-a=suppDel]',300); n.k('.back',300); n.k('[data-a=fDay][data-v="-1"]',300); t=n.text('#page'); ok('Whey gelöscht: gestern bleiben 24 g Eiweiß','Davon 24 g' in t,t[:300]); n.k('[data-a=fDay][data-v="1"]',300)
     n.k('#page [data-a=tab][data-t=supp]',400)
     def neu(k,dose,mal=1):
-        n.k('[data-a=suppNew]',250); n.k(f'[data-a=suppPick][data-k={k}]',250); n.pg.fill('#sheet [data-f=dose]',str(dose)); a=n.da('#supp-viel'); n.k('[data-a=suppSave]',480); auf=n.da('#sheet [data-a=suppSave]')
+        n.k('[data-a=suppNew]',250); n.k(f'[data-a=suppPick][data-k={k}]',250); n.pg.fill('#sheet [data-f=dose]',str(dose)); a=n.da('#supp-viel'); n.k('[data-a=suppSave]',480)
+        for _ in range(0 if a or dose<0 else 25):   # auf einem vollen Rechner dauert das Zugehen länger
+            if not n.da('#sheet [data-a=suppSave]'): break
+            n.pg.wait_for_timeout(100)
+        auf=n.da('#sheet [data-a=suppSave]')
         if auf and dose>0: n.k('[data-a=suppSave]',300)
         elif auf: zu()
         return bool(a),bool(auf)
-    r=[neu('koffein',2000),neu('vitd',50000),neu('zink',200),neu('mag',400)]; ok('hohe Mengen: Hinweis, zweites Tippen speichert',r==[(True,True)]*4 and len(cfg()['supp'])==5,(r,len(cfg()['supp'])))
+    r=[neu('koffein',2000),neu('vitd',50000),neu('zink',200),neu('mag',400)]; n.pg.wait_for_timeout(600); ok('hohe Mengen: Hinweis, zweites Tippen speichert',r==[(True,True)]*4 and len(cfg()['supp'])==5,(r,len(cfg()['supp'])))
     r=[neu('koffein',100),neu('vitd',1000)]; ok('übliche Mengen: kein Hinweis',r==[(False,False)]*2,r); r=neu('mag',-5); ok('unter 0 wird abgelehnt',r==(False,True) and len(cfg()['supp'])==7,r)
     # Zählen: Kamera wechseln, während sie startet
     n.tab('today'); n.ev("()=>{__str.length=0;__warte=600;const b=document.createElement('button');b.dataset.a='logFree';document.body.append(b);b.click();b.remove()}"); w(400); n.k('#sheet [data-a=kamLog]',100); n.k('[data-a=kamDreh]',50); n.k('[data-a=kamDreh]',50); bis('__str.length>2'); w(150); a=n.ev('()=>[__str.length,__an()]'); n.k('#kam [data-a=kamZu]',500); ok('Zählen: Kamera gewechselt, nur eine an, danach alle aus',a==[3,1] and n.ev('()=>__an()')==0,(a,n.ev('()=>__an()')))
