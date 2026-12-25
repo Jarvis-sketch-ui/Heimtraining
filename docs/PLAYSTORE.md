@@ -181,7 +181,7 @@ Alles andere bleibt leer. Bei „Stress“ geht es um Apps mit Anleitungen gegen
 
 Google fragt bei jedem Recht, wofür die App es braucht. Kopier den englischen Text, der deutsche Satz erklärt ihn. Was gelesen wird, steht in `GesundheitPlugin.kt`, Zeilen 105 bis 165. Wofür es benutzt wird, steht in `index.html`, Zeilen 2221 bis 2335.
 
-**Zwei Rechte sollen vor dem Hochladen weg:** `READ_VO2_MAX` und `READ_ACTIVE_CALORIES_BURNED`. Die App liest diese Werte und speichert sie, zeigt sie aber nirgends an. Das erlaubt Google nicht. Mehr dazu in Punkt 9. Dann bleiben 14 Rechte.
+Es sind 14 Rechte, 10 zum Lesen und 4 zum Schreiben. `READ_VO2_MAX` und `READ_ACTIVE_CALORIES_BURNED` sind weg, weil die App diese Werte nirgends zeigte.
 
 Fragt Google allgemein nach dem Zweck, wähl **Fitness, Wellness und Coaching** und nimm diesen Text:
 
@@ -230,7 +230,7 @@ Averages oxygen saturation during sleep and shows it next to the other night val
 `READ_STEPS`: Schritte am Tag.
 
 ```
-Compares the user's training results after days with many steps and days with few steps, and shows whether everyday movement makes a difference for them.
+Shows today's and yesterday's steps in the coach. Also compares the user's training results after days with many steps and days with few steps, and shows whether everyday movement makes a difference for them.
 ```
 
 `READ_EXERCISE`: Trainings aus anderen Apps.
@@ -249,20 +249,6 @@ Shows the distance of runs, walks and rides recorded by other apps next to the i
 
 ```
 Imports the body weight from a connected scale or another app into the user's weight chart, so that it does not have to be typed in twice.
-```
-
-**Nur falls die Werte doch bleiben sollen.** Dann muss die App sie vorher sichtbar anzeigen. Sonst sind diese Sätze falsch:
-
-`READ_ACTIVE_CALORIES_BURNED`: verbrauchte Energie am Tag.
-
-```
-Shows the user the active energy burned per day in the coach.
-```
-
-`READ_VO2_MAX`: Ausdauerwert der Uhr.
-
-```
-Shows the user the endurance value measured by their watch and its trend over time in the coach.
 ```
 
 **Schreiben** (nur wenn der Nutzer „Eigene Trainings eintragen“ einschaltet)
@@ -566,20 +552,11 @@ Das Wichtigste zuerst. „Für Claude“ heißt: Das muss im Code geändert werd
 
 ### 1. Standort ohne Erklärung vorher
 
-**Problem:** Öffnet man das Laufen, fragt Android sofort nach dem Standort. Google verlangt direkt davor einen eigenen Hinweis der App, dem man zustimmt.
-
-**Für Claude:** In `index.html`, `laufGps()` (Zeile 6799), vor `nat.lauf.bereit(...)`: Ist `natL.get('ortok')` leer, erst ein Fenster zeigen und `bereit` nicht aufrufen. Knopf „Einverstanden“ setzt `natL.set('ortok', 1)` und ruft `laufGps()` erneut auf. „Nicht jetzt“ schließt die Laufseite. Danebentippen darf nicht als Ja zählen. Wer den Standort schon erlaubt hat, soll den Hinweis trotzdem einmal sehen. Text:
-
-```
-Dein Standort beim Laufen
-Heimtraining erfasst deinen genauen Standort, um Strecke, Tempo und Weg deines Laufs aufzuzeichnen. Das geht nach dem Start weiter, auch wenn der Bildschirm aus ist oder die App nicht offen ist, bis du den Lauf beendest. Hast du ein Konto, wird der Weg dort gespeichert. Niemand sonst sieht ihn. Für Werbung nutzen wir ihn nicht.
-```
+**Erledigt.** Beim ersten Öffnen des Laufens kommt in der Android-App zuerst ein eigener Hinweis. Erst „Einverstanden“ fragt Android nach dem Standort, „Nicht jetzt“ schließt die Seite. Code: `ortFrage()` in `index.html`.
 
 ### 2. Zwei Gesundheitsrechte, die nichts tun
 
-**Problem:** Die App liest Ausdauerwert (VO2max) und verbrauchte Energie aus Health Connect und speichert sie. Angezeigt oder verrechnet werden sie nirgends. Google erlaubt nur Rechte für Funktionen, die man in der App sieht. Außerdem stimmt so der Satz im Datenschutz nicht ganz, dass wir die Daten nur für sichtbare Funktionen nutzen.
-
-**Für Claude:** `READ_VO2_MAX` und `READ_ACTIVE_CALORIES_BURNED` aus `AndroidManifest.xml` entfernen. In `GesundheitPlugin.kt` beide aus `LESEN` (Zeile 164) nehmen, dazu die Stellen mit `Vo2MaxRecord` (Zeile 120), `"ka"` (Zeile 123) und `"kc"` beim Lesen der Trainings (Zeile 131). `WRITE_ACTIVE_CALORIES_BURNED` bleibt. „Energie“ aus dem Text vor dem Verbinden nehmen (`index.html`, Zeile 7205), dort „Strecke“ ergänzen. Beides auch in `werkstatt/recht/texte.py` anpassen. Oder: beide Werte im Coach unter „Körper“ sichtbar anzeigen.
+**Erledigt.** Beide Rechte sind entfernt, auch aus dem Text vor dem Verbinden und aus dem Datenschutz.
 
 ### 3. KI-Coach ohne Melde-Knopf
 
@@ -605,7 +582,7 @@ Heimtraining erfasst deinen genauen Standort, um Strecke, Tempo und Weg deines L
 
 **Problem:** Auch nach Punkt 2 bleiben 14 Rechte. Am ehesten fraglich sind Schritte, Sauerstoff und Atemfrequenz.
 
-**Lösung:** Die Begründungen aus Punkt 4 verwenden. Lehnt Google eins ab, nur dieses entfernen. **Für Claude:** Die Schritte tauchen nur im Vergleich „was bei dir einen Unterschied macht“ auf (Zeile 2335), und das erst nach vielen Tagen. Ein Prüfer sieht davon nichts. Besser zusätzlich die Schritte des Tages im Coach unter „Körper“ anzeigen.
+**Lösung:** Die Begründungen aus Punkt 4 verwenden. Lehnt Google eins ab, nur dieses entfernen. Die Schritte von heute und gestern stehen jetzt sichtbar im Coach unter „Körper“ bei den Vitalwerten.
 
 ### 7. Texte, die nach Arzt klingen
 
@@ -647,7 +624,7 @@ Heimtraining nutzt die Kamera, um Barcodes zu lesen, Essen zu erkennen und Wiede
 - **Versprechen im Store:** Die Bilder dürfen nur zeigen, was die Android-App wirklich kann. Also kein KI-Coach und keine Apple Watch.
 - **Texte auf Bildern:** kein „kostenlos“, „neu“, „Nr. 1“ oder „jetzt laden“.
 - **Codes und Abos:** Schaltet man Bezahlen ein, muss es über Google Play laufen. Codes, die außerhalb verkauft werden, sind dann ein Problem.
-- **Gewicht doppelt, für Claude:** Gewicht aus einer anderen App landet in derselben Liste wie eigenes (`index.html`, Zeile 7175) und wird danach als eigener Eintrag zurückgeschrieben (Zeile 7186). Gelesene Werte markieren und nicht schreiben, sonst stimmt die Begründung zu `WRITE_WEIGHT` nicht. Im Code gelesen, nicht ausprobiert.
+- **Gewicht doppelt:** erledigt. Aus Health Connect gelesenes Gewicht wird nicht mehr zurückgeschrieben.
 - **Speicher:** Ab dem 15. Februar 2027 gelten Grenzen für den Speicherverbrauch. Ob die App sie einhält, ist nicht gemessen.
 - **Android-Version:** in Ordnung. Google verlangt Ziel 36, die App hat 37.
 

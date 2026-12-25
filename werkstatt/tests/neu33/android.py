@@ -33,8 +33,7 @@ with sync_playwright() as p:
     u.k('[data-a=lfZiel][data-v=k5]',150); u.k('[data-a=lfStart]',4200); u.ev(SIM,300); u.pg.wait_for_timeout(900); u.ev("()=>__nat.halt()"); u.pg.reload(); u.pg.wait_for_timeout(1800); soll(u.da('#lauf')==1 and u.da('.ebar.lz')==1,'Zielbalken nach Neustart')
     u.ev("()=>{__nat.dienst=null}"); wieder(2600); soll(u.ev("()=>!!__nat.dienst&&__nat.dienst.P.length")==300,'Aufzeichnung geht nach Abbruch weiter')
     # unterbrochener Lauf: Laufseite öffnen und schließen löscht ihn nicht
-    u.ev("()=>{__nat.dienst=null;__nat.halt()}"); u.pg.reload(); u.pg.wait_for_timeout(4500); soll(u.da('[data-a=rettEnde]')==1,'unterbrochener Lauf wird angeboten'); u.ev("()=>{const s=document.querySelector('#scrim');s&&s.click()}"); u.pg.wait_for_timeout(500)
-    if not u.da('[data-a=rettEnde]'): kn('runLive',600); u.k('[data-a=lfZu]',600); soll(u.ev('()=>!!__nat.datei'),'Lauf-Seite schließen löscht den alten Lauf nicht')
+    u.ev("()=>{__nat.dienst=null;__nat.halt()}"); u.pg.reload(); u.pg.wait_for_timeout(4500); soll(u.da('[data-a=rettEnde]')==1,'unterbrochener Lauf wird angeboten'); kn('close'); kn('runLive',600); u.k('[data-a=lfZu]',600); soll(u.ev('()=>!!__nat.datei'),'Lauf-Seite schließen löscht den alten Lauf nicht')
     u.k('[data-a=rettWeg]',400,False)
     # Abmelden: nichts wird aus Health Connect gelöscht. Ein zweites Konto schreibt nicht ungefragt.
     leer(); kn('logout',800); wieder(); soll(schr()==[],'Abmelden löscht nichts in Health Connect',schr())

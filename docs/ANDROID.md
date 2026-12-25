@@ -21,13 +21,13 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 
 ## Geprüft und nicht geprüft
 
-- Geprüft: Bauen, 10 Tests (Lauf-Motor rechnet wie die Website, Schlaf, Konto-Code), Bedienung mit nachgebautem Android (`werkstatt/tests/nativ/`).
+- Geprüft: Bauen, 21 Tests (Lauf-Motor rechnet wie die Website, Schlaf, Konto-Code, Health Connect, unterbrochene Läufe, Schnellstart, Mitteilungen; `AppTest` läuft mit nachgebautem Android, Robolectric), Bedienung mit nachgebautem Android (`werkstatt/tests/nativ/`, `werkstatt/tests/neu33/android.py`).
 - Emulator ohne Beschleunigung: Android 16 startete (`ANDROID_I_WANT_MY_TCG=yes`, danach als root `setprop ro.hw_timeout_multiplier 60; stop; start`), das Startbild der App erschien, dann stürzte der eingebaute Browser ab. Die Android-eigene HTML-Anzeige stürzte dort genauso ab, es lag also wohl am Emulator. Mit Android 14 stürzte sie nicht ab, die App wurde dort aber nicht mehr probiert.
 - **Nicht geprüft:** die App auf einem echten Handy, Health Connect mit echten Daten, GPS im Hintergrund, Mitteilungen, Widget, Käufe, Release-Paket.
 
 ## Noch offen
 
-- [ ] Vor dem Hochladen: Hinweis vor der Standort-Frage, unbenutzte Rechte `READ_VO2_MAX` und `READ_ACTIVE_CALORIES_BURNED` entfernen, KI-Coach in Android ausblenden. Genau beschrieben in [PLAYSTORE.md](PLAYSTORE.md), Punkt 9
+- [ ] Vor dem Hochladen: KI-Coach in Android ausblenden. Genau beschrieben in [PLAYSTORE.md](PLAYSTORE.md), Punkt 9
 - [ ] Auf einem echten Handy testen
 - [ ] Release-Paket bauen (`bauen.py echt aab`). Den Schlüssel erst nach Rücksprache erzeugen und außerhalb des Repos sicher aufbewahren. Umgebungswerte: `HT_KEYSTORE`, `HT_KEYSTORE_PASS`, `HT_KEY_ALIAS`, `HT_KEY_PASS`
 - [ ] Bei jedem Hochladen `HT_CODE` in `android/gradle.properties` erhöhen
