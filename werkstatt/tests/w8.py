@@ -1,0 +1,5 @@
+from pfad import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={"width":390,"height":844}); pg.goto("http://localhost:8767/int.html"); pg.evaluate("localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')"); pg.reload(); pg.wait_for_timeout(1500)
+    print('\n'.join(pg.evaluate("""()=>{const T=window.__t;T.demoFill();const o=[];const m=(n,f)=>{let s=0;for(let i=0;i<5;i++){T.neu();const t=performance.now();f();s+=performance.now()-t}o.push(n+' '+(s/5).toFixed(1)+' ms')};
+    m('loadsAll 48',()=>T.loadsAll());m('loadsAll 110',()=>T.loadsAll(110));m('acwr',()=>T.acwr());m('recovery',()=>T.recovery());m('leistung',()=>T.leistung());m('wirkung',()=>T.wirkung());m('formKurve',()=>T.formKurve());m('uebungsChecks',()=>T.uebungsChecks());m('vital hv',()=>T.vital('hv'));m('readiness',()=>T.readiness());m('insights',()=>T.insights());m('analyze alle',()=>T.coachGroups().map(g=>T.analyze(g)));m('balance',()=>T.balance());m('nutState7',()=>T.nutState(7));T.ui.tab='today';m('render heute',()=>T.render());return o}"""))); b.close()

@@ -1,0 +1,4 @@
+from pfad import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={"width":390,"height":844}); pg.goto("http://localhost:8767/int.html"); pg.evaluate("localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')"); pg.reload(); pg.wait_for_timeout(1500)
+    print(pg.evaluate("""()=>{const T=window.__t;T.demoFill();const o=[];for(const [n,f] of [['heute',()=>{T.ui.tab='coach';T.ui.ct='heute'}],['koerper',()=>{T.ui.ct='koerper'}],['analyse',()=>{T.ui.ct='analyse'}],['fragen',()=>{T.ui.ct='fragen'}],['Heute-Tab',()=>{T.ui.tab='today'}]]){f();T.neu();const t=performance.now();T.render();const a=performance.now()-t;const t2=performance.now();T.render();o.push(n+': erstes Mal '+a.toFixed(0)+' ms, danach '+(performance.now()-t2).toFixed(0)+' ms')}return o}""")); b.close()

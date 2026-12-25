@@ -1,0 +1,26 @@
+{
+  "name": "heimtraining-android",
+  "version": "1.0.0",
+  "description": "Android-App von Heimtraining (Capacitor)",
+  "scripts": {
+    "web": "python3 bauen.py test",
+    "apk": "python3 bauen.py test apk"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3"
+  },
+  "devDependencies": {
+    "@zxing/library": "0.21.3",
+    "esbuild": "^0.28.2",
+    "firebase": "10.12.2",
+    "node": "^24.24.0"
+  },
+  "private": true
+}

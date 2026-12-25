@@ -1,0 +1,12 @@
+{
+  "name": "heimtraining-regeln",
+  "private": true,
+  "description": "Prüft die Firestore-Regeln gegen den Emulator",
+  "dependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0"
+  },
+  "devDependencies": {
+    "firebase-tools": "^16.0.1"
+  }
+}

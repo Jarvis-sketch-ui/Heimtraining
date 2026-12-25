@@ -1,0 +1,154 @@
+# Technik
+
+## Bausteine
+
+- **App:** eine Datei, `index.html`, ohne Framework. Vorn CSS, dann `glas.js` (WebGL-Glas), dann das Hauptprogramm. Namen im Code sind deutsch.
+- **Daten:** `S.cfg` (Plan, Einstellungen, Läufe, Essen), `S.m` (Trainingssätze je Monat), `S.hk` (Uhr-Werte). Lokal in `localStorage`, mit Konto in Firestore. `persist()` speichert lokal, `markDirty()` merkt für die Cloud vor, `touchCfg()` macht beides und zeichnet neu.
+- **Vergangene Tage:** `S.cfg.set.tage` hält je Tag fest, was geplant war (`p` = Listen `id:übung:sätze`, `t` = Monat, Tag, Kürzel; `0` nichts geplant, `!` krank, `-` vor der Einrichtung). `tageFest()` schreibt fehlende Tage fest, bevor etwas den Plan ändert, beim Abgleich zählt jeder Tag einzeln (`tag/…` in `flach`). Serie, Kalender, Abzeichen und Punkte rechnen für alte Tage nur damit.
+- **Knöpfe:** `data-a="name"` ruft `A.name(d)` auf. Seiten stehen in `views`, Fenster von unten in `openSheet({kind})` und `SHX`.
+- **Firebase** (`heimtraining-d3218`, Frankfurt): Anmeldung mit E-Mail oder Google, Firestore. Sammlungen: `users/{uid}/docs` (cfg, m-JJJJ-MM, hk), `users/{uid}/routes`, `config`, `subs`, `promo`, `pub`, `fcodes`, `rewards`, `watch`, `meta`, `zugang/{besitzer}/von/{gast}` (wer wessen Freunde-Profil sieht, dazu Sperren), `namen` (gesperrte Spitznamen, schreibt der Admin), `meldungen` (gemeldete KI-Antworten und Spitznamen, ohne den, der meldet, liest nur der Admin). Die Testseite nutzt dieselben mit `test_` davor. Der Web-Schlüssel im Code ist öffentlich und das ist richtig so, geschützt wird über die Regeln.
+- **Abo-Eintrag** (`subs/{uid}`): Das eigentliche Abo steht in `tier`, `until`, `test`. Geschenke vom Admin stehen zusätzlich in `gTier` und `gBis`, Einladungs-Monate in `refBis` (dazu `refVon`, `refEin`). Nur diese gelten nach dem Testmodus weiter, die Regeln schützen sie. `aboGilt()` in index.html rechnet aus, was gerade gilt, `darf()` in server/ki und `rechne()` in server/kauf rechnen genauso. Der Kauf-Dienst schreibt nur das eigentliche Abo (dazu `play: true`), Geschenke und Einladungs-Monate fasst er nie an. Seine Sammlungen `kaeufe` und `kaufkonto` kann keine App lesen.
+- **Admin:** `admin/index.html`, wer Admin ist, entscheidet nur die Regel in Firestore. Jedes Speichern geht durch `schreib()` (Transaktion: liest neu, schreibt nur das Geänderte, ohne Netz sofort eine Meldung), Einstellungen durch `saveCfg()`. Anleitung für den Besitzer: `docs/MASTER-APP.md`, Test mit Emulator und echten Regeln: `werkstatt/tests/neu33/master.py`.
+- **KI-Coach:** `server/ki` (Cloudflare Worker mit Workers AI). Er prüft Anmeldung und Pro, begrenzt Fragen und hilft bei Krisenwörtern mit Notrufnummern. Die Android-App (Herkunft `https://localhost`) ist erlaubt, angezeigt wird der Chat dort erst mit `config/app.droid.ki` (Admin-App, Preise). Solange `droid.kauf` aus ist, braucht es dort kein Pro. Die Liste der Krisensätze steht wortgleich in `server/ki/src/krise.js` und `index.html` (`node werkstatt/ki-dienst/krise.mjs`).
+- **Bilderkennung:** `ki/` läuft auf dem Gerät. Die großen Dateien merkt sie sich selbst (`ht-ki-1`), ihr Programm merkt sich `sw.js` (`ht-kip-1`), damit sie auch ohne Netz startet. Karte: MapLibre in `karte/`, Kacheln von OpenFreeMap, nur nach Zustimmung.
+- **Läufe:** `LM` rechnet Strecke und Zeit, `RTE` speichert den Weg klein, einzeln unter `routes`.
+- **Rechtstexte:** `werkstatt/recht/texte.py` ist die Quelle, `recht/*.html` das Ergebnis, die App zeigt dieselben Seiten. Name und Anschrift kommen aus der Admin-App (`config/app`, Feld `imp`).
+- **Fassungen:** Website (`HT_SITE`), private Artifact-Fassung (alles frei, ohne Firebase), Vorschau (`HT_DEMO`, Beispieldaten), Android (`HTNativ`).
+- **Schutz:** CSP mit Prüfsummen, SRI, `esc()` für alle Eingaben, `rein()` für Sicherungen, `frRein()` für Daten von Freunden.
+
+## Anmelden mit Google
+- Schalter: `GOOGLE_ID` in `index.html` und `admin/index.html` (Web-Client-ID, öffentlich). Leer heißt: nirgends ein Knopf.
+- Kein `signInWithPopup` oder `signInWithRedirect`, das lädt fremde Skripte und geht auf dem iPhone-Startbildschirm nicht zuverlässig. Die ganze Seite geht zu Google (`gStart`), kommt mit `#id_token` auf die eigene Adresse zurück und meldet mit `signInWithCredential` an ([Firebase, Option 5](https://firebase.google.com/docs/auth/web/redirect-best-practices)). Die Schutzregel (CSP) blieb unverändert.
+- `ht-g` merkt sich `state`, den rohen `nonce`, Zweck, Zeit und uid, gilt einmal und 10 Minuten. `gPruef` vergleicht state, nonce, Aussteller, Empfänger und Ablauf, danach prüft Firebase die Unterschrift. Der Ausweis steht nur im Arbeitsspeicher (`GG.gc`).
+- Zwecke: `an` anmelden, `verb` verbinden, `weg` Löschen bestätigen, `leer` ein gerade entstandenes leeres Konto wieder löschen.
+- **Kein zweites leeres Konto:** Firebase legt bei einer neuen Google-Adresse sofort ein Konto an. Während der Anmeldung hält `FB.halt` den Beobachter an. `gFragen` prüft, ob das Konto neu oder leer ist, dann kommt „Neues Konto?“, bevor etwas geladen oder übernommen wird. `ht-gneu` merkt sich die offene Frage über einen Neustart. „Ich habe schon ein Konto“ löscht das leere Konto, aber nur, wenn unter `users` und `test_users` wirklich nichts liegt, und verbindet Google nach der Passwort-Anmeldung (`gNach`).
+- Gleiche E-Mail wie ein Passwort-Konto: Firebase verbindet beides bei Gmail-Adressen, die uid bleibt. War die E-Mail nie bestätigt, verfällt dabei das Passwort. Bei anderen Adressen verlangt Firebase einmal das Passwort, danach verbindet die App.
+- **Jeden Ausweis möglichst nur einmal benutzen:** Mit nonce kann Firebase denselben ein zweites Mal ablehnen („Duplicate credential received“, `auth/missing-or-invalid-nonce`), der Emulator tut das nicht. Darum fragt die App nach einer gelungenen Bestätigung 3 Minuten lang nicht noch einmal (`gFrisch`), auch nicht vor dem Löschen. Nur `gNach` benutzt ihn ein zweites Mal. Lehnt Firebase ab, steht in den Einstellungen „Fast fertig: Tippe hier auf „Verbinden““.
+- Die Admin-App schreibt beim Anmelden auch `ht-gneu`: Ist die App im selben Browser offen, meldet Firebase sie mit an, und sie soll dann erst fragen.
+- Android: `GooglePlugin` holt den Ausweis über den Credential Manager, danach derselbe Weg (`gFertig`). Google sperrt die Anmeldung in eingebauten Web-Ansichten, auch im Browser von Instagram oder TikTok, dort sagt `gStart` das.
+- Die Admin-App legt nie ein Konto an. Für die Regel zählt die E-Mail des Heimtraining-Kontos, nicht die des verbundenen Google-Kontos.
+- Spätere Apple-App: Bietet sie Google an, verlangt Apple dazu eine gleichwertige Anmeldung mit mehr Datenschutz, zum Beispiel „Mit Apple anmelden“ ([Regel 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)).
+- Tests: `werkstatt/tests/neu33/google.py` (`a`, `b`, `c`), `google2.py` (Master-App `m`, Android `n`), `googleemu.py` (echte Bibliothek gegen den Emulator).
+
+## Freunde
+- `fcodes/{CODE}` nennt die Konto-Kennung, `pub/{uid}` ist das Profil mit Punkten. Wer einen Code benutzt, legt zuerst `zugang/{besitzer}/von/{gast}` mit `{ code, name, at }` an (`zgEin`), erst dann erlauben die Regeln das Lesen von `pub`. Passt der Code nicht mehr zu dem in `pub`, ist der Zugang wertlos. So wirkt „Neuer Code“ sofort.
+- Eine Sperre ist derselbe Eintrag als `{ sperr: true, at }`, ohne Namen. Den Namen kennt nur `cfg.soc.sp` der Person, die gesperrt hat. Im Abgleich hat jede Sperre einen eigenen Pfad (`sperr/uid`), der Spitzname auch (`sname`), damit ein neuer Name den neuen Code nicht zurückdreht.
+- `frHol` liest ein Profil. Wird es abgelehnt, trägt es den Zugang einmal je Sitzung ein (Freunde aus älteren Versionen) und liest noch einmal, sonst steht da „Nicht mehr sichtbar“.
+- Was ohne Netz nicht gelöscht oder gesperrt werden konnte, steht in `localStorage` unter `…:frnach` (`frNach`).
+- Mit den alten Regeln (Version 30) wird `zugang` abgelehnt und `pub` ist für alle mit Konto lesbar: Dann läuft alles wie früher, nur ohne „Diese Leute sehen dich“.
+- Gemeldeter Spitzname: „Namen sperren“ in der Admin-App schreibt `namen/{uid}` und löscht `pub/{uid}`. Mit diesem Namen lehnen die Regeln das Profil ab, auch anders groß geschrieben oder mit Leerzeichen (`nameKern`, in der App `nmK`), die App fragt dann einmal nach einem anderen (`frNein`).
+- Tests: `werkstatt/tests/neu33/freunde.py` und `freunde2.py` (mehrere Geräte), die Regeln in `werkstatt/regeln/t2.mjs`.
+
+## Abgleich zwischen Geräten
+- Jedes Schreiben ist eine Transaktion: Stand vom Server lesen, zusammenführen, schreiben (`flush`). Vor dem ersten Stand vom Server wird nichts geschrieben (`gesehen`), auf dem Gerät wird immer sofort gespeichert.
+- Einstellungen (`cfg`, mit Läufen, Essen, Gewicht, Plan ...) führt `cfgMerge` Eintrag für Eintrag zusammen. Jeder Eintrag hat einen Pfad (`flach`, zurück mit `falte`), verglichen wird mit dem letzten gemeinsamen Stand `S.b` (nur auf dem Gerät, je Pfad ein kurzer Prüfwert). Haben beide Seiten denselben Eintrag geändert, gilt der neuere Stand.
+- Gelöschtes steht als Vermerk „Pfad Tag“ in `cfg.weg` (höchstens 1200, die ältesten fallen heraus). Schickt eine laufende Version 30 Gelöschtes noch mit, bleibt es weg (`nieNeu`), außer bei Dingen von heute und eigenen Lebensmitteln. Fehlt ein Eintrag ohne Vermerk, gilt er nicht als gelöscht, denn Version 30 kennt die Vermerke nicht.
+- Beim ersten Abgleich nach dem Update (`S.b.neu`) und bei einem Stand von Version 30 zählt die Uhrzeit des Stands wenig: Ein Gerät mit wochenaltem Plan kann zuletzt geschrieben haben. Ein ganzer Plan kommt deshalb von der Seite mit der neuesten Übung (die Kennung aus `newId` fängt mit der Uhrzeit an), eingetragen schlägt leer (`CLEER`: Größe, Ziel, Lernplan ...). Ein Gerät, dessen Größe die Wolke nicht kennt, war ausgesperrt und gilt als das neuere.
+- Kommt der eigene Stand vom Server zurück, bevor das Schreiben bestätigt ist, erkennt ihn `onSnap` an `fahrt`. Zwei Tabs gleichen sich über das `storage`-Ereignis ab.
+- Neue Listen in `cfg` brauchen einen Platz in `normCfg` und in `flach`/`falte` (Listen mit Kennung: `CLI`, einzelne Werte: `CREG`), sonst werden sie nicht abgeglichen. `set.*` geht von selbst.
+- Listen in Listen lehnt Firestore ab, in der Wolke stehen sie als `{_l:[...]}` (`fsZu`, `fsAuf`).
+- `S.b.v` merkt sich, was zum ersten Mal unterwegs ist (`vorm`), falls die Antwort des Servers nie ankommt. Dreht Version 30 die Uhrzeit in der Wolke zurück, macht der nächste Stand sie wieder neuer als `S.b.u` (`zur` in `cfgMerge`).
+- Falsche Uhren: Was etwas Vorhandenes ändert (`setEntry`, `hkRein`, `wipeDo`), ist immer mindestens eins neuer als das, was schon da ist. `hkRest` lässt Uhr-Daten in der Wolke, die dieses Gerät für zu alt oder für Zukunft hält.
+- Voller Speicher (iPhone etwa 2,6 Millionen Zeichen): `legeS` räumt alte Strecken und automatische Stände weg, danach speichert `duenn` nur die letzten Monate. Ältere, die schon im Konto sind, kommen beim nächsten Öffnen zurück, bis dahin gibt es keine Sicherung und kein „Alles löschen“ (`fehltAlt`).
+- Größe von `cfg` in der Wolke (sehr fleißig: 14 Lebensmittel am Tag, jeden zweiten Tag ein Lauf): etwa 500 KiB nach einem, 590 nach zwei, 860 nach fünf Jahren, Grenze 1024. Die Strecken liegen einzeln und zählen nicht mit. Darüber sagt die Startseite, dass der Platz voll ist (`gross`).
+- Version 30 konnte einen Stand mit Größe oder Lernplan nie hochladen und hat ihn manchmal mit einem alten aus dem Konto überschrieben. `rettV30` holt ihn beim ersten Start aus `:pre` oder `:snap` zurück.
+- Sicherung laden: `bkForm` lässt nur herein, was die richtige Form hat. Einträge kommen dazu, bei gleichem Eintrag gilt der auf dem Gerät, Plan und Einstellungen kommen aus der Datei. Der Stand davor liegt danach unter den automatischen Ständen.
+- Tests: `werkstatt/tests/neu33/daten.py` und `daten2.py`, mit `HT_EMU=1` gegen den echten Emulator, dazu `HT_REGELN=neu` oder `alt` mit den richtigen Regeln.
+
+## Wo steht was in index.html (Zeilen am 25.12.2026)
+
+- 1372: state
+- 1380: v28: Calisthenics lernen
+- 1516: v29: Daten von der Apple Watch
+- 1554: sammelt einzelne Messungen und rechnet daraus Tageswerte
+- 1593: Text aus dem Kurzbefehl
+- 1626: Export aus der Health-App: export.zip auf dem Gerät lesen
+- 1721: deload: a lighter week that leaves the plan itself untouched
+- 1736: calculations
+- 1818: views
+- 2040: muscles
+- 2107: coach engine: personal strength, load, recovery, readiness
+- 2219: v29: Vitalwerte, dein eigener Normalbereich
+- 2241: andere Sportarten von der Uhr zählen in Belastung und Erholung
+- 2260: Bereitschaft aus bis zu 21 Faktoren
+- 2311: Leistung je Tag und was bei dir einen Unterschied macht
+- 2348: Form: Fitness (42 Tage) gegen Müdigkeit (7 Tage)
+- 2356: jede Übung: geht es voran, und wenn nicht, warum?
+- 2380: Ferien und Feiertage: Tage ab 1.12.2026, Quelle OpenHolidays (ODbL), reicht bis Sommer 2030
+- 2391: Schlafplan für heute Abend
+- 2400: Gleichgewicht
+- 2405: Wachstum: nur für 10 bis 17 Jahre, aus deinen Größen-Einträgen
+- 2443: profile: age and height tune recovery, step size, deload timing
+- 2497: weekly review
+- 2539: deload advice
+- 2559: exercise guides
+- 2585: exercise library: 100 exercises, text only, with equipment and muscles
+- 2691: 3: warm-up and stretching, chosen by today's muscles
+- 2724: 2: badges and records
+- 2760: "what is new": shown once per device after each update
+- 2825: monthly goals: targets come from last month, finished ones are stored and give points
+- 2849: jogging, body measurements, weekly goal, reminders
+- 2961: rank, badges, daily check, widget details
+- 3230: 4: monthly max test
+- 3242: 5: move a training
+- 3252: exercise library: search, filter by muscle, level and equipment
+- 3269: adjust today: shorter, easier, without a muscle group
+- 3297: 8-week programs: test, plan, final test
+- 3352: 6: several plans
+- 3363: one plan proposal from the coach
+- 3405: coach: rule-based progression + optional answers from Claude
+- 3469: v29: Coach, Hinweise nach Wichtigkeit
+- 3525: Bausteine
+- 3590: Fragen, ohne KI aus deinen Daten beantwortet
+- 3606: worauf sich der Coach stützt
+- 3665: KI-Coach: freie Fragen. Website: eigener Dienst bei Cloudflare, Claude-Version: Claude
+- 3777: Glas zum Anfassen: alles bleibt an seinem Platz, dehnt sich aber leicht; Linsen lassen sich ziehen
+- 3866: Hintergrund und Widgets in einem Bild: weiches Farblicht, das sich in den Glaskarten wirklich bricht
+- 4059: rest timer
+- 4072: sheets
+- 4229: workout mode: guided, full screen, every set saved at once
+- 4321: actions
+- 4619: sync (per-person data in the artifact's database)
+- 4698: website: accounts with Firebase (e-mail, password, confirmation link)
+- 5116: v29: Apple Watch verbinden
+- 5207: v17: subscriptions, legal, backup, records
+- 5349: legal texts (operator data comes from the admin app)
+- 5354: backup: file, text, automatic snapshots
+- 5411: personal records
+- 5460: v17: supplements
+- 5565: v17: food and drinks
+- 5570: Getränke: zählen mit ihrem Wasseranteil zum Trinken, egal ob gesucht, gescannt oder fotografiert
+- 5631: Portionen: zu jedem Lebensmittel passende Mengen
+- 5783: Zählen: aus 17 Körperpunkten wird eine Bewegung von 0 (Start) bis 1 (ganz ausgeführt)
+- 5837: Kamera zählt mit: Bild bleibt auf dem Gerät, die Punkte rechnet ein Hintergrund-Arbeiter aus
+- 5934: Foto: Bilderkennung direkt auf dem Gerät (Website) oder über Claude (private Version)
+- 5953: Foto: ganze Teller. Aus den Bereichen im Bild wird eine Liste, ohne Doppeltes und ohne Zutaten eines fertigen Gerichts
+- 6125: nutrition and supplements inside the coach
+- 6144: v17: friends and leaderboard (website with account)
+- 6235: v17: charts, section looks, motion
+- 6317: example data for the private preview
+- 6359: v18: invite friends, first-run intro, share pictures
+- 6403: share pictures
+- 6446: intro on the very first start
+- 6547: Calisthenics: Stand, Steigerung und Wochenplan
+- 6608: Calisthenics: Ansichten
+- 6696: Lauf-Motor: macht aus GPS-Punkten Strecke, Zeit und Kilometerzeiten. Gleiche Rechnung wie in der Android-App
+- 6743: Strecken: liegen einzeln, damit die App beim Start schnell bleibt
+- 6751: Karte: wird erst geladen, wenn man sie erlaubt. Sonst zeichnet die App nur die Linie
+- 6787: Lauf aufzeichnen
+- 6890: gespeicherten Lauf ansehen
+- 6912: v32: Einrichtung, Plan-Baukasten, Führung und Hilfe
+- 6913: Plan-Baukasten: wählt Übungen nach Stand, Geräten, Zeit und Ziel
+- 6961: Einrichtung nach der ersten Anmeldung
+- 7021: Führung: dunkelt ab und zeigt nacheinander die wichtigen Stellen
+- 7086: Hilfe: Führungen und häufige Fragen
+- 7110: v32: Rechtstexte. Die App zeigt dieselben Seiten, die auch öffentlich unter recht/ stehen
+- 7121: Einwilligung: einmal, bevor etwas gespeichert wird. Danach kommt für Neue die Einrichtung
+- 7146: v32: Android-App. Alles hier läuft nur in der installierten App (window.HTNativ), nie auf der Website
+- 7148: Mitteilungen: Training, Serie und Schlafenszeit. Die nächsten 14 Tage werden bei jeder Änderung neu geplant
+- 7161: Widget auf dem Startbildschirm
+- 7168: Health Connect: die Sammelstelle von Android für Gesundheitsdaten (früher Google Fit)
+- 7226: Zurück-Taste: schließt immer das Oberste. false heißt: App in den Hintergrund
+- 7240: Lauf: Anschluss an den Dienst, der im Hintergrund aufzeichnet
+- 7250: Abo in der App: solange Bezahlen aus ist, sind alle Funktionen frei
+- 7267: Start der App

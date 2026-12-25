@@ -1,0 +1,30 @@
+[
+ {
+  "id": "kniebeuge",
+  "datum": "2026-12-25"
+ },
+ {
+  "id": "wasser",
+  "datum": "2026-12-26"
+ },
+ {
+  "id": "pause",
+  "datum": "2026-12-27"
+ },
+ {
+  "id": "verlauf-liegestuetze",
+  "datum": "2026-12-28"
+ },
+ {
+  "id": "bereitschaft",
+  "datum": "2026-12-29"
+ },
+ {
+  "id": "wandliegestuetz",
+  "datum": "2026-12-30"
+ },
+ {
+  "id": "schlaf",
+  "datum": "2026-12-31"
+ }
+]

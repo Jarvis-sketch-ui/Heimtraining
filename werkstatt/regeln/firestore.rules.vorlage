@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email_verified == true && request.auth.token.email.lower() == 'ADMIN-MAIL-HIER'; }
+    function me(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Prüfungen: Zahlen sind Zahlen, Texte sind kurz und enthalten keinen Programmcode
+    function zahl(d, k, max) { return !(k in d) || (d[k] is number && d[k] >= 0 && d[k] <= max); }
+    function wort(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max && !d[k].matches('(?s).*[<>].*')); }
+    function janein(d, k) { return !(k in d) || d[k] is bool; }
+    // Testmodus: nur solange er in der Admin-App an ist, dürfen Leute ihr Abo selbst eintragen
+    function testAn(sammlung) { return !exists(/databases/$(database)/documents/$(sammlung)/app) || get(/databases/$(database)/documents/$(sammlung)/app).data.get('test', true) == true; }
+
+    // Trainingsdaten: nur die Person selbst (echte Seite und Testseite)
+    match /users/{uid}/{doc=**} { allow read, write: if me(uid); }
+    match /test_users/{uid}/{doc=**} { allow read, write: if me(uid); }
+
+    // Einladungen: der neue Nutzer meldet sich beim Einladenden. Lesen kann sie der Einladende, löschen können sie beide (Konto löschen)
+    function einladung(uid, from) { return signedIn() && request.auth.uid == from && uid != from && request.resource.data.keys().hasOnly(['from', 'name', 'at']) && request.resource.data.from == from && wort(request.resource.data, 'name', 20) && zahl(request.resource.data, 'at', 9000000000000); }
+    match /rewards/{uid}/items/{from} { allow create, update: if einladung(uid, from); allow read: if me(uid); allow delete: if me(uid) || me(from); }
+    match /test_rewards/{uid}/items/{from} { allow create, update: if einladung(uid, from); allow read: if me(uid); allow delete: if me(uid) || me(from); }
+
+    // Apple Watch: Der Kurzbefehl am iPhone ist nicht angemeldet. Er kennt nur den langen Zufallscode und darf
+    // damit einzig das Feld t ändern. Anlegen, lesen und löschen kann nur die Person, der die Uhr gehört.
+    function watchText() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t']) && request.resource.data.t is string && request.resource.data.t.size() < 60000; }
+    function watchNeu(tok) { return signedIn() && tok.size() >= 32 && request.resource.data.keys().hasOnly(['uid', 't']) && request.resource.data.uid == request.auth.uid && request.resource.data.t is string && request.resource.data.t.size() < 60000; }
+    match /watch/{tok} { allow create: if watchNeu(tok); allow read, delete: if signedIn() && resource.data.uid == request.auth.uid; allow update: if watchText(); }
+    match /test_watch/{tok} { allow create: if watchNeu(tok); allow read, delete: if signedIn() && resource.data.uid == request.auth.uid; allow update: if watchText(); }
+
+    // Abo: nur das eigene, nur im Testmodus, nie als Geschenk, höchstens gut zwei Jahre in die Zukunft
+    function aboOk(alt) {
+      let d = request.resource.data;
+      return d.test == true && d.get('gift', false) == alt
+        && d.keys().hasOnly(['uid', 'u', 'test', 'tier', 'per', 'price', 'since', 'until', 'renew', 'trial', 'trialUsed', 'promo', 'minorOk', 'cancelled', 'ref', 'gift', 'gTier', 'gBis', 'refBis', 'refVon', 'refEin'])
+        && d.get('uid', request.auth.uid) == request.auth.uid && d.get('tier', 'free') in ['free', 'plus', 'pro'] && d.get('per', 'm') in ['m', 'y']
+        && zahl(d, 'price', 1000) && zahl(d, 'u', 9000000000000) && zahl(d, 'since', 9000000000000) && zahl(d, 'cancelled', 9000000000000)
+        && zahl(d, 'until', request.time.toMillis() + 70000000000) && janein(d, 'renew') && janein(d, 'trial') && janein(d, 'trialUsed') && janein(d, 'ref') && wort(d, 'promo', 30);
+    }
+
+    // Geschenk vom Admin (gTier, gBis) und Einladungs-Monat (refBis) gelten auch nach dem Testmodus, darum kann sie niemand einfach so eintragen.
+    // Ein Einladungs-Monat braucht einen Eintrag in rewards: Der Einladende löscht ihn dabei (refVon), der Eingeladene legt ihn dabei an (refEin, nur einmal).
+    function vorher() { return resource == null ? {} : resource.data; }
+    function monatOk(rewards, fcodes) {
+      let alt = vorher(); let neu = request.resource.data; let ge = neu.diff(alt).affectedKeys(); let ich = request.auth.uid;
+      let ab = alt.get('refBis', 0) > request.time.toMillis() ? alt.get('refBis', 0) : request.time.toMillis();
+      return neu.refBis is number && neu.refBis <= ab + 2700000000
+        && ((ge.hasAny(['refVon']) && !ge.hasAny(['refEin']) && exists(/databases/$(database)/documents/$(rewards)/$(ich)/items/$(neu.refVon)) && !existsAfter(/databases/$(database)/documents/$(rewards)/$(ich)/items/$(neu.refVon)))
+          || (ge.hasAny(['refEin']) && !ge.hasAny(['refVon']) && !('refEin' in alt) && existsAfter(/databases/$(database)/documents/$(rewards)/$(get(/databases/$(database)/documents/$(fcodes)/$(neu.refEin)).data.uid)/items/$(ich))));
+    }
+    // Ohne Testmodus gehen nur Kündigen und Einladungs-Monate
+    function ohneTest() {
+      let d = request.resource.data; let ge = d.diff(vorher()).affectedKeys();
+      return ge.hasOnly(['uid', 'u', 'renew', 'cancelled', 'refBis', 'refVon', 'refEin']) && d.get('uid', request.auth.uid) == request.auth.uid
+        && (!ge.hasAny(['renew']) || d.get('renew', true) == false) && zahl(d, 'u', 9000000000000) && zahl(d, 'cancelled', 9000000000000);
+    }
+    function aboDarf(id, config, rewards, fcodes) {
+      let ge = request.resource.data.diff(vorher()).affectedKeys();
+      return me(id) && !ge.hasAny(['gTier', 'gBis']) && (!ge.hasAny(['refBis', 'refVon', 'refEin']) || monatOk(rewards, fcodes))
+        && (ohneTest() || (testAn(config) && aboOk(vorher().get('gift', false))));
+    }
+
+    // Öffentliches Profil für Freunde: nur diese Felder, nur Zahlen und ein kurzer Spitzname
+    function profilOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'code', 'wk', 'pts', 'sets', 'days', 'lwk', 'lpts', 'lvl', 'rank', 'ri', 'streak', 'u'])
+        && wort(d, 'name', 20) && wort(d, 'code', 6) && wort(d, 'wk', 10) && wort(d, 'lwk', 10) && wort(d, 'rank', 30)
+        && zahl(d, 'pts', 99999) && zahl(d, 'sets', 9999) && zahl(d, 'days', 7) && zahl(d, 'lpts', 99999) && zahl(d, 'lvl', 999) && zahl(d, 'ri', 99) && zahl(d, 'streak', 9999) && zahl(d, 'u', 9000000000000);
+    }
+
+    // Gemeldeter Spitzname (namen/{uid} schreibt der Admin): Mit diesem Namen geht kein Profil und kein neuer Eintrag bei anderen, auch nicht anders groß geschrieben oder mit Leerzeichen
+    // lower() lässt Umlaute, wie sie sind
+    function nameKern(d) { return d.get('name', '').lower().replace('Ä', 'ä').replace('Ö', 'ö').replace('Ü', 'ü').replace('[ \\t\\n\\f\\r]+', ''); }
+    function nameFrei(namen) { return !exists(/databases/$(database)/documents/$(namen)/$(request.auth.uid)) || nameKern(get(/databases/$(database)/documents/$(namen)/$(request.auth.uid)).data) != nameKern(request.resource.data); }
+
+    // Zugang: Wer einen Freundescode benutzt (gast), trägt sich beim Besitzer ein. Das geht nur mit dem Code, der jetzt gilt, und nur, wenn er nicht gesperrt ist.
+    // Der Besitzer sieht die Liste, löscht Einträge oder ersetzt sie durch eine Sperre ohne Namen. Der Gast kann seinen Eintrag löschen, aber keine Sperre.
+    function gastOk(pub, namen, besitzer) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['code', 'name', 'at']) && d.keys().hasAll(['code', 'at']) && wort(d, 'name', 20) && zahl(d, 'at', 9000000000000)
+        && (resource == null || resource.data.get('sperr', false) != true)
+        && d.code == get(/databases/$(database)/documents/$(pub)/$(besitzer)).data.code && nameFrei(namen);
+    }
+    function sperreOk() { let d = request.resource.data; return d.keys().hasOnly(['sperr', 'at']) && d.sperr == true && zahl(d, 'at', 9000000000000); }
+    match /zugang/{besitzer}/von/{gast} {
+      allow create, update: if besitzer != gast && ((me(gast) && gastOk('pub', 'namen', besitzer)) || (me(besitzer) && sperreOk()));
+      allow read: if me(besitzer);
+      allow delete: if me(besitzer) || (me(gast) && (resource == null || resource.data.get('sperr', false) != true));
+    }
+    match /test_zugang/{besitzer}/von/{gast} {
+      allow create, update: if besitzer != gast && ((me(gast) && gastOk('test_pub', 'test_namen', besitzer)) || (me(besitzer) && sperreOk()));
+      allow read: if me(besitzer);
+      allow delete: if me(besitzer) || (me(gast) && (resource == null || resource.data.get('sperr', false) != true));
+    }
+    // Ein Profil sieht nur, wer beim Besitzer mit dem jetzigen Code eingetragen und nicht gesperrt ist
+    function darfSehen(zugang, id) {
+      let e = get(/databases/$(database)/documents/$(zugang)/$(id)/von/$(request.auth.uid)).data;
+      return e.get('sperr', false) != true && e.code == resource.data.code;
+    }
+
+    // Meldungen über eine Antwort der KI (ki) oder einen Spitznamen (name): anlegen darf jeder mit Konto, ohne eigene Konto-Kennung und nur mit diesen Feldern.
+    // Lesen und löschen kann nur der Admin, ändern niemand. Für eine neue Art hier die erlaubten Felder ergänzen.
+    function meldungOk() {
+      let d = request.resource.data;
+      return zahl(d, 'at', 9000000000000) && zahl(d, 'ver', 99999) && (d.art == 'ki' && d.keys().hasOnly(['art', 'grund', 'frage', 'antwort', 'at', 'ver']) && d.keys().hasAll(['art', 'grund', 'antwort', 'at'])
+        && d.grund in ['gefaehrlich', 'falsch', 'beleidigend', 'anderes'] && wort(d, 'frage', 600) && wort(d, 'antwort', 4000)
+        || d.art == 'name' && d.keys().hasOnly(['art', 'grund', 'name', 'wen', 'at', 'ver']) && d.keys().hasAll(['art', 'grund', 'name', 'wen', 'at'])
+        && d.grund in ['beleidigend', 'jemand', 'anderes'] && wort(d, 'name', 20) && d.wen is string && d.wen.matches('[A-Za-z0-9_-]{1,128}'));
+    }
+    match /meldungen/{id} { allow create: if signedIn() && id.size() == 20 && meldungOk(); allow read, delete: if isAdmin(); }
+    match /test_meldungen/{id} { allow create: if signedIn() && id.size() == 20 && meldungOk(); allow read, delete: if isAdmin(); }
+
+    match /{col}/{id} {
+      // Admin darf alles in diesen Sammlungen
+      allow read, write: if isAdmin() && col in ['config', 'test_config', 'promo', 'test_promo', 'subs', 'test_subs', 'meta', 'test_meta', 'pub', 'test_pub', 'fcodes', 'test_fcodes', 'namen', 'test_namen'];
+
+      // Einstellungen der App (Preise, Impressum): jeder darf lesen
+      allow get: if col in ['config', 'test_config'] && id == 'app';
+
+      // Abo
+      allow get: if col in ['subs', 'test_subs'] && me(id);
+      allow create, update: if (col == 'subs' && aboDarf(id, 'config', 'rewards', 'fcodes')) || (col == 'test_subs' && aboDarf(id, 'test_config', 'test_rewards', 'test_fcodes'));
+
+      // Rabattcodes: einzeln abrufen (keine Liste). Zähler nur um 1 erhöhen und nur, wenn der Code gerade im eigenen Abo steht
+      allow get: if col in ['promo', 'test_promo'] && signedIn();
+      allow update: if ((col == 'promo' && get(/databases/$(database)/documents/subs/$(request.auth.uid)).data.promo == id)
+                     || (col == 'test_promo' && get(/databases/$(database)/documents/test_subs/$(request.auth.uid)).data.promo == id)) && signedIn()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+                    && request.resource.data.used == resource.data.get('used', 0) + 1;
+
+      // Freunde: Code -> Nutzer, öffentliches Profil
+      allow get: if col in ['fcodes', 'test_fcodes'] && signedIn();
+      allow get: if col in ['pub', 'test_pub'] && signedIn() && (me(id) || (col == 'pub' && darfSehen('zugang', id)) || (col == 'test_pub' && darfSehen('test_zugang', id)));
+      allow create: if col in ['fcodes', 'test_fcodes'] && signedIn() && id.matches('[A-Z0-9]{6}') && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow list: if col in ['fcodes', 'test_fcodes'] && signedIn() && resource.data.uid == request.auth.uid; // nur die eigenen, für Konto löschen
+      allow delete: if col in ['fcodes', 'test_fcodes'] && signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if me(id) && ((col == 'pub' && nameFrei('namen')) || (col == 'test_pub' && nameFrei('test_namen'))) && profilOk();
+      allow delete: if col in ['pub', 'test_pub'] && me(id);
+      allow get, delete: if col in ['namen', 'test_namen'] && me(id); // gesperrter Spitzname: lesen für den Hinweis, löschen für Konto löschen
+
+      // Letzter Besuch für die Statistik im Admin
+      allow create, update: if col in ['meta', 'test_meta'] && me(id) && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['last', 'ver', 'tier'])
+                    && zahl(request.resource.data, 'last', 9000000000000) && zahl(request.resource.data, 'ver', 99999) && wort(request.resource.data, 'tier', 10);
+      allow delete: if col in ['meta', 'test_meta', 'subs', 'test_subs'] && me(id);
+    }
+  }
+}

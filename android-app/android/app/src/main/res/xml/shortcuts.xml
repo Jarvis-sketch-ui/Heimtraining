@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="training" android:enabled="true" android:icon="@drawable/kurz_training" android:shortcutShortLabel="@string/kurz_training">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="@string/package_name" android:targetClass="io.github.jarvissketchui.heimtraining.MainActivity" android:data="heimtraining://training"/>
+    </shortcut>
+    <shortcut android:shortcutId="laufen" android:enabled="true" android:icon="@drawable/kurz_laufen" android:shortcutShortLabel="@string/kurz_laufen">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="@string/package_name" android:targetClass="io.github.jarvissketchui.heimtraining.MainActivity" android:data="heimtraining://laufen"/>
+    </shortcut>
+    <shortcut android:shortcutId="essen" android:enabled="true" android:icon="@drawable/kurz_essen" android:shortcutShortLabel="@string/kurz_essen">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="@string/package_name" android:targetClass="io.github.jarvissketchui.heimtraining.MainActivity" android:data="heimtraining://essen"/>
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,4 @@
+from pfad import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(); pg.goto("http://localhost:8767/int.html"); pg.evaluate("localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')"); pg.reload(); pg.wait_for_timeout(1500)
+    print(pg.evaluate("""()=>{const T=window.__t;const o=[];for(let n=0;n<6;n++){T.demoFill();T.neu();const P=T.leistung(),X=P.map(q=>[T.sleepOf(q.d),q.p]);const mx=X.reduce((a,x)=>a+x[0],0)/X.length,my=X.reduce((a,x)=>a+x[1],0)/X.length;let sxy=0,sx=0,sy=0;for(const [x,y] of X){sxy+=(x-mx)*(y-my);sx+=(x-mx)**2;sy+=(y-my)**2}const w=T.wirkung();o.push([X.length,'r',+(sxy/Math.sqrt(sx*sy)).toFixed(2),'sdSchlaf',+Math.sqrt(sx/X.length).toFixed(2),'sdLeistung',+Math.sqrt(sy/X.length).toFixed(3),w.L.map(e=>e.n+' '+e.q.toFixed(3)+' '+(e.d*100).toFixed(1))].join(' '))}return o}""")); b.close()
