@@ -35,7 +35,7 @@ Lauf.addListener('neu', () => { if (!document.hidden) still(holen()); });
 Lauf.addListener('punkt', e => { if (hin) hin(alsP(e.p)); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wacht(); if (!document.hidden && hin) still(Lauf.stand().then(s => s.laeuft ? holen() : 0)); });
 // Durfte der Dienst nicht starten oder hat Android ihn beendet, merkt es die App, sobald sie vorn ist
-const wacht = async () => { try { for (let i = 0; i < 2; i++) { if (!soll || document.hidden || (await Lauf.stand()).laeuft) return; await new Promise(r => setTimeout(r, 1500)); } if (soll && !document.hidden && app && app.laufWeg) { soll = false; app.laufWeg(); } } catch (e) {} };
+const wacht = async () => { try { for (let i = 0; i < 2; i++) { if (i) await new Promise(r => setTimeout(r, 1500)); if (!soll || document.hidden || (await Lauf.stand()).laeuft) return; } if (soll && !document.hidden && app && app.laufWeg) { soll = false; app.laufWeg(); } } catch (e) {} };
 setInterval(() => { if (soll) wacht(); }, 10000);
 const lauf = {
   async bereit(cb, fehler) { hin = cb; ab = 0; nurBereit = true; try { await Lauf.bereit(); } catch (e) { fehler(e && e.message || 'Der Standort geht gerade nicht.', e && e.code); } },

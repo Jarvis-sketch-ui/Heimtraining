@@ -25,7 +25,7 @@ open(W+'index.html','w',encoding='utf-8').write(s)
 for f in ('firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'):
     t=open(A+'node_modules/firebase/'+f,encoding='utf-8').read(); open(W+'fb/'+f,'w',encoding='utf-8').write(re.sub(r'\n?//# sourceMappingURL=\S+\s*$','\n',t))
 shutil.copy(A+'node_modules/@zxing/library/umd/index.min.js',W+'zxing/index.min.js')
-shutil.copytree(Q+'karte',W+'karte'); [shutil.copy(Q+'icons/'+f,W+'icons/'+f) for f in os.listdir(Q+'icons') if f.endswith('-192.png')]
+shutil.copytree(Q+'karte',W+'karte'); [shutil.copy(Q+'icons/'+f,W+'icons/'+f) for f in os.listdir(Q+'icons') if f.endswith('-192.png') or f=='icon-ringe-180.png'] # das zweite ist das Logo auf der Anmeldeseite
 if os.path.isdir(Q+'recht'): shutil.copytree(Q+'recht',W+'recht')
 # Programm der Bilderkennung liegt in der App, das große Modell (64 MB) wird erst bei der ersten Benutzung geladen
 for f in ('arbeiter2.js','koerper.js','koerper.onnx','kopf-1.onnx','liste2.json','worte2.bin','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm','ort.wasm.min.js','LIZENZ.txt'): shutil.copy(Q+'ki/'+f,W+'ki/'+f)
