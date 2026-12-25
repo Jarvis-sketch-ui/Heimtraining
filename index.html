@@ -2021,6 +2021,7 @@ function vMore() {
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Pausen-Timer</p><p class="muted">${s.rest ? 'Startet nach jedem eingetragenen Satz.' : 'Ausgeschaltet.'}</p></div><span class="mini"><button data-a="restInc" data-d="-15" aria-label="Kürzer">−</button><b>${s.rest ? s.rest + ' s' : 'Aus'}</b><button data-a="restInc" data-d="15" aria-label="Länger">+</button></span></div></article>
   <article class="card glass"><p class="label">Reihenfolge im Trainingsmodus</p><div class="seg"><button data-a="circuit" data-v="0" aria-pressed="${!s.circuit}">Übung für Übung</button><button data-a="circuit" data-v="1" aria-pressed="${!!s.circuit}">Zirkel</button></div><p class="muted" style="margin-top:10px">${s.circuit ? 'Zirkel: von jeder Übung ein Satz, dann die nächste Runde. Die Pause läuft nur zwischen den Runden.' : 'Erst alle Sätze einer Übung mit Pause dazwischen, dann die nächste Übung.'}</p></article>
   <article class="card glass"><div class="row between"><div><p class="label" style="margin-bottom:2px">Erinnerung</p><p class="muted">${!NAT() ? 'Kalender-Eintrag mit Wecker an deinen Trainingstagen.' : melS().an ? `An, um ${uhrz(melS().t)} an deinen Trainingstagen.` : 'Mitteilung an deinen Trainingstagen.'}</p></div><button class="btn small" data-a="${NAT() ? 'melAuf' : 'remOpen'}">${NAT() && melS().an ? 'Ändern' : 'Einrichten'}</button></div></article>
+  ${KARTE.geht() ? `<article class="card glass"><div class="row between"><div style="min-width:0"><p class="label" style="margin-bottom:2px">Karte beim Laufen</p><p class="muted">${KARTE.an() ? 'An. Sie kommt von OpenFreeMap. Der Dienst sieht den Kartenausschnitt, nicht deinen Lauf.' : 'Aus. Dein Weg erscheint als Linie. Schaltest du sie ein, sieht OpenFreeMap den Kartenausschnitt.'}</p></div><button class="btn small" data-a="${KARTE.an() ? 'karteAus' : 'karteAn'}">${KARTE.an() ? 'Ausschalten' : 'Einschalten'}</button></div></article>` : ''}
   <article class="card glass"><p class="label">Über Heimtraining</p><div class="list">
     <div><span>Version</span><span class="muted num">${NAT() ? esc(ui.natV || '') : APP_VER + '.0'}</span></div>
     <button data-a="newsOpen"><span>Neuigkeiten</span><span class="muted">›</span></button>
@@ -6569,8 +6570,8 @@ function calSichern(goals) {
 function calM() { const c = cache(); if (c.cu !== S.cfg.u) { c.cu = S.cfg.u; c.cd = {}; } if (!c.bx) { c.bx = {}; for (const e of c.all) ((c.bx[e.x] = c.bx[e.x] || {})[e.d] = c.bx[e.x][e.d] || []).push(e); c.ct = [...new Set(c.all.filter(e => String(e.p || '').startsWith('cal-')).map(e => e.d))].sort(); } return c; }
 const calN = d => { const t = calM().ct; let n = 0; while (n < t.length && t[n] < d) n++; return n; };
 const calLv = (s, d) => { const r = ((S.cfg.cal || {}).lv || {})[s] || []; let b = ['', 0]; for (const q of r) if (q[0] <= d) b = q; return b; };
-// die ersten vier Trainings mit weniger Sätzen, dann voll
-const calSets = (sets, d) => calN(d) < 4 ? Math.min(sets, sets > 3 ? 3 : 2) : sets;
+// die ersten vier Trainings mit weniger Sätzen, dann voll. Unter 18 immer mit 2
+const calSets = (sets, d) => calN(d) < 4 ? Math.min(sets, sets > 3 && !calJung() ? 3 : 2) : sets;
 const calBest = x => { const from = addDays(today(), -60); let b = 0; const m = calM().bx[x] || {}; for (const d in m) if (d >= from) for (const e of m[d]) b = Math.max(b, e.v); for (const r of testsOf(x)) if (r.d >= from) b = Math.max(b, r.v); return b; };
 // Vorgabe für einen Tag: folgt nur aus dem, was vorher eingetragen wurde
 function calVorgabe(key, G, d, seit) {
@@ -6705,10 +6706,13 @@ const LM = {
   setz(L, X, Y, R) { L.ax = [X, 0, R, 0, 9]; L.ay = [Y, 0, R, 0, 9]; },
   // p: { t Millisekunden, lat, lon, acc Meter, alt, spd Meter pro Sekunde }
   punkt(L, p) {
-    L.acc = p.acc == null ? 20 : p.acc; if (!isFinite(p.lat) || !isFinite(p.lon) || L.acc > LM.ACC) return false; if (L.tl && p.t - L.tl < 400) return false;
+    L.acc = p.acc == null ? 20 : p.acc; if (!isFinite(p.lat) || !isFinite(p.lon) || L.acc > LM.ACC) return false;
+    // Uhr wurde zurückgestellt: ab dem dritten Punkt neu ansetzen, sonst zählt nichts mehr
+    if (L.tl && p.t < L.tl - 10000) { L.zur = (L.zur || 0) + 1; if (L.zur < 3) return false; L.tl = 0; L.ax = L.anker = null; L.fen = []; } L.zur = 0; if (L.tl && p.t - L.tl < 400) return false;
     if (!L.o) { L.o = [p.lat, p.lon, 111320 * Math.cos(p.lat * Math.PI / 180), 110574]; } const X = (p.lon - L.o[1]) * L.o[2], Y = (p.lat - L.o[0]) * L.o[3], dt = L.tl ? (p.t - L.tl) / 1000 : 0, R = Math.max(9, L.acc * L.acc * .6); if (!L.t0) L.t0 = p.t; L.te = p.t;
-    if (!L.ax || dt > 25) { LM.setz(L, X, Y, R); L.fen = []; if (dt > 25) L.anker = null; }
-    else if (Math.hypot(X - L.ax[0] - L.ax[1] * dt, Y - L.ay[0] - L.ay[1] * dt) > LM.TEMPO * dt + 3 * L.acc + 10) { if (++L.aus < 5) return false; LM.setz(L, X, Y, R); L.anker = null; L.fen = []; L.aus = 0; }
+    // Lücke oder Sprung in der automatischen Pause: Was dazwischen war, weiß niemand. Die Pause gilt dann ab dem neuen Ort und zählt nicht als Strecke
+    if (!L.ax || dt > 25) { LM.setz(L, X, Y, R); L.fen = []; if (dt > 25) L.anker = null; if (L.ap) L.ruhe = [X, Y]; }
+    else if (Math.hypot(X - L.ax[0] - L.ax[1] * dt, Y - L.ay[0] - L.ay[1] * dt) > LM.TEMPO * dt + 3 * L.acc + 10) { if (++L.aus < 5) return false; LM.setz(L, X, Y, R); L.anker = null; L.fen = []; L.aus = 0; if (L.ap) L.ruhe = [X, Y]; }
     else { L.aus = 0; LM.achse(L.ax, X, R, dt); LM.achse(L.ay, Y, R, dt); }
     const alt = L.tl, x = L.ax[0], y = L.ay[0]; L.tl = p.t; L.x = [L.o[0] + y / L.o[3], L.o[1] + x / L.o[2]]; if (L.pau) { L.anker = null; L.fen = []; return true; }
     // steht man still, pausiert die Zeit von selbst
@@ -6720,6 +6724,7 @@ const LM = {
     if (hatV && L.lv >= 0 && L.sv >= 0) L.sv += (L.lv + p.spd) / 2 * dt; else L.sv = -1e9; L.lv = hatV ? p.spd : -1;
     if (L.ap) { L.sv = 0; return true; } let d = Math.hypot(x - L.anker[0], y - L.anker[1]); if (d < Math.max(5, Math.min(14, L.acc * .9))) return true;
     let hatD = false; if (L.sv > 0) { L.qv = L.qv * .97 + L.sv; L.qp = L.qp * .97 + d; const q = L.qv / L.qp; if (q > .84 && q < 1.12) { d = L.sv; hatD = true; } } L.sv = 0; if (!hatD) d *= 1 - Math.min(.045, L.acc * .0034); // ohne Tempo-Sensor macht das Zittern die Strecke etwas zu lang
+    if (dt > 5) d = Math.min(d, LM.TEMPO * dt + 14); // kurze Lücke: höchstens so weit, wie ein Mensch laufen kann
     const m0 = L.m; L.anker = [x, y]; L.m += d; const s = L.ms / 1000, s0 = L.letzt == null ? 0 : L.letzt; while (Math.floor(L.m / 1000) > L.sp.length) L.sp.push(Math.round(s0 + (s - s0) * ((L.sp.length + 1) * 1000 - m0) / d)); L.letzt = s;
     // Höhenmeter: nur klare Anstiege zählen, GPS-Höhe schwankt stark
     if (p.alt != null && isFinite(p.alt)) { if (L.ha == null) { L.ha = p.alt; L.hg = p.alt; } L.hg += (p.alt - L.hg) * .12; if (L.hg - L.ha > 5) { L.hm += L.hg - L.ha; L.ha = L.hg; } else if (L.ha - L.hg > 5) L.ha = L.hg; }
@@ -6788,12 +6793,12 @@ const karteFrage = (k = '') => !KARTE.geht() || KARTE.an() ? '' : `<div class="k
 const LAUF = { an: false, ph: '', L: null, ziel: '', ton: true, acc: 0, akt: null, km: 0, half: 0 };
 const LZIEL = [['', 'Frei'], ['k3', '3 km'], ['k5', '5 km'], ['k10', '10 km'], ['m20', '20 Min'], ['m30', '30 Min'], ['m45', '45 Min']];
 const sagZeit = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + (h === 1 ? ' Stunde ' : ' Stunden ') : '') + (m ? m + (m === 1 ? ' Minute ' : ' Minuten ') : '') + (x && !h ? x : ''); };
-function sprich(t) { if (!LAUF.ton) return; if (NAT()) return NAT().sag(t); try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; const v = s.getVoices().find(q => /^de/i.test(q.lang)); if (v) u.voice = v; s.speak(u); } catch (e) {} }
+function sprich(t) { if (!LAUF.ton) return; if (NAT()) return NAT().sag(t); try { const s = window.speechSynthesis; if (!s) return; if (Date.now() - (LAUF.gesagt || 0) > 30000) s.cancel(); LAUF.gesagt = Date.now(); /* reiht sich ein, räumt nur Hängengebliebenes weg */ const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; const v = s.getVoices().find(q => /^de/i.test(q.lang)); if (v) u.voice = v; s.speak(u); } catch (e) {} }
 const lfSek = () => { const L = LAUF.L; if (!L) return 0; const live = LAUF.ph === 'lauf' && !L.ap && L.te ? Math.min(4000, Math.max(0, Date.now() - LAUF.letzt)) : 0; return (L.ms + live) / 1000; };
 const zielZ = () => { const z = LAUF.ziel; return !z ? 0 : z[0] === 'k' ? +z.slice(1) * 1000 : +z.slice(1) * 60; };
 const zielA = () => { const z = zielZ(); return !z || !LAUF.L ? 0 : Math.min(1, (LAUF.ziel[0] === 'k' ? LAUF.L.m : lfSek()) / z); };
 function laufAuf() {
-  if (LAUF.an) return laufMal(); LAUF.an = true; LAUF.ph = 'bereit'; LAUF.L = LM.neu((S.cfg.set || {}).lap !== 0); LAUF.ton = (S.cfg.set || {}).lton !== 0; LAUF.acc = 0; LAUF.akt = null; LAUF.km = 0; LAUF.half = 0; LAUF.start = 0; LAUF.fehler = ''; LAUF.zu = false;
+  if (LAUF.an) return laufMal(); LAUF.an = true; LAUF.ph = 'bereit'; LAUF.L = LM.neu((S.cfg.set || {}).lap !== 0); LAUF.ton = (S.cfg.set || {}).lton !== 0; LAUF.acc = 0; LAUF.akt = null; LAUF.km = 0; LAUF.half = 0; LAUF.start = 0; LAUF.sk = ''; LAUF.fehler = ''; LAUF.zu = false;
   document.body.classList.add('lauf-open'); laufMal(); laufGps();
 }
 function laufGps() {
@@ -6816,11 +6821,13 @@ function laufSag() {
   const L = LAUF.L, n = Math.floor(L.m / 1000), z = zielA(); if (n > LAUF.km) { LAUF.km = n; const k = L.sp[n - 1] - (n > 1 ? L.sp[n - 2] : 0); sprich(`${n} Kilometer. Zeit ${sagZeit(L.sp[n - 1])}. Letzter Kilometer ${sagZeit(k)}.`); if (navigator.vibrate) try { navigator.vibrate([90, 60, 90]); } catch (e) {} laufMal(); }
   if (LAUF.ziel && z >= .5 && !LAUF.half) { LAUF.half = 1; if (z < .98) sprich('Halbzeit. Weiter so.'); } if (LAUF.ziel && z >= 1 && LAUF.half < 2) { LAUF.half = 2; sprich('Ziel geschafft. Stark!'); laufMal(); }
 }
-const LSICH = () => LS + ':lauf';
+// jeder Lauf hat seinen eigenen Platz. So überschreibt ein neuer keinen unterbrochenen
+const LSICH = () => LAUF.sk = LAUF.sk || LS + ':lauf:' + LAUF.start, LALT = 7 * 864e5;
 function laufSich() { if (NAT()) return; LAUF.sich = Date.now(); try { localStorage.setItem(LSICH(), JSON.stringify({ L: LAUF.L, start: LAUF.start, ziel: LAUF.ziel, km: LAUF.km, half: LAUF.half, ph: LAUF.ph, u: Date.now() })); } catch (e) {} }
-const laufSichWeg = () => { try { localStorage.removeItem(LSICH()); } catch (e) {} };
+const laufSichWeg = () => { try { if (LAUF.sk) localStorage.removeItem(LAUF.sk); } catch (e) {} LAUF.sk = ''; };
 function laufRett() {
-  if (LAUF.an || !window.HT_SITE || NAT()) return; let o = null; try { o = JSON.parse(localStorage.getItem(LSICH())); } catch (e) {} if (!o || !o.L || Date.now() - o.u > 12 * 36e5 || !(o.L.m > 30)) return laufSichWeg(); if (sh || EIN.d || TOUR.an || $('#onb')) return setTimeout(laufRett, 5000);
+  if (!window.HT_SITE || NAT()) return; const g = gate(); if ((window.firebase && !FB.auth) || (g && !g.hidden) || LAUF.an || sh || W || EIN.d || TOUR.an || $('#onb') || $('#zust')) return setTimeout(laufRett, 3000); // erst nach der Anmeldung: vorher ist der Speicherplatz ein anderer
+  let o = null; try { for (const k of Object.keys(localStorage)) { if (k !== LS + ':lauf' && !k.startsWith(LS + ':lauf:')) continue; let q = null; try { q = JSON.parse(localStorage.getItem(k)); } catch (e) {} if (!q || !q.L || !(q.L.m > 30) || Date.now() - q.u > LALT) localStorage.removeItem(k); else if (!o || q.u > o.u) o = Object.assign(q, { sk: k }); } } catch (e) {} if (!o) return;
   LAUF.rett = o; openSheet({ kind: 'laufrett' });
 }
 function laufKarte(neu) {
@@ -6830,7 +6837,7 @@ function laufKarte(neu) {
 async function laufKarteAuf() {
   const b = $('#lf-map'); if (!b || !KARTE.geht() || !KARTE.an()) return; const nr = LAUF.kn = (LAUF.kn || 0) + 1;
   try { const m = await karteMal(b, LAUF.L.pts, { live: LAUF.ph !== 'fertig', mitte: LAUF.akt ? [LAUF.akt[1], LAUF.akt[0]] : null }); if (nr !== LAUF.kn || !b.isConnected) return m && m.remove(); LAUF.karte = m; const kf = $('#lf-kf'); if (kf) kf.textContent = ''; m.on('dragstart', () => { LAUF.frei = Date.now(); }); b.classList.add('da'); const cv = $('#lf-cv'); if (cv) cv.remove(); laufKarte(true); }
-  catch (e) { const f = $('#lf-kf'); if (f && b.isConnected) f.textContent = 'Die Karte lädt gerade nicht. Dein Lauf wird trotzdem aufgezeichnet.'; }
+  catch (e) { const f = $('#lf-kf'); if (f && b.isConnected && nr === LAUF.kn) LAUF.kfehl = Date.now(), f.textContent = 'Die Karte lädt gerade nicht. Dein Lauf wird trotzdem aufgezeichnet.'; }
 }
 function laufMal() {
   let el = $('#lauf'); if (!LAUF.an) return; const L = LAUF.L, ph = LAUF.ph, nat = !!(NAT() && NAT().lauf), neu = !el, art = ph === 'fertig' ? 'f' : 'l';
@@ -6847,7 +6854,7 @@ function laufMal() {
   el.dataset.ph = ph; laufZahl(); if (neu || LAUF.art !== art) { LAUF.art = art; if (LAUF.karte && ph === 'fertig') { try { const m = LAUF.karte, B = new KARTE.M.LngLatBounds(); L.pts.forEach(p => B.extend([p[1], p[0]])); m.resize(); m.getSource('weg').setData(geoLinie(L.pts)); m.getSource('ende').setData(geoPunkt(L.pts[L.pts.length - 1])); m.setPaintProperty('ende', 'circle-color', '#fa114f'); if (L.pts.length > 1) m.fitBounds(B, { padding: { top: 64, left: 40, right: 40, bottom: 58 }, animate: false, maxZoom: 17 }); } catch (e) {} } else { laufKarte(true); if (neu) laufKarteAuf(); } }
 }
 function laufZahl() {
-  const L = LAUF.L, g = $('#lf-gps'); if (!L || LAUF.zu) return; if (L.pts.length !== LAUF.kp && Date.now() - (LAUF.kt || 0) > 2600) { LAUF.kp = L.pts.length; laufKarte(true); } const kf = $('#lf-kf'); if (kf && !LAUF.karte) kf.textContent = L.pts.length > 2 || (KARTE.geht() && KARTE.an()) ? '' : 'Hier siehst du gleich deinen Weg.'; const jung = LAUF.letzt && Date.now() - LAUF.letzt < 9000, q = !jung ? 0 : LAUF.acc > LM.ACC ? 1 : LAUF.acc > 16 ? 2 : 3;
+  const L = LAUF.L, g = $('#lf-gps'); if (!L || LAUF.zu) return; if (L.pts.length !== LAUF.kp && Date.now() - (LAUF.kt || 0) > 2600) { LAUF.kp = L.pts.length; laufKarte(true); } const kf = $('#lf-kf'); if (kf && !LAUF.karte && !(Date.now() - (LAUF.kfehl || 0) < 9000)) kf.textContent = L.pts.length > 2 || (KARTE.geht() && KARTE.an()) ? '' : 'Hier siehst du gleich deinen Weg.'; const jung = LAUF.letzt && Date.now() - LAUF.letzt < 9000, q = !jung ? 0 : LAUF.acc > LM.ACC ? 1 : LAUF.acc > 16 ? 2 : 3;
   if (g && LAUF.ph !== 'fertig') { const t = ['Suche GPS …', 'GPS ungenau', 'GPS gut', 'GPS sehr gut'][q]; if (g.dataset.q !== String(q)) { g.dataset.q = q; g.innerHTML = `<i></i>${t}`; } } else if (g) g.textContent = '';
   const k = $('#lf-km'); if (!k) return; const s = lfSek(), km = L.m / 1000, tj = LM.jetzt(L); k.textContent = (Math.floor(km * 100) / 100).toFixed(2).replace('.', ','); $('#lf-t').textContent = fmtDur(s); $('#lf-p').textContent = LAUF.ph === 'lauf' && !L.ap && tj ? fmtDur(tj) : '–'; $('#lf-d').textContent = km > .1 ? fmtPace(s, km) : '–'; const zb = $('#lf-zb'); if (zb) zb.style.width = zielA() * 100 + '%';
   const h = $('#lf-h'), n = L.sp.length; if (h) h.textContent = LAUF.ph === 'pause' ? 'Pausiert' : L.ap ? 'Automatische Pause. Lauf los, dann geht es weiter.' : !jung && LAUF.start && Date.now() - LAUF.start > 12000 ? 'Kein GPS-Signal. Unter freiem Himmel geht es am besten.' : LAUF.ziel && zielA() >= 1 ? 'Ziel geschafft!' : n ? `Kilometer ${n}: ${fmtDur(L.sp[n - 1] - (n > 1 ? L.sp[n - 2] : 0))}` : '';
@@ -6859,13 +6866,14 @@ function laufErg() {
   const L = LAUF.L, km = L.m / 1000, s = L.ms / 1000, z = LM.zeiten(L), zuKurz = km < .05 || s < 20, st = runStats(), rek = zuKurz ? [] : [st.longest && km > st.longest.km ? 'Dein längster Lauf bisher' : '', st.fast && km >= 1 && s / km < st.fast.s / st.fast.km ? 'Dein schnellstes Tempo bisher' : '', !st.rs.length ? 'Dein erster Lauf' : ''].filter(Boolean), kc = laufKcal(km);
   return zuKurz ? `<h2>Das war sehr kurz</h2><p class="muted">Der Lauf ist zu kurz zum Speichern.</p><button class="btn primary block" data-a="lfWeg">Schließen</button>` : `<div class="lgross"><b class="num">${km.toFixed(2).replace('.', ',')}</b><span>Kilometer</span></div>${rek.length ? `<p class="lrek">${rek[0]}</p>` : ''}<div class="lzr"><div><b class="num">${fmtDur(s)}</b><span>Zeit</span></div><div><b class="num">${fmtPace(s, km)}</b><span>pro km</span></div>${L.hm >= 5 ? `<div><b class="num">${Math.round(L.hm)}</b><span>Höhenmeter</span></div>` : kc ? `<div><b class="num">${kc}</b><span>kcal, etwa</span></div>` : ''}</div>${z.voll.length ? `<p class="label" style="margin:4px 0 0">Zeit pro Kilometer</p>${laufBalken(z.voll, z.rest)}` : ''}<button class="btn primary block" data-a="lfSpeich">Speichern</button><button class="btn block" data-a="lfWegFrag">Verwerfen</button>`;
 }
-function laufRaus() { LAUF.an = false; LAUF.kn = (LAUF.kn || 0) + 1; laufAus(); laufSichWeg(); if (NAT()) NAT().lauf.vergiss(); if (LAUF.karte) { try { LAUF.karte.remove(); } catch (e) {} LAUF.karte = null; } LAUF.art = ''; document.body.classList.remove('lauf-open'); const el = $('#lauf'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 300); } LAUF.L = null; }
+function laufRaus() { LAUF.an = false; LAUF.kn = (LAUF.kn || 0) + 1; laufAus(); laufSichWeg(); if (NAT() && LAUF.start) NAT().lauf.vergiss(); if (LAUF.karte) { try { LAUF.karte.remove(); } catch (e) {} LAUF.karte = null; } LAUF.art = ''; document.body.classList.remove('lauf-open'); const el = $('#lauf'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 300); } LAUF.L = null; }
 Object.assign(A, {
   runLive() { if (!need('gps', 'Die GPS-Aufzeichnung')) return; closeSheet(); laufAuf(); },
-  karteAn() { S.cfg.set.karte = 1; S.cfg.u = Date.now(); persist(); markDirty('cfg'); if (LAUF.an) { laufMal(); laufKarteAuf(); } else if (sh && sh.kind === 'lauf') { drawSheet(); laufDetailKarte(); } },
+  karteAn() { S.cfg.set.karte = 1; S.cfg.u = Date.now(); persist(); markDirty('cfg'); if (LAUF.an) { laufMal(); laufKarteAuf(); } else if (sh && sh.kind === 'lauf') { drawSheet(); laufDetailKarte(); } else render(); },
+  karteAus() { S.cfg.set.karte = 0; touchCfg(); toast('Karte ausgeschaltet. Dein Weg erscheint als Linie.'); },
   lfZu() { laufRaus(); }, lfRecht() { const n = NAT(); if (n) LAUF.fc === 'aus' ? n.lauf.ort() : n.lauf.rechte(); }, lfNoch() { laufAus(); laufGps(); laufMal(); }, lfZiel(d) { LAUF.ziel = d.v; laufMal(); },
-  lfTon() { LAUF.ton = !LAUF.ton; S.cfg.set.lton = LAUF.ton ? 1 : 0; S.cfg.u = Date.now(); persist(); markDirty('cfg'); const n = NAT(); if (n && n.lauf) n.lauf.ton(LAUF.ton); laufMal(); if (LAUF.ton) sprich('Ansagen an.'); },
-  lfStart() { if (LAUF.ph !== 'bereit') return; LAUF.ph = 'zaehl'; LAUF.z = 3; sprich('Los geht es in drei Sekunden.'); laufMal(); clearInterval(LAUF.zt); LAUF.zt = setInterval(() => { LAUF.z--; if (LAUF.z > 0) { const e = $('#lf-z'); if (e) { e.textContent = LAUF.z; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; } if (navigator.vibrate) try { navigator.vibrate(30); } catch (e2) {} return; } clearInterval(LAUF.zt); LAUF.ph = 'lauf'; LAUF.start = Date.now(); const L = LM.neu(LAUF.L.auto); LAUF.L = L; const n = NAT(); if (n && n.lauf) n.lauf.start({ auto: L.auto, ton: LAUF.ton, ziel: LAUF.ziel }).catch(e => { LAUF.ph = 'bereit'; LAUF.fehler = (e && e.message) || 'Die Aufzeichnung konnte nicht starten.'; laufMal(); }); if (navigator.vibrate) try { navigator.vibrate(160); } catch (e2) {} laufSich(); laufMal(); }, 1000); },
+  lfTon() { LAUF.ton = !LAUF.ton; S.cfg.set.lton = LAUF.ton ? 1 : 0; S.cfg.u = Date.now(); persist(); markDirty('cfg'); const n = NAT(); if (n && n.lauf) n.lauf.ton(LAUF.ton); laufMal(); if (LAUF.ton) sprich('Ansagen an.'); else if (!n) try { speechSynthesis.cancel(); } catch (e) {} },
+  lfStart() { if (LAUF.ph !== 'bereit') return; LAUF.ph = 'zaehl'; LAUF.z = 3; sprich('Los geht es in drei Sekunden.'); laufMal(); clearInterval(LAUF.zt); LAUF.zt = setInterval(() => { LAUF.z--; if (LAUF.z > 0) { const e = $('#lf-z'); if (e) { e.textContent = LAUF.z; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; } if (navigator.vibrate) try { navigator.vibrate(30); } catch (e2) {} return; } clearInterval(LAUF.zt); LAUF.ph = 'lauf'; LAUF.start = Date.now(); const L = LM.neu(LAUF.L.auto); LAUF.L = L; const n = NAT(); if (n && n.lauf) n.lauf.start({ auto: L.auto, ton: LAUF.ton, ziel: LAUF.ziel }).catch(e => { LAUF.ph = 'bereit'; LAUF.start = 0; LAUF.fehler = (e && e.message) || 'Die Aufzeichnung konnte nicht starten.'; laufMal(); }); if (navigator.vibrate) try { navigator.vibrate(160); } catch (e2) {} laufSich(); laufMal(); }, 1000); },
   lfPause() { LAUF.ph = 'pause'; const n = NAT(); if (n && n.lauf) n.lauf.pause(true); else { LM.pause(LAUF.L, true); sprich('Pause.'); } laufSich(); laufMal(); },
   lfWeiter() { LAUF.ph = 'lauf'; LAUF.letzt = Date.now(); const n = NAT(); if (n && n.lauf) n.lauf.pause(false); else { LM.pause(LAUF.L, false); sprich('Weiter geht’s.'); } laufWach(); laufSich(); laufMal(); },
   async lfEnde() { const n = NAT(); if (n && n.lauf) try { await n.lauf.holen(); } catch (e) {} if (!LAUF.an || LAUF.ph === 'fertig') return; LAUF.ph = 'fertig'; LM.pause(LAUF.L, true); laufAus(); laufSich(); laufMal(); },
@@ -6877,9 +6885,9 @@ Object.assign(A, {
   lfTasche() { let t = $('#ltasche'); if (t) return; t = document.createElement('div'); t.id = 'ltasche'; t.innerHTML = `<b class="num" id="lf-tk"></b><span class="num" id="lf-tt"></span><button data-halt="1"><i></i>Zum Entsperren gedrückt halten</button>`; document.body.appendChild(t); laufZahl(); },
   laufAn(d) { const r = (S.cfg.runs || []).find(x => x.id === d.id); if (!r) return; if (!r.rt && !(r.sp && r.sp.length)) return A.runEdit(d); openSheet({ kind: 'lauf', id: r.id }); laufDetailKarte(); },
   laufTeil() { const r = (S.cfg.runs || []).find(x => x.id === sh.id); if (r) laufBild(r); },
-  rettWeiter() { const o = LAUF.rett; closeSheet(); if (o.nat) { LAUF.an = true; document.body.classList.add('lauf-open'); Object.assign(LAUF, { L: o.L, start: o.start, ziel: o.ziel, km: o.km, half: 2, ph: 'lauf', art: '', akt: null, zu: false, fehler: '', ton: (S.cfg.set || {}).lton !== 0 }); NAT().lauf.setz(laufPunkt); NAT().lauf.start({ auto: true, ton: LAUF.ton, ziel: o.ziel, fort: true }).catch(e => { LAUF.fehler = (e && e.message) || ''; LAUF.ph = 'pause'; laufMal(); }); laufMal(); return laufTick(); } laufAuf(); Object.assign(LAUF, { L: o.L, start: o.start, ziel: o.ziel, km: o.km, half: o.half, ph: 'pause' }); LM.pause(LAUF.L, true); laufMal(); },
-  rettEnde() { const o = LAUF.rett; closeSheet(); LAUF.an = true; document.body.classList.add('lauf-open'); Object.assign(LAUF, { L: o.L, start: o.start, ziel: o.ziel, ph: 'fertig', karte: null, akt: null, art: '', zu: false }); laufMal(); },
-  rettWeg() { laufSichWeg(); if (NAT()) NAT().lauf.vergiss(); closeSheet(); }
+  rettWeiter() { const o = LAUF.rett; closeSheet(); if (o.nat) { LAUF.an = true; document.body.classList.add('lauf-open'); Object.assign(LAUF, { L: o.L, start: o.start, ziel: o.ziel, km: o.km, half: 2, ph: 'lauf', art: '', akt: null, zu: false, fehler: '', ton: (S.cfg.set || {}).lton !== 0 }); NAT().lauf.setz(laufPunkt); NAT().lauf.start({ auto: true, ton: LAUF.ton, ziel: o.ziel, fort: true }).catch(e => { LAUF.fehler = (e && e.message) || ''; LAUF.ph = 'pause'; laufMal(); }); laufMal(); return laufTick(); } laufAuf(); Object.assign(LAUF, { L: o.L, start: o.start, ziel: o.ziel, km: o.km, half: o.half, ph: 'pause', sk: o.sk }); LM.pause(LAUF.L, true); laufMal(); },
+  rettEnde() { const o = LAUF.rett; closeSheet(); LAUF.an = true; document.body.classList.add('lauf-open'); Object.assign(LAUF, { L: o.L, start: o.start, ziel: o.ziel, ph: 'fertig', karte: null, akt: null, art: '', zu: false, sk: o.sk || '' }); laufMal(); },
+  async rettWeg() { if (!confirmZwei('rettWeg')) return toast('Noch einmal tippen, dann ist der Lauf weg.'); const o = LAUF.rett; closeSheet(); toast('Lauf verworfen.'); if (o.nat) { await NAT().lauf.vergiss(); return setTimeout(laufNatRett, 800); } LAUF.sk = o.sk; laufSichWeg(); setTimeout(laufRett, 800); }
 });
 let zweiT = 0, zweiK = ''; function confirmZwei(k) { if (zweiK === k && Date.now() - zweiT < 3500) { zweiK = ''; return true; } zweiK = k; zweiT = Date.now(); return false; }
 // Taschenmodus: nur langes Drücken entsperrt
@@ -6905,7 +6913,7 @@ async function laufBild(r) {
   const P0 = r.rt ? await rtHol(r.id) : null; let P = null; if (P0 && r.km > 1) { let a = 0, b = P0.length - 1, m = 0; while (a < b && m < 200) { m += LM.weg(P0[a], P0[a + 1]); a++; } m = 0; while (b > a && m < 200) { m += LM.weg(P0[b], P0[b - 1]); b--; } if (b - a > 4) P = P0.slice(a, b + 1); }
   shareImage({ kicker: 'Mein Lauf', title: dlong(r.d), big: r.km.toFixed(2).replace('.', ','), unit: 'Kilometer', frac: 1, r1: '#0a84ff', r2: '#5ad700', g1: 'rgba(10,132,255,.45)', strecke: P, stats: [[fmtDur(r.s), 'Zeit'], [fmtPace(r.s, r.km), 'pro km'], [r.hm ? r.hm + ' m' : (laufKcal(r.km) || '–'), r.hm ? 'Höhenmeter' : 'kcal']], share: `Ich bin ${kmT(r.km)} km gelaufen, ${fmtPace(r.s, r.km)} pro Kilometer.` }, 'Mein-Lauf.png');
 }
-const rettSheet = () => { const o = LAUF.rett; return `<h2>Dein Lauf ist noch da</h2><p class="muted">Die App wurde während der Aufzeichnung geschlossen. Gespeichert sind ${kmT(o.L.m / 1000)} km in ${fmtDur(o.L.ms / 1000)}.</p><button class="btn primary block" data-a="rettWeiter">Weiterlaufen</button><button class="btn block" data-a="rettEnde">Beenden und ansehen</button><button class="btn block danger" data-a="rettWeg">Löschen</button>`; };
+const rettSheet = () => { const o = LAUF.rett; return `<h2>Dein Lauf ist noch da</h2><p class="muted">Die App wurde während der Aufzeichnung geschlossen. Gespeichert sind ${kmT(o.L.m / 1000)} km in ${fmtDur(o.L.ms / 1000)}.</p><button class="btn primary block" data-a="rettWeiter">Weiterlaufen</button><button class="btn block" data-a="rettEnde">Beenden und ansehen</button><button class="btn block" data-a="close">Später entscheiden</button><button class="btn block danger" data-a="rettWeg">Löschen</button><p class="muted">Der Lauf bleibt 7 Tage gespeichert. Die App fragt beim nächsten Öffnen wieder.</p>`; };
 // Bestzeiten: schnellste 1, 5 und 10 Kilometer am Stück
 function laufBest(n) { let b = null; for (const r of S.cfg.runs || []) { const sp = r.sp || []; if (sp.length >= n) for (let i = 0; i + n <= sp.length; i++) { const s = sp.slice(i, i + n).reduce((x, y) => x + y, 0); if (!b || s < b.s) b = { s, r }; } else if (r.km >= n) { const s = Math.round(r.s / r.km * n); if (!b || s < b.s) b = { s, r }; } } return b; }
 setTimeout(laufRett, 2500);
@@ -6986,6 +6994,11 @@ function einMal(vor) {
 }
 const einZahl = v => +String(v == null ? '' : v).replace(',', '.').trim() || 0;
 function einPlan() { const d = EIN.d; d.plan = planBau({ days: d.days, dur: +d.dur, goal: d.goal, eq: d.eq, stufe: pbStufe(d.pu == null ? 3 : +d.pu), age: einZahl(d.age), mix: d.mix }); }
+function einProf() {
+  const d = EIN.d, h = Math.round(einZahl(d.h)), kg = Math.round(einZahl(d.kg) * 10) / 10, t = today();
+  S.cfg.prof = { age: Math.round(einZahl(d.age)), h, sex: d.sex === 'm' || d.sex === 'w' ? d.sex : '', hs: h ? (prof().hs || []).filter(x => x[0] !== t).concat([[t, h]]).slice(-12) : prof().hs || [] };
+  if (kg) { S.cfg.weight = S.cfg.weight.filter(w => w.d !== t); S.cfg.weight.push({ d: t, kg }); }
+}
 function einZu() { const el = $('#einr'); document.body.classList.remove('einr-open'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 380); } EIN.d = null; }
 Object.assign(A, {
   einAuf() { closeSheet(); einStart(); },
@@ -7000,11 +7013,9 @@ Object.assign(A, {
     if (i === 1 && d.pu == null) EIN.err = 'Wähl aus, was am besten passt.'; if (i === 3 && !d.days.length) EIN.err = 'Wähl mindestens einen Tag.';
     if (EIN.err) return einMal(); if (i === 4) einPlan(); EIN.i++; einMal(1);
   },
-  einEnd() { S.cfg.set.start = S.cfg.set.start || Date.now(); einZu(); touchCfg(); TOUR.frag(); },
+  einEnd() { if (EIN.i && !S.cfg.set.start) einProf(); S.cfg.set.start = S.cfg.set.start || Date.now(); einZu(); touchCfg(); TOUR.frag(); },
   einOk() {
-    const d = EIN.d, h = Math.round(einZahl(d.h)), kg = Math.round(einZahl(d.kg) * 10) / 10, t = today();
-    S.cfg.prof = { age: Math.round(einZahl(d.age)), h, sex: d.sex === 'm' || d.sex === 'w' ? d.sex : '', hs: h ? (prof().hs || []).filter(x => x[0] !== t).concat([[t, h]]).slice(-12) : prof().hs || [] };
-    if (kg) { S.cfg.weight = S.cfg.weight.filter(w => w.d !== t); S.cfg.weight.push({ d: t, kg }); } S.cfg.eq = d.eq.slice(); S.cfg.set.stufe = pbStufe(+d.pu); S.cfg.set.start = S.cfg.set.start || Date.now();
+    const d = EIN.d; einProf(); S.cfg.eq = d.eq.slice(); S.cfg.set.stufe = pbStufe(+d.pu); S.cfg.set.start = S.cfg.set.start || Date.now();
     S.cfg.plan = planFromProp(d.plan); if (S.cfg.plans && S.cfg.plans.length) { const p = S.cfg.plans.find(x => x.id === S.cfg.activePlan); if (p) p.plan = S.cfg.plan; }
     einZu(); ui.tab = 'today'; ui.enter = true; touchCfg(); confetti(); setTimeout(() => TOUR.los(0, true), 900);
   }
@@ -7119,10 +7130,10 @@ async function rechtHol(k) {
 async function rechtAuf(k) { openSheet({ kind: 'recht', k }); const S0 = sh; try { Object.assign(S0, await rechtHol(k)); } catch (e) { S0.err = 1; } if (sh === S0) { drawSheet(); const el = $('#sheet'); if (el) el.scrollTop = 0; } }
 Object.assign(SHX, { recht: () => sh.err ? '<h2>Gerade nicht erreichbar</h2><p class="muted">Der Text konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.</p>' : !sh.h ? '<p class="muted center" style="padding:40px 0"><span class="think"><i></i><i></i><i></i></span></p>' : `<div class="recht"><h1>${esc(sh.t)}</h1>${sh.h}</div>` });
 /* ---------- Einwilligung: einmal, bevor etwas gespeichert wird. Danach kommt für Neue die Einrichtung ---------- */
-const OKV = 1, okDa = () => !!(S.cfg.ok && S.cfg.ok.v >= OKV), ZU = { a: 0, b: 0, k: '' };
+const OKV = 1, okDa = () => !!(S.cfg.ok && S.cfg.ok.v >= OKV), ZU = { a: 0, b: 0, k: '', vor: [] };
 function zustMal() {
   let el = $('#zust'); if (!el) { el = document.createElement('div'); el.id = 'zust'; el.className = 'evoll'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Einwilligung'); document.body.appendChild(el); document.body.classList.add('einr-open'); }
-  if (ZU.k) { el.innerHTML = `<div class="ekopf"><button class="ezur" data-a="zuLies" data-k="" aria-label="Zurück">‹</button></div><div class="ebody"><div class="recht">${ZU.h || '<p class="muted center"><span class="think"><i></i><i></i><i></i></span></p>'}</div></div>`; return; }
+  if (ZU.k) { el.innerHTML = `<div class="ekopf"><button class="ezur" data-a="zuZur" aria-label="Zurück">‹</button></div><div class="ebody"><div class="recht">${ZU.h || '<p class="muted center"><span class="think"><i></i><i></i><i></i></span></p>'}</div></div>`; return; }
   const u = FB.user, box = (k, t) => `<button class="chkrow" data-a="zuTog" data-k="${k}" role="checkbox" aria-checked="${!!ZU[k]}" aria-pressed="${!!ZU[k]}"><i>${ZU[k] ? '✓' : ''}</i><span>${t}</span></button>`;
   el.innerHTML = `<div class="ebody"><h1>Deine Daten gehören dir</h1>
     <ul class="zpkt"><li><b>Nur für deinen Coach</b><span>Training, Gewicht, Schlaf, Essen und wie es dir geht. Ein Teil davon sind Gesundheitsdaten, sie sind besonders geschützt.</span></li>
@@ -7131,17 +7142,17 @@ function zustMal() {
     ${box('a', 'Heimtraining darf meine Gesundheitsdaten dafür speichern und auswerten. Das kann ich jederzeit widerrufen.')}
     ${box('b', 'Ich bin mindestens 16. Oder ich bin 13 bis 15 und meine Eltern sind einverstanden.')}
     <p class="muted eklein">Es gelten die <button class="lnk" data-a="zuLies" data-k="agb">AGB</button>. Mehr steht in der <button class="lnk" data-a="zuLies" data-k="priv">Datenschutzerklärung</button>.</p></div>
-    <div class="efuss"><button class="btn primary block" data-a="zuOk" ${ZU.a && ZU.b ? '' : 'disabled'}>Weiter</button>${u ? '<button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="zuNein">Abmelden</button>' : ''}</div>`;
+    <div class="efuss"><button class="btn primary block" data-a="zuOk" ${ZU.a && ZU.b ? '' : 'disabled'}>Weiter</button>${u ? '<button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="zuNein">Abmelden</button>' : '<button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="zuNein">Zurück zur Anmeldung</button>'}</div>`;
 }
 function zustMaybe() {
   if (!window.HT_SITE || window.HT_DEMO || okDa() || $('#zust') || $('#onb') || $('#einr') || TOUR.an || sh || W || LAUF.an) return; const g = gate(); if (!g || !g.hidden || (FB.user && syncState !== 'ok')) return; if (!FB.user) { try { if (!localStorage.getItem(LS0 + ':guest')) return; } catch (e) { return; } }
-  Object.assign(ZU, { a: 0, b: 0, k: '' }); zustMal();
+  Object.assign(ZU, { a: 0, b: 0, k: '', vor: [] }); zustMal();
 }
 function zustZu() { const el = $('#zust'); document.body.classList.remove('einr-open'); if (el) { el.classList.add('out'); el.id = 'zust-alt'; setTimeout(() => el.remove(), 380); } }
 Object.assign(A, {
-  recht(d) { rechtAuf(d.k); }, zuTog(d) { ZU[d.k] = ZU[d.k] ? 0 : 1; zustMal(); },
+  recht(d) { if ($('#zust')) { ZU.vor.push(ZU.k); return A.zuLies(d); } rechtAuf(d.k); }, zuZur() { A.zuLies({ k: ZU.vor.pop() || '' }); }, zuTog(d) { ZU[d.k] = ZU[d.k] ? 0 : 1; zustMal(); },
   async zuLies(d) { ZU.k = d.k; ZU.h = ''; zustMal(); if (!d.k) return; try { const r = await rechtHol(d.k); ZU.h = `<h1>${esc(r.t)}</h1>` + r.h; } catch (e) { ZU.h = '<p>Der Text konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.</p>'; } if (ZU.k === d.k) zustMal(); },
-  zuOk() { if (!ZU.a || !ZU.b) return; S.cfg.ok = { v: OKV, t: Date.now() }; zustZu(); touchCfg(); setTimeout(einVielleicht, 500); }, zuNein() { zustZu(); A.logout(); }
+  zuOk() { if (!ZU.a || !ZU.b) return; S.cfg.ok = { v: OKV, t: Date.now() }; zustZu(); touchCfg(); setTimeout(einVielleicht, 500); }, zuNein() { zustZu(); if (FB.user) A.logout(); else A.fbLogin(); }
 });
 /* ================= v32: Android-App. Alles hier läuft nur in der installierten App (window.HTNativ), nie auf der Website ================= */
 const natL = { get: k => { try { return JSON.parse(localStorage.getItem('ht-nat-' + k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('ht-nat-' + k, JSON.stringify(v)); } catch (e) {} } };
@@ -7227,8 +7238,9 @@ Object.assign(SHX, { mel() {
 const NATZ = { uhr: 'coach', hilfe: 'more', abo: 'more', cal: 'plan', recs: 'stats', friends: 'stats', supp: 'food' };
 function natZurueck() {
   if ($('#ltasche')) return true; const g = document.querySelector('.glas-panel.offen'); if (g) { window.Glas.schliessen(g); return true; } if (TOUR.an) { TOUR.ende(false); return true; }
-  if (KAM) { A.kamZu(); return true; } if (sh) { if (sh.kind === 'laufrett') return true; closeSheet(); return true; } if ($('#unlock').classList.contains('on')) { unlockClose(); return true; } if ($('#zoom').classList.contains('on')) { zoomClose(); return true; }
+  if (KAM) { A.kamZu(); return true; } if (sh) { closeSheet(); return true; } if ($('#unlock').classList.contains('on')) { unlockClose(); return true; } if ($('#zoom').classList.contains('on')) { zoomClose(); return true; }
   if (LAUF.an) { if (LAUF.ph === 'bereit') { A.lfZu(); return true; } if (LAUF.ph === 'fertig') { A.lfWegFrag(); return true; } return false; }
+  if ($('#zust')) { if (!ZU.k) return false; A.zuZur(); return true; }
   if (EIN.d) { if (!EIN.i) return false; A.einBack(); return true; } if (W) { if (W.phase === 'done' || !W.log || !W.log.length || confirmZwei('zurueck')) W.kind === 'routine' || W.phase === 'done' ? woClose() : A.woExit(); else toast('Noch einmal zurück beendet dein Training.'); return true; }
   if (ui.cs) { ui.cs = null; render(); return true; } if (ui.tab !== 'today') { A.tab({ t: NATZ[ui.tab] || 'today' }); return true; } return false;
 }
@@ -7243,9 +7255,9 @@ async function laufNatAuf() { // die App war zu, der Lauf läuft noch
   LAUF.an = true; Object.assign(LAUF, { ph: s.pausiert ? 'pause' : 'lauf', L: LM.neu(s.auto), start: s.start, ziel: s.ziel || '', ton: (S.cfg.set || {}).lton !== 0, km: 0, half: 0, acc: 0, akt: null, fehler: '', zu: true, art: '' }); document.body.classList.add('lauf-open');
   try { await n.lauf.anschliessen(laufPunkt); } catch (e) { console.warn(e); } LAUF.zu = false; laufMal(); laufTick(); return true;
 }
-async function laufNatRett() { // Android hat den Dienst beendet: der Lauf liegt noch in der Datei
-  const n = NAT(), L = LM.neu(true); let r = null; try { r = await n.lauf.rest(p => p.pause != null ? LM.pause(L, p.pause) : LM.punkt(L, p)); } catch (e) {} if (!r) return; if (!(L.m > 30)) return n.lauf.vergiss();
-  const zeig = () => { if (sh || EIN.d || TOUR.an || $('#onb') || W || (gate() && !gate().hidden)) return setTimeout(zeig, 3000); LAUF.rett = { L, start: r.start, ziel: r.ziel, km: L.sp.length, half: 2, nat: 1 }; openSheet({ kind: 'laufrett' }); }; zeig();
+async function laufNatRett(nr = 0) { // Android hat den Dienst beendet: der Lauf liegt noch in der Datei
+  const n = NAT(), L = LM.neu(true); let r = null; try { r = await n.lauf.rest(p => p.pause != null ? LM.pause(L, p.pause) : LM.punkt(L, p)); } catch (e) {} if (!r) return; if (!(L.m > 30)) { await n.lauf.vergiss(); return nr < 9 && laufNatRett(+nr + 1); }
+  const zeig = () => { if (LAUF.an) return; if (sh || EIN.d || TOUR.an || $('#onb') || $('#zust') || W || (gate() && !gate().hidden)) return setTimeout(zeig, 3000); LAUF.rett = { L, start: r.start, ziel: r.ziel, km: L.sp.length, half: 2, nat: 1 }; openSheet({ kind: 'laufrett' }); }; zeig();
 }
 /* ---------- Abo in der App: solange Bezahlen aus ist, sind alle Funktionen frei ---------- */
 function vAboNat() {
