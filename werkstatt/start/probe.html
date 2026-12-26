@@ -16,8 +16,8 @@
 /* Licht von oben: ein breiter Schein und darin ein kleiner, der langsam wandert */
 #start .licht{inset:0;opacity:0;will-change:opacity;animation:start-licht 1.6s ease-out both}
 #start .licht b{will-change:transform}
-#start .licht b:nth-child(1){left:-75%;right:-75%;top:-38%;height:88%;background:radial-gradient(50% 50% at 50% 50%,rgba(70,60,190,.3),rgba(66,57,180,.262) 16%,rgba(60,52,164,.192) 34%,rgba(52,46,144,.112) 53%,rgba(44,40,122,.048) 72%,rgba(38,36,106,.012) 88%,rgba(34,34,96,0))}
-#start .licht b:nth-child(2){left:-10%;width:120%;top:-26%;height:62%;background:radial-gradient(50% 50% at 50% 50%,rgba(112,104,246,.17),rgba(106,98,238,.142) 18%,rgba(98,90,224,.092) 38%,rgba(90,84,210,.044) 58%,rgba(84,80,200,.012) 80%,rgba(80,78,194,0));animation:start-schein 5.2s cubic-bezier(.37,0,.63,1) infinite}
+#start .licht b:nth-child(1){left:-75%;right:-75%;top:-38%;height:88%;background:radial-gradient(50% 50% at 50% 50%,rgba(255,255,255,.085),rgba(255,255,255,.074) 16%,rgba(255,255,255,.054) 34%,rgba(255,255,255,.031) 53%,rgba(255,255,255,.013) 72%,rgba(255,255,255,.003) 88%,rgba(255,255,255,0))}
+#start .licht b:nth-child(2){left:-10%;width:120%;top:-26%;height:62%;background:radial-gradient(50% 50% at 50% 50%,rgba(255,255,255,.05),rgba(255,255,255,.042) 18%,rgba(255,255,255,.027) 38%,rgba(255,255,255,.013) 58%,rgba(255,255,255,.004) 80%,rgba(255,255,255,0));animation:start-schein 5.2s cubic-bezier(.37,0,.63,1) infinite}
 /* Der Manta: doppelt so groß gebaut, halb so groß gezeigt */
 #start .flug{left:50%;top:50%;width:0;height:0;will-change:transform,opacity}
 #start .treibt,#start .hebt,#start .links,#start .rechts,#start .g{left:0;top:0;width:0;height:0;transform-origin:0 0}
@@ -31,8 +31,8 @@
 #start .blende b{background:#05060b;will-change:transform}
 #start .blende b:nth-child(1){left:-160px;top:-160px;width:320px;height:320px;background:radial-gradient(closest-side,rgba(5,6,11,0) 56%,rgba(5,6,11,.1) 62%,rgba(5,6,11,.42) 68%,rgba(5,6,11,.8) 73%,#05060b 78%)}
 #start .ring b{left:-160px;top:-160px;width:320px;height:320px;will-change:transform,opacity;opacity:0}
-#start .ring b:nth-child(1){background:radial-gradient(closest-side,rgba(120,124,255,0) 46%,rgba(128,132,255,.05) 57%,rgba(150,154,255,.16) 66%,rgba(208,212,255,.42) 70.5%,rgba(150,146,255,.2) 73%,rgba(94,84,230,.075) 80%,rgba(80,72,210,.02) 90%,rgba(80,70,210,0))}
-#start .ring b:nth-child(2){background:radial-gradient(closest-side,rgba(140,170,255,0) 72%,rgba(160,190,255,.09) 84%,rgba(200,216,255,.2) 88%,rgba(140,160,255,.07) 92%,rgba(120,130,255,0))}
+#start .ring b:nth-child(1){background:radial-gradient(closest-side,rgba(255,255,255,0) 46%,rgba(255,255,255,.05) 57%,rgba(255,255,255,.16) 66%,rgba(255,255,255,.42) 70.5%,rgba(255,255,255,.2) 73%,rgba(255,255,255,.075) 80%,rgba(255,255,255,.02) 90%,rgba(255,255,255,0))}
+#start .ring b:nth-child(2){background:radial-gradient(closest-side,rgba(255,255,255,0) 72%,rgba(255,255,255,.09) 84%,rgba(255,255,255,.2) 88%,rgba(255,255,255,.07) 92%,rgba(255,255,255,0))}
 @keyframes start-licht{0%{opacity:0}100%{opacity:1}}
 @keyframes start-schein{0%{transform:none}30%{transform:translate(-9%,5%) scale(1.06)}72%{transform:translate(10%,-2%) scale(1.02)}100%{transform:none}}
 @keyframes start-hebt{0%{transform:translateY(0)}26%{transform:translateY(7px)}58%{transform:translateY(-15px)}100%{transform:translateY(0)}}

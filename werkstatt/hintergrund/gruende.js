@@ -11,14 +11,13 @@ float gR(vec2 v){vec2 i=floor(v),f=v-i,w=f*f*f*(f*(f*6.-15.)+10.),e=vec2(1,0);
  return 1.45*mix(mix(dot(gZ2(i),f),dot(gZ2(i+e),f-e),w.x),mix(dot(gZ2(i+e.yx),f-e.yx),dot(gZ2(i+1.),f-1.),w.x),w.y);}
 // weicher Schein: 1 in der Mitte, läuft bis d = 1 ohne sichtbare Kante aus
 float gS(float d){d=max(1.-d*d,0.);return d*d*d;}
-vec3 gGrund(){return uDark>.5?vec3(5,5,7)/255.:vec3(243,243,247)/255.;}
+vec3 gGrund(){return uDark>.5?vec3(5,5,6)/255.:vec3(245,245,246)/255.;}
 `;
 const GRUENDE = {
   // Nacht: fast schwarz, oben ein zarter Schein in Indigo, ganz leicht in der Farbe des Bereichs
   nacht: `vec3 nacht(vec2 q){vec2 u=vec2(q.x/uW,q.y/uVh);
- float a=gS(length((u-vec2(.38+.05*sin(uT*.05),-.11))/vec2(1.15,.53))),b=gS(length((u-vec2(1.,-.08))/vec2(.75,.36)));
- if(uDark>.5)return gGrund()+mix(vec3(.30,.235,.70),uC[0],.20)*a*.255+mix(vec3(.16,.20,.62),uC[0],.20)*b*.07;
- return gGrund()-(1.-mix(vec3(.60,.53,.955),uC[0],.20))*(a*.23+b*.06);}`,
+ float a=gS(length((u-vec2(.42+.04*sin(uT*.05),-.12))/vec2(1.2,.50)));vec3 k=mix(vec3(.62,.62,.65),uC[0],.22);
+ return uDark>.5?gGrund()+k*a*.105:gGrund()-(1.-k)*a*.10;}`,
   // Tiefsee: Lichtstrahlen fallen von oben durch dunkles Wasser
   tiefsee: `vec3 tiefsee(vec2 q){vec2 u=vec2(q.x/uW,q.y/uVh);float t=exp(-max(u.y+.05,0.)*2.7),a=(q.x-uW*.60)/(q.y+uVh*.52);
  float s=.5+.5*gR(vec2(a*8.+4.3+uT*.010,uT*.013)),f=.5+.5*gR(vec2(a*19.-uT*.014,9.+uT*.011));s=smoothstep(.26,.92,s*.70+f*.30)*(.50+.50*f);
@@ -68,5 +67,5 @@ const GRUENDE = {
  if(dk)return vec3(.020,.020,.028)+k*(s*.050+smoothstep(-.5,.7,h)*.022)+k*l*.140;
  return vec3(.957,.957,.972)-(1.-k)*(s*.06+smoothstep(-.5,.7,h)*.035)-(1.-k*.75)*l*.115;}`,
   // Schwarz: reines ruhiges Schwarz bzw. helles Grau, kein Schein
-  schwarz: `vec3 schwarz(vec2 q){return uDark>.5?vec3(0):vec3(242,242,246)/255.;}`
+  schwarz: `vec3 schwarz(vec2 q){return uDark>.5?vec3(0):vec3(1);}`
 };
