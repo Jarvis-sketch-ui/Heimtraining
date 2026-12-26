@@ -1,0 +1,19 @@
+The app is in German. You can use it without an account.
+
+1. First screen: tap "Los geht's", then on the sign-in page tap "Erst mal ohne Konto" (continue without an account).
+2. Consent screen: tick the boxes, then tap "Weiter". Consent to health data is optional.
+3. Answer the short questions or skip them. The app then builds a weekly plan.
+
+To test the account features, sign in with the demo account below. No code or second step is needed.
+
+All features are free in this version. There is nothing to buy.
+
+Workout: tab "Heute" (Today), "Training starten".
+Run with GPS: tab "Heute", "Lauf aufzeichnen", then "Start". To stop: "Pause", then "Beenden". The app uses background location only while a run started by the user is recording. iOS shows the location indicator during that time.
+Apple Health: tab "Coach", then "Körper" at the top, then connect Apple Health. The app reads sleep, heart rate, heart rate variability, resting heart rate, respiratory rate, blood oxygen, steps, workouts and weight, and shows them in the recovery estimate. Writing workouts back is off until the user switches it on. It works without this permission.
+Camera: counts repetitions, scans barcodes and recognises food. Images are processed on the device and never uploaded. No microphone.
+Friends (account needed): tab "Fortschritt" (Progress), then "Freunde". Friends connect with a code and see only nickname, rank, points and streak. There is no chat. To report or block someone, tap the "..." button next to the name.
+Delete account: tap the gear icon, "Alle Einstellungen", "Konto", "Konto und Daten löschen". Please do not delete the demo account.
+
+Mantaro is a fitness app and not a medical device. It gives no diagnosis. It has no ads, no tracking and no analytics SDK.
+The web files are inside the app. No code is downloaded. Food recognition needs a model file (data only, about 80 MB). The app shows the size before it downloads.
