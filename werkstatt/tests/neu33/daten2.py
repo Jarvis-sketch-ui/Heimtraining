@@ -122,7 +122,11 @@ def t_datei(b,W):
 TIPP="""()=>{const T=__t,c=T.S.cfg,t=T.today(),y=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};c.prof={age:16,h:181,sex:'m',hs:[[y(20),180],[y(1),181]]};
 for(let i=1;i<20;i++){c.runs.push({id:'iph'+i,d:y(i),km:i,s:i*300,t:i,g:0});c.food[y(i)]=[{id:'ess'+i,t:i,m:0,n:'Brot',g:50,k:100,p:3,c:20,f:1}];c.water[y(i)]=3000+i;c.weight=c.weight.filter(x=>x.d!==y(i)).concat({d:y(i),kg:70+i/10});c.chk[y(i)]={e:3,m:3}}c.weight.sort((a,b)=>a.d<b.d?-1:1);
 for(let d=0;d<7;d++)c.plan[d]=[];c.plan[1]=[{id:T.newId()+'q',x:'pu',sets:5,target:20}];c.plan[4]=[{id:T.newId()+'q',x:'su',sets:5,target:20}];c.goal={d:4,km:12,hit:'',since:''};c.supp.push({id:'sneu',name:'Kreatin',dose:3,u:'g'});c.myFood.push({n:'Mein Müsli',k:300});c.set.theme='dark';c.cal={from:y(15),goals:['hs'],days:[0,3],dur:30,mode:'solo',bar:1,lv:{hs:[[y(15),0],[y(3),1]]},pain:{},fertig:{},up:[],off:0};T.touchCfg();T.addEntry(t,'pu',33);T.addEntry(t,'c_kr',12)}"""
-def auf33(g,W): g.weg(); g.alt=None; g.html=seite(open(os.path.join(WURZEL,'test','index.html'),encoding='utf-8').read(),W,True); g.bereit(); g.ruhe()
+def auf33(g,W):
+    # Gerät bekommt die neue Fassung. Version 30 kennt die Einwilligung nicht: Fehlt sie, fragt die App einmal, und bis zum Okay geht nichts in die Wolke. Ergebnis: Stand, solange das Fenster offen war, sonst None
+    g.weg(); g.alt=None; g.html=seite(open(os.path.join(WURZEL,'test','index.html'),encoding='utf-8').read(),W,True); g.los(); g.bis("()=>(__t.sync()==='ok'&&__t.S.cfg.ok)||document.querySelector('#zust [data-a=zuOk]')"); off=None
+    if g.ev("()=>!!document.querySelector('#zust [data-a=zuOk]')"): g.pg.wait_for_timeout(1500); off={'hier':g.cfg(),'wolke':W.lies('u1','cfg')}; g.ja()
+    g.ruhe(); return off
 def alles_da(c):
     f=[] if {f'iph{k}' for k in range(1,20)}<=set(ids(c)) else ['Läufe']; f+=[] if sum(str(x.get('id','')).startswith('ess') for v in c['food'].values() for x in v)==19 else ['Essen']; f+=[] if sum(3000<v<3020 for v in c['water'].values())==19 else ['Wasser']
     f+=[] if c['prof'].get('h')==181 and len(c['prof'].get('hs') or [])==2 else ['Größe']; f+=[] if {d for d,L in c['plan'].items() if L}=={'1','4'} else ['Plan']; f+=[] if c['goal']['d']==4 and c['set']['theme']=='dark' and (c['cal'] or {}).get('lv',{}).get('hs') else ['Ziel, Thema oder Lernplan']; return f+([] if any(x['id']=='sneu' for x in c['supp']) else ['Supplement'])
@@ -132,14 +136,16 @@ def t_echt(b,W):
     if not h: return print('ok     Fall des Nutzers übersprungen: Version 30 fehlt in diesem Git-Stand')
     demo=json.load(open(os.path.join(HIER,'demo.json'))); u=int(time.time()*1000)-30*864*10**5
     for fall in ('iPad zuerst neu','iPhone abgemeldet, iPad inzwischen benutzt, Version 30 nimmt den alten Stand','in Version 30 alles gelöscht'):
-        W.leer(); c=json.loads(json.dumps(demo['cfg']).replace('my20zg','mwxxzg')); c.update(u=u,cal=None,prof={'age':16,'h':0,'sex':'m'},ok={'v':9,'t':1}); W.lege('u1','cfg',c); [W.lege('u1','m-'+k,v) for k,v in demo['m'].items()]
+        W.leer(); c=json.loads(json.dumps(demo['cfg']).replace('my20zg','mwxxzg')); c.update(u=u,cal=None,prof={'age':16,'h':0,'sex':'m'},ok=None if 'zuerst' in fall else {'v':9,'t':1}); W.lege('u1','cfg',c); [W.lege('u1','m-'+k,v) for k,v in demo['m'].items()] # im ersten Fall wie im echten Leben: Version 30 kennt keine Einwilligung
         I=neu(b,W,'iPhone',alt=h); P=neu(b,W,'iPad',alt=h); P.weg(); I.ev(TIPP); I.pg.wait_for_timeout(1300); st=I.ev('__t.sync()'); I.weg(); zu=not [x for x in ids(W.lies('u1','cfg')) if x.startswith('iph')]
         if 'gelöscht' in fall:
             I.bereit(); I.ev("()=>{window.confirm=()=>true;__t.A.wipeDo()}"); I.pg.wait_for_timeout(1500); auf33(I,W); auf33(P,W); ok(f'{fall}: Die automatische Kopie bringt es nicht zurück',not ids(I.cfg()) and not ids(P.cfg()) and I.cfg()['prof']['h']==0,(ids(I.cfg()),ids(P.cfg()))); I.zu(); P.zu(); continue
-        auf33(P,W); P.ev("()=>{__t.S.cfg.runs.push({id:'pad1',d:__t.today(),km:2,s:700,t:1,g:0});__t.touchCfg()}"); P.ruhe(); weg=''
+        fp=auf33(P,W); P.ev("()=>{__t.S.cfg.runs.push({id:'pad1',d:__t.today(),km:2,s:700,t:1,g:0});__t.touchCfg()}"); P.ruhe(); weg=''
         if 'abgemeldet' in fall: I.los(); I.ev("()=>__t.A.logout()"); I.pg.wait_for_timeout(300); I.weg(); I.ev("()=>localStorage.setItem('__u','u1')"); I.bereit(); I.bis("()=>__t.S.cfg.runs.some(r=>r.id==='pad1')"); weg=alles_da(I.cfg()); I.ev(LAUF,'danach'); I.pg.wait_for_timeout(1300)
-        auf33(I,W); P.bis("()=>__t.S.cfg.runs.some(r=>r.id==='iph1')"); P.ruhe(); r=[alles_da(g.cfg()) for g in (I,P)]; da=all('pad1' in ids(g.cfg()) and ('danach' in ids(g.cfg()) or not weg) for g in (I,P)); I.pg.wait_for_timeout(900); n=W.n; I.pg.wait_for_timeout(900)
-        ok(f'Fall des Nutzers, {fall}: Alles vom iPhone ist da, auf beiden Geräten',st!='ok' and zu and r==[[],[]] and da and W.n==n and bool(weg)==('abgemeldet' in fall),(st,zu,r,da,weg,W.n-n)); I.zu(); P.zu()
+        fi=auf33(I,W); P.bis("()=>__t.S.cfg.runs.some(r=>r.id==='iph1')"); P.ruhe(); r=[alles_da(g.cfg()) for g in (I,P)]; da=all('pad1' in ids(g.cfg()) and ('danach' in ids(g.cfg()) or not weg) for g in (I,P)); I.pg.wait_for_timeout(900); n=W.n; I.pg.wait_for_timeout(900)
+        ok(f'Fall des Nutzers, {fall}: Alles vom iPhone ist da, auf beiden Geräten',st!='ok' and zu and r==[[],[]] and da and W.n==n and bool(weg)==('abgemeldet' in fall),(st,zu,r,da,weg,W.n-n))
+        ok('... solange die Frage nach der Einwilligung offen war, blieb alles auf dem Gerät und nichts ging hinaus',bool(fp)==('zuerst' in fall) and (not fi or alles_da(fi['hier'])==[] and 'iph1' not in ids(fi['wolke'])),(bool(fp),fi and alles_da(fi['hier'])))
+        ok('... das zweite Gerät fragt nicht noch einmal, die Einwilligung gilt für das ganze Konto',not fi); I.zu(); P.zu()
 def t_frogstand(b,W):
     h=alt30()
     if not h: return print('ok     Frogstand mit Version 30 übersprungen')
