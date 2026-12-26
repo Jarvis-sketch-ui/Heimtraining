@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-i8yxh445GdLycXTK8nGYADrm+01XBUz/FuEzBMdLouE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-5vvRH9+EteAphjgy8oFz46CDVKQQcWUI9I6jG0CkSS0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -246,7 +246,7 @@ button.ex-name{text-align:left;color:inherit}
 /* rest timer */
 
 /* sheets push the page back like iOS */
-.sheet-wrap{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgb(0 0 0/calc(.28*var(--auf,1)))}
+.sheet-wrap{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgb(0 0 0/calc(.28*var(--offen,1)))}
 .sheet-wrap[hidden]{display:none}
 .sheet-wrap.closing{pointer-events:none}.sheet-wrap.closing.fang .sheet{pointer-events:auto}
 @keyframes fade{from{opacity:0}}
@@ -1091,6 +1091,7 @@ h1{font-size:34px;letter-spacing:-.03em}h2{font-size:20px;font-weight:650}.big{f
 .btn{border-radius:15px}.btn.small,.chips button,.mini{border-radius:12px}.btn.laufg{background:var(--karte)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--rand)!important}.laufg svg{color:var(--acc)}
 .rankbtn{filter:none}.rankbtn circle{fill:none;stroke:var(--well);stroke-width:4}.rankbtn .xpr{stroke:var(--acc);stroke-linecap:round}.rankbtn text{font:650 22px var(--font);fill:var(--ink)}
 /* Alle Auswahlleisten so rund wie die Leiste unten, das gewählte Feld darin genauso */
+.vari b{display:block;font-weight:600}.vari .muted{text-align:left}.vari button>span:first-child{flex:1;min-width:0}.vari .num{flex:none;text-align:right}
 .seg,.seg.glass,.seg button,.linse{border-radius:999px}.etage button[aria-pressed="true"]{background:var(--ink);color:var(--base)}
 .wave{animation:none!important}#view .seg:not(.glass){background:var(--well)}
 .kzeile{flex-wrap:wrap}.kzeile>span{flex:1 1 200px}.kzeile .btn{flex:none}
@@ -2615,6 +2616,7 @@ function capOf(xid, at) {
   for (const e of c.all) if (e.x === xid && e.d <= t) { const m = estMax(e); if (m > anyBest) anyBest = m; if (e.d >= from && m > best) best = m; if (e.d > last) last = e.d; }
   for (const r of testsOf(xid)) if (r.d <= t) { if (r.d >= addDays(t, -70) && r.v > best) best = r.v; if (r.v > anyBest) anyBest = r.v; if (r.d > last) last = r.d; }
   let v = best || anyBest * .9; const gap = last ? dayDiff(last, t) : 0; if (gap > 14) v *= Math.max(.75, 1 - .01 * (gap - 14));
+  if (!v && ex) { const a = variOf(ex.name); if (a) for (const y of S.cfg.ex) { const b = y.id !== xid && variOf(y.name); if (b && b.F === a.F && c.all.some(e => e.x === y.id && e.d >= from && e.d <= t)) v = Math.max(v, varUm(capOf(y.id, t), b.f, a.f, ex.type === 'time') * .92); } }
   return c.caps[key] = v || (ex && ex.type === 'time' ? 30 : 10);
 }
 // how hard one set was for YOU at that time: share of your maximum, weighted by how hard it felt
@@ -3189,7 +3191,16 @@ const LIBN = [
 ['Spiderman-Liegestütze', 'brust:1,bauch:.5,trizeps:.5', 'kein', 3, 'r', ['Liegestützposition.', 'Beim Absenken ein Knie seitlich zum Ellbogen ziehen.', 'Hochdrücken, Bein zurück, nächstes Mal die andere Seite.'], 'Das Knie berührt den Boden. Hüfte hängt durch.', 'Normale Liegestütze.', 'Langsamer oder mit Pause unten.'],
 ['Inchworm', 'bauch:1,hinten:.5,schultern:.5', 'kein', 1, 'r', ['Aufrecht stehen, nach vorn beugen und die Hände auf den Boden legen.', 'Mit den Händen nach vorn in die Plank laufen.', 'Mit den Füßen zu den Händen gehen und aufrichten.'], 'Die Hüfte hängt in der Plank durch. Zu hastig.', 'Knie leicht beugen.', 'Mit einem Liegestütz in der Plank.'],
 ['Kosakenkniebeuge', 'vorn:1,gesaess:.5,hinten:.5', 'kein', 2, 'r', ['Sehr breiter Stand, Zehen nach außen.', 'Auf eine Seite sinken, das andere Bein bleibt gestreckt, die Ferse am Boden.', 'Zur Mitte hochdrücken und zur anderen Seite sinken.'], 'Die Ferse hebt ab. Der Oberkörper fällt nach vorn.', 'Weniger tief.', 'Mit Rucksack vor der Brust.'],
-['Rucksack tragen', 'unterarm:1,schultern:.5,bauch:.5', 'rucksack', 1, 't', ['Rucksack oder Flaschen in beiden Händen neben dem Körper halten.', 'Aufrecht gehen, die Schultern zurück.', 'Kleine, feste Schritte, nach der Zeit abstellen.'], 'Die Schultern hängen vor. Hohlkreuz.', 'Leichter.', 'Schwerer oder nur eine Seite.']
+['Rucksack tragen', 'unterarm:1,schultern:.5,bauch:.5', 'rucksack', 1, 't', ['Rucksack oder Flaschen in beiden Händen neben dem Körper halten.', 'Aufrecht gehen, die Schultern zurück.', 'Kleine, feste Schritte, nach der Zeit abstellen.'], 'Die Schultern hängen vor. Hohlkreuz.', 'Leichter.', 'Schwerer oder nur eine Seite.'],
+['Diamant-Liegestütze', 'trizeps:1,brust:1,schultern:.5', 'kein', 3, 'r', ['Hände unter der Brust, Daumen und Zeigefinger berühren sich und bilden eine Raute.', 'Die Brust zu den Händen senken, Ellbogen nah am Körper.', 'Ganz hochdrücken, Bauch und Gesäß bleiben fest.'], 'Die Ellbogen gehen nach außen. Die Hüfte hängt durch. Handgelenke schmerzen: Hände etwas weiter auseinander.', 'Enge Liegestütze oder Knie am Boden.', 'Langsam absenken (3 Sekunden) oder Füße erhöhen.'],
+['Bogen-Liegestütze', 'brust:1,trizeps:1,schultern:.5', 'kein', 3, 'r', ['Hände sehr breit aufsetzen, Finger zeigen leicht nach außen.', 'Zu einer Hand absenken, der andere Arm bleibt gestreckt.', 'Hochdrücken und zur anderen Seite wechseln.'], 'Die Hüfte dreht sich mit. Der gestreckte Arm knickt ein.', 'Breite Liegestütze oder nur halb tief.', 'Langsamer absenken und den gestreckten Arm weniger belasten.'],
+['Enge Klimmzüge', 'ruecken:1,bizeps:1,unterarm:.5', 'stange', 3, 'r', ['Obergriff, die Hände etwa eine Handbreit auseinander.', 'Schultern nach unten ziehen, dann die Ellbogen vor dem Körper nach unten.', 'Kinn über die Stange, langsam ganz ablassen.'], 'Schwung mit den Beinen. Unten bleiben die Arme gebeugt.', 'Untergriff-Klimmzüge oder Füße auf einem Stuhl.', 'Oben 2 Sekunden halten oder langsam ablassen.'],
+['Enge Untergriff-Klimmzüge', 'bizeps:1,ruecken:1,unterarm:.5', 'stange', 3, 'r', ['Handflächen zeigen zu dir, die Hände etwa eine Handbreit auseinander.', 'Schultern nach unten ziehen, dann die Ellbogen eng am Körper nach unten.', 'Kinn über die Stange, langsam ganz ablassen.'], 'Die Schultern hängen oben an den Ohren. Schwung mit den Beinen.', 'Negative Klimmzüge oder Füße auf einem Stuhl.', 'Klimmzüge im Obergriff.'],
+['Breite Klimmzüge', 'ruecken:1,bizeps:.5,unterarm:.5', 'stange', 3, 'r', ['Obergriff, Hände deutlich breiter als die Schultern.', 'Schultern nach unten ziehen und die Brust zur Stange bringen.', 'Langsam ganz ablassen.'], 'Zu breit, das belastet die Schultern. Nur halbe Bewegung.', 'Klimmzüge schulterbreit.', 'Oben kurz halten oder Beine in den L-Sit.'],
+['L-Sit-Klimmzüge', 'ruecken:1,bizeps:1,bauch:1', 'stange', 3, 'r', ['Im Hang die gestreckten Beine waagrecht anheben.', 'So hochziehen, bis das Kinn über der Stange ist.', 'Langsam ablassen, die Beine bleiben oben.'], 'Die Beine sinken ab. Schwung holen.', 'Knie anwinkeln oder normale Klimmzüge.', 'Oben 2 Sekunden halten.'],
+['Bogen-Klimmzüge', 'ruecken:1,bizeps:1,unterarm:.5', 'stange', 3, 'r', ['Sehr breit greifen.', 'Zu einer Hand hochziehen, der andere Arm streckt sich.', 'Langsam ablassen und die Seite wechseln.'], 'Ruckartig zur Seite ziehen. Der Körper dreht sich.', 'Breite Klimmzüge.', 'Oben langsam von Hand zu Hand wandern.'],
+['Rudern mit gebeugten Knien', 'ruecken:1,bizeps:1,unterarm:.5', 'stuhl', 1, 'r', ['Unter einem stabilen Tisch die Kante greifen, Knie gebeugt, Füße flach am Boden.', 'Die Brust zur Kante ziehen, der Körper bleibt von Knie bis Schulter gerade.', 'Langsam die Arme strecken.'], 'Das Gesäß hängt durch. Der Tisch ist nicht stabil genug.', 'Füße näher zum Körper stellen.', 'Beine strecken wie beim Rudern unter dem Tisch.'],
+['Plank mit Füßen erhöht', 'bauch:1,schultern:.5,unten:.5', 'stuhl', 2, 't', ['Auf die Unterarme stützen, die Füße auf einen stabilen Stuhl legen.', 'Körper von Kopf bis Ferse gerade halten, Bauch und Gesäß fest.', 'Ruhig weiteratmen.'], 'Die Hüfte hängt durch. Der Stuhl rutscht: an eine Wand stellen.', 'Normale Plank.', 'Abwechselnd ein Bein leicht anheben.']
 ];
 for (const r of LIBN) {
   const mu = {}; r[1].split(',').forEach(p => { const [k, v] = p.split(':'); mu[k] = +v; });
@@ -3198,6 +3209,39 @@ for (const r of LIBN) {
   LIB.push(l); GUIDE[r[0]] = { how: r[5], err: r[6], easy: r[7], hard: r[8] };
 }
 const libOf = name => { const n = String(name || '').trim().toLowerCase(); return LIB.find(l => l.n.toLowerCase() === n) || LIB.find(l => l.k.test(name || '')); };
+/* Varianten: dieselbe Bewegung, leichter oder schwerer. Die Zahl sagt, wie schwer eine Wiederholung gegen die normale Übung ist.
+   Gemessen (Ebben und Kollegen: Anteil des Körpergewichts auf den Händen, normal 64 %): Knie 49 %, Hände erhöht 41 bis 55 %, Füße erhöht 70 bis 74 %. Alles andere ist geschätzt,
+   darum startet der Coach vorsichtig und rechnet nach dem ersten Training mit deinen echten Werten weiter */
+const VARI = [
+  [['Wand-Liegestütze', .35], ['Liegestütze mit erhöhten Händen', .75], ['Knie-Liegestütze', .77], ['Liegestütze', 1], ['Breite Liegestütze', 1.03], ['Enge Liegestütze', 1.1], ['Liegestütze mit Füßen erhöht', 1.13], ['Spiderman-Liegestütze', 1.17], ['Diamant-Liegestütze', 1.2], ['Explosive Liegestütze', 1.25], ['Bogen-Liegestütze', 1.5]],
+  [['Negative Klimmzüge', .75], ['Untergriff-Klimmzüge', .92], ['Enge Untergriff-Klimmzüge', .94], ['Enge Klimmzüge', .98], ['Klimmzüge', 1], ['Breite Klimmzüge', 1.12], ['L-Sit-Klimmzüge', 1.22], ['Bogen-Klimmzüge', 1.45]],
+  [['Rudern mit gebeugten Knien', .7], ['Rudern unter dem Tisch', 1]],
+  [['Hohe Plank', .85], ['Plank', 1], ['Plank mit Füßen erhöht', 1.2]],
+  [['Kniebeugen', 1], ['Sumo-Kniebeugen', 1.02], ['Sprungkniebeugen', 1.3], ['Bulgarische Kniebeugen', 1.5], ['Einbeinige Kniebeuge zum Stuhl', 1.7]],
+  [['Beckenheben', 1], ['Beckenheben mit Füßen erhöht', 1.2], ['Einbeiniges Beckenheben', 1.6]],
+  [['Wadenheben', 1], ['Wadenheben mit Rucksack', 1.15], ['Einbeiniges Wadenheben', 1.8]]
+];
+const variOf = name => { const n = String(name || '').trim().toLowerCase(); for (const F of VARI) { const i = F.findIndex(v => v[0].toLowerCase() === n); if (i >= 0) return { F, i, f: F[i][1] }; } return null; };
+// Bestwert von einer Variante auf die andere umrechnen: Wiederholungen nach Epley, Haltezeiten fallen schneller
+const varUm = (max, von, zu, zeit) => { const q = zu / von; return Math.max(0, zeit ? max / Math.pow(q, 1.8) : 30 * ((1 + max / 30) / q - 1)); };
+// Vorgabe für eine Variante: gleiche Anstrengung wie bisher, mit etwas Vorsicht, solange es keine eigenen Werte gibt
+function varZiel(xid, sets, target, name) {
+  const ex = exBy(xid), a = variOf(ex.name), b = variOf(name); if (!a || !b || a.F !== b.F) return null; const zeit = ex.type === 'time', cap = Math.max(capOf(xid), target), eig = S.cfg.ex.find(x => x.name.trim().toLowerCase() === name.toLowerCase()), hat = eig && cache().all.some(e => e.x === eig.id);
+  const max = hat ? capOf(eig.id) : varUm(cap, a.f, b.f, zeit), t = max * Math.min(.9, target / cap) * (hat || b.f <= a.f ? 1 : .92); return { sets, target: zeit ? Math.max(0, Math.round(t / 5) * 5) : Math.min(30, Math.floor(t + .3)), max, pro: Math.round((b.f / a.f - 1) * 100), hat };
+}
+const varWort = p => Math.abs(p) < 4 ? 'Etwa gleich schwer' : `Etwa ${Math.abs(p)} % ${p < 0 ? 'leichter' : 'schwerer'}`;
+// die nächste schwerere (dir = 1) oder leichtere (-1) Variante, für die das Gerät da ist
+function varNaechste(g, dir) {
+  const ex = exBy(g.x), v = variOf(ex.name); if (!v) return null; const im = new Set(coachGroups().map(q => exBy(q.x).name.toLowerCase()));
+  for (let i = v.i + dir; i >= 0 && i < v.F.length; i += dir) { const [n, f] = v.F[i], l = libOf(n); if (Math.abs(f / v.f - 1) < .05 || im.has(n.toLowerCase()) || !l || !(eqOk(l) || l.eq === (libOf(ex.name) || {}).eq)) continue; const z = varZiel(g.x, g.sets, g.target, n); if (!z) continue; if (z.target < (ex.type === 'time' ? 10 : 4)) return null; return Object.assign({ n }, z); }
+  return null;
+}
+// Liste für das Übungs-Fenster. xid: die Übung aus dem Plan, von der aus man schaut
+function variListe(name, xid) {
+  const v = variOf(name); if (!v) return ''; const g = xid && coachGroups().find(q => q.x === xid), ex = xid && exBy(xid);
+  return `<div><p class="label">Varianten</p><div class="list vari">${v.F.map(([n, f]) => { if (n.toLowerCase() === name.trim().toLowerCase()) return ''; const z = g && varZiel(xid, g.sets, g.target, n), l = libOf(n), geht = z && z.target >= (ex.type === 'time' ? 5 : 1);
+    return `<button data-a="variAuf" data-n="${esc(n)}" data-x="${xid || ''}"><span><b>${esc(n)}</b><span class="muted">${varWort(Math.round((f / v.f - 1) * 100))}${l.eq !== 'kein' ? ', ' + EQ[l.eq] : ''}</span></span><span class="num muted">${z ? geht ? planTxt(ex, z.sets, z.target) : 'noch zu schwer' : ''}</span><span class="chev">›</span></button>`; }).join('')}</div></div>`;
+}
 const eqHave = () => ['kein'].concat(Array.isArray(S.cfg.eq) ? S.cfg.eq : []);
 const eqOk = l => eqHave().includes(l.eq);
 
@@ -3971,11 +4015,14 @@ function analyze(g) {
     state = 'hard'; change = { sets: g.sets, target: ex.type === 'time' ? Math.max(5, g.target - 5) : Math.max(1, g.target - Math.max(1, Math.round(g.target * .1))) };
     text = `In den letzten zwei Trainings hast du ${cur} klar verfehlt. Geh einen Schritt zurück auf ${planTxt(ex, change.sets, change.target)} und bau von dort wieder auf.`;
   } else { const l = last[n - 1]; text = `Zuletzt ${l.done} von ${g.sets} Sätzen, schwächster Satz ${fmt(ex, l.mn)}. Bleib bei ${cur}, bis alle Sätze sitzen.`; }
+  // viele Wiederholungen machen kaum noch stärker: dann lieber eine schwerere Variante. Klappt fast nichts, eine leichtere
+  let vari = null; if (state === 'ready' && ex.type !== 'time' && g.target >= 12 || state === 'ready' && ex.type === 'time' && g.target >= 60) vari = varNaechste(g, 1); else if (state === 'hard' && g.target <= 5) vari = varNaechste(g, -1);
   const cap = capOf(g.x), rel = Math.round(g.target / cap * 100), gate = holdReason(ex);
   if (state === 'ready' && gate) { state = 'almost'; change = null; text = `Du hast ${cur} geschafft. ${gate} Steigere in ein bis zwei Trainings, wenn das besser ist.`; }
   else if (state === 'hard' && rel >= 90) text += ` Die Vorgabe liegt bei ${rel} % deiner Höchstleistung, das ist sehr nah am Maximum.`;
   else if (state === 'ready' && rel < 45 && !cautious()) text += ` Die Vorgabe liegt erst bei ${rel} % deiner Höchstleistung, da ist ein größerer Schritt gut möglich.`;
-  return { ex, state, text, change, score, n, rel };
+  if (state !== 'ready' && state !== 'hard') vari = null;
+  return { vari, ex, state, text, change, score, n, rel };
 }
 function holdReason(ex) {
   const A = acwr(), sa = sleepAvg(7), lo = sleepRec()[0], ck = (S.cfg.chk || {})[today()] || {}, lp = ex && pauseVon([...new Set(cache().all.filter(e => e.x === ex.id && e.d <= today()).map(e => e.d))]);
@@ -4080,7 +4127,7 @@ function steigerCard() {
   const ord = { ready: 0, hard: 1, almost: 2, hold: 3, new: 4 }, rs = coachGroups().map(g => ({ g, a: analyze(g) })).sort((p, q) => ord[p.a.state] - ord[q.a.state]);
   if (!rs.length) return `<article class="card glass"><p class="muted">${planEmpty() ? 'Leg zuerst einen Plan an.' : 'Dein normaler Plan pausiert gerade.'}</p></article>`;
   const nr = rs.filter(x => x.a.state === 'ready').length, nh = rs.filter(x => x.a.state === 'hard').length, zu = !ui.pOpen.stg;
-  return `<article class="card glass rec stg"><div class="list"><button data-a="pTog" data-k="stg" aria-expanded="${!zu}"><span>Alle Übungen im Plan<small class="muted" style="display:block">${[nr ? nr + ' bereit für mehr' : '', nh ? nh + ' zu schwer' : '', rs.length - nr - nh ? rs.length - nr - nh + ' dranbleiben' : ''].filter(Boolean).join(', ')}</small></span><span class="chev">${zu ? '+' : '−'}</span></button></div>${zu ? '' : rs.map(({ g, a }) => { const open = !!ui.recOpen[g.k]; return `<div style="${exStyle(g.x)}"><button class="ex-head" data-a="recT" data-k="${esc(g.k)}" aria-expanded="${open}"><div class="ex-name"><div><h3>${esc(a.ex.name)}</h3><span class="muted">${g.days.map(d => DAYS[d]).join(', ')}, ${planTxt(a.ex, g.sets, g.target)}</span></div></div><span class="st ${a.state}">${ST[a.state]}</span></button>${open ? `<div class="stgd">${a.n ? `<div class="prog" role="img" aria-label="Erfüllung ${a.score} Prozent"><i style="width:${a.score}%"></i></div>` : ''}<p>${esc(a.text)}</p>${a.change ? `<button class="btn small ${a.state === 'ready' ? 'primary' : ''}" data-a="coachApply" data-k="${esc(g.k)}">Plan ändern auf ${planTxt(a.ex, a.change.sets, a.change.target)}</button>` : ''}</div>` : ''}</div>`; }).join('')}</article>`;
+  return `<article class="card glass rec stg"><div class="list"><button data-a="pTog" data-k="stg" aria-expanded="${!zu}"><span>Alle Übungen im Plan<small class="muted" style="display:block">${[nr ? nr + ' bereit für mehr' : '', nh ? nh + ' zu schwer' : '', rs.length - nr - nh ? rs.length - nr - nh + ' dranbleiben' : ''].filter(Boolean).join(', ')}</small></span><span class="chev">${zu ? '+' : '−'}</span></button></div>${zu ? '' : rs.map(({ g, a }) => { const open = !!ui.recOpen[g.k]; return `<div style="${exStyle(g.x)}"><button class="ex-head" data-a="recT" data-k="${esc(g.k)}" aria-expanded="${open}"><div class="ex-name"><div><h3>${esc(a.ex.name)}</h3><span class="muted">${g.days.map(d => DAYS[d]).join(', ')}, ${planTxt(a.ex, g.sets, g.target)}</span></div></div><span class="st ${a.state}">${ST[a.state]}</span></button>${open ? `<div class="stgd">${a.n ? `<div class="prog" role="img" aria-label="Erfüllung ${a.score} Prozent"><i style="width:${a.score}%"></i></div>` : ''}<p>${esc(a.text)}</p>${a.change ? `<button class="btn small ${a.state === 'ready' ? 'primary' : ''}" data-a="coachApply" data-k="${esc(g.k)}">Plan ändern auf ${planTxt(a.ex, a.change.sets, a.change.target)}</button>` : ''}${a.vari ? `<p>${a.state === 'ready' ? `Oder die nächste Variante: ${esc(a.vari.n)}, etwa ${a.vari.pro} % schwerer. Damit wirst du eher stärker als mit noch mehr ${a.ex.type === 'time' ? 'Zeit' : 'Wiederholungen'}.` : `Oder eine leichtere Variante: ${esc(a.vari.n)}. Damit schaffst du saubere Sätze.`}</p><button class="btn small" data-a="variNimm" data-x="${g.x}" data-n="${esc(a.vari.n)}">${esc(a.vari.n)}, ${planTxt(a.ex, a.vari.sets, a.vari.target)}</button>` : ''}</div>` : ''}</div>`; }).join('')}</article>`;
 }
 // eine Zeile je Messwert: dein üblicher Bereich als Band, heute als Punkt
 function vBand(o) { const A = VT[o.k], f = A[3] ? Math.log : x => x, a = f(o.lo), b = f(o.hi), h = (b - a) * .55, mn = a - h, mx = b + h, p = v => clamp((f(v) - mn) / (mx - mn) * 100, 2, 98); return `<span class="vb" role="img" aria-label="üblich ${nf(+o.lo.toFixed(A[2]))} bis ${nf(+o.hi.toFixed(A[2]))}"><i style="left:${p(o.lo).toFixed(1)}%;width:${(p(o.hi) - p(o.lo)).toFixed(1)}%"></i>${o.v != null ? `<b class="${vSchlecht(o) > 1.28 ? 'aus' : ''}" style="left:${p(o.v).toFixed(1)}%"></b>` : ''}</span>`; }
@@ -4796,7 +4843,7 @@ function blatt(o) {
 const ZB = blatt({ el: $('#zoom'), offen: () => document.body.classList.contains('zoom-open'), darf: () => true, liegt: () => $('#zoom').classList.contains('on'),
   los: () => { ZF = null; zoomClose(); }, wieder: () => { document.body.classList.add('zoom-open'); $('#zoom').classList.add('open'); }, ende: zoomWeg });
 let shAlt = null; // was im Fenster stand, solange es noch zugeht: So lässt es sich wieder auffangen
-const SHB = blatt({ el: $('#sheet'), offen: () => !!sh, darf: () => !((sh || shAlt || {}).kind === 'laufrett'), mal: a => $('#sheetwrap').style.setProperty('--auf', a.toFixed(3)),
+const SHB = blatt({ el: $('#sheet'), offen: () => !!sh, darf: () => !((sh || shAlt || {}).kind === 'laufrett'), mal: a => $('#sheetwrap').style.setProperty('--offen', a.toFixed(3)),
   los: () => closeSheet(true), wieder: () => { if (!shAlt) return; sh = shAlt; shAlt = null; $('#sheetwrap').classList.remove('closing', 'fang'); document.body.classList.add('sheet-open'); },
   ende: () => { shAlt = null; const w = $('#sheetwrap'); w.hidden = true; w.classList.remove('closing', 'fang'); } });
 function openSheet(state) { const w = $('#sheetwrap'), neu = w.hidden, zu = w.classList.contains('closing'); shAlt = null; w.classList.remove('closing', 'fang'); if (sh && sh.swI) clearInterval(sh.swI); sh = state; drawSheet(); w.hidden = false; const el = $('#sheet'), t = el.querySelector('h2'); el.scrollTop = 0; if (neu || zu) SHB.auf(neu); el.setAttribute('aria-label', t ? t.textContent : 'Fenster'); if (!el.contains(document.activeElement)) el.focus({ preventScroll: true }); document.body.classList.add('sheet-open'); }
@@ -4870,7 +4917,7 @@ function drawSheet() {
         : ui.guides[sh.x] ? `<div class="ai-out">${esc(ui.guides[sh.x])}</div><p class="muted">Von Claude geschrieben.</p>`
         : ui.guideBusy ? `<span class="think" aria-label="Anleitung wird geladen"><i></i><i></i><i></i></span>`
         : `<p class="muted">Für diese Übung ist keine Anleitung hinterlegt.</p>${ai ? `<button class="btn primary block" data-a="guideAi" data-x="${sh.x}">Anleitung von Claude holen</button>` : ''}`)
-      + `<p class="muted">Brich ab, wenn etwas schmerzt.</p>`;
+      + variListe(ex.name, sh.x) + `<p class="muted">Brich ab, wenn etwas schmerzt.</p>`;
   } else if (sh.kind === 'planAsk') {
     const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-a="shSet" data-k="${k}" data-v="${v}" aria-pressed="${String(sh[k]) === String(v)}">${l}</button>`).join('')}</div>`;
     h = `<h2>Plan vom Coach</h2>
@@ -4909,7 +4956,9 @@ function drawSheet() {
     const l = LIB.find(q => q.n === sh.n), g = l && GUIDE[l.n]; if (!l) return closeSheet();
     h = `<div><h2>${esc(l.n)}</h2><div class="row" style="gap:6px;flex-wrap:wrap">${MUS.filter(m => l.mu[m[0]]).map(m => `<span class="st ${l.mu[m[0]] === 1 ? 'almost' : ''}">${m[1]}</span>`).join('')}<span class="st">${LVL[l.lv]}</span><span class="st">${EQ[l.eq]}</span><span class="st">${l.t ? 'Zeit' : 'Wiederholungen'}</span></div></div>`
       + (g ? `<div><p class="label">Ausführung</p><ol class="steps">${g.how.map(t => `<li>${t}</li>`).join('')}</ol></div><div><p class="label">Häufige Fehler</p><p>${g.err}</p></div><div><p class="label">Leichter</p><p>${g.easy}</p></div><div><p class="label">Schwerer</p><p>${g.hard}</p></div>` : '')
-      + `<p class="muted">Brich ab, wenn etwas schmerzt.</p><button class="btn primary block" data-a="sugAdd" data-n="${esc(l.n)}">Zum Plan hinzufügen</button><button class="btn block" data-a="libBack">Zur Liste</button>`;
+      + (sh.x ? '' : variListe(l.n)) + `<p class="muted">Brich ab, wenn etwas schmerzt.</p>` + (() => { const x = sh.x && exBy(sh.x), q = x && coachGroups().find(q => q.x === sh.x), z = q && varZiel(sh.x, q.sets, q.target, l.n);
+        if (!z) return `<button class="btn primary block" data-a="sugAdd" data-n="${esc(l.n)}">Zum Plan hinzufügen</button><button class="btn block" data-a="libBack">Zur Liste</button>`;
+        return `<p>${z.target >= 1 ? `${varWort(z.pro)}${Math.abs(z.pro) < 4 ? ' wie' : ' als'} ${esc(x.name)}. Statt ${planTxt(x, q.sets, q.target)} machst du ${planTxt(x, z.sets, z.target)}.` : `Das ist gerade noch zu schwer. Bleib erst einmal bei ${esc(x.name)}.`}</p>${z.target >= 1 ? `<button class="btn primary block" data-a="variNimm" data-x="${sh.x}" data-n="${esc(l.n)}">Statt ${esc(x.name)} nehmen</button>` : ''}<button class="btn block" data-a="guide" data-x="${sh.x}">Zurück</button>`; })();
   } else if (sh.kind === 'adj') {
     const base = baseItems(today()), cur = base.length ? estMin(base) : 0, after = adjItems(base, sh), n = after.length ? estMin(after) : 0;
     const mb = [[0, 'Alles'], [10, '10 Min'], [20, '20 Min'], [30, '30 Min']].map(([v, l]) => `<button data-a="adjM" data-v="${v}" aria-pressed="${sh.m === v}">${l}</button>`).join('');
@@ -5074,7 +5123,7 @@ const A = {
   },
   chkSick() { const t = today(); S.cfg.chk = S.cfg.chk || {}; const c = Object.assign({}, S.cfg.chk[t] || {}); if (c.k) delete c.k; else c.k = 1; S.cfg.chk[t] = c; touchCfg(); toast(c.k ? 'Gute Besserung! Der Coach plant mit Pause.' : 'Schön, dass es dir besser geht.'); },
   ctab(d) { ui.ct = d.k; bleib(); },
-  recT(d) { const g = coachGroups().find(q => q.k === d.k), a = g && analyze(g), cur = ui.recOpen[d.k] != null ? ui.recOpen[d.k] : (a && a.state === 'ready'); ui.recOpen[d.k] = !cur; render(); },
+  recT(d) { ui.recOpen[d.k] = !ui.recOpen[d.k]; render(); },
   tab(d) { const ob = x => TAB_OF[x] || x; if (ui.tab !== d.t && ob(ui.tab) === ob(d.t) && $('#view .pseg') && ['stats', 'recs', 'friends', 'plan', 'cal'].includes(d.t)) { ui.cs = null; ui.tab = d.t; ui.sel = null; return bleib(); } if (ui.tab === d.t) { scr.scrollTo({ top: 0, behavior: 'smooth' }); return; } if (d.t !== 'supp') ui.fd = null; ui.tab = d.t; ui.sel = null; ui.enter = true; render(); scr.scrollTop = 0; },
   close() { closeSheet(); },
   sample() { S.cfg.plan = planFromProp(planBau({ days: [0, 2, 4], dur: 30, goal: 'all' })); touchCfg(); toast('Beispielplan geladen. Du kannst ihn unter Plan anpassen.');
@@ -5244,6 +5293,13 @@ const A = {
   medal(d) { openSheet({ kind: 'medal', i: +d.i }); },
   libList() { openSheet({ kind: 'lib' }); },
   libBack() { openSheet({ kind: 'lib' }); },
+  variAuf(d) { openSheet({ kind: 'libEx', n: d.n, x: d.x || '' }); },
+  variNimm(d) {
+    const l = LIB.find(l => l.n === d.n), g = coachGroups().filter(q => q.x === d.x); if (!l || !g.length) return closeSheet(); const alt = exBy(d.x), Z = g.map(q => varZiel(d.x, q.sets, q.target, l.n)); if (Z.some(z => !z || z.target < 1)) return;
+    let x = S.cfg.ex.find(x => x.name.trim().toLowerCase() === l.n.toLowerCase()); if (x) delete x.arch; else { x = { id: newId(), name: l.n, type: l.t || 'reps', goal: 0, mu: Object.assign({}, l.mu) }; S.cfg.ex.push(x); }
+    ensurePlans(); ui.undoPlan = { id: S.cfg.activePlan, u: (FB.user || {}).uid || '', plan: JSON.stringify(S.cfg.plan) };
+    g.forEach((q, i) => q.items.forEach(it => { it.x = x.id; it.sets = Z[i].sets; it.target = Z[i].target; it.ch = Date.now(); })); if (sh) closeSheet(); touchCfg(); toast(`${l.n} statt ${alt.name}: ${planTxt(x, Z[0].sets, Z[0].target)}`);
+  },
   libOpen(d) { openSheet({ kind: 'libEx', n: d.n }); },
   libMu(d) { ui.lib.mu = d.m || ''; drawSheet(); },
   libLv(d) { ui.lib.lv = +d.v; drawSheet(); },
