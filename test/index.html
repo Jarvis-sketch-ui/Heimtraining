@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-1C6FoEJkNr4oevKCEwLIlzOO30JxfUVTpklIHX6QNqk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-6rKfkk4bpjLeOuivkva3ph7VU1hH5UBNOHMVpsNXybU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -555,12 +555,6 @@ body.zoom-open .navbar,body.ul-open .navbar{opacity:0}
 @property --s1{syntax:'<color>';inherits:true;initial-value:#0a84ff}
 @property --s2{syntax:'<color>';inherits:true;initial-value:#5ac8fa}
 body{--s1:var(--acc);--s2:var(--acc-2);transition:--s1 .9s ease,--s2 .9s ease}
-body[data-sec="today"]{--s1:#f0386b;--s2:#22a6ee}
-body[data-sec="plan"]{--s1:#00c7be;--s2:#30d158}
-body[data-sec="food"]{--s1:#ff9f0a;--s2:#ff375f}
-body[data-sec="coach"]{--s1:#bf5af2;--s2:#5e5ce6}
-body[data-sec="stats"]{--s1:#0a84ff;--s2:#ffd60a}
-body[data-sec="more"]{--s1:#8e8e93;--s2:var(--acc)}
 .eyebrow{background:linear-gradient(90deg,var(--s1),var(--s2))!important;-webkit-background-clip:text!important;background-clip:text!important}
 .top{position:relative}
 .eyebrow{display:flex;align-items:center;gap:6px;font-size:16px!important;letter-spacing:.03em!important}.motif{width:19px;height:19px;flex:none;fill:none;stroke:var(--s1);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;animation:mfloat 4s ease-in-out infinite}
@@ -1089,6 +1083,26 @@ button.ex-name{min-height:44px}.pikopf{flex-wrap:nowrap}.pikopf h3{flex:1;min-wi
 .eabo{padding-top:max(56px,calc(env(safe-area-inset-top) + 40px))!important}.eabo .tfeat{margin:20px 0 26px}.eabo .tfeat li{font-size:17px;padding:9px 0 9px 30px}.eabo .tfeat li::before{top:14px}.eabo .tprice{margin:0 0 6px}.efuss .btn+.btn{margin-top:10px}
 .set.next{animation:none}
 .btn.primary,.chips button[aria-pressed="true"],.card .btn.primary,.rec .btn.primary{background:color-mix(in srgb,var(--acc) 80%,#000);box-shadow:var(--rim-s)}.wo-bot .btn.primary{box-shadow:var(--rim-s)}
+/* ---------- v34: clean. Fast schwarz, ruhige deckende Karten, eine Akzentfarbe, große klare Zahlen. Glas nur an Leisten und Knöpfen, auf Wunsch auch an den Karten (data-karten="glas") ---------- */
+:root{--round:var(--font);--k2:#3f69dc;--k3:#2b8fc4;--k4:#b9681f;--good:#1c8f5f;--karte:#fff;--fl:color-mix(in srgb,var(--acc) 84%,#000);--auf:#fff;--ring2:var(--k2);--ring3:var(--k3)}
+:root[data-mode="light"]{--base:#f3f3f7;--ink:#111116;--ink-2:#5c5c68}
+:root[data-mode="dark"]{--k2:#6f93f5;--k3:#8fcff0;--k4:#e8a46a;--good:#6fd3a6;--warn:#e8a46a;--bad:#f0788a;--base:#050507;--ink:#f5f5f8;--ink-2:#a3a3b0;--ink-3:#5d5d68;--karte:#121216;--sep:rgba(255,255,255,.075);--well:rgba(255,255,255,.085)}
+:root[data-accent="lila"]{--acc:#6a58d6;--acc-2:#8f80ea;--fl:#6a58d6}
+:root[data-accent="lila"][data-mode="dark"]{--acc:#9d8df1;--acc-2:#c3b8ff;--fl:#a99bf5;--auf:#0e0b1c}
+:root[data-accent="black"]{--fl:#f2f2f6;--auf:#0a0a0d}
+:root{--b1:var(--acc);--b2:var(--k2);--b3:var(--k3)}
+h1{font-size:34px;letter-spacing:-.03em}h2{font-size:20px;font-weight:650}.big{font-weight:650;letter-spacing:-.035em}
+.card{border-radius:22px;padding:18px}.card.tile,.widgets .card{padding:16px 18px}.set,.ghost,.effort button,.pgrid button,.field input,.field textarea,.inp{border-radius:16px}.sheet{border-radius:28px}.authbox,.onbcard,#unlock .ucard{border-radius:26px}.seg,.seg.glass{border-radius:18px}.seg button{border-radius:14px}
+:root[data-karten="ruhig"] #view .card.glass:not(.glass .glass),:root[data-karten="ruhig"] .card.glass{background:var(--karte)!important;box-shadow:inset 0 0 0 .5px var(--sep)!important}
+:root[data-karten="ruhig"] .card.glass::before,:root[data-karten="ruhig"] .card.glass::after{display:none!important}
+:root[data-karten="ruhig"][data-mode="light"] .card.glass{box-shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px rgba(20,20,40,.045)!important}
+:root[data-karten="ruhig"]{--sheet:#f7f7fa}:root[data-karten="ruhig"][data-mode="dark"]{--sheet:#101013}
+:is(.btn.primary,.btn.laufg,.chips button[aria-pressed="true"],.card .btn.primary,.rec .btn.primary,.wo-bot .btn.primary,.card.btn.primary,.set.done,.effort button[aria-pressed="true"]){background:var(--fl)!important;color:var(--auf)!important;box-shadow:none!important;text-shadow:none!important}
+.cal button.done{background:var(--fl);color:var(--auf);box-shadow:none}.cal button.done.now{color:var(--auf)}
+.glyph{background:color-mix(in srgb,var(--acc) 18%,transparent)!important;color:var(--acc)!important;box-shadow:none!important}
+.set.next{animation:none;box-shadow:inset 0 0 0 1.5px var(--acc)!important}
+.wo-ring .fg{filter:none}.rec .prog i,.pb i,.prog i{background:var(--acc)!important;box-shadow:none!important}
+#wo{background:var(--base)}
 </style>
 </head>
 <body>
@@ -1485,8 +1499,8 @@ const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov',
 const MON_L = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const dm = s => { const d = parse(s); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 const longDate = s => { const d = parse(s); return DAYS_L[wd(s)] + ', ' + d.getDate() + '. ' + MON_L[d.getMonth()]; };
-const ACCENTS = { blue:'#0a7aff', mint:'#0c9f78', orange:'#f26a0f', pink:'#ee2f6b', violet:'#7556f5', black:'#000000' };
-const ACC_N = { blue: 'Blau', mint: 'Mint', orange: 'Orange', pink: 'Pink', violet: 'Violett', black: 'Schwarz, mit schwarzem Hintergrund' };
+const ACCENTS = { lila:'#9d8df1', blue:'#0a7aff', mint:'#0c9f78', orange:'#f26a0f', pink:'#ee2f6b', violet:'#7556f5', black:'#000000' };
+const ACC_N = { lila: 'Lavendel', blue: 'Blau', mint: 'Mint', orange: 'Orange', pink: 'Pink', violet: 'Violett', black: 'Schwarz, mit schwarzem Hintergrund' };
 
 /* ---------- state ---------- */
 const LS0 = 'heimtraining-v1';
@@ -2167,9 +2181,12 @@ let syncState = 'init';
 const kreis = (i, je) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" pathLength="100" class="t"/><circle cx="50" cy="50" r="44" pathLength="100" class="f b${i + 1}" ${je}/></svg>`;
 const syncChip = () => { const [c, l] = syncLabels[syncState]; return c !== 'err' ? '' : `<button class="chip glass sdot" data-a="tab" data-t="more" aria-label="${l}" title="${l}"><i class="dot ${c}"></i></button>`; };
 const head = (title, eyebrow) => `<header class="top" id="top"><div style="min-width:0">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h1>${title}</h1></div><div class="row" style="gap:8px;flex-wrap:nowrap">${syncChip()}${rankBtn()}</div></header>`;
+// Lavendel ist seit Version 34 der Standard. „blue“ war vorher bei allen voreingestellt und zählt deshalb nur, wenn es danach gewählt wurde (akz)
+const akz = () => { const s = S.cfg.set, a = s.akz || (s.accent === 'blue' ? '' : s.accent); return ACCENTS[a] ? a : 'lila'; };
+const kGlas = () => !!S.cfg.set.kg; // Karten aus Glas statt ruhig und deckend
 const TITLES = { today: 'Heute', plan: 'Plan', coach: 'Coach', stats: 'Statistik', more: 'Einstellungen' };
 /* one colour pair per exercise, like the rings in Apple Fitness */
-const PAL = [['#f0386b', '#ff7a9c'], ['#46c93a', '#a9e878'], ['#22a6ee', '#8edaff'], ['#ff9f0a', '#ffd60a'], ['#8e5cff', '#c9a8ff'], ['#ff2d95', '#ff9ad0'], ['#00c7a5', '#66f0d0'], ['#ff6a3d', '#ffb38a']];
+const PAL = [['var(--acc)', 'var(--acc-2)']]; // eine Akzentfarbe für alles, die Übungen haben keine eigenen Farben mehr
 const exPal = x => { const i = Math.max(0, S.cfg.ex.findIndex(e => e.id === x)); return PAL[i % PAL.length]; };
 const EFF = { 1: 'leicht', 2: 'mittel', 3: 'hart' };
 /* soft curve through points (midpoint quadratic) */
@@ -2231,7 +2248,7 @@ function vToday() {
   ${(w === 6 && day.length) || (w === 0 && cache().all.some(e => e.d >= addDays(t, -7) && e.d < t)) ? `<button class="card glass teaser" data-a="review"><span class="glyph">★</span><span class="grow"><b>Dein Wochenrückblick</b></span><span class="muted">›</span></button>` : ''}
   ${hat ? `<section class="widgets"><div class="card glass w-week tap" data-a="zoom" data-k="week" role="button" tabindex="0" aria-label="Details zur Woche"><div class="row between" style="padding-right:18px"><p class="label" style="margin:0">Diese Woche</p><p class="muted num">${wkPlan ? `${wkDone} von ${wkPlan} ${wkPlan === 1 ? 'Training' : 'Trainings'}${wkPlus ? ', ' + wkPlus + ' extra' : ''}` : wkPlus === 1 ? '1 Training' : wkPlus + ' Trainings'}</p></div><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><div class="week">${wk}</div></div></section>` : ''}
   ${runToday()}${free.length || planEmpty() ? freeCard : ''}${bAus('run') ? '' : runBtns()}${suppCard()}
-  ${ui.pOpen.mehr ? `<section class="widgets"><div class="card glass tap" data-a="zoom" data-k="streak" role="button" tabindex="0" aria-label="Details zur Serie"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label" style="display:flex;gap:6px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ff9f0a" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg>Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div></div><div class="card glass tap" data-a="zoom" data-k="sets7" role="button" tabindex="0" aria-label="Details zu den Sätzen"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label">Sätze, 7 Tage</p><div class="big">${wk7}</div>${spark}</div></section>${free.length || planEmpty() ? '' : freeCard}${bAus('food') ? '' : foodCard()}${goalCard()}${bAus('coach') ? '' : coachTeaser()}${moveCard()}${bAus('fr') ? '' : friendsTeaser()}` : ''}<button class="mehr" data-a="pTog" data-k="mehr" aria-expanded="${!!ui.pOpen.mehr}">${ui.pOpen.mehr ? 'Weniger anzeigen' : 'Mehr anzeigen'}</button></div>`;
+  ${ui.pOpen.mehr ? `<section class="widgets"><div class="card glass tap" data-a="zoom" data-k="streak" role="button" tabindex="0" aria-label="Details zur Serie"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label" style="display:flex;gap:6px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--k4)" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg>Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div></div><div class="card glass tap" data-a="zoom" data-k="sets7" role="button" tabindex="0" aria-label="Details zu den Sätzen"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label">Sätze, 7 Tage</p><div class="big">${wk7}</div>${spark}</div></section>${free.length || planEmpty() ? '' : freeCard}${bAus('food') ? '' : foodCard()}${goalCard()}${bAus('coach') ? '' : coachTeaser()}${moveCard()}${bAus('fr') ? '' : friendsTeaser()}` : ''}<button class="mehr" data-a="pTog" data-k="mehr" aria-expanded="${!!ui.pOpen.mehr}">${ui.pOpen.mehr ? 'Weniger anzeigen' : 'Mehr anzeigen'}</button></div>`;
 }
 
 // Ruhetag: was kommt als Nächstes, und auf Wunsch schon heute
@@ -2270,7 +2287,7 @@ function niceMax(v) { if (v <= 0) return 10; const p = Math.pow(10, Math.floor(M
 function chartSvg(ex, bs) {
   const W = 340, H = 170, L = 34, B = 22, T = 10, max = niceMax(Math.max(...bs.map(b => b.val))), n = bs.length, slot = (W - L) / n, bw = Math.max(3, slot * .68), ph = H - B - T;
   const axis = v => ex.type === 'time' && max >= 120 ? Math.floor(v / 60) + ':' + pad(Math.round(v % 60)) : nf(v);
-  let g = `<defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${exPal(ex.id)[1]}"/><stop offset="1" stop-color="${exPal(ex.id)[0]}"/></linearGradient></defs>`;
+  let g = `<defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)"/></linearGradient></defs>`;
   for (const f of [0, .5, 1]) { const y = T + ph * (1 - f); g += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 3}" text-anchor="end">${axis(max * f)}</text>`; }
   bs.forEach((b, i) => {
     const h = b.val ? Math.max(3, ph * b.val / max) : 0, x = L + slot * i + (slot - bw) / 2;
@@ -2327,7 +2344,7 @@ function vStats() {
     <div class="card glass tile"><p class="label">Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div></div>
     <div class="card glass tile"><p class="label">Längste Serie</p><div class="big">${st.max}<small>${st.max === 1 ? 'Tag' : 'Tage'}</small></div></div>
   </section>
-  <div class="chips">${exs.map(x => `<button data-a="statEx" data-x="${x.id}" style="--acc:${exPal(x.id)[0]};--acc-2:${exPal(x.id)[1]}" aria-pressed="${x.id === ex.id}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="chips">${exs.map(x => `<button data-a="statEx" data-x="${x.id}" aria-pressed="${x.id === ex.id}">${esc(x.name)}</button>`).join('')}</div>
   <article class="card glass">
     <div class="row between"><div><p class="label" style="margin-bottom:4px">${esc(ex.name)}, ${ui.metric === 'sum' ? 'Summe' : 'bester Satz'}</p><div class="big">${fmt(ex, gr)}${ex.type === 'time' ? '' : '<small>Wdh.</small>'}</div></div>${trend != null ? `<span class="trend ${trend > 0 ? 'up' : trend < 0 ? 'down' : ''}">${!trend ? 'wie im Vorzeitraum' : (trend > 0 ? '▲ +' : '▼ ') + trend + ' % zum Vorzeitraum'}</span>` : ''}</div>
     ${chartSvg(ex, bs)}
@@ -2368,9 +2385,10 @@ function vMore() {
   <h2>Was die App zeigt</h2><article class="card glass"><div class="chips frg">${BEREICHE.map(([k, n]) => `<button data-a="berTog" data-k="${k}" aria-pressed="${!bAus(k)}">${n}</button>`).join('')}</div></article>
   <h2>Aussehen</h2><article class="card glass"><div class="list">
     ${wahl('Hell oder dunkel', `<div class="seg">${[['auto', 'Auto'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-a="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div>`)}
-    ${wahl('Glas', `<div class="seg">${GLAS_ST.map(v => `<button data-a="glas" data-v="${v}" aria-pressed="${glasSt() === v}">${v}</button>`).join('')}</div>`)}
-    ${WELLE ? wahl('Hintergrund', `<div class="looks">${LOOKS.map(l => `<button data-a="look" data-v="${l[0]}" aria-pressed="${lookNr() === l[2]}"><i style="background-image:url(${WELLE.vorschau(l[2])})"></i>${l[1]}</button>`).join('')}</div>${s.accent === 'black' ? '' : `<label class="dimr"><span class="row between"><span>Abdunkeln</span><span class="muted num" id="dimv">${Math.round(dimW() * 100)} %</span></span><input type="range" id="dim" min="0" max="100" step="5" value="${Math.round(dimW() * 100)}" style="--p:${Math.round(dimW() * 100)}%"></label>`}`) : ''}
-    ${wahl('Farbe', `<div class="swatches">${Object.keys(ACCENTS).map(k => `<button data-a="accent" data-v="${k}" style="background:${ACCENTS[k]}" aria-pressed="${s.accent === k}" aria-label="${ACC_N[k]}"></button>`).join('')}</div>`)}
+    ${wahl('Karten', `<div class="seg"><button data-a="kGlas" data-v="0" aria-pressed="${!kGlas()}">Ruhig</button><button data-a="kGlas" data-v="1" aria-pressed="${kGlas()}">Glas</button></div>`)}
+    ${wahl(kGlas() ? 'Glas' : 'Glas der Leisten', `<div class="seg">${GLAS_ST.map(v => `<button data-a="glas" data-v="${v}" aria-pressed="${glasSt() === v}">${v}</button>`).join('')}</div>`)}
+    ${WELLE ? wahl('Hintergrund', `<div class="looks">${LOOKS.map(l => `<button data-a="look" data-v="${l[0]}" aria-pressed="${lookNr() === l[2]}"><i style="background-image:url(${WELLE.vorschau(l[2])})"></i>${l[1]}</button>`).join('')}</div>${akz() === 'black' ? '' : `<label class="dimr"><span class="row between"><span>Abdunkeln</span><span class="muted num" id="dimv">${Math.round(dimW() * 100)} %</span></span><input type="range" id="dim" min="0" max="100" step="5" value="${Math.round(dimW() * 100)}" style="--p:${Math.round(dimW() * 100)}%"></label>`}`) : ''}
+    ${wahl('Farbe', `<div class="swatches">${Object.keys(ACCENTS).map(k => `<button data-a="accent" data-v="${k}" style="background:${ACCENTS[k]}" aria-pressed="${akz() === k}" aria-label="${ACC_N[k]}"></button>`).join('')}</div>`)}
     ${iconCard()}</div></article>
   ${gesCard()}<h2>Sicherung</h2>${backupCard()}
   <h2>Über Mantaro</h2><article class="card glass"><div class="list">
@@ -3074,7 +3092,7 @@ function rtStart(kind) {
   W = { kind: 'routine', rk: kind, steps, i: 0, phase: 'run', end: Date.now() + steps[0].sec * 1000, total: steps[0].sec, ac: null, lock: null, t0: Date.now() };
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) W.ac = new AC(); } catch (e) {}
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (W) W.lock = l; else l.release(); }, () => {}); } catch (e) {}
-  wo.style.setProperty('--c', kind === 'warm' ? '#ff9f0a' : '#00c7a5'); wo.style.setProperty('--c2', kind === 'warm' ? '#ffd60a' : '#66f0d0');
+  wo.style.setProperty('--c', 'var(--acc)'); wo.style.setProperty('--c2', 'var(--acc-2)');
   stopRest(); wo.classList.add('on'); document.body.classList.add('wo-open'); clearInterval(woI); woI = setInterval(woTick, 200); drawWo();
 }
 function rtTick() {
@@ -3218,7 +3236,7 @@ function chCheck() {
 }
 function chCard() {
   const m = today().slice(0, 7), L = chList(m), done = (S.cfg.ch || {})[m] || [], left = dayDiff(today(), monthRange(m)[1]);
-  return `<h2>Monatsziele</h2><article class="card glass"><div class="row between"><p class="label" style="margin:0">${MON_L[parse(m + '-01').getMonth()]}</p><span class="muted">noch ${left} ${left === 1 ? 'Tag' : 'Tage'}</span></div><div class="mrings" style="margin:10px 0 6px;grid-template-columns:repeat(${Math.min(L.length, 3)},1fr)">${L.map((c, i) => { const ok = done.includes(c.k) || c.v >= c.t, pc = Math.min(1, c.v / c.t); return `<div class="mring">${ringSvg(78, 9, [{ v: pc, c: ok ? '#30d158' : ['#0a84ff', '#ffd60a', '#bf5af2', '#ff9f0a'][i % 4] }], 1, ok ? '<span style="font-size:22px;font-weight:800;color:color-mix(in srgb,var(--good) 70%,var(--ink))">✓</span>' : `<span class="num">${Math.round(pc * 100)}<small>%</small></span>`)}<b>${c.n}</b><span class="muted">${nf(c.v)} von ${c.t}${c.u}</span></div>`; }).join('')}</div></article>`;
+  return `<h2>Monatsziele</h2><article class="card glass"><div class="row between"><p class="label" style="margin:0">${MON_L[parse(m + '-01').getMonth()]}</p><span class="muted">noch ${left} ${left === 1 ? 'Tag' : 'Tage'}</span></div><div class="mrings" style="margin:10px 0 6px;grid-template-columns:repeat(${Math.min(L.length, 3)},1fr)">${L.map((c, i) => { const ok = done.includes(c.k) || c.v >= c.t, pc = Math.min(1, c.v / c.t); return `<div class="mring">${ringSvg(78, 9, [{ v: pc, c: ok ? 'var(--good)' : 'var(--acc)' }], 1, ok ? '<span style="font-size:22px;font-weight:800;color:color-mix(in srgb,var(--good) 70%,var(--ink))">✓</span>' : `<span class="num">${Math.round(pc * 100)}<small>%</small></span>`)}<b>${c.n}</b><span class="muted">${nf(c.v)} von ${c.t}${c.u}</span></div>`; }).join('')}</div></article>`;
 }
 /* ---------- jogging, body measurements, weekly goal, reminders ---------- */
 var RBK = null, RBU = -1, RBV = null;
@@ -3422,7 +3440,7 @@ function checkBadges(quiet) {
 }
 
 /* daily check */
-const CHK = [['e', 'Energie', '#ff9f0a', ['sehr müde', 'müde', 'okay', 'gut', 'top']], ['s', 'Schlaf', '#22a6ee', ['kaum', 'wenig', 'okay', 'gut', 'super']], ['m', 'Muskelkater', '#f0386b', ['keiner', 'leicht', 'mittel', 'stark', 'heftig']], ['st', 'Stress', '#bf5af2', ['keiner', 'wenig', 'mittel', 'viel', 'extrem']], ['n', 'Essen', '#30d158', ['schlecht', 'wenig', 'okay', 'gut', 'super']]];
+const CHK = [['e', 'Energie', 'var(--acc)', ['sehr müde', 'müde', 'okay', 'gut', 'top']], ['s', 'Schlaf', 'var(--acc)', ['kaum', 'wenig', 'okay', 'gut', 'super']], ['m', 'Muskelkater', 'var(--acc)', ['keiner', 'leicht', 'mittel', 'stark', 'heftig']], ['st', 'Stress', 'var(--acc)', ['keiner', 'wenig', 'mittel', 'viel', 'extrem']], ['n', 'Essen', 'var(--acc)', ['schlecht', 'wenig', 'okay', 'gut', 'super']]];
 function chkCard() {
   if (ohneG(S.cfg)) return ''; // ohne Einwilligung fragt die App nicht jeden Tag danach
   const c = chkOf(today()), done = c.e && c.s && c.m;
@@ -3430,7 +3448,7 @@ function chkCard() {
   if (!ui.pOpen.chk) return `<article class="card glass chk"><button class="chkzu" data-a="pTog" data-k="chk" aria-expanded="false"><span><b>Wie geht es dir heute?</b><span class="muted">${c.e || c.s || c.m ? 'Noch nicht fertig' : 'Dauert zehn Sekunden'}</span></span><span class="muted">Eintragen</span></button></article>`;
   return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div>${CHK.filter(([k]) => k !== 'n').map(([k, n, col, w]) => { const v = c[k] || 0;
     if (k === 's') return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="mini" style="justify-self:start"><button data-a="chkH" data-d="-1" aria-label="Weniger Schlaf">−</button><b class="hrs">${c.h != null ? nf(c.h) + ' h' : '–'}</b><button data-a="chkH" data-d="1" aria-label="Mehr Schlaf">+</button></span><em>${v ? w[v - 1] : 'offen'}</em></div>${sleepNote(c)}${uhrHeute() && c.h == null ? `<a class="btn small" style="margin:0 0 8px" href="${kbStart()}" data-a="uhrHol">Von der Uhr holen</a>` : ''}`;
-    return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}<div class="crow" style="--cc:#ff453a"><span>Krank</span><span style="justify-self:start"><button class="btn small" data-a="chkSick" aria-pressed="${!!c.k}" style="${c.k ? 'background:#ff453a;color:#fff' : ''}">${c.k ? 'Ja' : 'Nein'}</button></span><em>${c.k ? 'Pause' : ''}</em></div><div class="crow" style="--cc:#ff453a"><span>Schmerzen</span><span style="justify-self:start"><button class="btn small" data-a="${c.p ? 'chkP' : 'chkPA'}" aria-expanded="${!!ui.chkP}" style="${c.p ? 'background:#ff453a;color:#fff' : ''}">${c.p ? SCHM[c.p][0] : 'Nein'}</button></span><em>${c.p ? 'schonen' : ui.chkP ? 'wo?' : ''}</em></div>${ui.chkP && !c.p ? `<div class="chips frg" style="padding:2px 0 8px">${Object.keys(SCHM).map(k => `<button data-a="chkP" data-k="${k}">${SCHM[k][0]}</button>`).join('')}</div>` : ''}</article>`;
+    return `<div class="crow" style="--cc:${col}"><span>${n}</span><span class="dots">${[1, 2, 3, 4, 5].map(i => `<button data-a="chk" data-k="${k}" data-v="${i}" class="${i <= v ? 'on' : ''}" aria-label="${n} ${i} von 5" aria-pressed="${i === v}"><i></i></button>`).join('')}</span><em>${v ? w[v - 1] : 'offen'}</em></div>`; }).join('')}<div class="crow" style="--cc:var(--bad)"><span>Krank</span><span style="justify-self:start"><button class="btn small" data-a="chkSick" aria-pressed="${!!c.k}" style="${c.k ? 'background:var(--bad);color:#fff' : ''}">${c.k ? 'Ja' : 'Nein'}</button></span><em>${c.k ? 'Pause' : ''}</em></div><div class="crow" style="--cc:var(--bad)"><span>Schmerzen</span><span style="justify-self:start"><button class="btn small" data-a="${c.p ? 'chkP' : 'chkPA'}" aria-expanded="${!!ui.chkP}" style="${c.p ? 'background:var(--bad);color:#fff' : ''}">${c.p ? SCHM[c.p][0] : 'Nein'}</button></span><em>${c.p ? 'schonen' : ui.chkP ? 'wo?' : ''}</em></div>${ui.chkP && !c.p ? `<div class="chips frg" style="padding:2px 0 8px">${Object.keys(SCHM).map(k => `<button data-a="chkP" data-k="${k}">${SCHM[k][0]}</button>`).join('')}</div>` : ''}</article>`;
 }
 
 /* sleep overview: averages and a per-day view in the calendar */
@@ -3512,7 +3530,7 @@ function unlockClose() {
 }
 
 /* widget details: the tapped card grows into a full card */
-const zbars = (vals, labels, col, tips) => { const mx = Math.max(1, ...vals); return `<div class="zb">${vals.map((v, i) => `<i style="height:${Math.max(2, v / mx * 100).toFixed(1)}%;background:linear-gradient(180deg,${col[1]},${col[0]});transition-delay:${(.2 + i * .035).toFixed(3)}s;${v ? '' : 'opacity:.25'}">${tips && tips[i] ? `<b>${tips[i]}</b>` : ''}</i>`).join('')}</div><div class="zl">${labels.map(l => `<span>${l}</span>`).join('')}</div>`; };
+const zbars = (vals, labels, col, tips) => { const mx = Math.max(1, ...vals); return `<div class="zb">${vals.map((v, i) => `<i style="height:${Math.max(2, v / mx * 100).toFixed(1)}%;background:${col[0]};transition-delay:${(.2 + i * .035).toFixed(3)}s;${v ? '' : 'opacity:.25'}">${tips && tips[i] ? `<b>${tips[i]}</b>` : ''}</i>`).join('')}</div><div class="zl">${labels.map(l => `<span>${l}</span>`).join('')}</div>`; };
 const zrows = rows => `<div class="zs">${rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
 const ZV = {
   rings() {
@@ -3533,7 +3551,7 @@ const ZV = {
     const wk = Array.from({ length: 8 }, (_, i) => { const m = addDays(mon, -7 * (7 - i)); let n = 0; for (let k = 0; k < 7; k++) if (by[addDays(m, k)]) n++; return { m, n }; });
     const total = Object.keys(by).length;
     return `<p class="zk">Serie</p><p class="zv">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></p><p class="zt">${st.cur >= st.max && st.cur ? 'Das ist gerade deine längste Serie.' : `Deine längste Serie waren ${st.max} Tage. ${st.max - st.cur > 0 ? `Noch ${st.max - st.cur + 1} bis zum neuen Rekord.` : ''}`} Ruhetage aus deinem Plan unterbrechen die Serie nicht.</p>
-      <p class="zh">Trainingstage pro Woche</p>${zbars(wk.map(w => w.n), wk.map(w => dm(w.m)), ['#ff9f0a', '#ffd60a'], wk.map(w => w.n || ''))}
+      <p class="zh">Trainingstage pro Woche</p>${zbars(wk.map(w => w.n), wk.map(w => dm(w.m)), ['var(--acc)', 'var(--acc)'], wk.map(w => w.n || ''))}
       ${zrows([['Aktuell', zahl(st.cur, 'Tag', 'Tage')], ['Rekord', zahl(st.max, 'Tag', 'Tage')], ['Trainingstage insgesamt', de(total)]])}`;
   },
   sets7() {
@@ -3541,7 +3559,7 @@ const ZV = {
     const a = v.slice(7).reduce((x, y) => x + y.n, 0), b = v.slice(0, 7).reduce((x, y) => x + y.n, 0), bd = v.reduce((x, y) => y.n > x.n ? y : x, v[0]);
     const diff = b ? Math.round((a - b) / b * 100) : null;
     return `<p class="zk">Sätze, letzte 7 Tage</p><p class="zv">${a}</p><p class="zt">${diff == null ? 'In der Woche davor hast du nicht trainiert.' : diff >= 0 ? `${diff} % mehr als in der Woche davor (${b}).` : `${-diff} % weniger als in der Woche davor (${b}).`}</p>
-      <p class="zh">Letzte 14 Tage</p>${zbars(v.map(x => x.n), v.map((x, i) => i % 2 ? '' : DAYS[wd(x.d)]), ['#22a6ee', '#8edaff'], v.map(x => x.n || ''))}
+      <p class="zh">Letzte 14 Tage</p>${zbars(v.map(x => x.n), v.map((x, i) => i % 2 ? '' : DAYS[wd(x.d)]), ['var(--acc)', 'var(--acc)'], v.map(x => x.n || ''))}
       ${zrows([['Diese 7 Tage', a + ' Sätze'], ['Die 7 Tage davor', b + ' Sätze'], ['Stärkster Tag', bd.n ? `${bd.n} Sätze am ${dm(bd.d)}` : '–']])}`;
   },
   week() {
@@ -3555,7 +3573,7 @@ const ZV = {
     const cur = wk[7];
     return `<p class="zk">Diese Woche</p><p class="zv">${cur.ok}<small>von ${cur.pl} ${cur.pl === 1 ? 'Training' : 'Trainings'}</small></p><p class="zt">${cur.pl && cur.ok === cur.pl ? 'Alles nach Plan bisher.' : 'Ein Training gilt als geschafft, wenn alle geplanten Sätze drin sind.'}</p>
       ${zrows(rows)}
-      <p class="zh">Letzte 8 Wochen</p>${zbars(wk.map(w => w.f), wk.map(w => dm(w.m)), ['#46c93a', '#b4ec7c'], wk.map(w => w.pl ? w.ok + '/' + w.pl : ''))}`;
+      <p class="zh">Letzte 8 Wochen</p>${zbars(wk.map(w => w.f), wk.map(w => dm(w.m)), ['var(--acc)', 'var(--acc)'], wk.map(w => w.pl ? w.ok + '/' + w.pl : ''))}`;
   },
   rank() {
     const x = xpInfo(), bs = x.bs;
@@ -3915,7 +3933,7 @@ function insights() {
   out.sort((a, b) => b.s - a.s); c0.ins = { ky, out }; return out;
 }
 /* ---------- Bausteine ---------- */
-const fCol = v => v >= 70 ? '#30d158' : v >= 45 ? '#ffd60a' : '#ff453a';
+const fCol = v => v >= 70 ? 'var(--good)' : v >= 45 ? 'var(--k4)' : 'var(--bad)';
 // Schmerzen eingetragen: welche Übungen von heute die Stelle belasten und was zu tun ist
 const schonL = r => [...new Set(effItems(today()).map(it => exBy(it.x)).filter(x => belastet(r.pain, x)).map(x => x.name))];
 const schonTxt = r => { const L = schonL(r); return `Du hast Schmerzen eingetragen${SCHM[r.pain] ? ' (' + SCHM[r.pain][0] + ')' : ''}. ${L.length ? `Lass heute weg: ${L.join(', ')}. ` : ''}Mach nur, was nicht wehtut. Bleibt es länger als eine Woche, lass es anschauen.`; };
@@ -3965,8 +3983,8 @@ function formCard() {
   const P = f.P.slice(-57), mx = Math.max(.1, ...P.map(p => Math.max(p.F, p.M))) * 1.08, x = i => 8 + i * (284 / (P.length - 1)), y = v => 112 - v / mx * 100, pa = k => P.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p[k]).toFixed(1)}`).join(''), e = P[P.length - 1], Z = FORM[f.z];
   const ti = []; for (let i = P.length - 1; i >= 0; i -= 14) ti.push(`<text x="${clamp(x(i), 14, 286).toFixed(0)}" y="128" text-anchor="middle">${i === P.length - 1 ? 'heute' : dm(P[i].d)}</text>`);
   return `<h2>Form</h2><article class="card glass rec" style="gap:8px"><div class="row between"><p style="color:var(--ink);font-weight:600">${Z[0]}</p><span class="st ${Z[1]}">${f.tr == null ? 'lernt noch' : f.tr > .04 ? `Fitness +${Math.round(f.tr * 100)} %` : f.tr < -.04 ? `Fitness −${Math.round(-f.tr * 100)} %` : 'Fitness stabil'}</span></div>
-    <svg class="vv" viewBox="0 0 300 132" role="img" aria-label="Fitness und Müdigkeit der letzten 8 Wochen"><path d="${pa('F')}L${x(P.length - 1).toFixed(1)} 112L8 112Z" fill="#22a6ee" opacity=".18"/><path d="${pa('M')}" fill="none" stroke="#f0386b" stroke-width="2" stroke-linejoin="round" opacity=".9"/><path d="${pa('F')}" fill="none" stroke="#22a6ee" stroke-width="2.6" stroke-linejoin="round"/>${ti.join('')}</svg>
-    <div class="legend" style="justify-content:center"><span><i style="background:#22a6ee"></i>Fitness, 6 Wochen</span><span><i style="background:#f0386b"></i>Müdigkeit, 7 Tage</span></div><p>${Z[2]}</p><p class="muted">Geschätzt, keine Messung.</p></article>`;
+    <svg class="vv" viewBox="0 0 300 132" role="img" aria-label="Fitness und Müdigkeit der letzten 8 Wochen"><path d="${pa('F')}L${x(P.length - 1).toFixed(1)} 112L8 112Z" fill="var(--acc)" opacity=".18"/><path d="${pa('M')}" fill="none" stroke="var(--k4)" stroke-width="2" stroke-linejoin="round" opacity=".9"/><path d="${pa('F')}" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linejoin="round"/>${ti.join('')}</svg>
+    <div class="legend" style="justify-content:center"><span><i style="background:var(--acc)"></i>Fitness, 6 Wochen</span><span><i style="background:var(--k4)"></i>Müdigkeit, 7 Tage</span></div><p>${Z[2]}</p><p class="muted">Geschätzt, keine Messung.</p></article>`;
 }
 function checkCard() {
   const L = uebungsChecks(); if (!L.length) return `<h2>Übungs-Check</h2><article class="card glass"><p class="muted">Erscheint nach 5 Trainingstagen.</p></article>`;
@@ -4327,7 +4345,7 @@ function shine(el) { if (REDUCE || !el || !el.isConnected) return; const s = doc
 function burst(x, y, color, n) {
   if (REDUCE) return;
   const c = $('#fx'), k = devicePixelRatio || 1, W = c.width = innerWidth * k, H = c.height = innerHeight * k, g = c.getContext('2d');
-  const cols = color ? [color.trim(), '#ffffff'] : ['#f0386b', '#46c93a', '#4cc9f0', '#ffffff', '#ffd60a'];
+  const cols = color ? [color.trim(), '#ffffff'] : ['#9d8df1', '#6f93f5', '#8fcff0', '#ffffff', '#e8a46a'];
   const P = Array.from({ length: n }, () => { const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * (n > 50 ? 10 : 5.5); return { x: x * k, y: y * k, vx: Math.cos(a) * sp * k, vy: Math.sin(a) * sp * k - 2 * k, r: (1.6 + Math.random() * 3.2) * k, c: cols[Math.random() * cols.length | 0] }; });
   const t0 = performance.now();
   (function f(t) { const p = (t - t0) / 1400; g.clearRect(0, 0, W, H); if (p >= 1) return;
@@ -4342,7 +4360,7 @@ function confetti() { const rc = $('#ringsCard'); if (rc && ui.tab === 'today' &
 const WFARB = { today: ['#f0386b', '#22a6ee', '#46c93a', '#8e5cff'], plan: ['#00c7be', '#30d158', '#0a84ff', '#64d2ff'], food: ['#ff9f0a', '#ff375f', '#ffd60a', '#ff691e'], coach: ['#bf5af2', '#5e5ce6', '#ff37a0', '#6450ff'], stats: ['#0a84ff', '#ffd60a', '#00c7be', '#5e5ce6'], more: ['#787882', '#0a84ff', '#5a5a64', '#8e5cff'] };
 const WRUHIG = { today: ['#3a6df0', '#5a5ce0', '#2f86d8', '#4a55c8'], plan: ['#1f9f9a', '#2f86c8', '#2a8f8a', '#3a78c0'], food: ['#c8803a', '#b8604a', '#c08a3a', '#a86a4a'], coach: ['#7a58d8', '#5a5ce0', '#8a5cc0', '#5a5cc8'], stats: ['#3a7fe0', '#4a6ad8', '#2f8fc8', '#5a62d0'], more: ['#5a6480', '#4a5a88', '#5a6078', '#505a80'] };
 const LOOKS = [['ruhig', 'Ruhig', 4], ['bahn', 'Laufbahn', 2], ['puls', 'Puls', 3], ['licht', 'Farblicht', 0]];
-const lookNr = () => (LOOKS.find(l => l[0] === S.cfg.set.look2) || LOOKS[0])[2];
+const lookNr = () => (LOOKS.find(l => l[0] === S.cfg.set.look3) || LOOKS[0])[2];
 const dimW = () => Math.max(0, Math.min(1, (+S.cfg.set.dim || 0) / 100));
 const WELLE = (() => {
   const cv = $('#aurora'), fest = $('#grund'), RAND = 70; let gl = null; try { gl = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) {} let g2 = null; try { g2 = gl && fest.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) {} if (!gl || !g2) return null;
@@ -4439,7 +4457,7 @@ void main(){
  c*=1.-(uDark>.5?.22:.05)*exp(-in_/4.)*(1.-rim)*(1.-abs(k));
  c=clamp(c,0.,1.);vec4 g=mix(vec4(c,1.),innen,klar);o=vec4(g.rgb*cov,g.a*cov+sh*(1.-cov))*uA;}`;
   // dieselbe Karte vereinfacht, wie sie durch das Glas der Leisten zu sehen ist
-  const F_KARTE = H + BOX + `void main(){float d=box(p),cov=clamp(.5-d*uPx,0.,1.),in_=max(-d,0.),r=smoothstep(1.5,.2,in_)*(uDark>.5?.16:.4)+exp(-in_/8.)*(uDark>.5?.05:.1);vec4 g=uKl;g.a=max(g.a,min(1.,r));o=vec4(min(uKl.rgb*uKl.a+r,g.a),g.a)*cov*uA;}`;
+  const F_KARTE = H + BOX + `uniform float uRd;void main(){float d=box(p),cov=clamp(.5-d*uPx,0.,1.),in_=max(-d,0.),r=smoothstep(1.5,.2,in_)*(uDark>.5?.16:.4)+exp(-in_/8.)*(uDark>.5?.05:.1);r*=uRd;vec4 g=uKl;g.a=max(g.a,min(1.,r));o=vec4(min(uKl.rgb*uKl.a+r,g.a),g.a)*cov*uA;}`;
   let BH = 0, P, tx, fb, tw = 0, th = 0, W = 0, HH = 0, oben = 0, D = 1, T = 20, C = null, lauf = 0, raf = 0, letzt = 0, neuBg = true, L = [], such = true, mess = true, tot = false, scrollT = 0, malT = 0, spät = 0, takt = 0, zäh = 0, vor = 0, farbt = false, still = REDUCE; const RAD = new WeakMap();
   // weiche Hintergründe ohne Linien; Tönung der Karten je Betriebsart, so gewählt, dass sie aussieht wie das gerechnete Glas
   const weich = () => lookNr() === 4 || lookNr() === 0, sicht = () => glasSt() === 'Klar' || weich(), schwarz = () => document.documentElement.dataset.accent === 'black';
@@ -4472,6 +4490,7 @@ void main(){
   // Maße der Karten in der Seite, nur neu, wenn sich etwas geändert hat. Beim Scrollen bleiben sie gleich
   function messen() {
     mess = false; if (such) { L = [...view.querySelectorAll('.glass')].filter(x => !x.parentElement.closest('.glass')).map(el => ({ el })); such = false; }
+    const rk = !kGlas(); for (const g of L) g.ruhig = rk && g.el.matches('.card');
     const pr = page.getBoundingClientRect(), k = page.offsetWidth / (pr.width || 1);
     for (const g of L) {
       const r = g.el.getBoundingClientRect(); g.w = r.width * k; g.h = r.height * k; if (!g.w) continue; g.x = (r.left - pr.left) * k; g.y = (r.top - pr.top) * k;
@@ -4479,7 +4498,8 @@ void main(){
     }
   }
   // m: Platz für den Schatten. rahmen: nur der Rand, die durchsichtige Mitte steht schon richtig da
-  const karten = (gl, u, von, bis, m, rahmen) => { for (const g of L) { if (!g.w || g.y > bis + 40 || g.y + g.h < von - 40) continue; const x = g.x + g.w / 2, y = g.y + g.h / 2, a = rahmen ? Math.max(0, g.w / 2 - 42) : 0, b = rahmen ? Math.max(0, g.h / 2 - 42) : 0; gl.uniform4f(u.uQ, g.x - 31 * m, g.y - 22 * m, g.x + g.w + 31 * m, g.y + g.h + 40 * m); gl.uniform4f(u.uI, x - a, y - b, x + a, y + b); gl.uniform4f(u.uK, x, y, g.w / 2, g.h / 2); gl.uniform1f(u.uR, g.r); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 10); } };
+  const karten = (gl, u, von, bis, m, rahmen, leiste) => { for (const g of L) { if (!g.w || g.ruhig && !leiste || g.y > bis + 40 || g.y + g.h < von - 40) continue; const x = g.x + g.w / 2, y = g.y + g.h / 2, a = rahmen ? Math.max(0, g.w / 2 - 42) : 0, b = rahmen ? Math.max(0, g.h / 2 - 42) : 0; gl.uniform4f(u.uQ, g.x - 31 * m, g.y - 22 * m, g.x + g.w + 31 * m, g.y + g.h + 40 * m); gl.uniform4f(u.uI, x - a, y - b, x + a, y + b); gl.uniform4f(u.uK, x, y, g.w / 2, g.h / 2); gl.uniform1f(u.uR, g.r); if (leiste) { gl.uniform4fv(u.uKl, g.ruhig ? deck() : klar()); gl.uniform1f(u.uRd, g.ruhig ? .25 : 1); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 10); } };
+  const deck = () => document.documentElement.dataset.mode === 'dark' ? [.071, .071, .086, 1] : [1, 1, 1, 1];
   // ein Fehler hier darf nie die App anhalten: dann gilt wieder das einfache Glas aus dem CSS
   // art 1: es wurde nur gescrollt, 2: nur der Hintergrund hat sich bewegt
   function mal(alles, art) { if (!tot) try { malen(alles, art); } catch (e) { console.warn('Glas:', e); einfach(); } }
@@ -4495,7 +4515,7 @@ void main(){
     const neuM = mess || such; if (art && !alles && !neuM && (schwarz() || (weich() ? jetzt - malT < 400 : art === 2 && takt % 2 === 0))) return; malT = jetzt; if (neuM) messen();
     const klarS = sicht() && !schwarz(), rahmen = klarS && !alles && !neuM;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); if (alles) gl.disable(gl.SCISSOR_TEST); else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor((HH - s1) * D), 8192, Math.ceil((s1 - s0) * D)); }
-    if (!rahmen) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } if (!L.length) return; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
+    if (!rahmen) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } if (!L.some(g => !g.ruhig)) return; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
     const u = P.glas.u, st = glasSt(), dk = document.documentElement.dataset.mode === 'dark';
     nimm(gl, P.glas, oben, HH); gl.uniform1i(u.uS, 0); gl.uniform1f(u.uPx, D); gl.uniform1f(u.uSicht, klarS ? 1 : 0); gl.uniform1f(u.uMatt, st === 'Matt' ? 4.2 : st === 'Normal' ? 2.6 : 0); gl.uniform1f(u.uT, T); gl.uniform1f(u.uVer, scr.scrollTop - RAND); gl.uniform1f(u.uBH, BH); gl.uniform3fv(u.uTon, dk ? [.03, .04, .09] : [1, 1, 1]);
     const von = alles ? oben : s0 + oben, bis = alles ? oben + HH : s1 + oben;
@@ -4505,7 +4525,7 @@ void main(){
   // Dasselbe Bild für das Glas der Leisten: Hintergrund und Karten, nur im Streifen von y bis y + h
   window.HT_SZENE = g => { const B = prog(F_BG, g), K = prog(F_KARTE, g, VR); return { da: () => !tot && !!C && W > 0, mal(y, h, px, a) {
     if (tot || !C || !W) return false; malBg(g, B, scr.clientHeight, y + RAND, h); if (a <= 0 || !L.length) return true; const s = scr.scrollTop;
-    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); nimm(g, K, s + y, h); g.uniform1f(K.u.uPx, px); g.uniform1f(K.u.uA, Math.min(1, a)); karten(g, K.u, s + y, s + y + h, 0); return true; } }; };
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); nimm(g, K, s + y, h); g.uniform1f(K.u.uPx, px); g.uniform1f(K.u.uA, Math.min(1, a)); karten(g, K.u, s + y, s + y + h, 0, false, true); return true; } }; };
   const VOR = {};
   function vorschau(nr) {
     const R = document.documentElement.dataset, dk = R.mode === 'dark', key = nr + (dk ? 'd' : 'h'); if (VOR[key]) return VOR[key]; if (tot) return ''; const w = 132, h = 176, vw = 390, vhh = 520;
@@ -4558,10 +4578,10 @@ function applyTheme() {
   const r = document.documentElement, p = S.cfg.set.theme; let dark;
   if (p === 'dark') dark = true; else if (p === 'light') dark = false;
   else { const h = r.getAttribute('data-theme'); dark = h ? h === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
-  if (S.cfg.set.accent === 'black') dark = true;
-  r.dataset.mode = dark ? 'dark' : 'light';
+  if (akz() === 'black') dark = true;
+  r.dataset.mode = dark ? 'dark' : 'light'; r.dataset.karten = kGlas() ? 'glas' : 'ruhig';
   let hostDark = false; try { const ht = r.getAttribute('data-theme'); hostDark = ht ? ht === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
-  r.dataset.host = hostDark ? 'dark' : 'light'; r.dataset.accent = ACCENTS[S.cfg.set.accent] ? S.cfg.set.accent : 'blue'; window.Glas.neu(); if (WELLE) WELLE.neu();
+  r.dataset.host = hostDark ? 'dark' : 'light'; r.dataset.accent = akz(); window.Glas.neu(); if (WELLE) WELLE.neu();
 }
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -4961,9 +4981,10 @@ const A = {
     closeSheet(); touchCfg(); toast('Öffne die Datei und tippe auf Hinzufügen.');
   },
   glas(d) { glasSet(d.v); render(); },
-  theme(d) { S.cfg.set.theme = d.v; if (d.v !== 'dark' && S.cfg.set.accent === 'black') { S.cfg.set.accent = 'blue'; toast('Akzent wieder Blau, Schwarz geht nur mit Dunkel'); } applyTheme(); touchCfg(); },
-  look(d) { S.cfg.set.look2 = d.v; if (S.cfg.set.accent === 'black') S.cfg.set.accent = 'blue'; applyTheme(); touchCfg(); },
-  accent(d) { if (!need('themes', 'Akzentfarben')) return; S.cfg.set.accent = d.v; if (d.v === 'black') S.cfg.set.theme = 'dark'; applyTheme(); touchCfg(); },
+  theme(d) { S.cfg.set.theme = d.v; if (d.v !== 'dark' && akz() === 'black') { S.cfg.set.accent = S.cfg.set.akz = 'lila'; toast('Farbe wieder Lavendel, Schwarz geht nur mit Dunkel'); } applyTheme(); touchCfg(); },
+  look(d) { S.cfg.set.look3 = d.v; if (akz() === 'black') S.cfg.set.accent = S.cfg.set.akz = 'lila'; applyTheme(); touchCfg(); },
+  kGlas(d) { S.cfg.set.kg = d.v === '1' ? 1 : 0; applyTheme(); touchCfg(); },
+  accent(d) { if (!need('themes', 'Akzentfarben')) return; S.cfg.set.accent = S.cfg.set.akz = d.v; if (d.v === 'black') S.cfg.set.theme = 'dark'; applyTheme(); touchCfg(); },
   circuit(d) { S.cfg.set.circuit = d.v === '1'; touchCfg(); },
   restInc(d) { S.cfg.set.rest = Math.min(300, Math.max(0, (S.cfg.set.rest || 0) + +d.d)); touchCfg(); },
   export() { if (fehltAlt()) return; const txt = backup(); const fail = () => openSheet({ kind: 'export', txt }); try { navigator.clipboard.writeText(txt).then(() => toast('Sicherung in die Zwischenablage kopiert.'), fail); } catch (e) { fail(); } },
@@ -6476,7 +6497,7 @@ const foodTracked = () => fDay(today()).length >= 1 || fDay(addDays(today(), -1)
 function foodCard() {
   const t = today(), T = fTot(t), G = nutGoals(t), w = wDay(t);
   return `<article class="card glass tap" data-a="tab" data-t="food" role="button" tabindex="0"><div class="row between"><h3>Essen & Trinken</h3><span class="muted">›</span></div>
-    ${G ? `<div class="mrings">${miniRing(T.k, G.kcal, '#ff9f0a', 'Energie', 'kcal')}${miniRing(T.p, G.p, '#f0386b', 'Eiweiß', 'g')}${miniRing(w, G.w, '#22a6ee', 'Trinken', 'ml')}</div>` : `<p class="muted" style="margin-top:6px">Trag dein Gewicht ein, dann rechnet die App deine Ziele aus.</p>`}
+    ${G ? `<div class="mrings">${miniRing(T.k, G.kcal, 'var(--acc)', 'Energie', 'kcal')}${miniRing(T.p, G.p, 'var(--k2)', 'Eiweiß', 'g')}${miniRing(w, G.w, 'var(--k3)', 'Trinken', 'ml')}</div>` : `<p class="muted" style="margin-top:6px">Trag dein Gewicht ein, dann rechnet die App deine Ziele aus.</p>`}
     <div class="row" style="gap:8px;margin-top:12px"><button class="btn small" data-a="water" data-v="250">+ Glas Wasser</button><button class="btn small" data-a="fAdd" data-m="${mealNow()}">+ Essen</button></div></article>`;
 }
 const mealNow = () => { const h = new Date().getHours(); return h < 10 ? 0 : h < 15 ? 1 : h < 21 ? 2 : 3; };
@@ -6487,9 +6508,9 @@ function vFood() {
   const sp = T.sp ? `` : '';
   return `<div class="wrap">${head('Essen', isT ? '' : longDate(d))}
     <div class="row between" style="margin:0 0 12px"><button class="btn small" data-a="fDay" data-v="-1">‹ Vortag</button><b>${isT ? 'Heute' : dm(d)}</b><button class="btn small" data-a="fDay" data-v="1" ${isT ? 'disabled' : ''}>Nächster ›</button></div>
-    <article class="card glass">${G ? `<div class="fhero">${ringSvg(150, 16, [{ v: T.p * 4, c: '#f0386b' }, { v: T.c * 4, c: '#46c93a' }, { v: T.f * 9, c: '#ffd60a' }], Math.max(G.kcal, T.k), `${cnt(T.k)}<small>von ${de(G.kcal)} kcal</small>`)}
+    <article class="card glass">${G ? `<div class="fhero">${ringSvg(150, 16, [{ v: T.p * 4, c: 'var(--acc)' }, { v: T.c * 4, c: 'var(--k3)' }, { v: T.f * 9, c: 'var(--k4)' }], Math.max(G.kcal, T.k), `${cnt(T.k)}<small>von ${de(G.kcal)} kcal</small>`)}
       <div class="fside">${glassSvg(w, G.w)}</div></div>
-      <div class="makros">${[['Eiweiß', T.p, G.p, '#f0386b', 1], ['Kohlenh.', T.c, G.c, '#46c93a', has('macros')], ['Fett', T.f, G.f, '#ffd60a', has('macros')]].map(([n, v, z, c, zeig]) => `<div><i style="background:${c}"></i><span>${n}</span>${zeig ? `<b class="num">${de(Math.round(v))} von ${de(Math.round(z))} g</b>` : ''}</div>`).join('')}</div>${sp}
+      <div class="makros">${[['Eiweiß', T.p, G.p, 'var(--acc)', 1], ['Kohlenh.', T.c, G.c, 'var(--k3)', has('macros')], ['Fett', T.f, G.f, 'var(--k4)', has('macros')]].map(([n, v, z, c, zeig]) => `<div><i style="background:${c}"></i><span>${n}</span>${zeig ? `<b class="num">${de(Math.round(v))} von ${de(Math.round(z))} g</b>` : ''}</div>`).join('')}</div>${sp}
       ${(x => x ? `<p class="muted" style="margin-top:8px">${x}</p>` : '')(!prof().age ? 'Dein Alter fehlt noch. Bis dahin gibt es kein Abnehm-Ziel.' : G.minor ? '' : G.stopp === 'bmi' ? 'Dein Gewicht ist für deine Größe niedrig, deshalb gibt es kein Abnehm-Ziel. Sprich mit einer Ärztin oder einem Arzt darüber.' : G.stopp ? 'Für das Abnehm-Ziel fehlt noch deine Größe.' : '')}${!prof().age || G.stopp === 'groesse' ? `<button class="btn small" style="margin-top:8px" data-a="profile">${prof().age ? 'Größe' : 'Alter'} eintragen</button>` : ''}` : `<p class="muted">Mit deinem Gewicht rechnet die App deine Ziele aus.</p><button class="btn small" style="margin-top:10px" data-a="weight">Gewicht eintragen</button>`}
       <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn small" data-a="water" data-v="250">+ 250 ml</button><button class="btn small" data-a="water" data-v="500">+ 500 ml</button>${w > 0 ? '<button class="btn small" data-a="water" data-v="-250">− 250 ml</button>' : ''}<button class="btn small" data-a="trinkAuf">Anderes Getränk</button></div>${trText(d) ? `` : ''}</article>
     <article class="card glass mahle">${[0, 1, 2, 3].map(meal).join('')}</article>
@@ -7288,14 +7309,14 @@ function miniRing(v, goal, col, label, unit) {
 }
 function glassSvg(ml, goal) {
   const id = 'gl' + (++gid), pc = clamp(goal ? ml / goal : 0, 0, 1), y = (1 - pc) * 92 + 4, shape = 'M8 4h44l-5.4 88a6 6 0 0 1-6 5.6H19.4a6 6 0 0 1-6-5.6z';
-  return `<div class="wglass"><svg viewBox="0 0 60 100" aria-hidden="true"><defs><clipPath id="${id}"><path d="${shape}"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64d2ff"/><stop offset="1" stop-color="#0a84ff"/></linearGradient></defs>
-    <path d="${shape}" fill="var(--well)"/><g clip-path="url(#${id})"><g class="wfill" style="--y:${y.toFixed(1)}px;transform:translateY(${y.toFixed(1)}px)"><g class="wave"><path d="M0 2q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0V140H0z" fill="url(#${id}g)"/></g><g class="wave w2"><path d="M0 4q7.5-4 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0V140H0z" fill="#64d2ff" opacity=".45"/></g></g></g>
+  return `<div class="wglass"><svg viewBox="0 0 60 100" aria-hidden="true"><defs><clipPath id="${id}"><path d="${shape}"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--k3)"/><stop offset="1" stop-color="var(--k2)"/></linearGradient></defs>
+    <path d="${shape}" fill="var(--well)"/><g clip-path="url(#${id})"><g class="wfill" style="--y:${y.toFixed(1)}px;transform:translateY(${y.toFixed(1)}px)"><g class="wave"><path d="M0 2q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0V140H0z" fill="url(#${id}g)"/></g><g class="wave w2"><path d="M0 4q7.5-4 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0V140H0z" fill="var(--k3)" opacity=".45"/></g></g></g>
     <path d="${shape}" fill="none" stroke="var(--edge)" stroke-width="1.2"/><path d="M14 10l3.4 70" stroke="rgba(255,255,255,.35)" stroke-width="2.4" stroke-linecap="round"/></svg>
     <span class="num">${cnt(ml)} <small>ml</small></span><span class="muted">von ${de(goal || 0)}</span></div>`;
 }
 function gaugeSvg(score) {
   const id = 'gg' + (++gid), L = Math.PI * 80, off = L * (1 - score / 100), rot = -90 + 180 * score / 100;
-  return `<div class="dgauge"><svg viewBox="0 0 200 112" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff453a"/><stop offset=".45" stop-color="#ffd60a"/><stop offset="1" stop-color="#30d158"/></linearGradient></defs>
+  return `<div class="dgauge"><svg viewBox="0 0 200 112" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--bad)"/><stop offset=".45" stop-color="var(--k4)"/><stop offset="1" stop-color="var(--good)"/></linearGradient></defs>
     <path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="var(--well)" stroke-width="16" stroke-linecap="round"/>
     <path class="garc" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="url(#${id})" stroke-width="16" stroke-linecap="round" style="--L:${L.toFixed(1)};stroke-dasharray:${L.toFixed(1)};stroke-dashoffset:${off.toFixed(1)}"/>
     ${[0, 25, 50, 75, 100].map(v => { const a = Math.PI * (1 - v / 100); return `<line x1="${(100 + 62 * Math.cos(a)).toFixed(1)}" y1="${(100 - 62 * Math.sin(a)).toFixed(1)}" x2="${(100 + 56 * Math.cos(a)).toFixed(1)}" y2="${(100 - 56 * Math.sin(a)).toFixed(1)}" stroke="var(--ink-2)" stroke-width="2" stroke-linecap="round" opacity=".5"/>`; }).join('')}
@@ -7313,7 +7334,7 @@ function podium(rows, key, unit) {
   const top = rows.slice(0, 3); if (top.length < 2) return ''; const order = [1, 0, 2].filter(i => top[i]), hs = { 0: 100, 1: 72, 2: 54 }, cols = ['#ffd60a', '#c7c7cc', '#d6955b'];
   return `<div class="podium">${order.map(i => `<div class="pcol"><b class="pname">${esc(top[i].name || '?')}${top[i].me ? ' (du)' : ''}</b><span class="muted num">${de(top[i][key] || 0)} ${unit}</span><div class="pbar" style="height:${hs[i]}px;--pc:${cols[i]};animation-delay:${.15 + (2 - i) * .12}s"><span>${i + 1}</span></div></div>`).join('')}</div>`;
 }
-const GRP4 = [['Drücken', ['brust', 'schultern', 'trizeps'], '#f0386b'], ['Ziehen', ['ruecken', 'bizeps', 'unterarm'], '#22a6ee'], ['Rumpf', ['bauch', 'unten'], '#ffd60a'], ['Beine', ['gesaess', 'vorn', 'hinten', 'waden'], '#46c93a']];
+const GRP4 = [['Drücken', ['brust', 'schultern', 'trizeps'], 'var(--acc)'], ['Ziehen', ['ruecken', 'bizeps', 'unterarm'], 'var(--k2)'], ['Rumpf', ['bauch', 'unten'], 'var(--k3)'], ['Beine', ['gesaess', 'vorn', 'hinten', 'waden'], 'var(--k4)']];
 function planWeekCard() {
   const t = today(), mon = monOf(t), days = [...Array(7)].map((_, i) => addDays(mon, i));
   let pl = 0, dn = 0; const col = days.map(d => { const its = effItems(d), p = its.reduce((a, it) => a + it.sets, 0), es = (cache().byDay[d] || []).length; pl += p; dn += Math.min(es, p || es); return { d, p, es }; });
@@ -7457,7 +7478,7 @@ function shareCanvas(o) {
   x.fillStyle = '#fff'; x.font = F(800, 84); wrapText(x, o.title || '', 90, 270, W - 180, 96);
   // big ring with the main number
   const cx = W / 2, cy = 720, R = 250; if (o.strecke) { streckeMal(c, o.strecke, { W: 900, H: 520, x: 90, y: 330, rand: 40, w: 16, ohne: true, hof: 'rgba(255,255,255,.16)' }); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = F(800, 130); x.fillText(String(o.big), cx, 965); x.fillStyle = 'rgba(255,255,255,.8)'; x.font = F(600, 40); x.fillText(o.unit || '', cx, 1020); } else { x.lineWidth = 46; x.lineCap = 'round'; x.strokeStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
-  const rg = x.createLinearGradient(cx - R, cy - R, cx + R, cy + R); rg.addColorStop(0, o.r1 || '#f0386b'); rg.addColorStop(1, o.r2 || '#ff9f0a'); x.strokeStyle = rg;
+  const rg = x.createLinearGradient(cx - R, cy - R, cx + R, cy + R); rg.addColorStop(0, o.r1 || '#9d8df1'); rg.addColorStop(1, o.r2 || '#ff9f0a'); x.strokeStyle = rg;
   x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(.02, Math.min(1, o.frac == null ? 1 : o.frac))); x.stroke();
   x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = F(800, o.big && String(o.big).length > 5 ? 120 : 170); x.fillText(String(o.big), cx, cy + 50);
   x.fillStyle = 'rgba(255,255,255,.8)'; x.font = F(600, 44); x.fillText(o.unit || '', cx, cy + 120); }
@@ -7481,7 +7502,7 @@ function shareRecData(xid) {
 }
 function shareWeekData() {
   const from = addDays(today(), -6), w = weekPts(from), st = streaks(), x = xpInfo();
-  return { kicker: 'Meine Woche', title: 'Die letzten 7 Tage', big: w.sets, unit: w.sets === 1 ? 'Satz' : 'Sätze', frac: Math.min(1, w.days / 5), r1: '#0a84ff', r2: '#46c93a', g1: 'rgba(10,132,255,.45)',
+  return { kicker: 'Meine Woche', title: 'Die letzten 7 Tage', big: w.sets, unit: w.sets === 1 ? 'Satz' : 'Sätze', frac: Math.min(1, w.days / 5), r1: '#9d8df1', r2: '#8fcff0', g1: 'rgba(10,132,255,.45)',
     stats: [[w.days, 'Trainingstage'], [st.cur, 'Tage Serie'], ['Level ' + x.L, x.name]], share: `Meine letzten 7 Tage: ${w.sets} Sätze an ${w.days} Tagen. ${frOn() && window.HT_SITE ? inviteLink() : SITE_URL}` };
 }
 Object.assign(A, {
@@ -7975,7 +7996,7 @@ async function laufDetailKarte() {
 // Bild zum Teilen: nur die Form der Strecke, ohne Karte und ohne die ersten und letzten 200 Meter, damit niemand sieht, wo du wohnst
 async function laufBild(r) {
   const P0 = r.rt ? await rtHol(r.id) : null; let P = null; if (P0 && r.km > 1) { let a = 0, b = P0.length - 1, m = 0; while (a < b && m < 200) { m += LM.weg(P0[a], P0[a + 1]); a++; } m = 0; while (b > a && m < 200) { m += LM.weg(P0[b], P0[b - 1]); b--; } if (b - a > 4) P = P0.slice(a, b + 1); }
-  shareImage({ kicker: 'Mein Lauf', title: dlong(r.d), big: r.km.toFixed(2).replace('.', ','), unit: 'Kilometer', frac: 1, r1: '#0a84ff', r2: '#46c93a', g1: 'rgba(10,132,255,.45)', strecke: P, stats: [[fmtDur(r.s), 'Zeit'], [fmtPace(r.s, r.km), 'pro km'], [r.hm ? r.hm + ' m' : (laufKcal(r.km) || '–'), r.hm ? 'Höhenmeter' : 'kcal']], share: `Ich bin ${kmT(r.km)} km gelaufen, ${fmtPace(r.s, r.km)} pro Kilometer.` }, 'Mein-Lauf.png');
+  shareImage({ kicker: 'Mein Lauf', title: dlong(r.d), big: r.km.toFixed(2).replace('.', ','), unit: 'Kilometer', frac: 1, r1: '#9d8df1', r2: '#8fcff0', g1: 'rgba(10,132,255,.45)', strecke: P, stats: [[fmtDur(r.s), 'Zeit'], [fmtPace(r.s, r.km), 'pro km'], [r.hm ? r.hm + ' m' : (laufKcal(r.km) || '–'), r.hm ? 'Höhenmeter' : 'kcal']], share: `Ich bin ${kmT(r.km)} km gelaufen, ${fmtPace(r.s, r.km)} pro Kilometer.` }, 'Mein-Lauf.png');
 }
 const rettSheet = () => { const o = LAUF.rett; return `<h2>Dein Lauf ist noch da</h2><p class="muted">Die App wurde während der Aufzeichnung geschlossen. Gespeichert sind ${kmT(o.L.m / 1000)} km in ${fmtDur(o.L.ms / 1000)}.</p><button class="btn primary block" data-a="rettWeiter">Weiterlaufen</button><button class="btn block" data-a="rettEnde">Beenden und ansehen</button><button class="btn block" data-a="close">Später entscheiden</button><button class="btn block danger" data-a="rettWeg">Löschen</button><p class="muted">Der Lauf bleibt 7 Tage gespeichert. Die App fragt beim nächsten Öffnen wieder.</p>`; };
 // Bestzeiten: schnellste 1, 5 und 10 Kilometer am Stück
