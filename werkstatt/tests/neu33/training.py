@@ -55,7 +55,7 @@ with sync_playwright() as p:
     n.tab('plan'); n.k('[data-a=planSwitch][data-id=a]',400); coach(n); n.k('[data-a=planUndo]',400); q=daten(n)['cfg']['plan']; ok([i['id'] for i in q['3']]==['p3','s3'] and not q['0'],'Zurück beim ersten Plan stellt der Knopf ihn wieder her',q)
     # Bibliothek und Übung entfernen
     n.tab('plan'); n.k('[data-a=libList]',500); L=n.ev("()=>[...document.querySelectorAll('#lib-list button')].filter(b=>/Im Plan/.test(b.innerText)).map(b=>b.dataset.n)"); ok(sorted(L)==['Liegestütze','Sit-ups'],'„Im Plan“ steht nur bei Übungen aus dem Plan',L); n.k('[data-a=close]',400)
-    n.k('[data-a=exEdit][data-x=pu]',400); tap2(n,'[data-a=exDel]'); t=n.text('#sheet'); ok('allen deinen Plänen' in t and '8-Wochen-Programm' in t and not any(x.get('arch') for x in daten(n)['cfg']['ex'] if x['id']=='pu'),'Übung entfernen fragt nach und sagt, was passiert',t)
+    n.auf('ueb'); n.k('[data-a=exEdit][data-x=pu]',400); tap2(n,'[data-a=exDel]'); t=n.text('#sheet'); ok('allen deinen Plänen' in t and '8-Wochen-Programm' in t and not any(x.get('arch') for x in daten(n)['cfg']['ex'] if x['id']=='pu'),'Übung entfernen fragt nach und sagt, was passiert',t)
     n.k('[data-a=exDelDo]',400); q=daten(n)['cfg']; ok(not q.get('prog') and not any(i['x']=='pu' for r in [q['plan']]+[z['plan'] for z in q['plans']] for l in r.values() for i in l) and any(i['x']=='kb' for i in q['plans'][1]['plan']['1']),'Entfernte Übung ist aus allen Plänen und dem Programm weg',q['plans']); ok(len(saetze(n))==1,'Eingetragene Sätze bleiben'); ende(n)
     # Einen Satz machen, den Rest überspringen
     n=start(p,cfg(P2())); n.k('[data-a=woStart]',600); n.k('[data-a=woDone]',300)

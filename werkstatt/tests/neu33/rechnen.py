@@ -12,11 +12,12 @@ UHR = """(()=>{window.__R=window.__R||Date;const R=window.__R;window.__o=+(local
 MEHR = 'dayStatus, plannedOn, effItems, streaks, badgeStats, xpInfo, weekStats, tageFest, cfgMerge, merkB, flach, calSichern, langePause, chartSvg, trainiert, recCtx, woQueue, '
 JS = """window.H={leer(cfg){const t=__t;t.S={cfg:t.normCfg(Object.assign({set:{theme:'dark',rest:60}},cfg||{})),m:{},hk:t.normHk()};t.neu()},
  satz(d,x,v,p,f,h){const k=d.slice(0,7),S=__t.S;S.m[k]=S.m[k]||{u:0,e:[],del:[]};S.m[k].e.push({id:__t.newId(),d,x,v,t:__t.parse(d).getTime()+(h||17)*36e5+(S.m[k].e.length%50)*18e4,...(p?{p}:{}),...(f?{f}:{})})},
- zeig(t){__t.ui.tab=t||'today';__t.S.cfg.u=Date.now()+Math.floor(Math.random()*1e6);__t.neu();__t.render();return document.querySelector('#view').innerText},
+ zeig(t){__t.ui.tab=t||'today';for(const k of FALT)__t.S.cfg.set['st_'+k]=1;__t.S.cfg.u=Date.now()+Math.floor(Math.random()*1e6);__t.neu();__t.render();return document.querySelector('#view').innerText},
  tip(a,o){const e=document.createElement('button');e.dataset.a=a;Object.assign(e.dataset,o||{});document.querySelector('#view').append(e);e.click()},
  basis(n,ohne,cfg){H.leer(Object.assign({plan:{0:[{id:'a',x:'pu',sets:3,target:22}],4:[{id:'b',x:'pu',sets:3,target:22}]}},cfg||{}));for(let i=n;i>=(ohne||0);i--){const d=__t.addDays(__t.today(),-i),w=__t.wd(d);if(w==0||w==4)for(let k=0;k<3;k++)H.satz(d,'pu',22,w?'b':'a',2)}},
  stand(n){const t=__t,b=t.badgeStats(),s=t.streaks(),T={};for(let i=1;i<=(n||80);i++){const d=t.addDays(t.today(),-i);T[d]=t.dayStatus(d)+(t.plannedOn(d)>0?'+':'')}return JSON.stringify({cur:s.cur,max:s.max,voll:b.full,woche:b.pweek,p:t.xpInfo().p,T})},
  tage(){return __t.S.cfg.set.tage}};"""
+JS = JS.replace('FALT', json.dumps(re.findall(r"\bfalt\('(\w+)'", open('int.html', encoding='utf-8').read()))) # alle Abschnitte im Fortschritt sind aufgeklappt
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     c = b.new_context(viewport={"width": 390, "height": 844}, timezone_id='Europe/Berlin', locale='de-DE', color_scheme='dark', bypass_csp=True); c.add_init_script(UHR)
@@ -63,7 +64,7 @@ with sync_playwright() as p:
     ok('angepasster Tag bleibt nach 9 Tagen in Ordnung', ev("__t.dayStatus('2026-12-18')") == 'rest' and ev("__t.streaks().cur") == m0, (ev("__t.streaks()"), m0))
 
     # ---- 3 krank
-    uhr('2026-12-25'); ev("()=>{H.basis(70,1);H.zeig();}"); s0 = ev("__t.streaks().cur"); x = ev("()=>{__t.S.cfg.chk={'2026-12-25':{k:1,e:1}};return H.zeig()}"); ok('krank: kein Startknopf, kurzer Hinweis', 'Training starten' not in x and 'Heute ist Pause' in x)
+    uhr('2026-12-25'); ev("()=>{H.basis(70,1);H.zeig();}"); s0 = ev("__t.streaks().cur"); x = ev("()=>{__t.S.cfg.chk={'2026-12-25':{k:1,e:1}};return H.zeig()}"); ok('krank: kein Startknopf, kurzer Hinweis', 'Training starten' not in x and 'heute ist Pause' in x, x[:300])
     uhr('2026-12-26', '10:00'); x = ev("()=>{__t.ui.pOpen.mehr=true;return H.zeig()}"); ok('Tag nach krank: Serie steht, keine Aufforderung', ev("__t.streaks().cur") == s0 > 10 and 'Heute nachholen' not in x, ev("__t.streaks()"))
     ev("()=>{__t.S.cfg.chk={};__t.neu()}"); ok('krank bleibt vermerkt, auch wenn der Tagescheck später aufgeräumt wird', ev("__t.streaks().cur") == s0)
     uhr('2026-12-26', '10:00'); ev("()=>{H.basis(70,2)}"); x = ev("H.zeig()"); ok('ohne krank: Aufforderung wie bisher', 'Heute nachholen' in x)

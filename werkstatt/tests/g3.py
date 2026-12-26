@@ -8,7 +8,7 @@ with sync_playwright() as p:
     pg.goto("http://localhost:8767/prev.html"); pg.evaluate("localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')"); pg.reload(); pg.wait_for_timeout(3500)
     pg.evaluate(f"(()=>{{const s=JSON.parse(localStorage.getItem('heimtraining-v1'));s.cfg.set.theme='dark';s.cfg.set.rest=90;s.cfg.plan[{wd}]=[{{id:'zz',x:'pu',sets:3,target:12}}];localStorage.setItem('heimtraining-v1',JSON.stringify(s))}})()"); pg.reload(); pg.wait_for_timeout(5000)
     print([x for x in pg.evaluate("[...new Set([...document.querySelectorAll('#view [data-a]')].map(b=>b.dataset.a))]")])
-    pg.locator("#view [data-a=logFree]").first.click(); pg.wait_for_timeout(700)
+    pg.evaluate("document.querySelector('[data-a=pTog][data-k=mehr][aria-expanded=false]')?.click()"); pg.wait_for_timeout(500); pg.locator("#view [data-a=logFree]").first.click(); pg.wait_for_timeout(700)
     sb=pg.evaluate("[...document.querySelectorAll('#sheet [data-a]')].map(b=>b.dataset.a)"); print(sb)
     if 'logSave' in sb: pg.locator("#sheet [data-a=logSave]").first.click()
     else: pg.locator("#sheet .btn.primary").first.click()
@@ -25,5 +25,5 @@ with sync_playwright() as p:
     # fallback without WebGL
     z=b.new_page(viewport={"width":390,"height":844},device_scale_factor=2); z.add_init_script("const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:g.call(this,t,...a)}"); z.on("pageerror",lambda e:errs.append(str(e)))
     z.goto("http://localhost:8767/prev.html"); z.evaluate("localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')"); z.reload(); z.wait_for_timeout(4000); z.locator("#nav [data-t=plan]").click(); z.wait_for_timeout(1500); z.locator("#gear button").click(); z.wait_for_timeout(900); z.screenshot(path="r3.png")
-    z.locator("#qm [data-t=more]").click(); z.wait_for_timeout(1200); print("more:", z.evaluate("document.querySelector('#view h1').getAttribute('aria-label')"))
+    z.locator("#qm [data-t=more]").click(); z.wait_for_timeout(1200); print("more:", z.evaluate("document.querySelector('#view h1').textContent"))
     print(errs)

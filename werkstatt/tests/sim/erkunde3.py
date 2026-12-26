@@ -9,5 +9,5 @@ with sync_playwright() as p:
             if n.da(f'#wo [data-a={a}]'): n.k(f'#wo [data-a={a}]',500); break
         zeig(f'Schritt {i} ({a})',14); L.append(n.shot(f'w2{i}'))
     n.k('[data-a=woExit]',500,muss=False); zeig('woExit'); L.append(n.shot('w3')); n.k('[data-a=woClose]',500,muss=False); zeig('danach',10); L.append(n.shot('w4'))
-    n.heute('2026-12-28','18:00'); n.k('[data-a=runNew]',500); zeig('Lauf eintragen'); L.append(n.shot('w5')); n.k('[data-a=close]'); n.ctx.grant_permissions(['geolocation']); n.ctx.set_geolocation({'latitude':48.77,'longitude':9.18,'accuracy':8}); n.k('[data-a=runLive]',700); zeig('GPS'); L.append(n.shot('w6')); n.k('[data-a=lvStart]',900); zeig('GPS läuft'); L.append(n.shot('w7'))
+    n.heute('2026-12-28','18:00'); n.k('[data-a=runNew]',500); zeig('Lauf eintragen'); L.append(n.shot('w5')); n.k('[data-a=close]'); n.ctx.grant_permissions(['geolocation']); n.ctx.set_geolocation({'latitude':48.77,'longitude':9.18,'accuracy':8}); n.k('[data-a=runLive]',700); zeig('GPS'); L.append(n.shot('w6')); n.k('[data-a=lfStart]',900); zeig('GPS läuft'); L.append(n.shot('w7'))
     print(n.F); print(bogen(L,'wo',7)); n.zu()
