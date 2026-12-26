@@ -369,7 +369,7 @@ void main(){ vec3 q=oL.xyz/oL.w*.5+.5; float s=1.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.
         const ex = klemm(X, x.zx + 12, x.zx + x.br - 12), ey = klemm(Y_, x.zy, x.zy + x.hh), dx = ex - X, dy = ey - Y_; x.i.style.transform = `translate(${X.toFixed(1)}px,${Y_.toFixed(1)}px)`; x.b.style.transform = `translate(${x.zx.toFixed(1)}px,${x.zy.toFixed(1)}px)`; x.l.style.transform = `translate(${X.toFixed(1)}px,${Y_.toFixed(1)}px) rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`; x.l.style.width = Math.hypot(dx, dy).toFixed(1) + 'px'; x.d.classList.add('an'); x.d.classList.toggle('rot', !!f);
       });
     };
-    const bild = jetzt => {
+    const bild = jetzt => { if (window.FIGUR.ruhe && window.FIGUR.ruhe() && H.lebt && sicht && !document.hidden) { zuletzt = jetzt; raf = requestAnimationFrame(bild); return; }
       raf = 0; if (!H.lebt) return; const dt = Math.min(.1, (jetzt - zuletzt) / 1000 || 0); zuletzt = jetzt; const [w, h] = rahmenZ(); if (w && h) {
         if (H.lauf) { H.t += dt * H.tempo; if (H.nur >= 0) { const A = AB.T.filter(x => x.s === H.nur), a = A.length ? A[0].a : 0, b = A.length ? A[A.length - 1].c : AB.dauer; if (H.t < a || H.t > b + .35) { H.t = a; blende = 0; } } else if (H.t > AB.dauer) { H.t = AB.rund ? H.t - AB.dauer : 0; if (!AB.rund) blende = 0; } }
         blende = Math.min(1, blende + dt * 3.2); const g = 1 - Math.pow(.002, dt); dreh += (zDreh - dreh) * g; neig += (zNeig - neig) * g; const e = loese(B.S, AB.bei(Math.min(H.t, AB.dauer))), s = AB.schritt(H.t); B.knochen(e); const z = rahmenK(dreh, neig, w, h); if (!kam || o.still) kam = z; else { kam.nach = mixV(kam.nach, z.nach, g); kam.ab = mix(kam.ab, z.ab, g); kam.v = z.v; kam.f = z.f; }

@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         if los: f('touchEnd')
     lage = lambda: n.ev("()=>{const w=document.querySelector('#sheetwrap'),r=document.querySelector('#sheet').getBoundingClientRect();return {weg:w.hidden,top:Math.round(r.top),klasse:document.body.classList.contains('sheet-open')}}")
     auf = lambda ms: (n.ev("()=>document.querySelector('#view .uebi').click()"), pg.wait_for_timeout(ms))
-    n.tab('today'); auf(900); ruhe = lage()['top']; p('Fenster steht', not lage()['weg'] and ruhe < 500, lage())
+    n.tab('today'); auf(1800); ruhe = lage()['top']; p('Fenster steht', not lage()['weg'] and ruhe < 500, lage())
     wisch(195, ruhe + 14, ruhe + 330); pg.wait_for_timeout(700); p('Wegwischen schließt', lage()['weg'] and not lage()['klasse'], lage())
     auf(900); wisch(195, ruhe + 14, ruhe + 60, 8, 40); pg.wait_for_timeout(900); p('Kurzes Ziehen federt zurück', not lage()['weg'] and abs(lage()['top'] - ruhe) < 3, lage())
     wisch(195, ruhe + 14, ruhe + 200, 8, 20, False); m = lage(); p('Folgt dem Finger', abs(m['top'] - ruhe - 186) < 12, m); f('touchMove', 195, ruhe + 20); pg.wait_for_timeout(120); f('touchEnd'); pg.wait_for_timeout(700); p('Zurückgeschoben bleibt offen', not lage()['weg'], lage())

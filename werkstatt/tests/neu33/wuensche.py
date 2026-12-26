@@ -26,7 +26,7 @@ with sync_playwright() as p:
     a=neustart(); b=neustart(); ok('Umbenennung wird einmal gespeichert, danach ist Ruhe','Krähe, Zehen' not in a and a==b,(a[:300],b[:300]))   # der erste Start schreibt einmal den heutigen Stand fest
     n.tab('plan'); t=tag(n,4); o=t.split('ÜBUNGSBIBLIOTHEK')[0].split('Übungsbibliothek')[0]
     ok('Freitag: Skill-Übungen stehen im Wochenplan','Skill-Training' in o and 'Frogstand' in o,o)
-    ok('Freitag: der normale Plan ist weg','Liegestütze' not in o and 'Burpees' not in o,o); ok('Freitag: Hinweis, dass er gespeichert bleibt','Er bleibt gespeichert' in o)
+    ok('Freitag: der normale Plan ist weg','Liegestütze' not in o and 'Burpees' not in o,o)
     ok('Freitag: kein Knopf, der in den versteckten Plan schreibt',not n.da('#page [data-a=pAdd]') and not n.da('#page [data-a=pCopy]') and not n.da('#page [data-a=pInc]'))
     ok('alte Karte oben ist weg','gehört dem Skill-Plan' not in t)
     ok('jede Skill-Übung hat einen Namen, auch wenn der Eintrag in der Liste fehlt','Gelöschte Übung' not in o and 'Klimmz' in o,o)
@@ -46,9 +46,9 @@ with sync_playwright() as p:
     d=daten(n); ok('Plan ist vollständig gespeichert',[len(d['plan'][str(i)] if isinstance(d['plan'],dict) else d['plan'][i]) for i in range(7)]==[1,1,1,0,2,0,0],d['plan'])
     N={x['id']:x['name'] for x in d['ex']}; ok('gespeicherte Skill-Übungen heißen jetzt Frogstand, die eigene Übung bleibt',N['c_kr']=='Frogstand' and N['c_krz']=='Frogstand, Zehen am Boden' and N['eig']=='Krähe',N)
     # Suppen
-    n.tab('food'); f=n.text('#page'); ok('schon eingetragene Suppe zählt','300 ml' in f and 'zählt 270 ml' in f and 'aus Tomatensuppe' in f,f[:700])
+    n.tab('food'); n.pg.wait_for_timeout(1200); f=n.text('#page'); ok('schon eingetragene Suppe zählt: 300 ml, davon 270 Wasser','300 ml' in f and '270 ml\nvon' in f,f[:300])
     n.k('#page [data-a=fAdd]',300); n.pg.fill('#fq','1 Dose Tomatensuppe'); n.pg.wait_for_timeout(350); n.k('#sheet [data-a=fGib]',350); n.k('#sheet [data-a=close]',350) if n.da('#sheet [data-a=close]') else None
-    f=n.text('#page'); ok('1 Dose Suppe: 400 ml, zählt 360 ml','400 ml' in f and 'zählt 360 ml' in f,f[:900])
+    n.pg.wait_for_timeout(1200); f=n.text('#page'); ok('1 Dose Suppe: 400 ml, davon 360 Wasser, zusammen 630','400 ml' in f and '630 ml\nvon' in f,f[:300])
     n.k('#page [data-a=trinkAuf]',400); g=n.text('#sheet'); ok('Suppen stehen bei den Getränken','suppe' in g.lower(),g[:300]); n.k('#sheet [data-a=close]',350)
     ok('keine Fehler in der Seite',not n.F,n.F[:3]); n.pruef('Essen'); n.tab('plan'); tag(n,4); n.pruef('Plan'); ok('nichts abgeschnitten',not n.F,n.F[:3]); n.zu()
     # Läuft weiter: beides

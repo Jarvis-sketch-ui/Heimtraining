@@ -97,7 +97,8 @@ def chat(p):
 
 INI="(()=>{const g=HTMLCanvasElement.prototype.getContext;window.__gl={};const Z=localStorage.getItem('__glf');HTMLCanvasElement.prototype.getContext=function(t,o){if(t==='webgl2'&&Z==='zwei'&&this.id==='grund')return null;const c=g.call(this,t,o);if(t==='webgl2'&&c)window.__gl[this.id||this.className]=c;return c}})()"
 def glas(p):
-    n=Nutzer(p,'glas',TAG,store=DEMO,dark=False); n.ctx.add_init_script(INI); n.ev("()=>localStorage.setItem('__fbadmin','1')"); n.heute(TAG); n.pg.wait_for_timeout(1200)
+    D=json.loads(json.dumps(DEMO)); D['test_users/u1/docs/cfg'].setdefault('set',{})['look3']='nordlicht' # ein Hintergrund, der auf der bewegten Fläche malt
+    n=Nutzer(p,'glas',TAG,store=D,dark=False); n.ctx.add_init_script(INI); n.ev("()=>localStorage.setItem('__fbadmin','1')"); n.heute(TAG); n.pg.wait_for_timeout(1200)
     bild="""()=>{const h=document.documentElement,k=getComputedStyle(document.querySelector('#view .card.glass')),c=document.querySelector('#aurora'),q=document.createElement('canvas');q.width=q.height=20;const x=q.getContext('2d');x.drawImage(c,0,0,20,20);let s=0;for(const v of x.getImageData(0,0,20,20).data)s+=v;return {w:h.classList.contains('wglas'),karte:k.backgroundColor!=='rgba(0, 0, 0, 0)'||k.backgroundImage!=='none',pix:s}}"""
     a=n.ev(bild); ok('Glas läuft',a['w'] and a['pix']>1000,a)
     n.ev("()=>{window.__x=Object.fromEntries(Object.entries(__gl).map(([k,c])=>[k,c.getExtension('WEBGL_lose_context')]));for(const k in __x)__x[k].loseContext()}"); n.pg.wait_for_timeout(500); a=n.ev(bild); ok('Kontext weg: Karten haben sofort das einfache Glas',not a['w'] and a['karte'],a); ok('verlorene Flächen sind unsichtbar, die Leiste nimmt den Ersatz',n.ev("()=>getComputedStyle(document.querySelector('#aurora')).visibility==='hidden'&&getComputedStyle(document.querySelector('.glas-canvas')).visibility==='hidden'&&document.documentElement.classList.contains('glas-ersatz')"))
