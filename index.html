@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-W/HhBXxMarHBBE3djJwofC9nkgq1lUlky1YBmj5/l90=' 'sha256-aGFfPucHP0sJXJkQm8VgZjPuLh7L97vD72qve131UD4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-W/HhBXxMarHBBE3djJwofC9nkgq1lUlky1YBmj5/l90=' 'sha256-3SyrhSrGLU10A5tNbXXh81Z4McRehgbxRcdyoJnSBbQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -82,7 +82,7 @@ body.sheet-open #scr,body.wo-open #scr{transform:scale(.93) translateY(calc(env(
 .navbar.on{opacity:1;transform:none}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:40px 4px 4px;transform-origin:0 100%;will-change:transform,opacity,filter}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.eyebrow{font-size:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(90deg,var(--acc),var(--acc-2) 55%,var(--ring1b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{font-size:16px;font-weight:600;letter-spacing:0;white-space:nowrap;background:linear-gradient(90deg,var(--acc),var(--acc-2) 55%,var(--ring1b));-webkit-background-clip:text;background-clip:text;color:transparent}
 h1{font:700 38px/1.05 var(--font);letter-spacing:-.035em}
 .top h1{display:flex}
 .top h1 span{display:inline-block;background:linear-gradient(100deg,var(--ink) 38%,color-mix(in srgb,var(--ink) 40%,transparent) 50%,var(--ink) 62%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sweep 7s 1.5s ease-in-out infinite}
@@ -201,7 +201,7 @@ button.ex-name{text-align:left;color:inherit}
 .pi-ctl label{font-size:16px;font-weight:600;color:var(--ink-2);display:flex;flex-direction:column;gap:6px}
 .icon{flex:none;width:44px;height:44px;border-radius:50%;background:var(--well);display:inline-grid;place-items:center;font-size:16px;font-weight:600;color:var(--ink)}
 .icon:disabled{opacity:.3}
-.list{display:flex;flex-direction:column}:is(.list,.brow,.chips,.sheet h2,.ex-head,.mahl) :is(b,h3,button,span:not(.num)){overflow-wrap:anywhere}#page p,.sheet h2,.sheet p{overflow-wrap:anywhere}
+.list{display:flex;flex-direction:column}:is(.list,.brow,.chips,.sheet h2,.ex-head,.mahl) :is(b,h3,button,span:not(.num)){overflow-wrap:anywhere}#page p,.sheet h2,.sheet p{overflow-wrap:break-word;hyphens:auto}
 .list > button,.list > div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 2px;text-align:left;width:100%;border-top:.5px solid var(--sep);font-weight:500}
 .list > :first-child{border-top:0}
 .list span.muted{font-weight:400;text-align:right}
@@ -552,7 +552,7 @@ body.zoom-open .navbar,body.ul-open .navbar{opacity:0}
 body{--s1:var(--acc);--s2:var(--acc-2);transition:--s1 .9s ease,--s2 .9s ease}
 .eyebrow{background:linear-gradient(90deg,var(--s1),var(--s2))!important;-webkit-background-clip:text!important;background-clip:text!important}
 .top{position:relative}
-.eyebrow{display:flex;align-items:center;gap:6px;font-size:16px!important;letter-spacing:.03em!important}.motif{width:19px;height:19px;flex:none;fill:none;stroke:var(--s1);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;animation:mfloat 4s ease-in-out infinite}
+.eyebrow{display:flex;align-items:center;gap:6px;font-size:17px!important;letter-spacing:0!important}.motif{width:19px;height:19px;flex:none;fill:none;stroke:var(--s1);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;animation:mfloat 4s ease-in-out infinite}
 @keyframes mfloat{50%{transform:translateY(-2px) rotate(-6deg)}}
 .anim .motif path,.anim .motif circle,.anim .motif rect{stroke-dasharray:420;animation:mdraw 1.8s ease-out both}
 @keyframes mdraw{from{stroke-dashoffset:420}}
@@ -787,7 +787,7 @@ body.zoom-open #scr,body.ul-open #scr{filter:brightness(.72) saturate(1.05)}
 .l{filter:none!important}
 .st,.trend{color:color-mix(in srgb,var(--ton,var(--ink)) 40%,var(--ink))!important}
 .st.ready,.st.good,.trend.up{--ton:var(--good)}.st.almost{--ton:var(--acc)}.st.hard,.st.warn{--ton:var(--warn)}.st.bad,.trend.down{--ton:var(--bad)}
-:root[data-mode="dark"] :is(.st,.trend){background:color-mix(in srgb,var(--ton,#888) 26%,rgba(0,0,0,.42))!important}
+:root[data-mode="dark"] :is(.st,.trend){background:color-mix(in srgb,var(--ton,#888) 18%,rgba(0,0,0,.5))!important}
 :root[data-mode="light"] :is(.st,.trend){background:color-mix(in srgb,var(--ton,#888) 13%,rgba(255,255,255,.8))!important}
 ::placeholder{color:var(--ink-2)!important;opacity:.9}
 :is(#auth,.sheet,#zoom) .seg{--lin:rgba(255,255,255,.85)}
@@ -897,7 +897,7 @@ h2{letter-spacing:-.022em}
 .etage{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.etage button{height:54px;min-width:0;padding:0;border-radius:16px;font-weight:650;font-size:16px;background:var(--well);color:var(--ink);box-shadow:inset 0 0 0 1px var(--sep)}.etage button[aria-pressed="true"]{background:var(--acc);color:#fff;box-shadow:none}
 .eplan{display:flex;flex-direction:column;gap:12px}.eplan .card{margin:0;padding:16px 18px}.eart{margin:0 0 6px}.euz{flex-wrap:nowrap;gap:12px;padding:7px 0;border-top:.5px solid var(--sep);font-size:16px}.euz .num{white-space:nowrap;font-weight:600}
 .efuss{padding:10px 20px 16px;display:flex;flex-direction:column;gap:10px}.efuss .uerr{margin:0}
-.evoll .ebody:first-child{padding-top:34px}.evoll .btn:disabled{opacity:.4;box-shadow:none}.zpkt{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:14px}.zpkt li{padding:0}#zust a{color:var(--ink);text-decoration-color:var(--ink-3)}.zpkt b{display:block;font-size:17px}.zpkt span{color:var(--ink-2);font-size:16px;line-height:1.45}
+.evoll .ebody>*{flex-shrink:0}.evoll .ebody:first-child{padding-top:34px}.evoll .btn:disabled{opacity:.4;box-shadow:none}.zpkt{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:14px}.zpkt li{padding:0}#zust a{color:var(--ink);text-decoration-color:var(--ink-3)}.zpkt b{display:block;font-size:17px}.zpkt span{color:var(--ink-2);font-size:16px;line-height:1.45}
 .recht{font-size:16px;line-height:1.55;overflow-wrap:break-word}.recht h1{font-size:26px;line-height:1.15;margin-bottom:10px}.recht h2{font-size:19px;margin:22px 0 6px;padding:0}.recht h3{font-size:16px;margin:16px 0 3px}.recht p,.recht ul,.recht ol{margin:0 0 10px}.recht ul,.recht ol{padding-left:20px}.recht li{margin:3px 0}.recht .kurz{background:var(--well);border-radius:18px;padding:12px 16px 6px;margin:12px 0}.recht .kurz h2{margin-top:0}.recht .wer,.recht .form{border-left:3px solid var(--acc);padding-left:14px;margin:6px 0 12px}.recht .wer p,.recht .form p{margin:2px 0}.recht .tab{overflow-x:auto}.recht table{border-collapse:collapse;min-width:440px;width:100%;font-size:16px}.recht th,.recht td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:.5px solid var(--sep)}.recht .lnk,.recht a{color:var(--accent);font:inherit;text-decoration:underline;padding:0;min-height:0;display:inline}
 #tour{position:fixed;inset:0;z-index:86;overflow:hidden;touch-action:none;animation:onbIn .3s var(--soft) both}
 .tloch{position:absolute;box-shadow:0 0 0 200vmax rgba(3,6,14,.74),0 0 0 2.5px rgba(255,255,255,.92);transition:left .42s var(--soft),top .42s var(--soft),width .42s var(--soft),height .42s var(--soft),border-radius .42s var(--soft)}
@@ -973,7 +973,7 @@ h2{letter-spacing:-.022em}
 .fgm{opacity:0;transition:opacity .25s}.fgm.an{opacity:1}.fgm i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--base)}.fgm b{position:absolute;left:0;top:0;padding:6px 11px;border-radius:999px;background:var(--ink);color:var(--base);font-weight:600;font-size:15px;line-height:1.2;white-space:nowrap}.fgm u{position:absolute;left:0;top:-1px;height:2px;border-radius:2px;background:var(--ink);transform-origin:0 1px;opacity:.75}.fgm.rot i,.fgm.rot b,.fgm.rot u{background:#c62f3a;color:#fff}
 .eng .fgk .seg:not(.pseg){flex-wrap:nowrap}.eng .fig3 [data-f="d"]{display:none}
 .fgk{display:flex;gap:8px;align-items:center}.fgk .seg{flex:1;min-width:0}.fgk .icon svg{width:22px;height:22px;display:block}.fgk .icon[aria-pressed="true"]{background:var(--ink);color:var(--base)}.fgt{text-align:center}.fgt:empty{display:none}
-.fig3.off{display:none}.steps li{transition:color .25s}.fig3.da~div .steps:has(.an) li:not(.an){color:var(--ink-2,inherit);opacity:.55}
+.fig3.off{display:none}.steps li{transition:color .25s}.fig3.da~div .steps:has(.an) li:not(.an){color:var(--ink-2,inherit)}
 .fig3s{display:block;aspect-ratio:1;width:100%}.fig3s img{display:block;border-radius:14px;width:100%;height:100%;object-fit:contain;animation:f3da .3s both}@keyframes f3da{from{opacity:0}}.fig3s:not([data-da]){background:none}.cjetzt .fig3s{width:132px;flex:none}.cskill .fig3s{width:min(100%,150px);align-self:center}
 .cmini{flex:none;width:62px}.cmini .figur{max-height:78px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -984,7 +984,7 @@ h2{letter-spacing:-.022em}
 :root[data-mode="dark"] .cskill em{color:#04211f}
 .cskill .row{flex-wrap:wrap}
 .cweg{display:flex;gap:5px}.cweg i{flex:1;height:7px;border-radius:9px;background:var(--well)}.cweg i.d{background:var(--fig1)}.cweg i.c{background:linear-gradient(90deg,var(--fig1) 45%,var(--well) 45%)}
-.cjetzt{display:flex;align-items:center;gap:14px;text-align:left;width:100%}.cjetzt .figur{width:132px;flex:none}.cjetzt b{display:block;font-size:17px;line-height:1.25}.cjetzt span>.muted{display:block;font-size:16px;margin-top:3px}
+.cjetzt{display:flex;align-items:center;gap:14px;text-align:left;width:100%}.cjetzt>span:last-child{min-width:0;overflow-wrap:break-word;hyphens:auto}.cjetzt .figur{width:132px;flex:none}@media(max-width:300px){.cjetzt :is(.figur,.fig3s){width:96px!important}.wo-top .label{display:none}}.cjetzt b{display:block;font-size:17px;line-height:1.25}.cjetzt span>.muted{display:block;font-size:16px;margin-top:3px}
 .cheld h3,.cfrage h3{font-size:21px;line-height:1.2}
 .cstufen{display:flex;flex-direction:column;position:relative}
 .cstufen>div{display:flex;align-items:center;gap:8px;padding:9px 0}.cstufen>div>button:first-child{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
@@ -1042,8 +1042,8 @@ h1{overflow-wrap:break-word}
 .mini button,.icon,.stepper button{line-height:1}.mini button{font-size:calc(21px*var(--tk,1))}.icon{font-size:calc(15px*var(--tk,1))}.stepper button{font-size:calc(30px*var(--tk,1))}
 button.ex-name{min-height:44px}.pikopf{flex-wrap:nowrap}.pikopf h3{flex:1;min-width:0}.eng .pikopf{flex-wrap:wrap}.eng .pikopf h3{flex:1 1 auto}#dim{min-height:44px}.eng .cal{gap:2px}.eng .lgross~.row .btn,.eng #lauf .btn{padding-left:8px;padding-right:8px}.eng .stepper{gap:6px}.eng .stepper input{flex:0 1 160px;min-width:0}
 .info{font-size:calc(15px*var(--tk,1))}.glyph{font-size:calc(16px*var(--tk,1))}.chev{font-size:calc(20px*var(--tk,1))}.effort button b{font-size:calc(26px*var(--tk,1))}
-.mring .rc span,.dring .rc span{font-size:calc(17px*var(--tk,1))}.ring b{font-size:calc(24px*var(--tk,1))}.mring .rc small,.ring small{font-size:calc(11px*var(--tk,1))}.dring .rc b{font-size:calc(24px*var(--tk,1))}.dring .rc small,.dring .rc .muted{font-size:calc(12.5px*var(--tk,1))!important}
-.wo-ring b{font-size:calc(80px*var(--tk,1))}.wo-num{font-size:calc(120px*var(--tk,1))}.stepper input{font-size:calc(64px*var(--tk,1))}.cal button{font-size:calc(14px*var(--tk,1))}.chart text{font-size:calc(13px*var(--tk,1))}
+.mring .rc span,.dring .rc span{font-size:calc(17px*var(--tk,1))}.ring b{font-size:calc(24px*var(--tk,1))}.mring .rc small,.ring small{font-size:calc(14px*var(--tk,1))}.dring .rc b{font-size:calc(24px*var(--tk,1))}.dring .rc small,.dring .rc .muted{font-size:calc(12.5px*var(--tk,1))!important}
+.wo-ring b{font-size:calc(80px*var(--tk,1))}.wo-num{font-size:calc(120px*var(--tk,1))}.stepper input{font-size:calc(64px*var(--tk,1))}.cal button{font-size:calc(16px*var(--tk,1))}.chart text{font-size:calc(15px*var(--tk,1))}
 #nav.glas-tabs>*{font-size:calc(10.5px*var(--tk,1))!important}
 .eng #view h1{font-size:calc(38px*var(--tk,1))}.eng h2{font-size:calc(22px*var(--tk,1))}
 .eng .btn{white-space:normal;line-height:1.2;padding-top:6px;padding-bottom:6px;max-width:100%}.eng .row>.btn.grow{flex:1 1 auto}
@@ -2511,14 +2511,14 @@ function vStats() {
 
 
 function vMore() {
-  const s = S.cfg.set;
-  const syncTxt = { ok: window.HT_SITE ? 'Deine Daten liegen in deinem Mantaro-Konto. Melde dich auf allen Geräten mit derselben E-Mail an, dann siehst du überall denselben Stand.' : 'Deine Daten liegen in deinem Claude-Konto. Öffne die App auf Handy und iPad mit demselben Konto, dann siehst du überall denselben Stand.', saving:'Änderungen werden gerade gespeichert.', init:'Verbindung wird aufgebaut.', local:window.HT_SITE ? 'Auf der Website bleiben deine Daten auf diesem Gerät. Willst du sie auf ein anderes Gerät bringen, nutze unten „Daten kopieren“ und „Sicherung einfügen“.' : 'Die Synchronisation ist in dieser Ansicht nicht verfügbar. Deine Daten bleiben auf diesem Gerät gespeichert.', offline:'Der Speicher ist gerade nicht erreichbar. Änderungen bleiben auf diesem Gerät und werden später übertragen.', error:'Beim Speichern ist ein Fehler aufgetreten. Deine Daten sind auf diesem Gerät gesichert. Lade die Seite neu, um es erneut zu versuchen.' }[syncState];
+  const s = S.cfg.set, sy = syncState === 'saving' && navigator.onLine === false ? 'offline' : syncState;
+  const syncTxt = { ok: window.HT_SITE ? 'Deine Daten liegen in deinem Mantaro-Konto. Melde dich auf allen Geräten mit derselben E-Mail an, dann siehst du überall denselben Stand.' : 'Deine Daten liegen in deinem Claude-Konto. Öffne die App auf Handy und iPad mit demselben Konto, dann siehst du überall denselben Stand.', saving:'Änderungen werden gerade gespeichert.', init:'Verbindung wird aufgebaut.', local:window.HT_SITE ? 'Auf der Website bleiben deine Daten auf diesem Gerät. Willst du sie auf ein anderes Gerät bringen, nutze unten „Daten kopieren“ und „Sicherung einfügen“.' : 'Die Synchronisation ist in dieser Ansicht nicht verfügbar. Deine Daten bleiben auf diesem Gerät gespeichert.', offline:'Der Speicher ist gerade nicht erreichbar. Änderungen bleiben auf diesem Gerät und werden später übertragen.', error:'Beim Speichern ist ein Fehler aufgetreten. Deine Daten sind auf diesem Gerät gesichert. Lade die Seite neu, um es erneut zu versuchen.' }[sy];
   const web = window.HT_SITE && window.firebase, z = (a, n, v, x) => `<button data-a="${a}"${x || ''}><span>${n}</span><span class="muted">${v ? v + ' ' : ''}›</span></button>`, P = prof(), info = (k, n) => z('info', n, '', ` data-k="${k}"`);
   const wahl = (n, L) => `<div class="gwahl"><p>${n}</p>${L}</div>`;
   return `<div class="wrap einst">${head('Einstellungen')}
   <article class="card glass"><div class="list">
     ${web ? FB.user ? `<div><span class="gmail">${esc(FB.user.email)}</span><button class="btn small" data-a="logout">Abmelden</button></div>` : '<div><span>Nicht angemeldet</span><button class="btn small primary" data-a="fbLogin">Anmelden</button></div>' : ''}
-    ${syncState === 'ok' || syncState === 'saving' ? '' : `<div class="gsync"><span><i class="dot ${syncLabels[syncState][0]}"></i><b>${syncLabels[syncState][1]}</b></span><p class="muted">${syncTxt}</p></div>`}
+    ${sy === 'ok' || sy === 'saving' ? '' : `<div class="gsync"><span><i class="dot ${syncLabels[sy][0]}"></i><b>${syncLabels[sy][1]}</b></span><p class="muted">${syncTxt}</p></div>`}
     ${z('profile', 'Profil', P.age || P.h ? [P.age ? P.age + ' Jahre' : '', P.h ? P.h + ' cm' : ''].filter(Boolean).join(', ') : 'Eintragen')}
     ${z('aboOpen', 'Abo', natFrei() ? 'Alles frei' : TIER_N[tier()] + (window.HT_SITE && APPC.admin ? ' (Admin)' : ''))}
     ${z('uhrAuf', UHRN(), hkHat() ? 'Verbunden' : 'Verbinden')}
@@ -5673,7 +5673,7 @@ function kontoDa(u) {
     if (gOffen(u)) return; FB.neu = null; if (FB.mode === 'neu') FB.mode = 'login';
     FB.user = u; FB.busy = false; setTimeout(appcLoad, 0);
     if (!u) { if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; UHR.tok = ''; } if (FB.unsub) { FB.unsub(); FB.unsub = null; } col = null; FB.mode = FB.mode === 'wait' ? FB.start || 'login' : FB.mode; setSync('local'); let guest = null; try { guest = localStorage.getItem(LS0 + ':guest'); } catch (e) {} if (guest && !FB.wantLogin) { persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; render(); return hideGate(); } return drawGate(); }
-    if (!u.emailVerified) return drawGate();
+    if (!u.emailVerified) { if (FB.mode === 'wait') FB.mode = 'login'; return drawGate(); } // sonst bliebe das Startbild für immer stehen
     FB.err = FB.msg = ''; try { localStorage.removeItem(LS0 + ':guest'); } catch (e) {} useAccount(u.uid); fbStartSync(u.uid); hideGate(); gNach(u);
 }
 /* ---------- Anmelden mit Google. Ohne Fenster von Firebase: Die ganze Seite geht zu Google und kommt mit einem Ausweis (id_token) zurück, in der Android-App fragt Android.
@@ -5809,7 +5809,7 @@ Object.assign(A, {
     if (FB.busy) return; // zweimal getippt
     const mail = ($('#fb-mail').value || '').trim(), pass = $('#fb-pass').value || ''; FB.mail = mail; FB.err = FB.msg = '';
     if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); }
-    if (FB.mode === 'signup') { const o = passt(mail, pass); if (!o[0]) FB.err = AUTH_ERR['auth/invalid-email']; else if (!o[1]) FB.err = AUTH_ERR['auth/weak-password']; else if (!o[2]) FB.err = 'Dieses Passwort lässt sich leicht erraten. Nimm ein anderes.'; if (FB.err) return drawGate(); }
+    if (FB.mode === 'signup') { const o = passt(mail, pass); if (!o[0]) FB.err = AUTH_ERR['auth/invalid-email']; else if (!o[1]) FB.err = pass.length > 7 ? 'Das Passwort darf nicht nur aus Leerzeichen bestehen.' : AUTH_ERR['auth/weak-password']; else if (!o[2]) FB.err = 'Dieses Passwort lässt sich leicht erraten. Nimm ein anderes.'; if (FB.err) return drawGate(); }
     FB.busy = true; drawGate();
     try {
       if (FB.mode === 'signup') { const r = await FB.auth.createUserWithEmailAndPassword(mail, pass); await r.user.sendEmailVerification(); FB.user = r.user; FB.msg = ''; }
@@ -7045,7 +7045,7 @@ function kamArbeiter() {
   w.onerror = e => { KW.w = null; KW.da = false; if (KAM) kamFehler(netzWeg(e.message) ? 'Die Körpererkennung konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.' : 'Die Kamera-Zählung läuft auf diesem Gerät nicht.'); };
 }
 const kTon = (f, d, w) => { try { const a = KAM && KAM.ac; if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + (w || 0); o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(.3, n + .015); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.start(n); o.stop(n + d + .02); } catch (e) {} };
-const kamHin = (t, art) => { const el = $('#kam .khin'); if (el && el.textContent !== t) { el.textContent = t; } if (el) el.className = 'khin' + (art ? ' ' + art : ''); };
+const kamHin = (t, art) => { if (KAM && KAM.phase === 'fehler' && art !== 'rot') return; const el = $('#kam .khin'); if (el && el.textContent !== t) { el.textContent = t; } if (el) el.className = 'khin' + (art ? ' ' + art : ''); };
 function kamFehler(t) { kamHin(t, 'rot'); if (KAM) { KAM.phase = 'fehler'; const b = $('#kam .kfertig'); if (b) b.textContent = 'Schließen'; } }
 function kamAuf(ex, ziel, fertig) {
   if (!window.HT_SITE) return toast('Die Kamera zählt nur in der Website-Version von Mantaro mit.');
@@ -7124,7 +7124,7 @@ function kamZu(zurueck) {
 document.addEventListener('visibilitychange', () => { if (document.hidden && KAM && KAM.phase !== 'ende') { KAM.z.n || KAM.sek > 3 ? kamEnde() : kamZu(true); } });
 Object.assign(A, {
   kamZu() { kamZu(true); }, kamFertig() { if (KAM && KAM.phase === 'los') kamEnde(); else kamZu(true); },
-  kamDreh() { if (!KAM) return; KAM.vorn = !KAM.vorn; KAM.id++; KAM.frei = KW.da; kamStrom(); },
+  kamDreh() { if (!KAM) return; KAM.vorn = !KAM.vorn; if (KAM.phase === 'fehler') { KAM.phase = 'stell'; const b = $('#kam .kfertig'); if (b) b.textContent = 'Fertig'; } KAM.id++; KAM.frei = KW.da; kamStrom(); },
   kamMehr(d) { if (!KAM) return; const z = KAMX[KAM.typ].zeit; KAM.erg = Math.max(1, KAM.erg + d.d * (z ? 5 : 1)); $('#kam-n').textContent = z ? mmss(KAM.erg) : KAM.erg; bump($('#kam-n')); },
   kamNimm() { const K = KAM; if (!K) return; const f = K.fertig, n = K.erg; K.fertig = null; kamZu(); if (f) f(n); },
   kamLog() { const s = sh, ex = exBy(s.x); if (sh.swStart) A.shSw(); if (has('kamera') && !kamFrei(() => { openSheet(s); A.kamLog(); }, () => openSheet(s))) return; const auf = kamAuf(ex, s.p ? s.v : 0, n => openSheet(Object.assign({}, s, n ? { v: n, sub: (s.sub ? s.sub + ', ' : '') + 'von der Kamera gezählt' } : {}))); if (auf) closeSheet(); else if (auf === false) closeSheet(); },
@@ -7348,7 +7348,9 @@ function nutFactor() {
 const FR = { pubs: {}, zu: {}, zg: {}, sicht: null, loading: false, at: 0, pushT: 0 }; // zu = nicht mehr sichtbar, zg = Zugang in dieser Sitzung schon eingetragen, sicht = wer mich sieht
 const frOn = () => !!(S.cfg.soc && S.cfg.soc.on && S.cfg.soc.code);
 // Daten anderer Leute nie ungeprüft übernehmen: Zahlen sind Zahlen, Namen sind kurzer Text
-const frNam = n => (typeof n === 'string' ? n : '').replace(/[<>\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 20) || 'Freund';
+// Name ohne unsichtbare Zeichen, höchstens 20 lang und nie mitten in einem Emoji abgeschnitten
+const nameRein = n => (typeof n === 'string' ? n : '').replace(/[<>\u0000-\u001f\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g, '').replace(/^[\u200c\u200d\s]+$/, '').trim().slice(0, 20).replace(/[\ud800-\udbff]$/, '');
+const frNam = n => nameRein(n) || 'Freund';
 function frRein(p) {
   p = p && typeof p === 'object' ? p : {}; const z = (k, m) => { const v = Math.round(+p[k]); return isFinite(v) ? clamp(v, 0, m) : 0; }, d = k => HKD.test(String(p[k] || '')) ? String(p[k]) : '';
   return { name: frNam(p.name), wk: d('wk'), lwk: d('lwk'), pts: z('pts', 99999), lpts: z('lpts', 99999), sets: z('sets', 9999), days: z('days', 7), lvl: z('lvl', 999), ri: z('ri', 99), streak: z('streak', 9999), rank: typeof p.rank === 'string' ? p.rank.slice(0, 30) : '', u: z('u', 9e15) };
@@ -7369,7 +7371,7 @@ function frPush() {
   if (!frOn() || !FB.db || !FB.user || WEGT || !zustOk()) return; clearTimeout(FR.pushT);
   FR.pushT = setTimeout(() => { if (WEGT || !FB.user || !gesehen || FR.start || !frOn()) return; /* erst wissen, welcher Code gilt */ try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d).catch(e => frNein(e, d.name)); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
 }
-const nameFehler = n => n.length < 2 ? 'Bitte einen Spitznamen mit mindestens 2 Zeichen.' : /@/.test(n) ? 'Bitte keine E-Mail-Adresse als Spitznamen.' : /[<>]/.test(n) ? 'Die Zeichen < und > gehen im Spitznamen nicht.' : '';
+const nameFehler = n => nameRein(n).length < 2 ? 'Bitte einen Spitznamen mit mindestens 2 Zeichen.' : /@/.test(n) ? 'Bitte keine E-Mail-Adresse als Spitznamen.' : /[<>]/.test(n) ? 'Die Zeichen < und > gehen im Spitznamen nicht.' : '';
 // Öffentliches Profil und alle eigenen Codes löschen. Klappt es nicht (kein Netz), holt der nächste Start es nach
 const SOCW = () => LS + ':socweg';
 async function socWeg(code) {
@@ -7484,7 +7486,7 @@ function vFriends() {
 Object.assign(A, {
   frKey(d) { ui.frk = d.k; render(); },
   async frStart() {
-    const name = (($('#fr-name') || {}).value || '').trim().slice(0, 20), nf = nameFehler(name); if (nf) return toast(nf); if (FR.start) return; FR.start = true; const soc = Object.assign({}, S.cfg.soc, { on: 1, name, code: '' });
+    const roh = ($('#fr-name') || {}).value || '', nf = nameFehler(roh), name = nameRein(roh); if (nf) return toast(nf); if (FR.start) return; FR.start = true; const soc = Object.assign({}, S.cfg.soc, { on: 1, name, code: '' });
     try { const code = await freiCode(); if (!code) return toast('Bitte noch einmal versuchen.');
       soc.code = code; await frist(FB.db.collection(RTN('fcodes')).doc(code).set({ uid: FB.user.uid })); await frist(FB.db.collection(RTN('pub')).doc(FB.user.uid).set(pubDoc(soc)));
       try { localStorage.removeItem(SOCW()); } catch (e) {} S.cfg.soc = soc; S.cfg.fr = S.cfg.fr || []; zgAlle(); touchCfg(); toast('Freunde sind an. Dein Code: ' + code);
@@ -7511,7 +7513,7 @@ Object.assign(A, {
   },
   // Sperren: aus der Liste, bei mir als gesperrt eintragen, meinen Eintrag dort löschen
   frSpDo() {
-    if (!sh || !FB.user) return; const id = sh.id, n = String(sh.n || '').slice(0, 20), me = FB.user.uid; S.cfg.soc = Object.assign({}, S.cfg.soc, { sp: Object.assign({}, S.cfg.soc.sp, { [id]: n }) });
+    if (!sh || !FB.user) return; const id = sh.id, n = nameRein(sh.n), me = FB.user.uid; S.cfg.soc = Object.assign({}, S.cfg.soc, { sp: Object.assign({}, S.cfg.soc.sp, { [id]: n }) });
     S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== id); closeSheet(); touchCfg(); frNach({ [zgP(me, id)]: 1, [zgP(id, me)]: 0 }); toast((n || 'Die Person') + ' ist gesperrt.');
   },
   async frFreiDo(d) {
@@ -7530,9 +7532,9 @@ Object.assign(A, {
     S.cfg.soc = Object.assign({}, S.cfg.soc, { code }); touchCfg(); frNach(weg); toast('Dein neuer Code: ' + code);
   },
   frDel(d) { closeSheet(); S.cfg.fr = (S.cfg.fr || []).filter(f => f.uid !== d.id); touchCfg(); if (FB.user) frNach({ [zgP(d.id, FB.user.uid)]: 0 }); },
-  frShare() { const txt = 'Trainier mit mir bei Mantaro! Mein Freundescode: ' + S.cfg.soc.code + '\n' + siteUrl(); try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Kopiert.')); } catch (e) {} },
+  frShare() { const txt = 'Trainier mit mir bei Mantaro! Mein Freundescode: ' + S.cfg.soc.code + '\n' + siteUrl(); try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Kopiert.'), () => toast('Kopieren ist nicht erlaubt. Schick den Code von Hand.')); } catch (e) {} },
   frName() { openSheet({ kind: 'frname', v: S.cfg.soc.name }); },
-  frNameSave() { const v = String(sh.v || '').trim().slice(0, 20); const nf = nameFehler(v); if (nf) return toast(nf); if (FR.nameW && nmK(frNam(v)) === FR.nameW) return toast('Bitte wähl einen anderen Spitznamen.'); const neu = v !== S.cfg.soc.name; S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); if (neu) zgAlle(); },
+  frNameSave() { const nf = nameFehler(String(sh.v || '')), v = nameRein(sh.v); if (nf) return toast(nf); if (FR.nameW && nmK(frNam(v)) === FR.nameW) return toast('Bitte wähl einen anderen Spitznamen.'); const neu = v !== S.cfg.soc.name; S.cfg.soc.name = v; closeSheet(); touchCfg(); frPush(); if (neu) zgAlle(); },
   frOff() { openSheet({ kind: 'confirm', title: 'Freunde ausschalten?', msg: 'Dein Freunde-Profil mit deinen Punkten wird gelöscht, dein Code gilt nicht mehr und niemand sieht dich mehr. Deine Freundesliste bleibt gespeichert.', yes: 'frOffDo', yesLabel: 'Ausschalten' }); },
   frOffDo() { closeSheet(); socWeg(S.cfg.soc.code); S.cfg.soc = Object.assign({}, S.cfg.soc, { on: 0, code: '' }); if (FR.sicht) FR.sicht = FR.sicht.filter(x => x.sperr); touchCfg(); toast('Freunde sind aus.'); }
 });
@@ -7751,7 +7753,7 @@ function shareWeekData() {
     stats: [[w.days, 'Trainingstage'], [st.cur, 'Tage Serie'], ['Level ' + x.L, x.name]], share: `Meine letzten 7 Tage: ${w.sets} Sätze an ${w.days} Tagen. ${frOn() && window.HT_SITE ? inviteLink() : SITE_URL}` };
 }
 Object.assign(A, {
-  inviteShare() { const txt = `Trainier mit mir bei Mantaro! ${natFrei() ? 'Hier ist mein Link:' : 'Mit meinem Link bekommen wir beide einen Monat Plus geschenkt:'} ${inviteLink()}`; try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Einladung kopiert. Schick sie an deine Freunde.')); } catch (e) {} },
+  inviteShare() { const txt = `Trainier mit mir bei Mantaro! ${natFrei() ? 'Hier ist mein Link:' : 'Mit meinem Link bekommen wir beide einen Monat Plus geschenkt:'} ${inviteLink()}`; try { if (navigator.share) return navigator.share({ text: txt }).catch(() => {}); } catch (e) {} try { navigator.clipboard.writeText(txt).then(() => toast('Einladung kopiert. Schick sie an deine Freunde.'), () => toast('Kopieren ist nicht erlaubt. Schick deinen Freunden den Code von Hand.')); } catch (e) {} },
   shareRec(d) { const o = shareRecData(d.x); if (o) shareImage(o, 'Rekord-' + d.x + '.png'); },
   shareWeek() { shareImage(shareWeekData(), 'Meine-Woche.png'); }
 });
