@@ -51,24 +51,28 @@ class Nutzer:
         return r['t']
     def zu(s): s.b.close()
 def einrichten(n,alter,cm='',kg='',sex='',pu=10,goal='all',tage=(0,2,4),dur=30,geraete=(),ber=('coach',),fertig=True,schritt=None):
-    # Einrichtung vom ersten Schritt bis zum Plan. ber = was außer dem Training zu sehen sein soll. schritt(name) wird vor jedem Weiter gerufen, zum Beispiel für ein Bild
-    S=schritt or (lambda x:0); W=lambda i: n.warte(f'#einr .ebar[aria-valuenow="{i}"]')
-    n.warte('#einr #ein-age'); n.pg.fill('#ein-age',str(alter))
-    for k,v in (('h',cm),('kg',kg)):
-        if v and n.da('#ein-'+k): n.pg.fill('#ein-'+k,str(v))
-    n.k(f'#einr [data-a=einSet][data-k=sex][data-v="{sex}"]',120); S('du'); n.k('#einr [data-a=einNext]',100); W(2); n.pg.wait_for_timeout(300)
-    S('pu'); n.k(f'#einr [data-a=einSet][data-k=pu][data-v="{pu}"]',100); W(3); n.pg.wait_for_timeout(300)
-    n.k(f'#einr [data-a=einSet][data-k=goal][data-v={goal}]',120); S('goal'); n.k('#einr [data-a=einNext]',100); W(4); n.pg.wait_for_timeout(300)
-    an=lambda q: n.ev("q=>document.querySelector('#einr '+q).getAttribute('aria-pressed')=='true'",q)
+    # Einrichtung (seit Version 34): Ziel, Alter und Liegestütze, Tage, dann der Plan. schritt(name) wird vor jedem Weiter gerufen, zum Beispiel für ein Bild.
+    # Größe, Gewicht, Geschlecht und die Bereiche fragt sie nicht mehr. Sie werden danach eingetragen, so wie man es in den Einstellungen tut
+    S=schritt or (lambda x:0); W=lambda i: n.warte(f'#einr .ebar[aria-valuenow="{i}"]'); an=lambda q: n.ev("q=>document.querySelector('#einr '+q).getAttribute('aria-pressed')=='true'",q)
+    n.warte('#einr [data-a=einSet][data-k=goal]'); S('goal'); n.k(f'#einr [data-a=einSet][data-k=goal][data-v={goal}]',120); W(2); n.pg.wait_for_timeout(300)
+    n.pg.fill('#ein-age',str(alter)); S('du'); S('pu'); n.k(f'#einr [data-a=einSet][data-k=pu][data-v="{pu}"]',100); W(3); n.pg.wait_for_timeout(300)
     for d in range(7):
         if an(f'[data-a=einTag][data-d="{d}"]')!=(d in tage): n.k(f'#einr [data-a=einTag][data-d="{d}"]',80)
-    n.k(f'#einr [data-a=einSet][data-k=dur][data-v="{dur}"]',100); S('tage'); n.k('#einr [data-a=einNext]',100); W(5); n.pg.wait_for_timeout(300)
+    n.k(f'#einr [data-a=einSet][data-k=dur][data-v="{dur}"]',100); S('tage'); n.k('#einr [data-a=einNext]',100); n.warte('#einr [data-a=einOk]',20000); n.pg.wait_for_timeout(300)
     for g in geraete: n.k(f'#einr [data-a=einGer][data-k={g}]',80)
-    S('geraete'); n.k('#einr [data-a=einNext]',100); W(6); n.pg.wait_for_timeout(300)
+    S('plan')
+    if fertig: n.k('#einr [data-a=einOk]',300); n.k('#einr [data-a=aboNein]',300,False); n.warte('#einr',weg=True); nachtrag(n,cm,kg,sex,ber)
+def nachtrag(n,cm='',kg='',sex='',ber=('coach',)):
+    n.pg.wait_for_timeout(1500) # erst den Stand vom Server abwarten
+    # über die Einstellungen: Bereiche und die Angaben, die die Einrichtung nicht mehr fragt
+    tu=lambda a,**d: n.ev("([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.assign(b.dataset,d);document.querySelector('#page').append(b);b.click();b.remove()}",[a,d]); alt=n.store()['test_users/u1/docs/cfg']['set']
     for k in ('coach','food','run','fr'):
-        if an(f'[data-a=einBer][data-k={k}]')!=(k in ber): n.k(f'#einr [data-a=einBer][data-k={k}]',80)
-    S('bereiche'); n.k('#einr [data-a=einNext]',100); n.warte('#einr [data-a=einOk]',20000); n.pg.wait_for_timeout(400); S('plan')
-    if fertig: n.k('#einr [data-a=einOk]',300)
+        if bool(alt.get('aus_'+k))==(k in ber): tu('berTog',k=k); n.pg.wait_for_timeout(80)
+    if cm or kg or sex:
+        tu('profile'); n.warte('#sheet #sh-h')
+        for k,v in (('h',cm),('kg',kg)):
+            if v: n.pg.fill('#sh-'+k,str(v))
+        n.k(f'#sheet [data-a=shSet][data-k=sex][data-v="{sex}"]',150); n.k('#sheet [data-a=profileSave]',500); n.k('#sheet [data-a=close]',300,False)
 def tage(start,n): d=D.date.fromisoformat(start); return [(d+D.timedelta(i)).isoformat() for i in range(n)]
 from PIL import Image
 def bogen(L,name,sp=5,w=390,h=844,f=.6):

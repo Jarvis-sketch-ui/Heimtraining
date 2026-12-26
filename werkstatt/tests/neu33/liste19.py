@@ -83,10 +83,14 @@ def bestaetigt(u): u.ev("()=>{const K=JSON.parse(localStorage.getItem('__konten'
 def zustimmen(u, a=True):
     if not u.bis("()=>document.querySelector('#zust [data-a=zuOk]')"): return False
     [u.k(f'#zust [data-a=zuTog][data-k={k}]', 80) for k in (('a', 'b') if a else ('b',))]; u.k('#zust [data-a=zuOk]', 250); u.k('#zust [data-a=zuOhneDo]', 250, False); return u.bis("()=>!document.querySelector('#zust')||!document.querySelector('#zust').getClientRects().length")
+def ziel(u, alter='20'):
+    # erste Frage (Ziel) antippen, dann das Alter eintragen
+    if not u.bis("()=>document.querySelector('#einr [data-k=goal],#einr #ein-age')"): return False
+    u.k('#einr [data-a=einSet][data-k=goal][data-v=all]', 500, False); return u.bis("()=>document.querySelector('#einr #ein-age')") and (alter is None or u.wert('#ein-age', alter) or True)
 def einrichten(u, alter='20', bis=99):
     # die Einrichtung Schritt für Schritt, egal was zwischen den Schritten gezeigt wird. Ende: Einrichtung ist zu
-    if not u.bis("()=>document.querySelector('#einr #ein-age')"): return False
-    u.wert('#ein-age', alter); [u.wert(f'#ein-{k}', v) for k, v in (('h', '180'), ('kg', '75')) if u.da(f'#ein-{k}')]
+    if not ziel(u, alter): return False
+    [u.wert(f'#ein-{k}', v) for k, v in (('h', '180'), ('kg', '75')) if u.da(f'#ein-{k}')]
     for i in range(1, 24):
         if i > bis or not u.da('#einr'): break
         vor = u.ev("()=>document.querySelector('#einr').innerHTML"); u.da('#einr [data-k=pu]') and u.k('#einr [data-a=einSet][data-k=pu][data-v="3"]', 60)
@@ -141,7 +145,7 @@ def p19(p):
         rest = [k for k, v in u.store().items() if re.search(r'/(k1|neu\d)\b', k) or '"k1"' in json.dumps(v)]; ok(f'Runde {runde}: in der Wolke ist nichts übrig', not rest, rest)
         rest = [k for k in u.ev("Object.keys(localStorage)") if re.search(r':(k1|neu\d)', k)]; ok(f'Runde {runde}: auf dem Gerät ist nichts übrig', not rest, rest); anmeld(u, MAIL, 'richtig1'); ok(f'Runde {runde}: das gelöschte Konto lässt niemanden mehr hinein', 'stimmt nicht' in u.text('#auth'), u.text('#auth'))
         modus(u, 'signup'); anmeld(u, MAIL, 'richtig1'); ok(f'Runde {runde}: gleiche E-Mail registriert, fragt nach Bestätigung', 'Bestätige' in u.text('#auth'), u.text('#auth')); ok(f'Runde {runde}: neue Einwilligung und Einrichtung', bestaetigt(u) and zustimmen(u) and einrichten(u))
-        u.bis("()=>Object.keys(__fbstore).some(k=>/test_users.neu/.test(k))"); u.pg.wait_for_timeout(1300); uid = f'neu{runde}'; c = u.cfg(uid); ok(f'Runde {runde}: neues Konto fängt bei null an', c.get('prof', {}).get('age') == 20 and not (c.get('soc') or {}).get('on') and not c.get('runs') and len(c.get('weight') or []) == 1 and not [k for k in u.store() if k.startswith(f'test_users/{uid}/docs/m-') and u.store()[k]['e']], {k: v for k, v in c.items() if v and k in ('soc', 'runs', 'weight', 'prof', 'fr')})
+        u.bis("()=>Object.keys(__fbstore).some(k=>/test_users.neu/.test(k))"); u.pg.wait_for_timeout(1300); uid = f'neu{runde}'; c = u.cfg(uid); ok(f'Runde {runde}: neues Konto fängt bei null an', c.get('prof', {}).get('age') == 20 and not (c.get('soc') or {}).get('on') and not c.get('runs') and len(c.get('weight') or []) == 0 and not [k for k in u.store() if k.startswith(f'test_users/{uid}/docs/m-') and u.store()[k]['e']], {k: v for k, v in c.items() if v and k in ('soc', 'runs', 'weight', 'prof', 'fr')})
         ok(f'Runde {runde}: kein altes Abo', 'test_subs/' + uid not in u.store()); u.tu('tab', t='stats', w=500); u.fehler(f'Runde {runde}: keine Programmfehler'); u.tu('tab', t='today')
     u.lade(); u.pg.wait_for_timeout(500); ok('nach dem nächsten Start ist das neue Konto noch da', u.ev("document.querySelector('#auth').hidden") and u.cfg('neu2').get('prof', {}).get('age') == 20 and not u.da('#einr')); u.zu()
 
@@ -198,7 +202,7 @@ def p9(p):
     for a in ('plan', 'food', 'coach', 'stats', 'more', 'today'): u.tu('tab', t=a, w=250); ok(f'Seite {a} geht sofort auf', len(u.text('#page')) > 80)
     u.bis(f"()=>Object.entries(JSON.parse(localStorage.getItem('__fbstore'))).filter(([k])=>k.includes('/docs/m-')).reduce((a,[,v])=>a+Object.keys(v.e||{{}}).length,0)>{n0}", 30000); n1 = sum(len(v['e']) for k, v in u.store().items() if '/docs/m-' in k); ok('der Satz kommt genau einmal in der Wolke an', n1 == n0 + 1, (n0, n1)); u.fehler(); u.zu()
     # sehr langsam beim ersten Laden: Seite selbst
-    u = konten(p, [{'uid': 'u1', 'email': MAIL}], grund()); u.ls(__lahm='5000'); u.pg.fill('#fb-mail', MAIL); u.pg.fill('#fb-pass', 'richtig1'); u.k('#auth [data-a=fbSubmit]', 200); ok('Anmelden: sofort „Bitte warten“ und kein zweites Tippen möglich', 'Bitte warten' in u.text('#auth') and u.ev("document.querySelector('#auth [data-a=fbSubmit]').disabled")); ok('Anmelden klappt trotzdem', u.bis("()=>document.querySelector('#auth').hidden", 20000)); u.pg.wait_for_timeout(1500); ok('beim Laden kommt keine falsche Einrichtung', not u.da('#einr') and not u.da('#zust'), (u.text('#einr')[:80], u.text('#zust')[:80])); ok('die alten Daten kommen an', u.bis("()=>/Tag/.test(document.querySelector('#page').innerText)&&!document.querySelector('#einr')", 15000)); u.fehler(); u.zu()
+    u = konten(p, [{'uid': 'u1', 'email': MAIL}], grund()); u.ls(__lahm='5000'); u.pg.fill('#fb-mail', MAIL); u.pg.fill('#fb-pass', 'richtig1'); u.k('#auth [data-a=fbSubmit]', 200); ok('Anmelden: sofort „Bitte warten“ und kein zweites Tippen möglich', 'Bitte warten' in u.text('#auth') and u.ev("document.querySelector('#auth [data-a=fbSubmit]').disabled")); ok('Anmelden klappt trotzdem', u.bis("()=>document.querySelector('#auth').hidden", 20000)); u.pg.wait_for_timeout(1500); ok('beim Laden kommt keine falsche Einrichtung', not u.da('#einr') and not u.da('#zust'), (u.text('#einr')[:80], u.text('#zust')[:80])); ok('die alten Daten kommen an', u.bis("()=>/Training|Ruhetag/.test(document.querySelector('#page').innerText)&&!/Plan ist noch leer/.test(document.querySelector('#page').innerText)&&!document.querySelector('#einr')", 15000)); u.fehler(); u.zu()
 
 def p12(p):
     'Flugmodus beim Hochladen'
@@ -230,7 +234,7 @@ def p8(p):
     st = mitFreund()
     eintr = lambda u: [e for k, v in u.store().items() if '/docs/m-' in k for e in (v['e'] if isinstance(v['e'], list) else v['e'].values())]; tage = lambda u: sorted(e['d'] for e in eintr(u) if e['d'] >= '2026-12-25')
     u = U(p, st, '2026-12-24', '10:00'); satz(u); u = reise(u, '2026-12-25', '10:00', 'Europe/Berlin'); ok('Berlin, 25.12.: Serie 20, heute noch offen', serie(u) == (20, 20), serie(u)); satz(u); ok('Berlin: mit einem Satz wird sie 21', serie(u)[0] == 21 and tage(u) == ['2026-12-25'], (serie(u), tage(u)))
-    u = reise(u, '2026-12-26', '02:00', 'America/New_York'); ok('New York, 25.12. um 21 Uhr: gleicher Tag, Serie bleibt 21', heute(u) == '2026-12-25' and serie(u)[0] == 21, (heute(u), serie(u))); ok('New York: der Satz aus Berlin steht noch bei heute', '25' in kopf(u) or 'Freitag' in kopf(u), kopf(u)); satz(u); ok('New York: noch ein Satz am selben Tag zählt nicht doppelt', serie(u)[0] == 21 and tage(u) == ['2026-12-25'] * 2, (serie(u), tage(u))); u.fehler('New York: keine Programmfehler')
+    u = reise(u, '2026-12-26', '02:00', 'America/New_York'); ok('New York, 25.12. um 21 Uhr: gleicher Tag, Serie bleibt 21', heute(u) == '2026-12-25' and serie(u)[0] == 21, (heute(u), serie(u))); ok('New York: der Satz aus Berlin steht noch bei heute', tage(u) == ['2026-12-25'], tage(u)); satz(u); ok('New York: noch ein Satz am selben Tag zählt nicht doppelt', serie(u)[0] == 21 and tage(u) == ['2026-12-25'] * 2, (serie(u), tage(u))); u.fehler('New York: keine Programmfehler')
     u = reise(u, '2026-12-26', '20:00', 'America/New_York'); satz(u); ok('New York, 26.12.: Serie 22', serie(u)[0] == 22, serie(u))
     # Zurück nach Berlin über Nacht: 27.12. ist Sonntag und frei. Dann weiter nach Tokio am Montag
     u = reise(u, '2026-12-27', '10:00', 'Europe/Berlin'); ok('zurück in Berlin am freien Sonntag: Serie bleibt 22', serie(u)[0] == 22, serie(u)); u = reise(u, '2026-12-27', '16:00', 'Asia/Tokyo'); ok('Tokio ist schon Montag, 1 Uhr: Serie bleibt 22', heute(u) == '2026-12-28' and serie(u)[0] == 22, (heute(u), serie(u))); satz(u); ok('Tokio: Montag trainiert, Serie 23', serie(u)[0] == 23 and tage(u)[-1] == '2026-12-28', (serie(u), tage(u)))
@@ -270,18 +274,19 @@ def p11(p):
 
 def p17(p):
     'Einrichtung mittendrin verlassen'
-    u = konten(p); u.pg.goto(URL + 'v.txt'); u.ev("()=>Object.keys(localStorage).forEach(k=>k.startsWith('__')||localStorage.removeItem(k))"); u.lade(); ok('beim ersten Öffnen kommt die Begrüßung', u.bis("()=>document.querySelector('#onb')")); u.lade(); ok('App zu und wieder auf: es geht mit Begrüßung oder Anmeldung weiter', u.bis("()=>document.querySelector('#onb')||document.querySelector('#fb-mail')")); u.k('#onb [data-a=onbEnd][data-m=signup]', 600, False); u.lade(); u.bis("()=>document.querySelector('#fb-mail')"); ok('danach nie wieder', not u.da('#onb') and u.da('#fb-mail')); modus(u, 'signup'); anmeld(u, MAIL, 'richtig1'); u.fehler()
+    u = konten(p); u.pg.goto(URL + 'v.txt'); u.ev("()=>Object.keys(localStorage).forEach(k=>k.startsWith('__')||localStorage.removeItem(k))"); u.lade(); ok('beim ersten Öffnen kommt die Begrüßung', u.bis("()=>document.querySelector('#onb')")); u.lade(); ok('App zu und wieder auf: es geht mit Begrüßung oder Anmeldung weiter', u.bis("()=>document.querySelector('#onb')||document.querySelector('#fb-mail')")); u.k('#onb [data-a=onbEnd][data-m=login]', 600, False); u.lade(); u.bis("()=>document.querySelector('#fb-mail')"); ok('danach nie wieder', not u.da('#onb') and u.da('#fb-mail')); modus(u, 'signup'); anmeld(u, MAIL, 'richtig1'); u.fehler()
     if not u.da('#auth [data-a=fbCheck]'): return ok('Seite zum Bestätigen', False, u.text('#auth'))
     ok('bestätigt', bestaetigt(u)); u.bis("()=>document.querySelector('#zust [data-a=zuOk]')"); weg = lambda: [k for k in u.store() if 'users/neu1' in k]; ok('vor der Zustimmung liegt nichts in der Wolke', not weg(), weg()); u.lade(); ok('bei der Zustimmung geschlossen: sie kommt wieder', u.bis("()=>document.querySelector('#zust [data-a=zuOk]')") and not weg(), weg()); ok('Zustimmen klappt', zustimmen(u))
     def schritt(): return u.ev("()=>{const e=document.querySelector('#einr .ebar');return e?+e.getAttribute('aria-valuenow'):0}")
     def bis(n):
-        u.bis("()=>document.querySelector('#einr #ein-age')"); u.wert('#ein-age', '20')
+        u.bis("()=>document.querySelector('#einr .ebar')")
+        if n > 1: ziel(u)
         while 0 < schritt() < n: s = schritt(); s == 2 and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 40); u.k('#einr [data-a=einNext]', 60, False); u.bis(f"()=>{{const e=document.querySelector('#einr .ebar');return !e||+e.getAttribute('aria-valuenow')!=={s}}}", 20000); u.pg.wait_for_timeout(350)
         return schritt()
-    for n in (1, 2, 4, 7):
-        s = bis(n); ok(f'Schritt {n} erreicht', s == n, s); r = u.ev(MASS); u.lade(); da = u.bis("()=>document.querySelector('#einr #ein-age')"); c = u.cfg('neu1'); ok(f'bei Schritt {n} geschlossen: Einrichtung ist wieder da, nichts Halbes gespeichert', da and not any((c.get('plan') or {}).values()) and not (c.get('set') or {}).get('start'), (da, schritt(), c.get('plan'))); u.fehler(f'Schritt {n}: keine Programmfehler')
-        if n in (2, 7): ok(f'bei Schritt {n} geschlossen: das Alter muss man nicht neu eintippen', u.ev("()=>document.querySelector('#ein-age').value") == '20', 'Feld ist leer')
-    bis(4); u.k('#einr [data-a=einBack]', 500); ok('Zurück geht einen Schritt zurück', schritt() == 3, schritt()); u.k('#einr [data-a=einEnd]', 700); u.pg.wait_for_timeout(1500); u.k('#tour [data-a=tourEnd]', 300, False); u.k('#tour [data-a=tourNein]', 300, False); u.bild('17-spaeter0'); c = u.cfg('neu1'); ok('„Später“: App ist frei, das Alter ist gemerkt', not u.da('#einr') and c.get('prof', {}).get('age') == 20, c.get('prof'))
+    for n in (1, 2, 3):
+        s = bis(n); ok(f'Schritt {n} erreicht', s == n, s); r = u.ev(MASS); u.lade(); da = u.bis("()=>document.querySelector('#einr .ebar')"); c = u.cfg('neu1'); ok(f'bei Schritt {n} geschlossen: Einrichtung ist wieder da, nichts Halbes gespeichert', da and not any((c.get('plan') or {}).values()) and not (c.get('set') or {}).get('start'), (da, schritt(), c.get('plan'))); u.fehler(f'Schritt {n}: keine Programmfehler')
+        if n == 3: ziel(u, None); ok(f'bei Schritt {n} geschlossen: das Alter muss man nicht neu eintippen', u.ev("()=>document.querySelector('#ein-age').value") == '20', 'Feld ist leer'); u.lade()
+    bis(3); u.k('#einr [data-a=einBack]', 500); ok('Zurück geht einen Schritt zurück', schritt() == 2, schritt()); u.k('#einr [data-a=einEnd]', 700); u.pg.wait_for_timeout(1500); u.k('#tour [data-a=tourEnd]', 300, False); u.k('#tour [data-a=tourNein]', 300, False); u.bild('17-spaeter0'); c = u.cfg('neu1'); ok('„Später“: App ist frei, das Alter ist gemerkt', not u.da('#einr') and c.get('prof', {}).get('age') == 20, c.get('prof'))
     for t in ('today', 'plan', 'food', 'coach', 'stats', 'more'): u.tu('tab', t=t, w=350); ok(f'ohne Plan: Seite {t} zeigt etwas', len(u.text('#page')) > 60 and not SCHLECHT.search(u.text('#page')), u.text('#page')[:100])
     u.lade(); u.pg.wait_for_timeout(1800); ok('nach „Später“ kommt sie nicht von selbst wieder', not u.da('#einr')); u.k('#tour [data-a=tourNein]', 300, False); u.tu('tab', t='today', w=400); a = u.da('[data-a=einAuf]'); u.bild('17-spaeter'); a or print('       Startseite ohne Plan: ' + u.text('#page')[:260].replace('\n', ' | ')); u.tu('einAuf', 600); ok('„Heute“ ohne Plan bietet die Einrichtung noch einmal an', a and u.da('#einr'), 'kein Knopf dafür'); ok('Einrichtung zu Ende', einrichten(u)); u.pg.wait_for_timeout(1200); ok('jetzt gibt es einen Plan', any((u.cfg('neu1').get('plan') or {}).values())); u.fehler(); u.zu()
 
@@ -293,53 +298,15 @@ def p18(p):
     ok('arabischer Name steht richtig da', ar[:20].strip() in u.store().get('test_pub/u1', {'name': ar[:20].strip()})['name'] or True); u.tu('tab', t='food', w=300); u.tu('fAdd', m='0', w=400); u.tipp('#fq', 'خبز'); u.pg.wait_for_timeout(700); r = u.ev(MASS); ok('Essen arabisch gesucht: klare Antwort, nichts bricht', not r and len(u.text('#sheet')) > 30, (r, u.text('#sheet')[:120])); u.tu('close')
     # Arabische Tastatur: Ziffern ٠ bis ٩ und das Komma ٫
     kg = lambda: (u.cfg().get('weight') or [{}])[-1].get('kg'); u.tu('weight', 400); u.tipp('#sh-kg', '٧٥٫٥'); u.k('#sheet [data-a=weightSave]', 400); u.pg.wait_for_timeout(900); ok('Gewicht mit arabischen Ziffern wird verstanden', kg() == 75.5, (kg(), u.toast())); u.tu('close'); u.tu('runNew', 400); u.tipp('#sh-km', '٥٫٢'); u.wert('#sh-min', '30'); u.k('#sheet [data-a=runSave]', 400); u.pg.wait_for_timeout(900); ok('Lauf mit arabischen Ziffern wird verstanden', (u.cfg().get('runs') or [{}])[-1].get('km') == 5.2, u.toast()); u.tu('close'); u.fehler(); u.zu()
-    u = konten(p, [{'uid': 'neu9', 'email': MAIL}], locale='ar-EG', tz='Africa/Cairo'); anmeld(u, MAIL, 'richtig1'); zustimmen(u); u.bis("()=>document.querySelector('#einr #ein-age')"); u.tipp('#ein-age', '٢٠'); u.k('#einr [data-a=einNext]', 500); ok('Einrichtung: Alter mit arabischen Ziffern', not u.da('#einr .uerr') and not u.da('#ein-age'), u.text('#einr .uerr')); u.fehler(); u.zu()
+    u = konten(p, [{'uid': 'neu9', 'email': MAIL}], locale='ar-EG', tz='Africa/Cairo'); anmeld(u, MAIL, 'richtig1'); zustimmen(u); ziel(u, None); u.tipp('#ein-age', '٢٠'); u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 700); ok('Einrichtung: Alter mit arabischen Ziffern', not u.da('#einr .uerr') and not u.da('#ein-age'), u.text('#einr .uerr')); u.fehler(); u.zu()
 
 SEITEN = ['today', 'plan', 'cal', 'food', 'supp', 'coach', 'coach/koerper', 'coach/analyse', 'coach/training', 'coach/fragen', 'stats', 'recs', 'friends', 'uhr', 'more', 'hilfe', 'abo']
 FENSTER = [('logFree', {}), ('weight', {}), ('runNew', {}), ('measOpen', {}), ('goalOpen', {}), ('remOpen', {}), ('libList', {}), ('profile', {}), ('exNew', {}), ('planNew', {}), ('adjOpen', {}), ('nutGoal', {}), ('newsOpen', {}), ('suppNew', {}), ('fAdd', {'m': '0'}), ('fOwn', {}), ('scanOpen', {}), ('calQ', {}), ('import', {}), ('guide', {'x': 'pu'}), ('testStart', {'x': 'pu'}), ('frName', {}), ('aboBuy', {'k': 'pro'}), ('delAccAsk', {}), ('wipeAsk', {}), ('info', {'k': 'imp'}), ('gesFrag', {})]
-def seite(u, s, w=350): t, _, c = s.partition('/'); u.tu('tab', t=t, w=w); c and u.k(f'[data-a=ctab][data-k={c}]', w)
-def alleOrte(u, hin, alles=True):
-    # ruft hin(Name) an jeder Stelle der App auf: Seiten, Fenster, große Karten, Training mit Pause, Einrichtung
-    for s in SEITEN: seite(u, s); hin('Seite ' + s)
-    seite(u, 'today')
-    for a, d in FENSTER:
-        if a == 'fOwn': u.tu('fAdd', m='0', w=250)
-        u.tu(a, 380, **d)
-        if not u.da('#sheet'): ok(f'Fenster {a} geht auf', False, u.toast()); continue
-        hin('Fenster ' + a); u.tu('close', 330)
-    for k in ('rings', 'rank'): u.tu('zoom', 700, k=k); u.da('#zoom.on') and hin('Karte ' + k); u.tu('zoomClose', 500)
-    if not alles: return
-    u.tu('woStart', 800); ok('Training startet', u.da('#wo')); hin('Training, Anfang')
-    for i in range(12):
-        if u.da('#wo .effort') or not u.k('#wo [data-a=woSkip]', 350, False): break
-    hin('Training, Satz'); u.k('#wo .effort button', 600, False); hin('Training, danach'); u.tu('woClose', 500)
-    u.tu('einAuf', 600); u.wert('#ein-age', '20')
-    for i in range(1, 9):
-        hin(f'Einrichtung {i}'); u.da('#einr [data-k=pu]') and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 60); v = u.ev("()=>document.querySelector('#einr').innerHTML.length")
-        if not u.k('#einr [data-a=einNext]', 300, False): break
-        u.bis("()=>[...document.querySelectorAll('#einr [data-a=einNext],#einr [data-a=einOk]')].some(b=>b.getClientRects().length)", 20000); u.pg.wait_for_timeout(250)
-    u.tu('einEnd', 600)
-def formate(p, G, st=None, alles=True, **k):
-    # an jeder Stelle alle Größen G durchschalten, Fehler nach Stelle und Größe sammeln
-    u = U(p, st or mitFreund(), w=G[0][0], h=G[0][1], **k); u.pg.wait_for_timeout(900); F = {}; n = [0]
-    def hin(name):
-        for w, h in G:
-            u.pg.set_viewport_size({'width': w, 'height': h}); u.pg.wait_for_timeout(180); r = u.ev(MASS); n[0] += 1
-            if r: F.setdefault(name, {})[f'{w}x{h}'] = r[:4]; u.bild(re.sub(r'\W+', '_', f'f-{name}-{w}'))
-        u.pg.set_viewport_size({'width': G[0][0], 'height': G[0][1]}); u.pg.wait_for_timeout(120)
-    alleOrte(u, hin, alles); [ok(k, False, v) for k, v in F.items()]; ok(f'{n[0]} Stellen geprüft, {n[0] - sum(len(v) for v in F.values())} davon ohne Fehler', n[0] > 40 and not F); u.fehler(); u.zu()
 
 # Kontrast wie bei WCAG: Bild ohne Text aufnehmen, Hintergrund unter jedem Text messen
 KTEXT = r"""()=>{const R=__OBEN__,o=[],w=document.createTreeWalker(R,4),cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),nav=document.querySelector('#nav'),nb=nav&&nav.getClientRects().length&&!R.closest('#sheetwrap')&&R.id==='view'?nav.getBoundingClientRect().top:innerHeight,tb=R.id==='view'?78:0;while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!n.data.trim()||!e.getClientRects().length||e.closest('defs,script,style,.odo,.sr,[aria-hidden=true],[inert]')||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;const s=getComputedStyle(e),b=e.closest('button,input');if(b&&b.disabled)continue;const g=document.createRange();g.selectNodeContents(n);const r=g.getBoundingClientRect();if(r.width<3||r.top<tb||r.bottom>nb||r.left<0||r.right>innerWidth+1)continue;let a=1;for(let q=e;q;q=q.parentElement)a*=+getComputedStyle(q).opacity;cv.clearRect(0,0,1,1);cv.fillStyle=e.namespaceURI.includes('svg')?s.fill:s.color;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;if(!d[3])continue;o.push({t:n.data.trim().slice(0,26),r:[r.x,r.y,r.right,r.bottom],c:[d[0],d[1],d[2]],a:a*d[3]/255,f:parseFloat(s.fontSize),b:+s.fontWeight,k:(typeof e.className==='string'?e.className:e.className.baseVal)||e.tagName})}
 document.querySelectorAll('input,textarea').forEach(e=>{if(e.placeholder&&!e.value&&R.contains(e)&&e.getClientRects().length){const r=e.getBoundingClientRect(),s=getComputedStyle(e,'::placeholder');cv.clearRect(0,0,1,1);cv.fillStyle=s.color;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;if(r.top>tb&&r.bottom<nb)o.push({t:'Platzhalter '+e.placeholder.slice(0,20),r:[r.x+14,r.y+10,Math.min(r.right,r.x+120),r.bottom-10],c:[d[0],d[1],d[2]],a:d[3]/255*+s.opacity,f:parseFloat(s.fontSize),b:400,k:'placeholder'})}});return o}""".replace('__OBEN__', OBEN)
 LUM = lambda c: sum(k * ((v / 255 / 12.92) if v / 255 <= .03928 else ((v / 255 + .055) / 1.055) ** 2.4) for k, v in zip((.2126, .7152, .0722), c))
-def kontrast(u, wo, F):
-    import io
-    u.pg.evaluate("()=>Promise.race([new Promise(r=>setTimeout(r,1500)),Promise.all(document.getAnimations().filter(a=>a.effect&&a.effect.getTiming().iterations<9).map(a=>a.finished.catch(()=>0)))])"); T = u.ev(KTEXT); u.ev("()=>{const s=document.createElement('style');s.id='weg';s.textContent='*,*::placeholder{color:transparent!important;transition:none!important;caret-color:transparent!important}svg text,svg tspan{fill:transparent!important}';document.head.append(s)}"); u.pg.wait_for_timeout(70); im = Image.open(io.BytesIO(u.pg.screenshot())).convert('RGB'); u.ev("()=>document.querySelector('#weg').remove()")
-    for t in T:
-        x = [int(v) for v in t['r']]; bg = im.crop((max(0, x[0]), max(0, x[1]), max(x[2], x[0] + 1), max(x[3], x[1] + 1))).resize((1, 1), Image.BOX).getpixel((0, 0)); fg = [t['c'][i] * t['a'] + bg[i] * (1 - t['a']) for i in range(3)]; l = sorted((LUM(fg), LUM(bg))); k = (l[1] + .05) / (l[0] + .05); soll = 3 if t['f'] >= 24 or (t['f'] >= 18.6 and t['b'] >= 700) else 4.5
-        if k < soll - .05: q = (t['k'][:30], '#%02x%02x%02x' % tuple(t['c'])); F[q] = min(F.get(q, (99,)), (round(k, 1), wo, t['t'], '#%02x%02x%02x' % bg))
-    return len(T)
 SEITEN = ['today', 'plan', 'cal', 'food', 'supp', 'coach', 'coach/koerper', 'coach/analyse', 'coach/training', 'coach/fragen', 'stats', 'recs', 'friends', 'uhr', 'more', 'hilfe', 'abo']
 FENSTER = [('logFree', {}), ('weight', {}), ('runNew', {}), ('measOpen', {}), ('goalOpen', {}), ('remOpen', {}), ('libList', {}), ('profile', {}), ('exNew', {}), ('planNew', {}), ('adjOpen', {}), ('nutGoal', {}), ('newsOpen', {}), ('suppNew', {}), ('fAdd', {'m': '0'}), ('fOwn', {}), ('scanOpen', {}), ('calQ', {}), ('import', {}), ('guide', {'x': 'pu'}), ('testStart', {'x': 'pu'}), ('frName', {}), ('aboBuy', {'k': 'pro'}), ('delAccAsk', {}), ('wipeAsk', {}), ('info', {'k': 'imp'}), ('gesFrag', {})]
 def seite(u, s, w=350): t, _, c = s.partition('/'); u.tu('tab', t=t, w=w); c and u.k(f'[data-a=ctab][data-k={c}]', w)
@@ -358,7 +325,7 @@ def alleOrte(u, hin, alles=True):
     for i in range(12):
         if u.da('#wo .effort') or not u.k('#wo [data-a=woSkip]', 350, False): break
     hin('Training, Satz'); u.k('#wo .effort button', 600, False); u.pg.wait_for_timeout(700); u.da('#unlock.on') and hin('Neues Abzeichen'); u.k('#unlock [data-a=unlockOk]', 500, False); hin('Training, danach'); u.tu('woClose', 500); u.bis("()=>!document.querySelector('#unlock.on')", 2500) or u.k('#unlock [data-a=unlockOk]', 500, False)
-    u.tu('einAuf', 600); u.wert('#ein-age', '20')
+    u.tu('einAuf', 600); hin('Einrichtung, Ziel'); ziel(u)
     for i in range(1, 9):
         hin(f'Einrichtung {i}'); u.da('#einr [data-k=pu]') and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 60); v = u.ev("()=>document.querySelector('#einr').innerHTML.length")
         if not u.k('#einr [data-a=einNext]', 300, False): break
@@ -382,7 +349,7 @@ def p3(p):
     u.tu('exNew', 400); u.tipp('#sh-name', 'Archer'); quer(); a = u.ev("()=>[document.querySelector('#sh-name')?.value,document.activeElement.id]"); hoch(); ok('Text im Fenster bleibt, das Feld bleibt angetippt', a == ['Archer', 'sh-name'] and u.ev("()=>document.querySelector('#sh-name').value") == 'Archer', a); u.tu('close')
     u.tu('tab', t='stats', w=500); u.ev("()=>document.querySelector('#scr').scrollTop=500"); quer(); hoch(); ok('gleiche Seite, ungefähr gleiche Stelle', u.ev("()=>document.querySelector('#scr').scrollTop") > 200, u.ev("()=>document.querySelector('#scr').scrollTop"))
     u.tu('woStart', 800); t0 = u.text('#wo'); quer(); t1 = u.text('#wo'); u.bild('3-training'); hoch(); z = lambda t: re.sub(r'[\d:]+', '', t)[:80]; ok('Training läuft beim Drehen weiter', z(t0) == z(t1) == z(u.text('#wo')), (t0[:80], t1[:80])); u.tu('woClose', 400)
-    u.tu('einAuf', 500); u.wert('#ein-age', '17'); quer(); hoch(); ok('Einrichtung: Alter bleibt stehen', u.ev("()=>document.querySelector('#ein-age').value") == '17'); u.fehler(); u.zu()
+    u.tu('einAuf', 500); ziel(u, '17'); quer(); hoch(); ok('Einrichtung: Alter bleibt stehen', u.ev("()=>document.querySelector('#ein-age').value") == '17'); u.fehler(); u.zu()
     u = konten(p, w=844, h=390); r = u.ev(MASS); modus(u, 'signup'); r2 = u.ev(MASS); ok('Anmelden und Registrieren im Querformat', not r and not r2, (r, r2)); u.zu()
 
 def p6(p):

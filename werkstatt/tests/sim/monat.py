@@ -22,7 +22,7 @@ with sync_playwright() as p:
     for i,tag in enumerate(tage(START,N)):
         wt=D.date.fromisoformat(tag).weekday(); uhr=R.choice(['06:50','12:30','16:45','18:20','21:15']); n.heute(tag,uhr)
         if i==0:
-            n.warte('#onb [data-a=onbEnd]'); n.k('[data-a=onbEnd][data-m=signup]',100); n.warte('#onb',weg=True); meld('nach Einführung')
+            n.warte('#onb [data-a=onbEnd]'); n.k('#onb .okopf [data-a=onbEnd]',100); n.warte('#onb',weg=True); meld('nach Einführung')
             n.warte('#zust'); n.pg.wait_for_timeout(300); n.k('[data-a=zuTog][data-k=a]',150); n.k('[data-a=zuTog][data-k=b]',150); n.k('[data-a=zuOk]',100)
             if not n.warte('#einr',muss=False): print('  !! Einrichtung kommt nicht')
             soll=dict(lena=[0,2,4],marco=[0,1,3,4,5],ute=[1,4])[wer]
@@ -33,7 +33,7 @@ with sync_playwright() as p:
             abo=n.da('#einr .eabo'); print('Hinweis auf Plus:',abo)
             if abo!=(wer=='ute'): print('  !! Hinweis auf Plus',wer,abo)
             if abo: meld('Hinweis auf Plus'); n.k('[data-a=aboNein]',100)
-            n.warte('#einr',weg=True); n.pg.wait_for_timeout(700); n.k('.neuhier [data-a=tourAb]',900)
+            n.warte('#einr',weg=True); nachtrag(n,P['h_cm'],P['kg'],P['sex'],('coach','food','run','fr') if wer=='marco' else ('coach','food','run')); n.tab('hilfe'); n.k('[data-a=tourAb][data-k=""]',900)
             for _ in range(20):
                 if not n.da('#tour .tkarte') : break
                 n.k('[data-a=tourNext]',450,False); 

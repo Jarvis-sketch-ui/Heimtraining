@@ -7,7 +7,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{localStorage.clear();localStorage.setItem('__fbstore','{}');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('heimtraining-seen','999');localStorage.setItem('ht-onb','1')}")
     pg.reload(); pg.wait_for_timeout(1500)
     pg.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.t='more';document.body.appendChild(b);b.click();b.remove();})()"); pg.wait_for_timeout(5000)
-    pg.locator(".icpick").scroll_into_view_if_needed(); pg.locator("[data-a=iconSet][data-v=puls]").click(); pg.wait_for_timeout(500)
+    pg.locator(".icpick").scroll_into_view_if_needed(); pg.locator("[data-a=iconSet][data-v=meer]").click(); pg.wait_for_timeout(500)
     print("ati:", pg.evaluate("document.getElementById('ati').getAttribute('href')"))
     pg.locator(".icpick").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
     pg.locator(".icpick").locator("xpath=..").screenshot(path="iconcard.png")
