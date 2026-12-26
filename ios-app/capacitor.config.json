@@ -1,0 +1,24 @@
+{
+  "appId": "app.mantaro",
+  "appName": "Mantaro",
+  "webDir": "www",
+  "backgroundColor": "#05060b",
+  "ios": {
+    "scheme": "App",
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  },
+  "server": {
+    "iosScheme": "mantaro",
+    "hostname": "localhost"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "presentationOptions": [
+        "banner",
+        "list",
+        "sound"
+      ]
+    }
+  }
+}

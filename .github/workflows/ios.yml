@@ -1,23 +1,120 @@
-# Baut die iPhone-App auf einem Mac von GitHub. Es wird nichts veröffentlicht.
+# Baut die iPhone-App auf einem Mac von GitHub, startet sie im Simulator und macht Bilder. Es wird nichts veröffentlicht.
+# Bilder: beim Lauf unten unter „Artifacts“, die wichtigsten stehen klein auch im Protokoll (Schritt „Bilder zeigen“).
 name: iPhone-App bauen
 on:
   push:
     branches: [werkstatt]
     paths: ['ios-app/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: ios
   cancel-in-progress: true
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  GERAET: iPhone 18 Pro
+  IOS: '27.2'
+  KENNUNG: app.mantaro.test
 jobs:
-  bauen:
-    runs-on: macos-26
-    timeout-minutes: 40
+  simulator:
+    name: Simulator und Bilder
+    runs-on: xcode-27
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      - name: Was ist da
+      - name: Web-Dateien bauen und ins Projekt legen
+        working-directory: ios-app
         run: |
-          sw_vers; ls /Applications | grep -i xcode
-          xcodebuild -version
-          xcrun simctl list runtimes
-          xcrun simctl list devices available | grep -i iphone | head -20
+          xcodebuild -version; node --version
+          npm ci --no-audit --no-fund
+          python3 bauen.py test sync
+          git status --short
+      - name: App bauen
+        working-directory: ios-app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project App.xcodeproj -scheme App -configuration Debug -destination "platform=iOS Simulator,name=$GERAET,OS=$IOS" -derivedDataPath ../../build/sim -quiet 2>&1 | tee ../../build-sim.log | grep -E 'error:|warning:|BUILD|FAILED' | sort -u | head -80
+      - name: Was in der App steckt
+        run: |
+          APP=ios-app/build/sim/Build/Products/Debug-iphonesimulator/App.app
+          ls $APP; du -sh $APP
+          plutil -extract CFBundleIcons json -o - $APP/Info.plist; echo
+          plutil -extract CFBundleDevelopmentRegion raw $APP/Info.plist; plutil -p $APP/de.lproj/InfoPlist.strings
+          xcrun assetutil --info $APP/Assets.car | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted({(x.get('AssetType'),x.get('Name')) for x in d if x.get('Name')}))"
+          codesign -d --entitlements - $APP 2>&1 | tail -20
+      - name: Im Simulator starten
+        run: |
+          set +e
+          APP=ios-app/build/sim/Build/Products/Debug-iphonesimulator/App.app; mkdir -p bilder
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys,os; d=json.load(sys.stdin)['devices']; r='iOS-'+os.environ['IOS'].replace('.','-'); print(next(g['udid'] for k,v in d.items() if k.endswith(r) for g in v if g['name']==os.environ['GERAET']))")
+          echo "ID=$ID" >> $GITHUB_ENV
+          xcrun simctl bootstatus $ID -b | tail -1
+          xcrun simctl status_bar $ID override --time 9:41 --batteryState charged --batteryLevel 100
+          xcrun simctl install $ID $APP
+          xcrun simctl ui $ID appearance dark
+          foto() { xcrun simctl io $ID screenshot --type=png bilder/$1.png >/dev/null 2>&1; }
+          # 1. so wie ein neuer Nutzer sie sieht
+          xcrun simctl launch --stdout=$PWD/bilder/start.log --stderr=$PWD/bilder/start.err --terminate-running-process $ID $KENNUNG
+          sleep 1; foto 0-startbild; sleep 14; foto 1-start-dunkel
+          # 2. mit Beispieldaten und Leiste, dunkel und hell
+          xcrun simctl launch --stdout=$PWD/bilder/probe.log --stderr=$PWD/bilder/probe.err --terminate-running-process $ID $KENNUNG -HTProbe seite
+          sleep 15; foto 2-seite-dunkel
+          xcrun simctl ui $ID appearance light; sleep 4; foto 3-seite-hell
+          echo '--- Start'; grep -v '^$' bilder/start.log | cut -c1-300 | tail -30
+          echo '--- Probe'; grep -v '^$' bilder/probe.log | cut -c1-400 | grep -E 'PROBE|error|warn|⚡️  \[' | tail -60
+          echo '--- Abstürze'; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i '^App' ; true
+      - name: Leiste und Zahnrad antippen
+        id: tippen
+        working-directory: ios-app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project App.xcodeproj -scheme App -destination "id=$ID" -derivedDataPath ../../build/sim -resultBundlePath ../../build/tippen.xcresult 2>&1 | grep -E "Test Case|error:|Executed|SUCCEEDED|FAILED" | cut -c1-400
+      - name: Bilder zeigen
+        if: always()
+        run: |
+          set +e; mkdir -p bilder/klein
+          xcrun xcresulttool export attachments --path ios-app/build/tippen.xcresult --output-path bilder/tippen >/dev/null
+          python3 - <<'P'
+          import json,os,re,shutil
+          d='bilder/tippen/'
+          if os.path.exists(d+'manifest.json'):
+              for t in json.load(open(d+'manifest.json')):
+                  for a in t.get('attachments',[]):
+                      n=re.sub(r'_\d+_[0-9A-F-]{36}','',a.get('suggestedHumanReadableName') or a['exportedFileName'])
+                      if n.endswith('.png') or n.endswith('.heic'): shutil.move(d+a['exportedFileName'],'bilder/'+n)
+          P
+          rm -rf bilder/tippen
+          for f in bilder/*.png bilder/*.heic; do [ -f "$f" ] || continue; n=$(basename "${f%.*}"); sips -Z 900 -s format jpeg -s formatOptions 55 "$f" --out "bilder/klein/$n.jpg" >/dev/null 2>&1; echo "BILD-ANFANG $n"; base64 -b 4000 -i "bilder/klein/$n.jpg"; echo "BILD-ENDE $n"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilder
+          path: |
+            bilder
+            ios-app/build-sim.log
+          retention-days: 7
+  geraet:
+    name: Für ein echtes iPhone (ohne Unterschrift)
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Web-Dateien der echten Fassung
+        working-directory: ios-app
+        run: |
+          npm ci --no-audit --no-fund
+          python3 bauen.py echt sync
+      - name: App bauen
+        working-directory: ios-app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath ../../build/geraet CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | grep -E 'error:|warning:|BUILD|FAILED' | sort -u | head -80
+      - name: Was in der App steckt
+        run: |
+          APP=ios-app/build/geraet/Build/Products/Release-iphoneos/App.app
+          ls $APP; du -sh $APP; lipo -info $APP/App
+          plutil -p $APP/Info.plist
+          test ! -e $APP/public/probe.js; ! grep -q HT_APPTEST=true $APP/public/index.html; ! strings $APP/App | grep -q HTProbe
+          find $APP -name PrivacyInfo.xcprivacy
+          xcrun assetutil --info $APP/Assets.car | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted({(x.get('AssetType'),x.get('Name')) for x in d if x.get('Name')}))"
