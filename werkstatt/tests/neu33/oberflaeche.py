@@ -68,5 +68,5 @@ with sync_playwright() as p:
     os.chdir(T); sys.path[:0] = [os.path.join(T, 'nativ')]; from basis2 import Handy
     u = Handy(p, 'a', '2026-12-23', store=json.loads(json.dumps(ST))); u.heute('2026-12-23'); tu(u, 'tab', t='friends'); t = u.text('#page'); ok('Android: Einladung verspricht keinen Monat Plus', 'Freunde einladen' in t and 'Monat Plus' not in t, t[:200])
     tu(u, 'tab', t='more'); ok('Android: Sicherung nennt nicht iCloud', 'iCloud' not in u.text('#page') and 'Google Drive' in u.text('#page'))
-    tu(u, 'aboOpen'); r = u.text('#view h1'); ok('Android: Überschrift „Alles frei“ mit Leerzeichen', r == 'Alles frei', r); u.zu()
+    tu(u, 'aboOpen'); r = u.ev("()=>document.querySelector('#view h1').textContent"); ok('Android: Überschrift „Alles frei“ mit Leerzeichen', r == 'Alles frei', r); u.zu()
 sys.exit(1 if schlecht else 0)

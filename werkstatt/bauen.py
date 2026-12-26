@@ -23,7 +23,9 @@ for q in ('admin/index.html','test/admin/index.html'):
 s=open(ROOT+'index.html',encoding='utf-8').read()
 # Start der App (werkstatt/start) und Hintergründe (werkstatt/hintergrund) werden zwischen ihren Marken frisch eingesetzt. Nur dort ändern, nie in index.html
 _l=lambda p: re.sub(r'(?m)^\s*//[^\n]*\n','',open(W+p,encoding='utf-8').read()).strip()
-for _a,_e,_t in (('/*START*/','/*ENDE-START*/',_l('start/start.css')),('<!--START-->','<!--ENDE-START-->',_l('start/start.html')+'\n<script>\n'+_l('start/start.js')+'\n</script>'),('/*GRUENDE*/','/*ENDE-GRUENDE*/',_l('hintergrund/gruende.js'))):
+import base64
+_f='@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,'+base64.b64encode(open(W+'schrift/geist.woff2','rb').read()).decode()+') format("woff2")}' # Schrift, Lizenz in werkstatt/schrift
+for _a,_e,_t in (('/*SCHRIFT*/','/*ENDE-SCHRIFT*/',_f),('/*START*/','/*ENDE-START*/',_l('start/start.css')),('<!--START-->','<!--ENDE-START-->',_l('start/start.html')+'\n<script>\n'+_l('start/start.js')+'\n</script>'),('/*GRUENDE*/','/*ENDE-GRUENDE*/',_l('hintergrund/gruende.js'))):
     assert s.count(_a)==1==s.count(_e),_a; i,j=s.index(_a)+len(_a),s.index(_e); s=s[:i]+'\n'+_t+'\n'+s[j:]
 s=csp(s); open(ROOT+'index.html','w',encoding='utf-8').write(s)
 for k,js in enumerate(re.findall(r'<script>(.*?)</script>',s,re.S)):

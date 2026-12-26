@@ -57,15 +57,15 @@ with sync_playwright() as p:
     mode['off']={'product_name':'Bauernbrot','nutriments':{}}; scan(); bis(da('#sheet [data-a=fOwnSave]')); t=n.text('#sheet'); ok('Produkt ohne Nährwerte: selbst eintragen','fehlen die Nährwerte' in t and n.ev("()=>document.querySelector('#sheet [data-f=n]').value")=='Bauernbrot',t); zu()
     mode['off']={'product_name':'Red Bull','quantity':'250 ml','product_quantity':250,'serving_quantity':250,'categories_tags':['en:beverages'],'nutriments':{'energy-kcal_100g':45,'carbohydrates_100g':11}}
     n.ev("()=>{const f=window.fetch;window.__f=f;window.fetch=async(...a)=>{if(String(a[0]).includes('openfoodfacts'))await new Promise(r=>setTimeout(r,900));return f(...a)}}"); anfr.clear(); scan(); bis("(document.querySelector('#scan-st')||{textContent:''}).textContent.includes('Gefunden')"); zu(); n.tab('today'); w(1200); ok('Fenster zu während der Suche: nichts springt auf',not n.da('#sheet'),n.text('#sheet')[:80]); n.ev('()=>{window.fetch=__f}')
-    n.tab('food'); scan(); bis(da('#sheet [data-a=fSave]')); n.k('#sheet [data-a=fSave]',400); n.ev("()=>{__code=''}"); t=n.text('#page'); ok('Red Bull in ml','250 ml' in t and 'zählt 220 ml' in t,t[:300])
-    n.k('#page [data-a=fEdit]',300); n.pg.fill('#fg','200'); n.k('[data-a=fSave]',400); t=n.text('#page'); ok('Menge geändert: zählt weiter als Trinken','200 ml' in t and 'zählt 180 ml' in t,t[:300])
+    n.tab('food'); scan(); bis(da('#sheet [data-a=fSave]')); n.k('#sheet [data-a=fSave]',400); n.ev("()=>{__code=''}"); t=n.text('#page'); ok('Red Bull in ml','250 ml' in t and '220 ml von 3.100' in ' '.join(t.split()),t[:300])
+    n.k('#page [data-a=fEdit]',300); n.pg.fill('#fg','200'); n.k('[data-a=fSave]',400); t=n.text('#page'); ok('Menge geändert: zählt weiter als Trinken','200 ml' in t and '180 ml von 3.100' in ' '.join(t.split()),t[:300])
     for _ in range(2):
         n.k('#page [data-a=fAdd]',300); n.pg.fill('#fq','200 ml Testbier'); w(250); n.k('#sheet [data-a=fGib]',300); zu()
     b=[x['w'] for x in cfg()['food']['2026-12-25'] if x['n']=='Testbier']; ok('Bier zählt auch beim zweiten Mal nicht',b==[0,0],b)
     n.k('[data-a=fDay][data-v="-1"]',300); n.tab('today'); (n.da('#page [data-a=fAdd]') or n.k('#page [data-a=pTog][data-k=mehr]',300)); n.k('#page [data-a=fAdd]',300)
     n.pg.fill('#fq','Banane'); w(250); n.k('#sheet [data-a=fGib]',300); zu(); F=cfg()['food']; ok('nach dem Vortag zählt wieder heute',any(x['n']=='Banane' for x in F['2026-12-25']) and not F.get('2026-12-24'),{k:[x['n'] for x in v] for k,v in F.items()})
     n.tab('food'); t=n.text('#page'); ok('3× pro Woche: 3 von 3 gezählt','4 von 10 Einnahmen' in t,re.findall(r'\d+ von \d+ Einn\w+',t))
-    n.k('#page [data-a=tab][data-t=supp]',400); n.k('[data-a=suppEdit][data-id=w1]',300); n.k('[data-a=suppDel]',300); n.k('.back',300); n.k('[data-a=fDay][data-v="-1"]',300); t=n.text('#page'); ok('Whey gelöscht: gestern bleiben 24 g Eiweiß','Davon 24 g' in t,t[:300]); n.k('[data-a=fDay][data-v="1"]',300)
+    n.k('#page [data-a=tab][data-t=supp]',400); n.k('[data-a=suppEdit][data-id=w1]',300); n.k('[data-a=suppDel]',300); n.k('.back',300); n.k('[data-a=fDay][data-v="-1"]',300); t=n.text('#page'); ok('Whey gelöscht: gestern bleiben 24 g Eiweiß','24 / 75 g' in t,t[:300]); n.k('[data-a=fDay][data-v="1"]',300)
     n.k('#page [data-a=tab][data-t=supp]',400)
     def neu(k,dose,mal=1):
         n.k('[data-a=suppNew]',250); n.k(f'[data-a=suppPick][data-k={k}]',250); n.pg.fill('#sheet [data-f=dose]',str(dose)); a=n.da('#supp-viel'); n.k('[data-a=suppSave]',480)
