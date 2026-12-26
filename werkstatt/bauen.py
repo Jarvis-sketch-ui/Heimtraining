@@ -7,6 +7,7 @@ und in werkstatt/aus/ die beiden Fassungen für Claude-Artifacts (artifact.html 
 import re,subprocess,sys,hashlib,base64,os,shutil
 W=os.path.dirname(os.path.abspath(__file__))+'/'; ROOT=os.path.dirname(W[:-1])+'/'; AUS=W+'aus/'; T=W+'tests/'; os.makedirs(AUS,exist_ok=True)
 sys.path.insert(0,W+'recht'); import bau as _recht # Rechtstexte aus werkstatt/recht/texte.py
+sys.path.insert(0,W+'mensch'); import fuegen as _mensch; _mensch.fuege() # Bewegungen der Person, die Übungen vormacht: figur/bewegung.js
 # Programmteile von Firebase und dem Barcode-Leser liegen in fb/ und zxing/ auf der eigenen Seite. Keine Adresse von Google oder einem CDN, sonst erfährt der Dienst schon beim Öffnen die IP-Adresse
 tA=open(ROOT+'admin/index.html',encoding='utf-8').read(); assert tA.count('src="../fb/')==3; open(ROOT+'test/admin/index.html','w',encoding='utf-8').write(tA.replace('src="../fb/','src="../../fb/'))
 # CSP: nur die eigenen Skripte (per Prüfsumme) und feste Adressen dürfen laufen. Eingeschmuggelter Code wird vom Browser blockiert.

@@ -46,7 +46,7 @@ Wird `passe` gebraucht, ist das fast immer besser als Winkel zu raten: Liegestü
 
 ```js
 B.klimm = {
-  ger: [['stange', { y: 2.45 }]],          // stange{y,z,b} barren{y,x,l} griffe{y,x,l,z} tisch{y,z,l} kiste{y,z,b,t} stuhl{y,z,r: Lehne -1 hinten, 1 vorn} wand{z,r} pfosten{x,z} sofa{z}
+  ger: [['stange', { y: 2.45 }]],          // kissen{x,y,z,t} stange{y,z,b} barren{y,x,l} griffe{y,x,l,z} tisch{y,z,l} kiste{y,z,b,t} stuhl{y,z,r: Lehne -1 hinten, 1 vorn} wand{z,r} pfosten{x,z} sofa{z}
   sicht: [142, 4],                          // Kamera: Drehung und Neigung, so dass man das Wichtige sieht
   mu: [['lat', 1], ['bizeps', .8]],         // brust schulter bizeps trizeps unterarm lat trapez bauch seite ruecken po quad beinhinten wade
   matte: [x, z, halbe Breite, halbe Länge], // nur wenn jemand liegt oder stützt

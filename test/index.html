@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-5vvRH9+EteAphjgy8oFz46CDVKQQcWUI9I6jG0CkSS0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-c1/HxGhNFAmQSMUHl6eaya4FsbvjoNdkPk4um85JKNU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -296,6 +296,7 @@ button.ex-name{text-align:left;color:inherit}
 .st{flex:none;font-size:16px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--well);color:var(--ink-2);white-space:nowrap}
 .st.ready,.st.good{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)}
 .st.almost{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+:root .st.haupt{background:var(--ink)!important;color:var(--base)}
 .st.hard,.st.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
 .st.bad{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad)}
 .rec{display:flex;flex-direction:column;gap:12px}
@@ -962,8 +963,16 @@ h2{letter-spacing:-.022em}
 .figur .sh{fill:var(--fig1)}.figur .sh2{fill:color-mix(in srgb,var(--fig1) 72%,#000)}
 .figur .ho{fill:var(--fig3)}.figur .ho2{fill:color-mix(in srgb,var(--fig3) 72%,#000)}
 .figur .so{fill:#fff}.figur .so2{fill:#c9ccd6}.figur .sc{fill:#ff6a3d}.figur .sc2{fill:#c44a24}.figur .sl{fill:#fff}.figur .sl2{fill:#c9ccd6}
-:root{--fig1:#0a9d92;--fig3:#2b3550;--fg-b:#28304a}:root[data-mode="dark"]{--fig1:#1fc4b6;--fig3:#4b5a84;--fg-b:#dfe5fa}
+:root{--fig1:var(--acc);--fig3:#2b3550;--fg-b:#28304a}:root[data-mode="dark"]{--fig1:var(--acc);--fig3:#4b5a84;--fg-b:#dfe5fa}
 .figur.gross{width:min(270px,82%);margin:2px auto 6px}
+/* Die Person, die vormacht */
+.fig3{display:flex;flex-direction:column;gap:10px}.fgb{position:relative;height:min(92vw,44vh,380px);min-height:230px;border-radius:22px;background:var(--well);overflow:hidden;touch-action:pan-y;cursor:grab}
+.fgc{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}.fig3.da .fgc{opacity:1}.fgo{position:absolute;inset:0;pointer-events:none}
+.fgm{opacity:0;transition:opacity .25s}.fgm.an{opacity:1}.fgm i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--base)}.fgm b{position:absolute;left:0;top:0;padding:6px 11px;border-radius:999px;background:var(--ink);color:var(--base);font-weight:600;font-size:15px;line-height:1.2;white-space:nowrap}.fgm u{position:absolute;left:0;top:-1px;height:2px;border-radius:2px;background:var(--ink);transform-origin:0 1px;opacity:.75}.fgm.rot i,.fgm.rot b,.fgm.rot u{background:#c62f3a;color:#fff}
+.eng .fgk .seg:not(.pseg){flex-wrap:nowrap}.eng .fig3 [data-f="d"]{display:none}
+.fgk{display:flex;gap:8px;align-items:center}.fgk .seg{flex:1;min-width:0}.fgk .icon svg{width:22px;height:22px;display:block}.fgk .icon[aria-pressed="true"]{background:var(--ink);color:var(--base)}.fgt{text-align:center}.fgt:empty{display:none}
+.fig3.off{display:none}.steps li{transition:color .25s}.fig3.da~div .steps:has(.an) li:not(.an){color:var(--ink-2,inherit);opacity:.55}
+.fig3s{display:block;aspect-ratio:1;width:100%}.fig3s img{display:block;border-radius:14px;width:100%;height:100%;object-fit:contain;animation:f3da .3s both}@keyframes f3da{from{opacity:0}}.fig3s:not([data-da]){background:none}.cjetzt .fig3s{width:132px;flex:none}.cskill .fig3s{width:min(100%,150px);align-self:center}
 .cmini{flex:none;width:62px}.cmini .figur{max-height:78px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cskill{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;min-width:0}
@@ -3446,7 +3455,8 @@ const INFO = {
     ['Produktsuche', 'Open Food Facts (Open Database License).'],
     ['Ferien und Feiertage', 'OpenHolidays (Open Database License).'],
     ['Foto und Kamera', 'SigLIP 2 und MoveNet von Google und der Barcode-Leser ZXing (alle Apache License 2.0), ONNX Runtime von Microsoft (MIT-Lizenz). Alles rechnet auf deinem Gerät.'],
-    ...(NAT() ? [['Android-App', 'Capacitor (MIT-Lizenz) und AndroidX (Apache License 2.0).']] : []),
+    ['Die Person, die vormacht', 'Körperform aus den freien Daten von MakeHuman (CC0). Bewegungen, Kleidung und Zeichnung sind für Mantaro selbst gemacht.'],
+    ...(NAT() ? [NAT().art === 'ios' ? ['iPhone-App', 'Capacitor (MIT-Lizenz).'] : ['Android-App', 'Capacitor (MIT-Lizenz) und AndroidX (Apache License 2.0).']] : []),
     ['KI-Coach', window.HT_SITE ? 'Läuft bei Cloudflare, sobald er eingeschaltet ist.' : 'In der Claude-Version nutzt der Coach Claude von Anthropic.'],
     ['Design', 'Die App nutzt die Systemschrift deines Geräts. Alle Grafiken, Abzeichen und die Muskelkarte sind für Mantaro selbst gezeichnet.']
   ]]
@@ -4361,7 +4371,7 @@ function render() {
   if (syncState !== 'init') tageFest();
   const enter = ui.enter, tipp = document.activeElement && document.activeElement.id === 'ki-t' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null; ui.enter = false;
   view.innerHTML = views[ui.tab](); const kt = $('#ki-t'); if (kt) { if (kt.value) kiHoch(kt); if (tipp) { kt.focus({ preventScroll: true }); try { kt.setSelectionRange(tipp[0], tipp[1]); } catch (e) {} } }
-  const wrap = view.firstElementChild;
+  f3Auf(); const wrap = view.firstElementChild;
   if (enter && wrap) { wrap.classList.add('enter'); herein(); }
   document.querySelectorAll('.tabbar button').forEach(b => { b.hidden = bAus(b.dataset.t); if (b.dataset.t === (TAB_OF[ui.tab] || ui.tab)) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   placeLens(tabIx(ui.tab)); qmSync(); if (enter) window.Glas.seite();
@@ -4845,7 +4855,7 @@ const ZB = blatt({ el: $('#zoom'), offen: () => document.body.classList.contains
 let shAlt = null; // was im Fenster stand, solange es noch zugeht: So lässt es sich wieder auffangen
 const SHB = blatt({ el: $('#sheet'), offen: () => !!sh, darf: () => !((sh || shAlt || {}).kind === 'laufrett'), mal: a => $('#sheetwrap').style.setProperty('--offen', a.toFixed(3)),
   los: () => closeSheet(true), wieder: () => { if (!shAlt) return; sh = shAlt; shAlt = null; $('#sheetwrap').classList.remove('closing', 'fang'); document.body.classList.add('sheet-open'); },
-  ende: () => { shAlt = null; const w = $('#sheetwrap'); w.hidden = true; w.classList.remove('closing', 'fang'); } });
+  ende: () => { shAlt = null; const w = $('#sheetwrap'); w.hidden = true; w.classList.remove('closing', 'fang'); if (F3.live && w.contains(F3.live.el)) f3Ende(); } });
 function openSheet(state) { const w = $('#sheetwrap'), neu = w.hidden, zu = w.classList.contains('closing'); shAlt = null; w.classList.remove('closing', 'fang'); if (sh && sh.swI) clearInterval(sh.swI); sh = state; drawSheet(); w.hidden = false; const el = $('#sheet'), t = el.querySelector('h2'); el.scrollTop = 0; if (neu || zu) SHB.auf(neu); el.setAttribute('aria-label', t ? t.textContent : 'Fenster'); if (!el.contains(document.activeElement)) el.focus({ preventScroll: true }); document.body.classList.add('sheet-open'); }
 // hand: mit dem Finger oder über den Rand geschlossen. Nur dann darf man es im Zugehen wieder fangen, nach „Speichern“ nicht
 function closeSheet(hand) { try { scanStop(); } catch (e) {} if (sh && sh.kind === 'gesfrage') gesNein(); const w = $('#sheetwrap'), geht = hand === true && sh && !sh.swI && !/^(scan|gesfrage|laufrett)$/.test(sh.kind); if (sh && sh.swI) clearInterval(sh.swI); shAlt = geht ? sh : null; sh = null; document.body.classList.remove('sheet-open'); if (w.hidden) return; w.classList.add('closing'); w.classList.toggle('fang', geht); if (w.contains(document.activeElement)) document.activeElement.blur(); SHB.zu(); }
@@ -4912,7 +4922,7 @@ function drawSheet() {
       <button class="btn primary block" data-a="planNameSave">Speichern</button>${sh.id && S.cfg.plans.length > 1 ? '<button class="btn danger block" data-a="planDel">Plan löschen</button>' : ''}`;
   } else if (sh.kind === 'guide') {
     const ex = exBy(sh.x), g = guideOf(ex), mu = exMu(ex), ms = MUS.filter(m => mu[m[0]]);
-    h = `<h2>${esc(ex.name)}</h2>${calKey(ex) ? figur(calKey(ex), 'gross') : ''}${ms.length ? `<div class="row" style="gap:6px">${ms.map(m => `<span class="st ${mu[m[0]] === 1 ? 'almost' : ''}">${m[1]}</span>`).join('')}</div>` : ''}`
+    h = `<h2>${esc(ex.name)}</h2>${f3Ex(ex) ? figur(f3Ex(ex), 'gross') : ''}${ms.length ? `<div class="row" style="gap:6px">${ms.map(m => `<span class="st ${mu[m[0]] === 1 ? 'haupt' : ''}">${m[1]}</span>`).join('')}</div>` : ''}`
       + (g ? `<div><p class="label">Ausführung</p><ol class="steps">${g.how.map(t => `<li>${t}</li>`).join('')}</ol></div><div><p class="label">Häufige Fehler</p><p>${g.err}</p></div><div><p class="label">Leichter</p><p>${g.easy}</p></div><div><p class="label">Schwerer</p><p>${g.hard}</p></div>`
         : ui.guides[sh.x] ? `<div class="ai-out">${esc(ui.guides[sh.x])}</div><p class="muted">Von Claude geschrieben.</p>`
         : ui.guideBusy ? `<span class="think" aria-label="Anleitung wird geladen"><i></i><i></i><i></i></span>`
@@ -4954,7 +4964,7 @@ function drawSheet() {
       <div id="lib-list">${libRows()}</div>`;
   } else if (sh.kind === 'libEx') {
     const l = LIB.find(q => q.n === sh.n), g = l && GUIDE[l.n]; if (!l) return closeSheet();
-    h = `<div><h2>${esc(l.n)}</h2><div class="row" style="gap:6px;flex-wrap:wrap">${MUS.filter(m => l.mu[m[0]]).map(m => `<span class="st ${l.mu[m[0]] === 1 ? 'almost' : ''}">${m[1]}</span>`).join('')}<span class="st">${LVL[l.lv]}</span><span class="st">${EQ[l.eq]}</span><span class="st">${l.t ? 'Zeit' : 'Wiederholungen'}</span></div></div>`
+    h = `<div><h2>${esc(l.n)}</h2><p class="muted">${LVL[l.lv]}, ${EQ[l.eq].toLowerCase() === 'ohne geräte' ? 'ohne Geräte' : EQ[l.eq]}</p></div>${f3Key(l.n) ? figur(f3Key(l.n), 'gross') : ''}<div class="row" style="gap:6px;flex-wrap:wrap">${MUS.filter(m => l.mu[m[0]]).map(m => `<span class="st ${l.mu[m[0]] === 1 ? 'haupt' : ''}">${m[1]}</span>`).join('')}</div>`
       + (g ? `<div><p class="label">Ausführung</p><ol class="steps">${g.how.map(t => `<li>${t}</li>`).join('')}</ol></div><div><p class="label">Häufige Fehler</p><p>${g.err}</p></div><div><p class="label">Leichter</p><p>${g.easy}</p></div><div><p class="label">Schwerer</p><p>${g.hard}</p></div>` : '')
       + (sh.x ? '' : variListe(l.n)) + `<p class="muted">Brich ab, wenn etwas schmerzt.</p>` + (() => { const x = sh.x && exBy(sh.x), q = x && coachGroups().find(q => q.x === sh.x), z = q && varZiel(sh.x, q.sets, q.target, l.n);
         if (!z) return `<button class="btn primary block" data-a="sugAdd" data-n="${esc(l.n)}">Zum Plan hinzufügen</button><button class="btn block" data-a="libBack">Zur Liste</button>`;
@@ -5000,7 +5010,7 @@ function drawSheet() {
   } else if (sh.kind === 'confirm') {
     h = `<h2>${sh.title}</h2><p class="muted">${sh.msg}</p><button class="btn danger block" data-a="${sh.yes}">${sh.yesLabel}</button>`;
   }
-  el.innerHTML = h + (/^(laufrett|news|kamok|gesfrage|zuweg)$/.test(sh.kind) ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' || sh.kind === 'calEx' || sh.kind === 'calSk' || sh.kind === 'calQ' || (sh.kind === 'frmeld' && sh.da) ? 'Schließen' : 'Abbrechen'}</button>`);
+  el.innerHTML = h + (/^(laufrett|news|kamok|gesfrage|zuweg)$/.test(sh.kind) ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' || sh.kind === 'calEx' || sh.kind === 'calSk' || sh.kind === 'calQ' || (sh.kind === 'frmeld' && sh.da) ? 'Schließen' : 'Abbrechen'}</button>`); f3Auf(el);
 }
 const lastVal = x => { const es = cache().all.filter(e => e.x === x); return es.length ? es[es.length - 1].v : (exBy(x).type === 'time' ? 30 : 10); };
 const findItem = id => { for (let d = 0; d < 7; d++) { const i = S.cfg.plan[d].findIndex(it => it.id === id); if (i >= 0) return { d, i, it: S.cfg.plan[d][i] }; } return null; };
@@ -7853,7 +7863,42 @@ const FT = (() => {
   };
 })();
 const FIGR = { f: '<rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', b: '<rect x="34" y="10.4" width="52" height="3.2" rx="1.6"/>', b2: '<path d="M60 47V92"/><rect x="40" y="45" width="40" height="3.2" rx="1.6"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', b3: '<rect x="34" y="38.4" width="52" height="3.2" rx="1.6"/>', w: '<rect x="101.6" y="-8" width="4" height="100" rx="1.6"/>', k: '<path d="M2 66.9H50Q53 66.9 53 69.9V91H2Z"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', t: '<path d="M20 45V91"/><rect x="10" y="41.4" width="54" height="3.4" rx="1.7"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', c: '<path d="M84 80V112M101 80V112"/><rect x="80" y="77.6" width="25" height="3.4" rx="1.7"/>', s: '<path d="M91 68V91M109 68V91"/><rect x="87" y="65.4" width="26" height="3.4" rx="1.7"/>', s2: '<path d="M25 74V91M43 74V91"/><rect x="20" y="71" width="27" height="3.4" rx="1.7"/>', p: '<path d="M82 6V91"/>', g: '<path d="M58 48V91"/><rect x="45" y="45" width="26" height="3.2" rx="1.6"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', g3: '<path d="M50 72V91"/><rect x="42" y="70" width="17" height="3" rx="1.5"/><rect x="2" y="90.6" width="116" height="3.4" rx="1.7"/>', z: '<path d="M2 66H11Q14 66 14 69V91H2Z"/>' };
+/* ---------- Die Person macht vor: echter 3D-Körper aus figur/ (erst geladen, wenn er gebraucht wird). Ohne 3D-Grafik bleibt die gezeichnete Figur darunter ---------- */
+const F3 = { da: null, aus: false, live: null, bild: {}, schlange: [], an: false }, F3N = { 'knie-liegestütze': 'knieli', 'breite liegestütze': 'breit', 'diamant-liegestütze': 'diamant', 'wand-liegestütze': 'wandli', 'liegestütze mit erhöhten händen': 'lhoch', 'liegestütze mit füßen erhöht': 'fusshoch', 'untergriff-klimmzüge': 'unterg', 'enge klimmzüge': 'klimmeng', 'enge untergriff-klimmzüge': 'untereng', 'breite klimmzüge': 'klimmbreit', 'l-sit-klimmzüge': 'klimml', 'bogen-klimmzüge': 'klimmbogen', 'rudern mit gebeugten knien': 'rudknie', 'dips am stuhl': 'stuhldips', 'hängen an der stange': 'haeng', 'sumo-kniebeugen': 'sumo', 'bulgarische kniebeugen': 'bulg', 'kosakenkniebeuge': 'kosak', 'plank': 'plank' };
+const f3Key = n => { n = exNeuN(n).toLowerCase(); return Object.keys(CX).find(k => CX[k][0].toLowerCase() === n) || F3N[n] || ''; }, f3Ex = ex => calKey(ex) || (ex ? f3Key(ex.name) : '');
+const f3Farben = () => { const a = ACCENTS[akz()], h = document.documentElement.dataset.mode !== 'dark'; return { akzent: a === '#ffffff' ? (h ? '#3b3f48' : '#c9ccd4') : a, hell: h }; }, f3Koerper = () => prof().sex === 'w' ? 'w' : 'm';
+const f3Lad = () => F3.da = F3.da || (async () => { const o = IS_TEST && !NAT() ? '../' : ''; await loadScript(o + 'figur/figur.js'); await loadScript(o + 'figur/bewegung.js'); await window.FIGUR.laden(); return window.BEWEGUNG; })().catch(e => { F3.da = null; throw e; });
+const f3Id = k => k + f3Koerper() + JSON.stringify(f3Farben());
+function f3Aus() { F3.aus = true; if (F3.live) f3Ende(); document.querySelectorAll('[data-f3]').forEach(e => { e.outerHTML = figAlt(e.dataset.f3, e.dataset.cls); }); }
+function f3Ende() { const l = F3.live; F3.live = null; if (l) { l.h && l.h.ende(); l.el.remove(); } }
+async function f3Bilder() { // Standbilder nacheinander, damit nichts ruckelt
+  if (F3.an) return; F3.an = true;
+  try { const B = await f3Lad(); while (F3.schlange.length) { const k = F3.schlange.shift(), id = f3Id(k); if (!F3.bild[id] && B[k]) F3.bild[id] = await window.FIGUR.bild(B[k], { koerper: f3Koerper(), farben: f3Farben(), w: 240, h: 240 }); if (F3.bild[id]) document.querySelectorAll(`.fig3s[data-f3="${k}"]:not([data-da])`).forEach(e => { e.dataset.da = 1; e.innerHTML = `<img alt="" src="${F3.bild[id]}">`; }); await new Promise(r => setTimeout(r)); } }
+  catch (e) { F3.schlange = []; if (navigator.onLine !== false) f3Aus(); }
+  F3.an = false;
+}
+function f3Auf(w) { // nach jedem Neuzeichnen: Standbilder füllen, laufende Vorführung behalten
+  if (F3.aus) return; const l = F3.live, g = (w || document).querySelector('.fig3[data-f3]');
+  if (g && !g.dataset.an) { if (l && l.key === g.dataset.f3 && l.id === f3Id(l.key) && l.el !== g) g.replaceWith(l.el); else { if (l) f3Ende(); f3Start(g); } } else if (!g && w && l && !l.el.isConnected) f3Ende();
+  const n = [...document.querySelectorAll('.fig3s:not([data-da])')].map(e => e.dataset.f3).filter(k => !F3.schlange.includes(k)); if (n.length) { F3.schlange.push(...new Set(n)); f3Bilder(); }
+}
+function f3Start(el) {
+  const key = el.dataset.f3, l = F3.live = { key, el, id: f3Id(key), h: null, pause: false, langsam: false, falsch: false }; el.dataset.an = 1;
+  f3Lad().then(B => { if (F3.live !== l) return; const U = B[key]; if (!U) throw Error('fehlt'); l.U = U;
+    l.h = window.FIGUR.zeige(el.querySelector('.fgb'), U, { koerper: f3Koerper(), farben: f3Farben(), bereit: () => { el.classList.add('da'); if (REDUCE && !l.pause) { l.pause = true; l.h.halt(); f3Knopf(); } }, fehler: f3Aus,
+      schritt: i => { const o = el.parentNode && el.parentNode.querySelector('ol.steps'); if (o && o.children.length === 3) [...o.children].forEach((x, j) => x.classList.toggle('an', j === i && !l.falsch)); } }); f3Knopf();
+  }).catch(() => { if (F3.live !== l) return; if (navigator.onLine === false) { el.classList.add('off'); F3.live = null; } else f3Aus(); });
+}
+function f3Knopf() { const l = F3.live; if (!l) return; const q = k => l.el.querySelector(`[data-f="${k}"]`); q('p').innerHTML = l.pause ? F3I.los : F3I.halt; q('p').setAttribute('aria-label', l.pause ? 'Abspielen' : 'Anhalten'); q('l').setAttribute('aria-pressed', l.langsam); l.el.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(l.falsch) === b.dataset.v)); l.el.querySelector('.fgt').textContent = l.falsch ? l.U.falsch.text : ''; }
+const F3I = { los: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.3-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6Z" fill="currentColor"/></svg>', halt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>', dreh: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c1.6 0 3 .2 4.3 .6"/><path d="M13.5 5.6l3 3-3 3"/></svg>' };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.fig3 [data-f]'), l = F3.live; if (!b || !l || !l.h || !l.el.contains(b)) return; const f = b.dataset.f;
+  if (f === 'p') { l.pause = !l.pause; l.h.pause(l.pause); } else if (f === 'l') { l.langsam = !l.langsam; l.h.setTempo(l.langsam ? .5 : 1); if (l.pause) { l.pause = false; l.h.pause(false); } } else if (f === 'd') l.h.seite(l.h.winkel() + 90); else if (f === 'v') { const w = b.dataset.v === 'true'; if (w !== l.falsch) { l.falsch = w; l.h.zeigFehler(w); if (l.pause) { if (REDUCE) l.h.halt(); else { l.pause = false; l.h.pause(false); } } } } f3Knopf(); });
 function figur(key, cls) {
+  if (F3.aus) return figAlt(key, cls); const n = esc(CX[key] ? CX[key][0] : Object.keys(F3N).find(x => F3N[x] === key) || '');
+  if (cls === 'gross') return `<div class="fig3" data-f3="${key}" data-cls="gross"><div class="fgb" role="img" aria-label="Eine Person macht die Übung vor: ${n}"></div><div class="fgk"><div class="seg"><button data-f="v" data-v="false" aria-pressed="true">Richtig</button><button data-f="v" data-v="true" aria-pressed="false">Fehler</button></div><button class="icon" data-f="l" aria-pressed="false" aria-label="Halbes Tempo">½</button><button class="icon" data-f="d" aria-label="Von der Seite ansehen">${F3I.dreh}</button><button class="icon" data-f="p" aria-label="Anhalten">${F3I.halt}</button></div><p class="fgt" role="status"></p></div>`;
+  const b = F3.bild[f3Id(key)]; return `<span class="fig3s" data-f3="${key}" data-cls="${cls || ''}"${b ? ' data-da="1"' : ''}>${b ? `<img alt="" src="${b}">` : ''}</span>`;
+}
+function figAlt(key, cls) {
   let f = FIGP[key]; if (!f) return ''; if (cls === 'still' && f[2]) f = [f[0], f[/^(neg|hpn|mun|dfn|einn|pin|kick|knie|beinh)$/.test(key) ? 1 : 2]]; const bew = f[2] && !REDUCE, n = 7, P = bew ? Array.from({ length: n }, (_, i) => figPkt(figMix(f[1], f[2], i / (n - 1), f[3] === 'roh'), key)) : [figPkt(f[1], key)], vz = FIGV.has(key) ? 1 : -1;
   // Winkel fortlaufend machen, sonst dreht sich ein Arm einmal ganz herum
   for (let i = 1; i < P.length; i++) P[i].forEach((t, j) => { while (t[1] - P[i - 1][j][1] > 180) t[1] -= 360; while (t[1] - P[i - 1][j][1] < -180) t[1] += 360; });
@@ -7975,7 +8020,7 @@ function calToday() { const c = calC(); if (!c) return ''; const b = c.goals.map
   if (!effItems(today()).some(q => q.cal)) return ''; const a = calStand(c.goals[0]); return `<button class="card glass teaser" data-a="tab" data-t="cal"><span class="cmini">${figur(a.key, 'still')}</span><span class="grow"><b>Heute ist Skill-Tag</b><span class="muted">${c.goals.map(s => SK[s][0]).join(', ')}</span></span><span class="muted">›</span></button>`; }
 const calQuelle = q => `<div class="cq"><b>${CQ[q][0]}</b><p>${CQ[q][1]}</p><p style="color:var(--ink)">In der App: ${CQ[q][2]}</p><a href="${esc(CQ[q][3])}" target="_blank" rel="noopener">Quelle öffnen</a></div>`;
 Object.assign(SHX, {
-  calEx: () => { const k = sh.k, g = calGuide(k), qs = CX[k][5].slice(1).split(',').filter(Boolean), mu = calMu(k); return `<h2>${CX[k][0]}</h2>${figur(k, 'gross')}<div class="row" style="gap:6px">${MUS.filter(m => mu[m[0]]).map(m => `<span class="st ${mu[m[0]] === 1 ? 'almost' : ''}">${m[1]}</span>`).join('')}</div><div><p class="label">So geht es</p><ol class="steps">${g.how.map(t => `<li>${t}</li>`).join('')}</ol></div><div><p class="label">Häufige Fehler</p><p>${g.err}</p></div><div class="pair"><div><p class="label">Leichter</p><p>${g.easy}</p></div><div><p class="label">Schwerer</p><p>${g.hard}</p></div></div>
+  calEx: () => { const k = sh.k, g = calGuide(k), qs = CX[k][5].slice(1).split(',').filter(Boolean), mu = calMu(k); return `<h2>${CX[k][0]}</h2>${figur(k, 'gross')}<div class="row" style="gap:6px">${MUS.filter(m => mu[m[0]]).map(m => `<span class="st ${mu[m[0]] === 1 ? 'haupt' : ''}">${m[1]}</span>`).join('')}</div><div><p class="label">So geht es</p><ol class="steps">${g.how.map(t => `<li>${t}</li>`).join('')}</ol></div><div><p class="label">Häufige Fehler</p><p>${g.err}</p></div><div class="pair"><div><p class="label">Leichter</p><p>${g.easy}</p></div><div><p class="label">Schwerer</p><p>${g.hard}</p></div></div>
     <div><p class="label">Beleg: ${calBeleg(k)}</p>${CX[k][5][0] === 'e' ? '<p class="muted">Für diese Stufe gibt es keine passende Studie, die wir kennen. Unter Trainern ist sie üblich.</p>' : CX[k][5][0] === 't' ? '<p class="muted">Die Trainingsart ist untersucht. Diese genaue Übung und die Reihenfolge sind Trainer-Erfahrung.</p>' : ''}${qs.map(calQuelle).join('')}</div><p class="muted">Hör auf, wenn ein Gelenk schmerzt.</p>${sh.zu ? `<button class="btn block" data-a="calSk" data-s="${sh.zu}">Zurück zu ${SK[sh.zu][0]}</button>` : ''}`; },
   calSk: () => { const s = sh.s, c = calC(), an = c && c.goals.includes(s), a = an ? calStand(s) : null; return `<div><h2>${SK[s][0]}</h2><p class="muted">${SK[s][1]}. ${CART[SK[s][3]]}, ${CSTUFE[SK[s][2]]}${SK[s][4] ? ', mit Stange' : ''}.</p></div>${figur(SK[s][5], 'gross')}<div class="cstufen">${SK[s][6].map((st, i) => `<div class="${a ? (i < a.k || a.fertig ? 'd' : i === a.k ? 'c' : '') : ''}"><button data-a="calEx" data-k="${st[0]}" data-zu="${s}"><i>${a && (i < a.k || a.fertig) ? '✓' : i + 1}</i><span style="flex:1;min-width:0"><b>${CX[st[0]][0]}</b><span class="muted">Ziel ${calVor(st[0], st[1], st[2])}</span></span>${an && i !== a.k ? '' : '<span class="muted">›</span>'}</button>${an && i !== a.k ? `<button class="btn small" data-a="calHier" data-s="${s}" data-i="${i}">Hier üben</button>` : ''}</div>`).join('')}</div>${an ? '' : '<button class="btn primary block" data-a="calStart" data-s="' + s + '">Das will ich lernen</button>'}`; },
   calQ: () => `<h2>Worauf der Plan beruht</h2><p class="muted">Belegt sind die Grundregeln: Fortschritt über schwerere Varianten, Pausen, Halteübungen, Aufwärmen. Für Skills wie Muscle-up, Planche oder die Lever-Übungen gibt es kaum gute Studien. Diese Stufen und alle Zahlen für den Wechsel zur nächsten Stufe sind Trainer-Erfahrung.</p><p class="muted">Viele Studien sind klein und wurden mit Erwachsenen gemacht.</p>${Object.keys(CQ).map(calQuelle).join('')}`,

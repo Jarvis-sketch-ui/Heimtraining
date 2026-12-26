@@ -858,5 +858,6 @@ B.mun = {
   zeig: [[0, 'handL', 'Oben im Stütz starten'], [1, 'ellbogenL', 'Langsam in den Dip'], [1, 'brust', 'Stange nah am Körper'], [2, 'ellbogenL', 'Bis die Arme lang sind']],
   falsch: { text: 'Du fällst beim Übergang durch.', ab: [['stuetz', 0, 1, 0], ['dip', .8, 0, 1], ['drueber', .3, 0, 1], ['bauch', .16, 0, 1], ['brust', .16, 0, 1], ['zug', .16, 0, 2], ['haeng', .3, 1.2, 2], ['knie', .7, .3, 0], ['zug', .3, 0, 0], ['brust', .2, 0, 0], ['bauch', .16, 0, 0], ['drueber', .24, 0, 0], ['dip', .16, .06, 0], ['stuetz', .7, .6, 0]], zeig: [[1, 'brust', 'Langsam über die Stange'], [2, 'handL', 'Nicht durchfallen']] }
 };
+for (const k of ['klimm', 'unterg', 'klimmeng', 'untereng', 'klimmbreit', 'klimml', 'rudern', 'rudknie', 'neg', 'fuss', 'mu', 'mus', 'mun']) B[k].bild = 2;
 return B;
 })();
