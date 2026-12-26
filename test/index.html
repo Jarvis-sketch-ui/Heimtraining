@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-W/HhBXxMarHBBE3djJwofC9nkgq1lUlky1YBmj5/l90=' 'sha256-k9AtGWJvo4yzuxqUmmd0uCIGxNLs1jwCBQEtjKvI32I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-W/HhBXxMarHBBE3djJwofC9nkgq1lUlky1YBmj5/l90=' 'sha256-3g2I0Vt3C6nqjEk33Tc/uoSmOekGekKEovsmIffZoH0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -8789,7 +8789,7 @@ const LSYM = { today: 'checkmark.circle.fill', plan: 'calendar', food: 'fork.kni
 let leisteAlt = '', leisteT = 0;
 function natLeiste() {
   const l = NAT() && NAT().leiste; if (!l) return; const b = document.body, weg = /-open/.test(b.className) || LVOLL.some(q => document.querySelector(q)), knopf = n => { const e = $(`#nav [data-t=${n}]`); return e ? e.textContent.trim() : n; };
-  const o = { tabs: TABS.filter(t => !bAus(t)).map(t => ({ k: t, n: knopf(t), s: LSYM[t] })), an: TAB_OF[ui.tab] || ui.tab, dunkel: document.documentElement.dataset.mode === 'dark', akzent: ACCENTS[akz()] === '#ffffff' ? (document.documentElement.dataset.mode === 'dark' ? '#ffffff' : '#000000') : ACCENTS[akz()], weg };
+  const o = { tabs: TABS.filter(t => !bAus(t)).map(t => ({ k: t, n: knopf(t), s: LSYM[t] })), an: TAB_OF[ui.tab] || ui.tab, dunkel: document.documentElement.dataset.mode === 'dark', akzent: (x => /^#[0-9a-f]{6}$/i.test(x) ? x : ACCENTS[akz()])(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()), weg };
   const th = S.cfg.set.theme || 'auto', m = weg ? [] : [{ n: 'Darstellung', s: 'circle.lefthalf.filled', punkte: [['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, n]) => ({ k: 'th-' + k, n, an: th === k })) }, { k: 'abo', n: 'Abo', s: 'star' }, { k: 'more', n: 'Alle Einstellungen', s: 'gearshape' }];
   const neu = JSON.stringify([o, m]); if (neu === leisteAlt) return; leisteAlt = neu; l.zeig(o); l.menue({ punkte: m, titel: '' });
 }

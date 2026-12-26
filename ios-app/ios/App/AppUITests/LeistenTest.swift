@@ -57,9 +57,14 @@ final class LeistenTest: XCTestCase {
         bild("leiste-weg")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
         XCTAssertTrue(app.tabBars.buttons["Heute"].waitForExistence(timeout: 8), "Die Leiste kam nicht wieder")
-        app.buttons["zahnrad"].tap(); sleep(1)
-        app.buttons["Alle Einstellungen"].tap(); sleep(2)
+        sleep(2)
+        app.buttons["zahnrad"].tap(); sleep(2)
+        bild("menue-nach-fenster")
+        let alle = app.buttons["Alle Einstellungen"].firstMatch
+        XCTAssertTrue(alle.isHittable, "Das Menü ist nach dem Fenster nicht offen")
+        alle.tap(); sleep(3)
         bild("einstellungen")
+        XCTAssertTrue(app.webViews.staticTexts["Einstellungen"].firstMatch.exists, "Die Einstellungen gehen nicht auf")
     }
 
     /// Neben der schwebenden Leiste muss sich die Seite bedienen lassen, und die Leiste darf nicht durchlassen
