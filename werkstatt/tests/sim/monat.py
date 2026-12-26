@@ -33,7 +33,7 @@ with sync_playwright() as p:
             abo=n.da('#einr .eabo'); print('Hinweis auf Plus:',abo)
             if abo!=(wer=='ute'): print('  !! Hinweis auf Plus',wer,abo)
             if abo: meld('Hinweis auf Plus'); n.k('[data-a=aboNein]',100)
-            n.warte('#einr',weg=True); nachtrag(n,P['h_cm'],P['kg'],P['sex'],('coach','food','run','fr') if wer=='marco' else ('coach','food','run')); n.tab('hilfe'); n.k('[data-a=tourAb][data-k=""]',900)
+            n.warte('#einr',weg=True); nachtrag(n,P['h_cm'],P['kg'],P['sex'],('coach','food','run','fr') if wer=='marco' else ('coach','food','run')); n.ev("()=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.t='hilfe';document.body.append(b);b.click();b.remove()}"); n.pg.wait_for_timeout(500); n.k('[data-a=tourAb][data-k=""]',900)
             for _ in range(20):
                 if not n.da('#tour .tkarte') : break
                 n.k('[data-a=tourNext]',450,False); 

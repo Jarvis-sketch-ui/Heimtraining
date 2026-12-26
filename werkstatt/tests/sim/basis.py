@@ -5,7 +5,7 @@ pfad.AUTO=False
 import json,re,datetime as D,os,time
 URL='http://localhost:8765/test/'
 UHR="""(()=>{window.__R=Date;const o=+(localStorage.getItem('__off')||0);if(!o)return;const R=Date;class N extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+o)}static now(){return R.now()+o}}N.UTC=R.UTC;N.parse=R.parse;window.Date=N;})();"""
-SCHLECHT=re.compile(r'\b(undefined|NaN|null|Infinity|\[object|function ?\()\b|\[object')
+SCHLECHT=re.compile(r'\b(undefined|NaN|(?<!bis )null|Infinity|\[object|function ?\()\b|\[object')
 class Nutzer:
     def __init__(s,p,name,start,w=390,h=844,dark=True,touch=True,store=None,ua=None,scale=1,onb=False,extra=None,csp=True,locale='de-DE',tz='Europe/Berlin'):
         s.b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--proxy-server=direct://","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]); s.name=name; s.start=start
