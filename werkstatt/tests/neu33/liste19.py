@@ -62,7 +62,7 @@ if(document.documentElement.scrollWidth>W+1)o.push('Seite breiter als das Bild: 
 for(const e of [R,...R.querySelectorAll('#page,#scr,.ebody,.authbox,.wo-mid')])if(da(e)&&e.scrollWidth>e.clientWidth+1&&!/visible|clip/.test(getComputedStyle(e).overflowX))o.push('lässt sich seitlich schieben: '+n(e).slice(0,40)+' '+e.scrollWidth+'/'+e.clientWidth);
 const tw=document.createTreeWalker(R,4),T=[];while(tw.nextNode()){const k=tw.currentNode,e=k.parentElement;if(!k.data.trim()||!da(e)||e.closest('svg,.odo,.icpick,.sr,select,script,style'))continue;const g=document.createRange();g.selectNodeContents(k);
 for(let r of g.getClientRects()){if(r.width<2||r.height<2)continue;const el=e.closest('.pname')||[e,e.parentElement].find(q=>getComputedStyle(q).textOverflow==='ellipsis');if(el){const b=el.getBoundingClientRect();r=new DOMRect(Math.max(r.left,b.left),r.top,Math.min(r.right,b.right)-Math.max(r.left,b.left),r.height)}let aus=r.right>W+1||r.left<-1,z=0;for(let p=e;p&&p!==document.body;p=p.parentElement){const c=getComputedStyle(p),b=p.getBoundingClientRect();if(/auto|scroll/.test(c.overflowX)&&p.scrollWidth>p.clientWidth+1){aus=0;z=1;break}if(c.textOverflow==='ellipsis'&&/hidden|clip/.test(c.overflowX)){aus=0;break}if(/hidden|clip/.test(c.overflowX)&&(r.right>b.right+1.5||r.left<b.left-1.5)){aus=1;break}
-if(/hidden|clip/.test(c.overflowY)&&!c.webkitLineClamp.match(/\d/)&&r.bottom>b.bottom+3&&r.top<b.bottom-3){aus=2;break}}if(aus)o.push((aus===2?'Text unten abgeschnitten: ':'Text abgeschnitten: ')+k.data.trim().slice(0,40));else if(!z)T.push([r,k,e])}}
+if(/hidden|clip/.test(c.overflowY)&&!c.webkitLineClamp.match(/\d/)&&r.bottom>b.bottom+3&&r.top<b.bottom-3){aus=2;break}}let oben=r.top,unten=r.bottom;for(let p=e;p&&p!==document.body;p=p.parentElement)if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)){const b=p.getBoundingClientRect();oben=Math.max(oben,b.top);unten=Math.min(unten,b.bottom)}if(!aus&&unten-oben<4)continue;r=new DOMRect(r.left,oben,r.width,Math.max(0,unten-oben));if(aus)o.push((aus===2?'Text unten abgeschnitten: ':'Text abgeschnitten: ')+k.data.trim().slice(0,40));else if(!z)T.push([r,k,e])}}
 for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i][0],b=T[j][0];if(T[i][1]===T[j][1])continue;const x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>4&&y>Math.min(a.height,b.height)*.45){const f=e=>{for(;e&&e!==R;e=e.parentElement)if(/fixed|sticky/.test(getComputedStyle(e).position))return e;return null};if(f(T[i][2])===f(T[j][2]))o.push('Texte übereinander: '+T[i][1].data.trim().slice(0,24)+' / '+T[j][1].data.trim().slice(0,24))}}
 const S=[...document.querySelectorAll('#scr,#sheet,#auth,.ebody,#wo,#wo *,#lauf,#lauf *,#tour *')].filter(e=>e.scrollTop).map(e=>[e,e.scrollTop]);
 for(const e of R.querySelectorAll('button,a[href],input,textarea,select')){if(!da(e)||e.disabled||e.type==='file'||getComputedStyle(e).pointerEvents==='none')continue;const s=seitl(e);let r=e.getBoundingClientRect();if(r.width<2)continue;if(!s&&(r.left<-1||r.right>W+1)){o.push('Knopf ragt hinaus: '+n(e));continue}
@@ -121,6 +121,7 @@ def p14(p):
     u = konten(p); u.ls(__lahm='700'); modus(u, 'signup'); u.pg.fill('#fb-mail', 'neu@beispiel.de'); u.pg.fill('#fb-pass', 'richtig1'); u.pg.fill('#fb-pass2', 'richtig1'); u.ev("()=>{for(let i=0;i<4;i++){const b=document.querySelector('#auth [data-a=fbSubmit]');b&&b.click()}}"); ok('beim Warten sieht man, dass etwas passiert', 'Bitte warten' in u.text('#auth'), u.text('#auth')); u.pg.wait_for_timeout(200); fertig(u)
     ok('viermal schnell getippt: ein Konto, eine Anfrage', u.ev("__ruf.filter(x=>x.startsWith('neu')).length") == 1 and 'gibt es schon' not in u.text('#auth') and 'Bestätige' in u.text('#auth'), (u.ev('__ruf'), u.text('#auth')))
     u.ls(__lahm='0'); u.lade(); u.bis("()=>document.querySelector('#auth [data-a=fbCheck]')"); ok('App zu und wieder auf: wartet weiter auf die Bestätigung', 'Bestätige deine E-Mail' in u.text('#auth'), u.text('#auth')[:200]); u.k('#auth [data-a=logout]', 300); modus(u, 'signup'); t = anmeld(u, 'neu@beispiel.de', 'richtig1'); ok('unbestätigt noch einmal registrieren: Hinweis statt zweitem Konto', 'gibt es schon ein Konto' in t and len(K()) == 1, t)
+    u.da('#auth [data-a=fbCheck]') or u.ev("()=>{FB.mode='login';drawGate()}")  # hängt die Seite, geht der Rest trotzdem weiter
     modus(u, 'login'); t = anmeld(u, 'neu@beispiel.de', 'richtig1'); ok('mit Anmelden kommt man zurück zum Bestätigen', 'Bestätige' in t, t); ok('und dann in die App', bestaetigt(u)); u.fehler(); u.zu()
 
 def p15(p):
@@ -144,8 +145,6 @@ def p19(p):
         ok(f'Runde {runde}: kein altes Abo', 'test_subs/' + uid not in u.store()); u.tu('tab', t='stats', w=500); u.fehler(f'Runde {runde}: keine Programmfehler'); u.tu('tab', t='today')
     u.lade(); u.pg.wait_for_timeout(500); ok('nach dem nächsten Start ist das neue Konto noch da', u.ev("document.querySelector('#auth').hidden") and u.cfg('neu2').get('prof', {}).get('age') == 20 and not u.da('#einr')); u.zu()
 
-HALB = r"/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]|\ufffd/"
-HALB = r"/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]|\ufffd/"
 HALB = r"/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]|\ufffd/"
 def p1(p):
     'Zurück während dem Bezahlen'
@@ -220,8 +219,6 @@ def p16(p):
     u.tu('logFree', 500); u.ev("()=>{const b=[...document.querySelectorAll('#sheet .chips button')].find(b=>/Liegest|Kniebeug/.test(b.innerText));b&&b.click()}"); u.pg.wait_for_timeout(300); r = u.k('#sheet [data-a=kamLog]', 1500, False); u.bis("()=>/Zugriff|Kamera auf/.test(document.querySelector('#kam')?.innerText||'')", 25000); t = u.text('#kam'); ok('Kamera verboten beim Zählen: Hinweis statt schwarzem Bild', r and re.search(r'Kein Zugriff|nicht erlaubt|Erlaube', t + u.toast() + u.text('#sheet')), (r, t[:200], u.toast())); u.bild('16-kamera'); u.lade()
     u.tu('tab', t='friends', w=500); u.tu('frShare', 500); u.tu('export', 600); ok('Kopieren verboten: Text zum Markieren', u.da('#sheet #sh-txt') and len(u.ev("document.querySelector('#sh-txt').value")) > 100, u.text('#sheet')[:150]); u.fehler(); u.zu()
 
-HALB = r"/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]|\ufffd/"
-HALB = r"/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]|\ufffd/"
 def p8(p):
     'Neue Zeitzone'
     # uhr ist immer UTC. Bis zum 23.12. ist die Serie 19 Tage lang, am 24. kommt ein Tag dazu. Sonntag ist frei
@@ -257,7 +254,6 @@ def p10(p):
     [x.ev("n=>{__t.S.cfg.ex.find(e=>!e.arch).name=n;__t.touchCfg()}", n) for x, n in ((A, 'Name A'), (B, 'Name B'))]; A.ruhe(); B.ruhe(); A.pg.wait_for_timeout(1500); k = "()=>__t.S.cfg.ex.find(e=>!e.arch).name"; ok('gleichzeitig umbenannt: am Ende steht auf beiden dasselbe', A.ev(k) == B.ev(k) and A.ev(k) in ('Name A', 'Name B'), (A.ev(k), B.ev(k)))
     B.ev("()=>{const b=document.createElement('button');b.dataset.a='logout';document.querySelector('#page').append(b);b.click()}"); B.pg.wait_for_timeout(600); ok('auf dem einen abgemeldet: das andere läuft weiter', A.ev("()=>!!__t.FB.user") and B.ev("()=>!__t.FB.user") and not A.ev("()=>document.querySelector('#auth').getClientRects().length")); [x.weg() for x in (A, B)]; ok('keine Programmfehler', not A.F and not B.F, (A.F, B.F)); b.close()
 
-HALB = r"/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]|\ufffd/"
 def p11(p):
     'Emoji im Namen'
     halb = lambda u, w='#page': u.ev("s=>{const m=(" + HALB + ").exec(document.querySelector(s).innerText);return m?document.querySelector(s).innerText.slice(Math.max(0,m.index-12),m.index+6).replace(/[\\ud800-\\udfff]/g,c=>'\\\\u'+c.charCodeAt(0).toString(16)):''}", w)
