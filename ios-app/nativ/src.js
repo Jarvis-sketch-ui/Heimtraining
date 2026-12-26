@@ -79,6 +79,13 @@ const hell = an => { document.documentElement.setAttribute('data-theme', an ? 'd
 Geraet.addListener('dunkel', e => hell(e.an)); Geraet.addListener('wunsch', e => wunsch(e.w)); still(Geraet.wunsch().then(r => { hell(r.dunkel); wunsch(r.w); }));
 Start.addListener('wunsch', e => wunsch(e.w)); still(Start.wunsch().then(r => wunsch(r.w))); // langer Druck auf das App-Symbol
 
+/* ---------- Start: das iPhone lässt sein Startbild stehen, bis die Seite ihr Logo gemalt hat ---------- */
+// start(true): das Logo steht, jetzt läuft die Animation. Uhrzeit oben bleibt weiß, Leiste und Zahnrad warten noch.
+// start(): die Animation ist vorbei oder es gibt keine. Ohne Ruf geht das Startbild nach 4 Sekunden von selbst, nach start(true) kommt die Leiste spätestens nach 4 Sekunden.
+let malt = null; // erst nach zwei Bildern steht das Logo wirklich auf dem Bildschirm
+const gemalt = () => malt || (malt = new Promise(ok => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 300); }));
+const start = bewegt => still(gemalt().then(() => Start.bereit({ bewegt: bewegt === true })));
+
 /* ---------- Leiste unten und Zahnrad oben: beides zeichnet das iPhone selbst über der Seite ---------- */
 let aufTipp = null, aufWahl = null;
 Leiste.addListener('tipp', e => { if (aufTipp) aufTipp(e.k); }); Leiste.addListener('wahl', e => { if (aufWahl) aufWahl(e.k); });
@@ -96,7 +103,7 @@ const leiste = {
 };
 
 window.HTNativ = {
-  art: 'ios', lauf, meldung, leiste,
+  art: 'ios', lauf, meldung, leiste, start,
   verbinde(a) { app = a; while (offen.length) app.wunsch(offen.shift()); },
   // k: '' (Manta), 'meer', 'sonne' oder 'mensch'. iOS sagt dem Nutzer selbst Bescheid, dass sich das Symbol geändert hat
   symbol: k => Zeichen.setz({ k: k || '' }),

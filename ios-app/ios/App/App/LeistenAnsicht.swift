@@ -32,8 +32,19 @@ final class LeistenAnsicht: UIView, UITabBarDelegate {
     private let leiste = UITabBar()
     private let knopf = UIButton(configuration: LeistenAnsicht.knopfArt())
     private var tabs: [Tab] = []
-    private var weg = true
     private var gemeldet = Platz()
+    // Verschieben und Wachsen statt Ausblenden: durchsichtiges Glas verliert beim Ausblenden seine Wirkung
+    private lazy var leisteDa = Feder(leiste) { CGAffineTransform(translationX: 0, y: $0.bounds.height + 20) }
+    private lazy var knopfDa = Feder(knopf) { _ in CGAffineTransform(scaleX: 0.01, y: 0.01) }
+
+    /// Beim Start gehört der ganze Bildschirm der Seite. Danach kommen Leiste und Zahnrad herein, wenn die Seite sie inzwischen haben will
+    var wartet = false {
+        didSet {
+            guard wartet != oldValue else { return }
+            isHidden = wartet
+            if !wartet { leisteDa.herein(); knopfDa.herein() }
+        }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -70,6 +81,11 @@ final class LeistenAnsicht: UIView, UITabBarDelegate {
         return art
     }
 
+    #if DEBUG
+    /// Nur zum Nachmessen, siehe Probe.swift
+    var probeTeil: UIView { leiste }
+    #endif
+
     // MARK: Leiste
 
     /// Was nil ist, bleibt wie es war
@@ -88,29 +104,8 @@ final class LeistenAnsicht: UIView, UITabBarDelegate {
             }
         }
         if let an { leiste.selectedItem = tabs.firstIndex { $0.k == an }.flatMap { leiste.items?[$0] } }
-        zeigen(!weg && !tabs.isEmpty)
+        leisteDa.setz(!weg && !tabs.isEmpty, bewegt: !wartet)
         setNeedsLayout()
-    }
-
-    private func zeigen(_ da: Bool) {
-        guard weg == da else { return }
-        weg = !da
-        guard window != nil, !UIAccessibility.isReduceMotionEnabled else {
-            leiste.isHidden = weg
-            leiste.transform = .identity
-            return
-        }
-        layoutIfNeeded()
-        let unten = CGAffineTransform(translationX: 0, y: leiste.bounds.height + 20)
-        if da, leiste.isHidden { leiste.transform = unten; leiste.isHidden = false }
-        // Verschieben statt Ausblenden: durchsichtiges Glas verliert beim Ausblenden seine Wirkung
-        UIView.animate(withDuration: 0.4, delay: 0, usingSpringWithDamping: 0.9, initialSpringVelocity: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
-            self.leiste.transform = da ? .identity : unten
-        } completion: { [weak self] _ in
-            guard let self, weg else { return } // inzwischen wieder gezeigt
-            leiste.isHidden = true
-            leiste.transform = .identity
-        }
     }
 
     func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
@@ -126,7 +121,7 @@ final class LeistenAnsicht: UIView, UITabBarDelegate {
         knopf.accessibilityIdentifier = "zahnrad"
         knopf.largeContentTitle = name
         knopf.menu = punkte.isEmpty ? nil : UIMenu(title: titel ?? "", children: punkte.map(eintrag))
-        knopf.isHidden = punkte.isEmpty
+        knopfDa.setz(!punkte.isEmpty, bewegt: !wartet)
         setNeedsLayout()
     }
 
@@ -138,11 +133,8 @@ final class LeistenAnsicht: UIView, UITabBarDelegate {
 
     /// Die Seite wurde neu geladen: beides sofort weg, ohne Bewegung
     func leer() {
-        leiste.layer.removeAllAnimations()
-        weg = true
-        leiste.isHidden = true
-        leiste.transform = .identity
-        knopf.isHidden = true
+        leisteDa.setz(false, bewegt: false)
+        knopfDa.setz(false, bewegt: false)
         knopf.menu = nil
     }
 
@@ -151,7 +143,7 @@ final class LeistenAnsicht: UIView, UITabBarDelegate {
     /// So viel Platz am Rand brauchen Leiste und Knopf, auch solange die Leiste gerade versteckt ist
     func platz() -> Platz { layoutIfNeeded(); return masse }
 
-    private var masse: Platz { Platz(unten: tabs.isEmpty ? 0 : Double(leiste.bounds.height.rounded(.up)), oben: knopf.isHidden ? 0 : Double((knopf.frame.maxY + 6).rounded(.up))) }
+    private var masse: Platz { Platz(unten: tabs.isEmpty ? 0 : Double(leiste.bounds.height.rounded(.up)), oben: knopfDa.da ? Double((knopf.center.y + knopf.bounds.height / 2 + 6).rounded(.up)) : 0) }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -166,5 +158,48 @@ final class LeistenAnsicht: UIView, UITabBarDelegate {
         // Ab iOS 26 schwebt die Leiste, daneben ist die Seite zu sehen und muss sich bedienen lassen
         if #available(iOS 26.0, *), ziel === leiste { return nil }
         return ziel
+    }
+}
+
+/// Zeigt und versteckt eine Ansicht mit einer Feder. Mitten in der Bewegung umkehrbar wie bei Apple:
+/// ohne „beginFromCurrentState“ legt UIKit die neue Bewegung auf die laufende. Sie wendet dann von dort, wo sie gerade ist, und mit dem Tempo, das sie gerade hat.
+final class Feder {
+    private let teil: UIView
+    private let fort: (UIView) -> CGAffineTransform
+    private var nummer = 0
+    private(set) var da = false
+
+    init(_ teil: UIView, fort: @escaping (UIView) -> CGAffineTransform) {
+        self.teil = teil
+        self.fort = fort
+    }
+
+    func setz(_ neu: Bool, bewegt: Bool) {
+        guard neu != da else { return }
+        da = neu
+        nummer += 1
+        guard bewegt, teil.window != nil, !UIAccessibility.isReduceMotionEnabled else {
+            teil.layer.removeAllAnimations()
+            teil.isHidden = !neu
+            teil.transform = .identity
+            return
+        }
+        teil.superview?.layoutIfNeeded()
+        if neu, teil.isHidden { teil.transform = fort(teil); teil.isHidden = false }
+        let jetzt = nummer
+        UIView.animate(withDuration: 0.45, delay: 0, usingSpringWithDamping: 0.88, initialSpringVelocity: 0, options: .allowUserInteraction) { [self] in
+            teil.transform = neu ? .identity : fort(teil)
+        } completion: { [weak self] _ in
+            guard let self, jetzt == nummer, !da else { return } // inzwischen wieder gezeigt
+            teil.isHidden = true
+            teil.transform = .identity
+        }
+    }
+
+    /// Ist schon da, soll aber jetzt erst hereinkommen
+    func herein() {
+        guard da else { return }
+        setz(false, bewegt: false)
+        setz(true, bewegt: true)
     }
 }

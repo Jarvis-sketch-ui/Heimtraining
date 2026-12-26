@@ -20,6 +20,7 @@
 		4D414E540000000000001002 /* LeistePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000002002 /* LeistePlugin.swift */; };
 		4D414E540000000000001003 /* StartPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000002003 /* StartPlugin.swift */; };
 		4D414E540000000000001004 /* SymbolPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000002004 /* SymbolPlugin.swift */; };
+		4D414E540000000000001005 /* Probe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000002005 /* Probe.swift */; };
 		4D414E540000000000001010 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000002010 /* AppIcon.icon */; };
 		4D414E540000000000001011 /* meer.icon in Resources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000002011 /* meer.icon */; };
 		4D414E540000000000001012 /* sonne.icon in Resources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000002012 /* sonne.icon */; };
@@ -44,6 +45,7 @@
 		4D414E540000000000002002 /* LeistePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeistePlugin.swift; sourceTree = "<group>"; };
 		4D414E540000000000002003 /* StartPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartPlugin.swift; sourceTree = "<group>"; };
 		4D414E540000000000002004 /* SymbolPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SymbolPlugin.swift; sourceTree = "<group>"; };
+		4D414E540000000000002005 /* Probe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Probe.swift; sourceTree = "<group>"; };
 		4D414E540000000000002010 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		4D414E540000000000002011 /* meer.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = meer.icon; sourceTree = "<group>"; };
 		4D414E540000000000002012 /* sonne.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = sonne.icon; sourceTree = "<group>"; };
@@ -113,6 +115,7 @@
 				4D414E540000000000002002 /* LeistePlugin.swift */,
 				4D414E540000000000002003 /* StartPlugin.swift */,
 				4D414E540000000000002004 /* SymbolPlugin.swift */,
+				4D414E540000000000002005 /* Probe.swift */,
 				4D414E540000000000002010 /* AppIcon.icon */,
 				4D414E540000000000002011 /* meer.icon */,
 				4D414E540000000000002012 /* sonne.icon */,
@@ -260,6 +263,7 @@
 				4D414E540000000000001002 /* LeistePlugin.swift in Sources */,
 				4D414E540000000000001003 /* StartPlugin.swift in Sources */,
 				4D414E540000000000001004 /* SymbolPlugin.swift in Sources */,
+				4D414E540000000000001005 /* Probe.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

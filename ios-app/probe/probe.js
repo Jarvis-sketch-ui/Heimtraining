@@ -21,6 +21,12 @@
     L.wahl(k => { sag('wahl', k); if (k === 'hilfe') { weg = true; zeig(); setTimeout(() => { weg = false; zeig(); }, 2500); } if (['meer', 'sonne', 'mensch'].includes(k)) HTNativ.symbol(k).then(() => sag('symbol', k), e => sag('symbol-fehler', String(e && e.message))); });
     new MutationObserver(zeig).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
     await zeig(); await L.menue({ punkte: window.HT_PROBE === 'symbol' ? ['meer', 'sonne', 'mensch'].map(k => ({ k, n: k })) : PUNKTE, titel: 'Schnellmenü' });
+    // Startbild: die Seite malt dasselbe Logo an dieselbe Stelle, danach muss der Wechsel unsichtbar sein. Der graue Punkt links unten verrät auf den Bildern, dass schon die Seite zu sehen ist
+    if (window.HT_PROBE === 'start') {
+      const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#05060b';
+      d.innerHTML = window.HT_PROBE_LOGO + '<i style="position:absolute;left:4px;bottom:4px;width:4px;height:4px;background:#888"></i>'; d.firstChild.style.cssText = 'position:absolute;inset:0;margin:auto;width:150px;height:98px'; document.body.append(d);
+      setTimeout(() => { sag('start', 'Seite malt'); HTNativ.start(true); setTimeout(() => { d.remove(); HTNativ.start(); }, 3600); }, 500);
+    } else HTNativ.start();
     sag('hoehe', await L.hoehe());
     // Was die Seite an diesem iPhone kann
     const kann = async (n, f) => { try { sag(n, await f()); } catch (e) { sag(n, 'geht nicht: ' + String(e && e.message || e)); } };

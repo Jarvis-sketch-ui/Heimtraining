@@ -7,7 +7,10 @@ import Foundation
 final class StartPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "StartPlugin"
     let jsName = "Start"
-    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "wunsch", returnType: CAPPluginReturnPromise)]
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "wunsch", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "bereit", returnType: CAPPluginReturnPromise)
+    ]
 
     private static var offen = ""
     private static weak var seite: StartPlugin?
@@ -18,6 +21,15 @@ final class StartPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     override func load() { Self.seite = self }
+
+    /// Die Seite ist gemalt: Startbild weg. Mehr dazu in nativ/src.js bei start
+    @objc func bereit(_ call: CAPPluginCall) {
+        let bewegt = call.getBool("bewegt", false)
+        DispatchQueue.main.async { [weak self] in
+            (self?.bridge?.viewController?.parent as? HauptAnsicht)?.start(bewegt: bewegt)
+            call.resolve()
+        }
+    }
 
     @objc func wunsch(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
