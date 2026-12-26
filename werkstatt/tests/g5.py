@@ -1,4 +1,6 @@
 from pfad import sync_playwright
+import os
+if not os.path.exists('prevt.html'): print('übersprungen: Diese Messung braucht prevt.html, eine von Hand vermessene Fassung von prev.html'); raise SystemExit(0)
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader"])
     pg=b.new_page(viewport={"width":390,"height":844},device_scale_factor=3)
