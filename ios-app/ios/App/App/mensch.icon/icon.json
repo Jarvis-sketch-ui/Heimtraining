@@ -1,0 +1,31 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "display-p3:0.93431,0.50782,0.32339,1.00000",
+      "display-p3:0.59557,0.20262,0.11031,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "mensch-mensch.svg",
+          "name": "mensch-mensch"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

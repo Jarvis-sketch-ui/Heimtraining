@@ -1,0 +1,78 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "comment": "Englisch, noch nicht eingeschaltet: Mantaro uses the camera to recognise your food and to scan barcodes. If you like, it also counts your reps. The pictures stay on your iPhone.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantaro erkennt mit der Kamera dein Essen und liest Strichcodes. Beim Training zählt sie auf Wunsch deine Wiederholungen. Die Bilder bleiben auf deinem iPhone."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription": {
+      "comment": "Englisch, noch nicht eingeschaltet: Mantaro reads data such as steps, sleep, heart rate, weight and workouts to adjust your day and your plan.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantaro liest zum Beispiel Schritte, Schlaf, Puls, Gewicht und Trainings und passt damit deinen Tag und deinen Plan an."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "comment": "Englisch, noch nicht eingeschaltet: Mantaro adds your workouts and runs to Apple Health if you want it to.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantaro trägt deine Trainings und Läufe in Apple Health ein, wenn du das möchtest."
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "comment": "Englisch, noch nicht eingeschaltet: This keeps recording while your screen is off. Mantaro only uses your location while you are recording a run.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit läuft die Aufnahme weiter, wenn der Bildschirm aus ist. Mantaro nutzt deinen Standort nur, während du einen Lauf aufnimmst."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "comment": "Englisch, noch nicht eingeschaltet: Mantaro uses your location to record your runs: distance, pace and map.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantaro zeichnet damit deine Läufe auf: Strecke, Tempo und Karte."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "comment": "Englisch, noch nicht eingeschaltet: This lets you save pictures of your workouts to your photos.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit kannst du Bilder von deinem Training in deinen Fotos sichern."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

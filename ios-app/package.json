@@ -1,0 +1,28 @@
+{
+  "name": "mantaro-iphone",
+  "version": "1.0.0",
+  "description": "iPhone-App von Mantaro (Capacitor)",
+  "scripts": {
+    "web": "python3 bauen.py test",
+    "sync": "python3 bauen.py test sync"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3",
+    "mantaro-teile": "file:teile"
+  },
+  "devDependencies": {
+    "@zxing/library": "0.21.3",
+    "esbuild": "^0.28.2",
+    "firebase": "10.12.2",
+    "node": "^24.24.0"
+  },
+  "private": true
+}

@@ -1,0 +1,47 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "display-p3:0.25450,0.55233,0.68752,1.00000",
+      "display-p3:0.04273,0.12313,0.17903,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "meer-manta-vorn.svg",
+          "name": "meer-manta-vorn"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "meer-manta-hinten.svg",
+          "name": "meer-manta-hinten"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}
