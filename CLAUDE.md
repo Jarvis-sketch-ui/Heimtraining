@@ -1,6 +1,6 @@
-# Heimtraining: Regeln und Überblick
+# Mantaro (früher Heimtraining): Regeln und Überblick
 
-Trainings-App als Website (https://jarvis-sketch-ui.github.io/Heimtraining/) und bald als Android-App. Lies zuerst `docs/STAND.md`, dort steht, was fertig ist und was fehlt.
+Trainings-App als Website (https://jarvis-sketch-ui.github.io/Heimtraining/) und bald als iPhone-App im App Store. Android liegt still, die Dateien bleiben. Lies zuerst `docs/STAND.md`, dort steht, was fertig ist und was fehlt.
 
 ## Zusammenarbeit
 
@@ -25,7 +25,7 @@ python3 werkstatt/bauen.py                        # nach jeder Änderung an inde
 bash werkstatt/tests/schnell.sh                   # wichtigste Tests, etwa 5 Minuten
 bash werkstatt/pruefen/test.sh                    # Fehler im Code suchen
 bash werkstatt/regeln/test.sh                     # Datenbank-Regeln
-python3 android-app/bauen.py test apk             # Android-Testapp
+python3 android-app/bauen.py test apk             # Android-Testapp (liegt still)
 bash werkstatt/veroeffentlichen.sh test "Text"    # Testseite
 bash werkstatt/veroeffentlichen.sh echt "Text"    # echte Website, nur nach Ja
 ```

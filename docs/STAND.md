@@ -8,25 +8,30 @@
 
 ## Der große Auftrag
 
-App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple später), sehr guter Datenschutz und gute AGB, Bezahlen vorbereiten, richtiges Tutorial, vielleicht neuer Name, dazu ein Skill, der jeden Tag ein Video für TikTok, Instagram und YouTube schneidet.
+App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt still), sehr guter Datenschutz und gute AGB, Bezahlen vorbereiten, richtiges Tutorial, Name Mantaro, später Englisch, dazu ein Skill, der jeden Tag ein Video schneidet.
 
 ## Wichtig zuerst
 
-**Version 34 wartet auf das Ja des Nutzers**, erst für die Testseite, dann für die echte Website. Achtung: `veroeffentlichen.sh test` lädt auch `recht/`, `fb/` und `zxing/` hoch, die Rechtstexte der echten Website ändern sich also schon dabei. Sie beschreiben Version 34, darum bald danach auch `echt`.
+**Version 34 wartet auf das Ja des Nutzers**, erst für die Testseite, dann für die echte Website. Er will vorher eine kurze Liste alles Neuen mit Bildern. Achtung: `veroeffentlichen.sh test` lädt auch `recht/`, `fb/`, `zxing/` und `figur/` hoch, die Rechtstexte der echten Website ändern sich also schon dabei. Darum bald danach auch `echt`.
 
-**Offene Entscheidungen des Nutzers** (Einzelheiten in `privat/befunde/`): Mindestalter 13 oder 16, Uhr-Werte nur auf dem Gerät oder im Konto, Frage an Google zum Kontotyp, neue Nummer 11 der AGB.
+**Fehler, der online noch da ist (Version 33):** Wer ein Konto anlegt, die E-Mail nicht bestätigt und die App neu öffnet, bleibt bei „Einen Moment“ hängen. Version 34 behebt es.
 
-**Version 30 (bis 25. Dezember online) speichert Einstellungen nicht mehr in der Wolke, sobald eine Körpergröße eingetragen ist.** `prof.hs` ist eine Liste in einer Liste, das lehnt Firestore ab (mit der echten Bibliothek 10.12.2 nachgestellt). Betroffen sind Plan, Läufe, Essen, Gewicht und Profil, Trainingssätze nicht. Auf dem Gerät ist alles da. Version 33 behebt das und führt beim ersten Start alles zusammen. Seit dem 25. Dezember ist Version 33 online.
+**Offene Entscheidungen des Nutzers:** siehe `docs/RECHT-LISTE.md` (Impressum, Mindestalter, Werte der Uhr, Markenregister).
 
 ## Fertig in Version 34
 
-- **Gesundheitsdaten freiwillig:** eigenes Häkchen, in den Einstellungen widerrufbar. Dann löscht die App nur die Gesundheitsdaten, auf allen Geräten. Plan, Trainings und Läufe bleiben. Alle Nutzer werden einmal neu gefragt.
-- **Rechtstexte:** 36 Punkte geprüft und gegengeprüft, Wortlaut angepasst. Offen ist nur, was der Nutzer entscheiden muss.
-- **Weniger fremde Server:** Firebase und Barcode-Leser liegen auf der eigenen Website. Vor der Zustimmung geht keine Anfrage an Google.
-- **Joggen:** Die Auswahl heißt „Dein Ziel“, darunter steht, was sie tut. Beim Laufen steht am Balken, wie weit es noch ist.
-- **Leiste oben:** Abstand und weicher Rand auf allen Seiten. Ganz weg geht die iOS-Unschärfe nur mit einem neu angelegten Symbol auf dem Startbildschirm.
-- **Glas:** weniger Arbeit beim Scrollen und beim Seitenwechsel, gleiches Aussehen. Gemessen am Rechner, nicht am iPhone.
-- **Android:** keine Titelleiste, Neustart der Seite nach einem Absturz des eingebauten Browsers, Datenschutz-Seite mit Impressum.
+- **Name und Logo:** Mantaro, vier Symbole zur Wahl. Speicher, Firebase und Adressen heißen technisch weiter Heimtraining.
+- **Aussehen:** schwarz und weiß mit wählbarer Akzentfarbe, 12 Hintergründe, Glas nur an Leisten oder überall.
+- **Start:** Logo-Animation, drei Bilder, drei Fragen, der Coach baut sichtbar den Plan, danach einmal der Abo-Vorschlag. Ohne Konto möglich.
+- **Ruhiger:** „Heute“ mit drei Kreisen und dem Training, Rest klappt auf, Bereiche lassen sich ausblenden, kleiner Text ist weg.
+- **3D-Person** (`figur/`): macht Übungen vor, drehbar, mit Schritten und Fehlern.
+- **Varianten** von Übungen mit berechneter Schwierigkeit. Die Faktoren sind teils gemessen, teils geschätzt.
+- **Fenster** folgen dem Finger und lassen sich jederzeit umkehren.
+- **Joggen:** „Dein Ziel“ erklärt sich, großer Knopf zum Aufzeichnen.
+- **Gesundheitsdaten freiwillig**, jederzeit widerrufbar. Alle Nutzer werden einmal neu gefragt.
+- **Rechtstexte** auch für iPhone, Apple Health und App Store.
+- **19-Punkte-Liste** aus dem Video: `werkstatt/tests/neu33/liste19.py`.
+- **iPhone-App** (`ios-app/`): baut auf GitHubs Mac, Apples Leiste und Menü sind verdrahtet. Anleitung `docs/IPHONE.md`, Store-Texte `docs/APPSTORE.md`.
 
 ## Fertig in Version 33
 
@@ -49,12 +54,15 @@ App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple s
 1. [x] Version 33 auf der Testseite.
 2. [x] Version 33 auf der echten Website, nach dem Ja des Nutzers am 25. Dezember.
 3. [x] Neue Regeln in Firebase eingetragen (laut Nutzer am 25. Dezember, von außen nicht prüfbar. Erkennbar an „Diese Leute sehen dich“ bei Freunde). Die Datei mit Admin-Adresse hat er im Chat bekommen, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
-4. [ ] Impressum in der Admin-App ausfüllen. Rechtstexte vor dem Start prüfen lassen, sie sind keine Rechtsberatung.
-5. [ ] Name entscheiden, davon hängt die Kennung der Android-App ab.
-6. [ ] Android auf einem echten Handy testen, dann `docs/PLAYSTORE.md` von oben nach unten.
-7. [ ] KI-Dienst bei Cloudflare einrichten oder erneuern (`server/ki/README.md`), erst danach den Schalter für Android einschalten. Der Nutzer will das an einem anderen Tag machen. Leichtester Weg: Er legt ein kostenloses Cloudflare-Konto an und verbindet „Cloudflare“ in Claude unter Connectors, dann kann Claude den Dienst selbst einrichten. Die drei Modelle gab es am 25. Dezember noch.
-8. [ ] Zurückgestellt (siehe `ENTSCHEIDUNGEN.md`): Web-Client-ID vom Nutzer eintragen, zuerst auf der Testseite probieren: Anmelden, „Ich habe schon ein Konto“, Konto ohne Passwort löschen, und auf dem iPhone vom Startbildschirm aus. Einrichten geht auch mit dem Firebase-Werkzeug: `firebase deploy --only auth` mit `googleSignIn` und den vier Adressen. Der Anmelde-Link dafür gilt nur fünf Minuten.
-9. [ ] Bezahlen einschalten, viel später (`server/kauf/README.md`).
+4. [ ] Version 34 zeigen, nach dem Ja Testseite, nach dem nächsten Ja echte Website.
+5. [ ] Impressum in der Master-App ausfüllen.
+6. [ ] iPhone-App per Kabel aufs iPhone oder über TestFlight (`docs/IPHONE.md`).
+7. [ ] Apple-Mitgliedschaft (99 US-Dollar im Jahr), dann `docs/APPSTORE.md` von oben nach unten.
+8. [ ] App auf Englisch.
+9. [ ] Umzug aus dem öffentlichen GitHub (`docs/UMZUG.md`).
+10. [ ] KI-Dienst bei Cloudflare (`server/ki/README.md`), an einem anderen Tag. Der Nutzer legt ein kostenloses Konto an und verbindet „Cloudflare“ in Claude.
+11. [ ] Zurückgestellt: Anmelden mit Google (`docs/SELBER-MACHEN.md`, 4a).
+12. [ ] Bezahlen, viel später. Im Kauf-Dienst fehlt der Teil für Apple (`ios-app/teile/README.md`).
 
 ## Nicht geprüft
 

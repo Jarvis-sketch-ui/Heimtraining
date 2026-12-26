@@ -28,3 +28,16 @@
 - Er hat ein iPhone und ein MacBook Neo. Das Fake-Handy (Simulator) ist dafür zu schwer, die App kommt per Kabel aufs iPhone.
 - Vor dem fertigen Plan soll man sehen, wie der Coach ihn aus den Angaben baut (26.12.2026).
 - Skills: Eine schönere Person macht die Übung in Bewegung vor und zeigt alles Wichtige, kein Standbild (26.12.2026).
+- Varianten von Übungen (eng, Diamant, erhöht, Untergriff und mehr), der Coach rechnet ihre Schwierigkeit mit (26.12.2026).
+- Start der App: erst das Logo, dann eine Animation. Fenster folgen jederzeit dem Finger, wie bei Apple (26.12.2026).
+- „Heute“ zeigt wieder drei Kreise. Sie sehen eigen aus, denn Apples Aktivitätsringe darf man nicht nachbauen.
+- Kein kleiner Text, am besten überall weg. „Lauf aufzeichnen“ ist ein großer Knopf (26.12.2026).
+- Aussehen ab Version 34: größtenteils schwarz und weiß, klar und ruhig wie die Website von Linear, mit einer leichten Akzentfarbe, die man ändern kann. Hintergründe sind wählbar, es gibt mehr als vorher (26.12.2026).
+- Glas ist ab Version 34 nur noch an Leisten und Knöpfen. In den Einstellungen kann man es überall einschalten (26.12.2026).
+- Leisten oben sind genauso rund wie die Leiste unten (26.12.2026).
+- Anmelden: schlichte Karte, Auge am Passwort, Liste hakt sich beim Tippen ab (26.12.2026).
+- Neue Leute: drei Bilder zur Begrüßung, drei Fragen, dann der Plan. Alles Weitere fragt die App erst, wenn sie es braucht (26.12.2026).
+- Die Person bei den Übungen ist räumlich und lässt sich mit dem Finger drehen (26.12.2026).
+- Der Code soll aus dem öffentlichen GitHub heraus. Der Weg steht in `docs/UMZUG.md`, begonnen wird erst nach seinem Ja (26.12.2026).
+- Aus seinen beiden Design-Listen fallen Punkt 8 und 14 der ersten Liste weg, weil nicht klar war, was gemeint ist (26.12.2026).
+- Nach Version 34 will er erst alles Neue als Liste mit Bildern sehen und danach über den Weg in den App Store reden (26.12.2026).

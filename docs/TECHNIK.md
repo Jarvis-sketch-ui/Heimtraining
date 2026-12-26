@@ -27,7 +27,7 @@
 - **Jeden Ausweis möglichst nur einmal benutzen:** Mit nonce kann Firebase denselben ein zweites Mal ablehnen („Duplicate credential received“, `auth/missing-or-invalid-nonce`), der Emulator tut das nicht. Darum fragt die App nach einer gelungenen Bestätigung 3 Minuten lang nicht noch einmal (`gFrisch`), auch nicht vor dem Löschen. Nur `gNach` benutzt ihn ein zweites Mal. Lehnt Firebase ab, steht in den Einstellungen „Fast fertig: Tippe hier auf „Verbinden““.
 - Die Admin-App schreibt beim Anmelden auch `ht-gneu`: Ist die App im selben Browser offen, meldet Firebase sie mit an, und sie soll dann erst fragen.
 - Android: `GooglePlugin` holt den Ausweis über den Credential Manager, danach derselbe Weg (`gFertig`). Google sperrt die Anmeldung in eingebauten Web-Ansichten, auch im Browser von Instagram oder TikTok, dort sagt `gStart` das.
-- Die Admin-App legt nie ein Konto an. Für die Regel zählt die E-Mail des Heimtraining-Kontos, nicht die des verbundenen Google-Kontos.
+- Die Admin-App legt nie ein Konto an. Für die Regel zählt die E-Mail des Mantaro-Kontos, nicht die des verbundenen Google-Kontos.
 - Spätere Apple-App: Bietet sie Google an, verlangt Apple dazu eine gleichwertige Anmeldung mit mehr Datenschutz, zum Beispiel „Mit Apple anmelden“ ([Regel 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)).
 - Tests: `werkstatt/tests/neu33/google.py` (`a`, `b`, `c`), `google2.py` (Master-App `m`, Android `n`), `googleemu.py` (echte Bibliothek gegen den Emulator).
 

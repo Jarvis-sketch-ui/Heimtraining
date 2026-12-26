@@ -1,6 +1,6 @@
 # Deine Master-App
 
-Die Master-App ist nur für dich. Hier stellst du ein, was alle in Heimtraining sehen. Öffnen: die Adresse der Website, dahinter `/admin/`. Am iPhone: Teilen, „Zum Home-Bildschirm“, dann hast du sie als Symbol.
+Die Master-App ist nur für dich. Hier stellst du ein, was alle in Mantaro sehen. Öffnen: die Adresse der Website, dahinter `/admin/`. Am iPhone: Teilen, „Zum Home-Bildschirm“, dann hast du sie als Symbol.
 
 ## Einmal in der Woche ansehen
 

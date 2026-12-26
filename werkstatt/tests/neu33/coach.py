@@ -97,7 +97,7 @@ def chat(p):
 
 INI="(()=>{const g=HTMLCanvasElement.prototype.getContext;window.__gl={};const Z=localStorage.getItem('__glf');HTMLCanvasElement.prototype.getContext=function(t,o){if(t==='webgl2'&&Z==='zwei'&&this.id==='grund')return null;const c=g.call(this,t,o);if(t==='webgl2'&&c)window.__gl[this.id||this.className]=c;return c}})()"
 def glas(p):
-    D=json.loads(json.dumps(DEMO)); D['test_users/u1/docs/cfg'].setdefault('set',{})['look3']='nordlicht' # ein Hintergrund, der auf der bewegten Fläche malt
+    D=json.loads(json.dumps(DEMO)); D['test_users/u1/docs/cfg'].setdefault('set',{}).update(look3='nordlicht',kg=1) # ein Hintergrund, der auf der bewegten Fläche malt, und Karten aus Glas
     n=Nutzer(p,'glas',TAG,store=D,dark=False); n.ctx.add_init_script(INI); n.ev("()=>localStorage.setItem('__fbadmin','1')"); n.heute(TAG); n.pg.wait_for_timeout(1200)
     bild="""()=>{const h=document.documentElement,k=getComputedStyle(document.querySelector('#view .card.glass')),c=document.querySelector('#aurora'),q=document.createElement('canvas');q.width=q.height=20;const x=q.getContext('2d');x.drawImage(c,0,0,20,20);let s=0;for(const v of x.getImageData(0,0,20,20).data)s+=v;return {w:h.classList.contains('wglas'),karte:k.backgroundColor!=='rgba(0, 0, 0, 0)'||k.backgroundImage!=='none',pix:s}}"""
     a=n.ev(bild); ok('Glas läuft',a['w'] and a['pix']>1000,a)
@@ -107,7 +107,7 @@ def glas(p):
     n.ev("()=>__x.aurora.restoreContext()"); n.pg.wait_for_timeout(500); a=n.ev(bild); ok('nur die erste Fläche zurück: weiter einfaches Glas',not a['w'] and a['karte'],a)
     n.ev("()=>{for(const k in __x)if(k!=='aurora')__x[k].restoreContext()}"); n.pg.wait_for_timeout(900); a=n.ev(bild); ok('beide zurück: Glas ist wieder da',a['w'] and a['pix']>1000 and not n.ev("()=>document.documentElement.classList.contains('glas-ersatz')"),a)
     for f,l in (('aurora','grund'),('grund','aurora')): n.ev("([a,b])=>{__x[a].loseContext()}",[f,l]); n.pg.wait_for_timeout(300); a=n.ev(bild); n.ev("a=>__x[a].restoreContext()",f); n.pg.wait_for_timeout(700); b=n.ev(bild); ok('nur '+f+' weg und wieder da',not a['w'] and b['w'] and b['pix']>1000,[a,b])
-    n.ev("()=>localStorage.setItem('__glf','zwei')"); n.ev("()=>__fehler.splice(0)"); n.heute(TAG); n.pg.wait_for_timeout(700); a=n.ev(bild); ok('zweite Fläche fehlt: Farbflecken statt Absturz',not a['w'] and a['pix']>0 and not n.ev('()=>window.__fehler'),[a,n.ev('()=>window.__fehler')]); n.zu()
+    n.ev("()=>localStorage.setItem('__glf','zwei')"); n.ev("()=>__fehler.splice(0)"); n.heute(TAG); n.pg.wait_for_timeout(700); a=n.ev(bild); ok('zweite Fläche fehlt: ruhiger Hintergrund statt Absturz',not a['w'] and a['karte'] and not n.ev('()=>window.__fehler'),[a,n.ev('()=>window.__fehler')]); n.zu()
 
 def admin(p):
     X='<img src=x onerror="window.__boese=1">'; st={'test_config/app':{'test':True,'banner':'hallo','droid':{'kauf':True,'pruef':'https://x.workers.dev'}},'test_meldungen/a':{'art':'ki','grund':'falsch','frage':X,'antwort':'Alt '+X,'at':1766000000000,'ver':33},'test_meldungen/b':{'art':X,'grund':'gefaehrlich','frage':{'a':1},'antwort':'Schlimm','at':X},'test_meldungen/c"onclick="x':{'art':'constructor','grund':X,'antwort':None}}
