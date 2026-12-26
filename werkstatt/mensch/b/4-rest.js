@@ -251,7 +251,7 @@ B.bulg = {
   falsch: { text: 'Die vordere Ferse hebt ab.', h: { unten: { fussL: ballen(.10, .13, -34, { d: 4, e: [.05, 0, 1] }), pos: [0, .56, -.17] } }, zeig: [[1, 'ferseL', 'Ferse bleibt am Boden'], [2, 'ferseL', 'Fuß weiter nach vorn stellen']] }
 };
 // Kosak: Füße sehr breit, die Hüfte geht über ein Bein, das andere bleibt lang und steht auf der Ferse
-const KF = steht(.61, 0, 24, { e: [.42, 0, .9] }), KL = steht(.61, 0, 14, { p: [.61, .022, 0], a: -48, e: [0, .2, 1] });
+const KF = steht(.595, 0, 24, { e: [.42, 0, .9] }), KL = steht(.595, 0, 14, { p: [.595, .022, 0], a: -48, e: [0, .2, 1] });
 const kos = (s, m) => ({ b: 66, r: 68, k: 84, a: VOR2, ['fuss' + (s > 0 ? 'L' : 'R')]: KF, ['fuss' + (s > 0 ? 'R' : 'L')]: KL, pos: [s * .345, .37, -.15], passe: [['rumpf', 'lot', .04, 34]], ...m });
 B.kosak = {
   ger: [], sicht: [14, 8], mu: [['quad', 1], ['po', 1], ['beinhinten', .6]],

@@ -260,6 +260,7 @@ void main(){ vec3 q=oL.xyz/oL.w*.5+.5; float s=1.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.
       if (t === 'stuhl') { const y = o.y || .45, z = o.z || 0, r = o.r || -1; kasten([0, y - .02, z], [.44, .04, .42], 14, .012); for (const s of [-1, 1]) { for (const k of [-1, 1]) kasten([s * .19, (y - .04) / 2, z + k * .18], [.032, y - .04, .032], 14, .004); kasten([s * .19, y + .22, z + r * .18], [.032, .46, .032], 14, .004); } kasten([0, y + .36, z + r * .18], [.40, .14, .022], 14, .006); }
       if (t === 'wand') { const z = o.z || 0; kasten([0, 1.3, z + (o.r || 1) * .04], [2.1, 2.6, .08], 15, .01); }
       if (t === 'pfosten') rohr([o.x || 0, 0, o.z || 0], [o.x || 0, o.y || 2.6, o.z || 0], .024, 13); if (t === 'pfosten') kasten([o.x || 0, .012, o.z || 0], [.4, .024, .4], 13, .008);
+      if (t === 'kissen') { const y = o.y || .07; kasten([o.x || 0, y / 2, o.z || 0], [.42, y, o.t || .32], 16, .03); }
       if (t === 'sofa') { kasten([0, .21, o.z || 0], [1.3, .42, .7], 16, .05); }
     }
     return { P: new Float32Array(P), N: new Float32Array(N), T: new Uint16Array(T), M };
