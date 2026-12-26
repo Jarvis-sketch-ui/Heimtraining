@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-DLtU6j83y9o0jRwHnPZcHtvdm5qotgOkv2WyoIgXRms=' 'sha256-gfKGG1xfZgv9aIBhEq3aRYyJuVbCk3Xubpy0+X/BMLw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-DLtU6j83y9o0jRwHnPZcHtvdm5qotgOkv2WyoIgXRms=' 'sha256-2xLiY8DaFYsa5/gfeX+iQ+1nKBxR2F0rBNwJqlkzYEU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -399,6 +399,7 @@ body.sheet-open .navbar,body.wo-open .navbar{opacity:0}
 .rec .btn.primary{background:linear-gradient(160deg,var(--c2,var(--acc-2)) -40%,var(--c,var(--acc)) 60%);box-shadow:0 8px 24px color-mix(in srgb,var(--c,var(--acc)) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
 #auth{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:calc(20px + var(--oben)) 18px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;background:color-mix(in srgb,var(--base) 55%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);animation:fade .4s ease}
 #auth[hidden]{display:none}
+#auth a{color:var(--acc)}
 #auth.out{opacity:0;transition:opacity .45s ease}
 .authbox{margin:auto;width:min(420px,100%);display:flex;flex-direction:column;gap:14px;padding:26px 22px;border-radius:32px;animation:rise .8s var(--soft) both}
 .authbox h1{margin-top:4px}
@@ -882,12 +883,12 @@ h2{letter-spacing:-.022em}
 .lrund{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--base) 82%,transparent);color:var(--ink);font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.2),inset 0 0 0 1px var(--sep)}.lrund.leer{visibility:hidden}
 .lgps{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:99px;background:color-mix(in srgb,var(--base) 82%,transparent);font-size:14px;font-weight:600}.lgps:empty{visibility:hidden}.lgps i{width:9px;height:9px;border-radius:50%;background:var(--bad)}.lgps[data-q="1"] i{background:#ff9f0a}.lgps[data-q="2"] i,.lgps[data-q="3"] i{background:#30d158}.lgps[data-q="0"] i{animation:lpuls 1.2s infinite}@keyframes lpuls{50%{opacity:.25}}
 .lfeld{flex:none;max-height:72%;overflow-y:auto;border-radius:30px 30px 0 0;margin-top:-26px;position:relative;z-index:1;background:var(--base);padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-shadow:0 -10px 34px rgba(0,0,0,.18),inset 0 1px 0 var(--sep)}.lfeld>*{width:100%;max-width:560px;margin-left:auto;margin-right:auto}.lfeld h2{padding:0;font-size:24px}.lfeld .muted{font-size:15px;line-height:1.4}
-.lzwahl{display:flex;flex-direction:column;gap:9px}.lzwahl .label{margin:0}.lzs{margin:0;font-size:14px;line-height:1.35;color:var(--ink-2);min-height:2.7em}
+.lzwahl{display:flex;flex-direction:column;gap:9px}.lzwahl .label{margin:0}.lzs{margin:0;font-size:14px;line-height:1.35;color:var(--ink-2);min-height:2.7em}@media (max-width:350px){.lzs{min-height:4.05em}}
 .lziele{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.riesig .lziele{grid-template-columns:repeat(2,minmax(0,1fr))}.lziele button{min-height:44px;padding:0 4px;border-radius:99px;font-weight:600;font-size:15px;background:var(--well);color:var(--ink)}
 .lzbar{display:flex;flex-direction:column;gap:7px}.lzbar .ebar{flex:none;height:8px}.lzbar p{margin:0;text-align:center;font-size:15px;font-weight:600}
 /* die Karte muss ihre Quelle zeigen: der Knopf dafür liegt über dem Feld und nicht halb darunter */
 #lauf .maplibregl-ctrl-bottom-right{bottom:26px}.lziele button[aria-pressed="true"]{background:var(--acc);color:#fff}
-.lstart{min-height:60px;font-size:19px}.lstart:disabled{opacity:.4}
+.lstart{min-height:60px;font-size:19px}@media (max-height:700px){.lfeld .lstart{position:sticky;bottom:0;z-index:1;flex:none;box-shadow:0 0 0 12px var(--base),0 30px 0 12px var(--base)}}.lstart:disabled{opacity:.4}
 .lgross{text-align:center;display:flex;flex-direction:column;margin-top:-8px}.lgross b{font:700 76px/1.12 var(--round);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.lgross span,.lzr span{font-size:14px;color:var(--ink-2)}
 .lzr{display:flex;justify-content:space-around;gap:8px;text-align:center}.lzr>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lzr b{font:700 25px/1.1 var(--round);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .lhin{text-align:center;font-size:15px;min-height:1.4em;color:var(--ink-2);margin:0}.lkn{display:flex;gap:10px}.lkn .btn{flex:1;min-height:58px;font-size:17px;padding:0 10px}.lrek{text-align:center;font-weight:650;color:var(--ring2);margin:-6px 0 0}
@@ -895,7 +896,7 @@ h2{letter-spacing:-.022em}
 .tiles.lt>.card:last-child:nth-child(odd){grid-column:1/-1}.lsplits{display:flex;flex-direction:column;gap:7px}.lsplits>div{display:grid;grid-template-columns:34px 1fr 54px;gap:8px;align-items:center;font-size:15px}.lsplits i{display:block;height:22px;border-radius:8px;background:color-mix(in srgb,var(--acc) 55%,var(--well))}.lsplits i.best{background:var(--ring2)}.lsplits b{text-align:right}
 .kfrage{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink-2);line-height:1.35}.kfrage p{margin:0;font-size:13px}.kfrage .btn{flex:none}
 #ltasche{position:fixed;inset:0;z-index:95;background:#000;color:#9a9aa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}#ltasche b{font:700 54px/1.1 var(--round);color:#c9c9ce}#ltasche span{font-size:26px}#ltasche button{position:absolute;left:24px;right:24px;bottom:calc(40px + env(safe-area-inset-bottom,0px));height:62px;border-radius:99px;background:#17171a;color:#c9c9ce;font-size:16px;font-weight:600;overflow:hidden;-webkit-touch-callout:none}#ltasche button i{position:absolute;inset:0;background:#0a84ff;transform:scaleX(0);transform-origin:left;opacity:.55}#ltasche button.an i{transform:scaleX(1);transition:transform 1.2s linear}
-@media (orientation:landscape) and (max-height:520px){#lauf{flex-direction:row}.lfeld{width:52%;max-height:none;margin:0 0 0 -26px;border-radius:30px 0 0 30px}#lauf .maplibregl-ctrl-bottom-right{bottom:0;right:26px}.lfeld{padding-top:calc(14px + var(--oben))}.lgross b{font-size:56px}}
+@media (orientation:landscape) and (max-height:520px){.lkopf{right:52%}#lauf{flex-direction:row}.lfeld{width:52%;max-height:none;margin:0 0 0 -26px;border-radius:30px 0 0 30px}#lauf .maplibregl-ctrl-bottom-right{bottom:0;right:26px}.lfeld{padding-top:calc(14px + var(--oben))}.lgross b{font-size:56px}}
 @media (max-height:640px){.lgross b{font-size:58px}.lfeld{gap:10px;padding-top:16px}}
 /* ---------- v32: Einrichtung und Führung ---------- */
 #einr,.evoll{position:fixed;inset:0;z-index:84;display:flex;flex-direction:column;background:var(--base);background-image:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%);color:var(--ink);padding:var(--oben) 0 env(safe-area-inset-bottom,0px);animation:onbIn .35s var(--soft) both}
@@ -1883,7 +1884,7 @@ function rettV30(key, st) {
 }
 function loadLocal(key) {
   const st = { cfg: defCfg(), m: {}, hk: normHk() };
-  try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); st.hk = normHk(p.hk); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); if (p.b && p.b.h) st.b = p.b; if (+p.off) st.off = +p.off; if (p.duenn) st.duenn = 1; } } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem(key) || 'null'); if (p && p.cfg) { st.cfg = normCfg(p.cfg); st.hk = normHk(p.hk); for (const k in (p.m || {})) st.m[k] = normMonth(p.m[k]); if (p.b && p.b.h) st.b = p.b; if (+p.off) st.off = +p.off; if (p.duenn) st.duenn = 1; if (p.gf) st.gf = 1; } } catch (e) {}
   // b = letzter gemeinsamer Stand mit der Wolke. Fehlt er noch (neu), gilt zum Vergleich der Stand beim Öffnen.
   if (!st.b) rettV30(key, st);
   if (!st.b) st.b = Object.assign(merkB(flach(st.cfg, st.cfg)), { neu: 1, u0: st.cfg.u || 0 });
@@ -3187,9 +3188,13 @@ const INFO = {
     ['Schlaf', 'Jugendliche brauchen meist 8 bis 10 Stunden Schlaf. Das ist für Muskeln und Erholung genauso wichtig wie das Training.']
   ]],
   lic: () => ['Dienste und Lizenzen', [
-    ['Firebase', 'Anmeldung und Datenbank der Website: Google Firebase (Google LLC).'],
-    ['GitHub Pages', 'Hosting der Website: GitHub (Microsoft).'],
-    ['Coach', 'In der Claude-Version nutzt der Coach Claude von Anthropic.'],
+    ['Konto und Datenbank', 'Google Firebase. Das Programm dafür steht unter der Apache License 2.0.'],
+    ['Website', 'Liegt bei GitHub Pages (GitHub, Inc.).'],
+    ['Karte', 'Programm: MapLibre GL JS (BSD-Lizenz, © MapLibre contributors). Karte: OpenFreeMap, © OpenMapTiles, Daten von © OpenStreetMap-Mitwirkenden (ODbL).'],
+    ['Produktsuche', 'Open Food Facts (Open Database License).'],
+    ['Foto und Kamera', 'SigLIP 2 und MoveNet von Google und der Barcode-Leser ZXing (alle Apache License 2.0), ONNX Runtime von Microsoft (MIT-Lizenz). Alles rechnet auf deinem Gerät.'],
+    ...(NAT() ? [['Android-App', 'Capacitor (MIT-Lizenz) und AndroidX (Apache License 2.0).']] : []),
+    ['KI-Coach', window.HT_SITE ? 'Läuft bei Cloudflare, sobald er eingeschaltet ist.' : 'In der Claude-Version nutzt der Coach Claude von Anthropic.'],
     ['Design', 'Die App nutzt die Systemschrift deines Geräts. Alle Grafiken, Abzeichen und die Muskelkarte sind für Heimtraining selbst gezeichnet.']
   ]]
 };
@@ -4045,8 +4050,8 @@ const NOTHILFE = {
 /* KRISE ENDE */
 // In der Android-App gibt es den KI-Coach erst, wenn er in der Admin-App dafür eingeschaltet ist
 const kiDroid = () => !NAT() || !!(APPC.c.droid && APPC.c.droid.ki === true);
-// Letzte Nachrichten für die KI. Sind die Werte aus, bleiben Antworten weg, die mit Werten entstanden sind, samt ihrer Frage
-const kiAlt = (L, mit) => L.filter((m, i) => { const a = m.v === 'ich' ? L[i + 1] : m; return mit || !a || a.v === 'ich' || a.h || a.w === 0; }).slice(-6).map(m => ({ v: m.v, t: m.t.slice(0, 880) + (m.ab ? ' … (abgebrochen)' : '') }));
+// Letzte Nachrichten für die KI. Was jemand in Not geschrieben hat, bleibt immer auf dem Gerät. Sind die Werte aus, bleiben auch Antworten weg, die mit Werten entstanden sind, samt ihrer Frage
+const kiAlt = (L, mit) => L.filter((m, i) => { const a = m.v === 'ich' ? L[i + 1] : m; return !(a && a.h) && (mit || !a || a.v === 'ich' || a.w === 0); }).slice(-6).map(m => ({ v: m.v, t: m.t.slice(0, 880) + (m.ab ? ' … (abgebrochen)' : '') }));
 /* ---------- Meldungen an den Betreiber, ohne Konto-Kennung ---------- */
 // art: 'ki' = Antwort der KI, 'name' = Spitzname. Für eine neue Art auch meldungOk() in werkstatt/regeln/firestore.rules.vorlage und die Liste in admin/index.html erweitern
 // Gibt 'ok', 'spaeter' (wird gesendet, sobald Internet da ist), 'netz' oder 'fehler' zurück
@@ -5039,12 +5044,12 @@ const A = {
     ui.kiUb = false; bleib();
   },
   kiUrlWeg() { ui.kiU = APPC.c.ki; APPC.c.ki = ''; ui.pOpen.kie = false; bleib(); },
-  wipeAsk() { if (fehltAlt()) return; openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge und Einstellungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
-  wipeDo() { KC.L = []; ui.undoPlan = null; kiMerk(); (S.cfg.runs || []).forEach(x => x.rt && rtWeg(x.id));
+  wipeAsk() { if (fehltAlt()) return; openSheet({ kind: 'confirm', title: 'Alle Daten löschen?', msg: 'Plan, Übungen, Einträge, Einstellungen und die automatischen Sicherungen werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen. Willst du etwas behalten, sichere es vorher als Datei.', yes: 'wipeDo', yesLabel: 'Alles löschen' }); },
+  wipeDo() { const gast = gastDrin(FB.user && FB.user.uid); KC.L = []; ui.undoPlan = null; kiMerk(); (S.cfg.runs || []).forEach(x => x.rt && rtWeg(x.id));
     if (NAT()) NAT().lauf.vergiss(true); else try { for (const k of Object.keys(localStorage)) if (k === LS + ':lauf' || k.startsWith(LS + ':lauf:')) localStorage.removeItem(k); } catch (e) {} // auch unterbrochene Läufe
     const ids = [];
     for (const k in S.m) { const m = S.m[k]; m.del.push(...m.e.map(e => e.id)); m.e = []; m.u = Date.now(); ids.push('m-' + k); }
-    uhrZu(); const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; ids.push('hk'); const okA = S.cfg.ok; socWeg((S.cfg.soc || {}).code); const w0 = S.cfg.wipe || 0; S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Math.max(Date.now(), w0 + 1); C = null; closeSheet(); stopRest(); applyTheme(); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
+    uhrZu(); const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; ids.push('hk'); const okA = S.cfg.ok; socWeg((S.cfg.soc || {}).code); const w0 = S.cfg.wipe || 0; S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Math.max(Date.now(), w0 + 1); C = null; closeSheet(); stopRest(); applyTheme(); kopienWeg(gast); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
   }
 };
 // Doppeltipp-Sperre: heikle Knöpfe reagieren nicht, wenn der Finger gerade eben an derselben Stelle etwas ausgelöst hat. Plus und Minus sind nicht dabei
@@ -5105,15 +5110,15 @@ function zuSchreiben(id, roh) {
 function uebernimm(id, z, L) {
   if (id === 'cfg') {
     if (S.b && !S.b.neu && S.b.u > z.doc.u) return false; const jetzt = flach(S.cfg, S.cfg), gleich = gleichM(jetzt.m, L.m);
-    const r = gleich ? { cfg: normCfg(z.doc), ch: !gleichM(L.m, z.f.m) } : cfgMerge(S.cfg, z.doc, merkB(L, 0)); S.b = merkB(z.f, z.doc.u);
-    if (r.ch) { S.cfg = r.cfg; C = null; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } return r.ch;
+    const w0 = S.cfg.wipe || 0, gast = z.doc.wipe > w0 && gastDrin(FB.user && FB.user.uid), r = gleich ? { cfg: normCfg(z.doc), ch: !gleichM(L.m, z.f.m) } : cfgMerge(S.cfg, z.doc, merkB(L, 0)); S.b = merkB(z.f, z.doc.u);
+    if (r.ch) { S.cfg = r.cfg; C = null; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (S.cfg.wipe > w0) kopienWeg(gast); return r.ch;
   }
   if (id === 'hk') { const vor = hkKey(S.hk); S.hk = hkMerge(S.hk, normHk(z.doc)); if (hkKey(S.hk) === vor) return false; C = null; return true; }
   const k = id.slice(2), r = mergeMonth(S.m[k] || normMonth(), normMonth(z.doc)); if (!r.localChanged) return false; S.m[k] = r.doc; C = null; return true;
 }
 // Schreiben heißt: Stand vom Server lesen, zusammenführen, schreiben, alles in einem Zug. Ohne Netz bleibt es liegen und kommt später dran.
 async function flush(id) {
-  if (!col || busy[id] || !dirty[id] || !gesehen || WEGT) return;
+  if (!col || busy[id] || !dirty[id] || !gesehen || WEGT || !zustOk()) return;
   clearTimeout(timers[id]); busy[id] = true; dirty[id] = false; const c0 = col, S0 = S, ref = col.doc(id), db = FB.db; let z = null, L = null, uhr;
   const mach = roh => { L = id === 'cfg' ? flach(S.cfg, S.cfg) : null; z = zuSchreiben(id, roh && fsAuf(JSON.parse(JSON.stringify(roh)))); if (id === 'cfg') { fahrt = z && { z, L }; if (z) { vorm(S.b, L); persist(); } } return z && fsZu(JSON.parse(JSON.stringify(z.doc))); };
   try {
@@ -5144,12 +5149,25 @@ async function kontoWeg() {
   if (Date.now() - WEGT > 120000) { WEGT = 0; S.b = null; dirty.cfg = true; for (const k in S.m) dirty['m-' + k] = true; if (S.hk.u) dirty.hk = true; return allesLos(); }
   wegT = setTimeout(kontoWeg, 5000);
 }
+// Steht alles aus der Zeit ohne Konto auch im Konto (oder wurde es dort schon gelöscht)? Nur dann darf die alte Kopie mit weg
+const gastKopie = k => k.startsWith(LS0) && /^(|:(rt:.*|rto|snap|pre|ki|lauf(:\d*)?))$/.test(k.slice(LS0.length));
+function gastDrin(uid) {
+  try {
+    if (!uid || localStorage.getItem(LS0 + ':owner') !== uid || !localStorage.getItem(LS0)) return false; const K = S, G = loadLocal(LS0), da = new Set(), a = flach(K.cfg, K.cfg), g = flach(G.cfg, G.cfg); for (const k in K.m) { K.m[k].e.forEach(e => da.add(e.id)); K.m[k].del.forEach(i => da.add(i)); }
+    return Object.values(G.m).every(m => m.e.every(e => da.has(e.id))) && (K.cfg.wipe > (G.cfg.u || 0) || [...g.m.keys()].every(p => !/^(runs|food|weight|meas|tests)\//.test(p) || a.m.has(p) || a.weg.has(p) || zuAlt(p)));
+  } catch (e) { return false; }
+}
+// „Alle Daten löschen“ (auch wenn es von einem anderen Gerät kommt) nimmt die Kopien auf diesem Gerät mit: automatische Stände, Strecken und die Kopie aus der Zeit ohne Konto
+function kopienWeg(gast) {
+  try { for (const k of Object.keys(localStorage)) if (k === SNAP() || k === LS + ':pre' || (gast && gastKopie(k))) localStorage.removeItem(k); } catch (e) {} rtRest();
+  if (NAT()) { natL.set('hckg', {}); if (!S.cfg.uhr) hcMerk({ an: 0, w: 0, t: 0 }); }
+}
 // Alles von diesem Konto vom Gerät nehmen. Gastdaten gehen mit, wenn sie schon im Konto waren, sonst landen sie im nächsten neuen Konto.
 function geraetLeer(uid) {
   clearTimeout(persistT); persistT = 0; const key = LS0 + ':' + uid;
   try {
-    let gast = false; if (localStorage.getItem(LS0 + ':owner') === uid && localStorage.getItem(LS0)) { const K = S, G = loadLocal(LS0), da = new Set(), a = flach(K.cfg, K.cfg), g = flach(G.cfg, G.cfg); for (const k in K.m) { K.m[k].e.forEach(e => da.add(e.id)); K.m[k].del.forEach(i => da.add(i)); } gast = K.cfg.wipe > (G.cfg.u || 0) || (Object.values(G.m).every(m => m.e.every(e => da.has(e.id))) && [...g.m.keys()].every(p => !/^(runs|food|weight|meas|tests)\//.test(p) || a.m.has(p) || a.weg.has(p) || zuAlt(p))); }
-    for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key + ':') || k.includes(uid) || localStorage.getItem(k) === uid || (gast && (k === LS0 || /^:(rt:.*|rto|snap|pre|ki|lauf(:\d*)?)$/.test(k.slice(LS0.length)) && k.startsWith(LS0)))) localStorage.removeItem(k);
+    const gast = gastDrin(uid);
+    for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key + ':') || k.includes(uid) || localStorage.getItem(k) === uid || (gast && gastKopie(k))) localStorage.removeItem(k);
   } catch (e) {}
   if (NAT()) { NAT().lauf.vergiss(true); for (const k of ['hc', 'hcw', 'hckg']) natL.set(k, {}); }
 }
@@ -5162,8 +5180,8 @@ function onSnap(snap) {
     if (id === 'cfg') {
       if (Array.isArray(data.weg) && S.b && !S.b.neu && ((data.u || 0) < S.b.u || (gesehen && data.u === S.b.u))) { if (def && data.u < S.b.u && !busy.cfg) dirty.cfg = true; continue; } // kennt dieses Gerät schon oder ist älter. Wirklich älter oder von Version 30 zurückgedreht? Das klärt flush direkt am Server
       const fd = flach(data, data); if (fahrt && fahrt.z.doc.u === data.u && gleichM(fahrt.z.f.m, fd.m)) { const x = fahrt; fahrt = null; if (uebernimm('cfg', x.z, x.L)) ch = true; continue; } // der eigene Stand kommt zurück, oft bevor flush ihn bestätigt hat
-      const r = cfgMerge(S.cfg, data, S.b); S.b = merkB(fd, data.u);
-      if (r.ch) { S.cfg = r.cfg; C = null; ch = true; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (r.push && !busy.cfg) dirty.cfg = true;
+      const w0 = S.cfg.wipe || 0, gast = data.wipe > w0 && gastDrin(FB.user && FB.user.uid), r = cfgMerge(S.cfg, data, S.b); S.b = merkB(fd, data.u);
+      if (r.ch) { S.cfg = r.cfg; C = null; ch = true; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (r.push && !busy.cfg) dirty.cfg = true; if (S.cfg.wipe > w0) kopienWeg(gast);
     } else if (id === 'hk') {
       const r = normHk(data), m = hkMerge(S.hk, r), k = hkKey(m); if (k !== hkKey(S.hk) || m.w0 !== S.hk.w0) { S.hk = m; C = null; ch = true; } else S.hk.u = m.u;
       if (def && (k !== hkKey(r) || m.w0 !== r.w0) && !busy.hk) dirty.hk = true;
@@ -5179,7 +5197,7 @@ function onSnap(snap) {
     if (WEGT) { WEGT = 0; clearTimeout(wegT); }
     if (!seen.has('cfg') && S.cfg.u > 0) dirty.cfg = true; if (!seen.has('hk') && S.hk.u > 0) dirty.hk = true;
     for (const k in S.m) if (!seen.has('m-' + k) && (S.m[k].e.length || S.m[k].del.length)) dirty['m-' + k] = true;
-    if (!gesehen) { gesehen = true; setTimeout(rtNach, 1500); }
+    if (!gesehen) { gesehen = true; setTimeout(rtNach, 1500); } if (ch) rtRest();
     for (const id in dirty) if (dirty[id] && !busy[id]) markDirty(id);
     fertigSync();
   }
@@ -5217,7 +5235,7 @@ function drawGate() {
     <button class="btn primary block" data-a="gNeu" ${FB.busy || GG.geht ? 'disabled' : ''}>Neues Konto anlegen</button>
     <button class="btn block" data-a="gSchon" ${FB.busy || GG.geht ? 'disabled' : ''}>${FB.busy || GG.geht ? 'Bitte warten …' : 'Ich habe schon ein Konto'}</button>
     <p class="muted center" style="font-size:13px">Hast du schon mit einer anderen E-Mail trainiert? Dann nimm „Ich habe schon ein Konto“, sonst fängst du bei null an.</p>
-    <p class="muted center" style="font-size:13px">Für ein neues Konto gelten die <a href="${rechtAdr('agb', 1)}" target="_blank" rel="noopener">AGB</a> und die <a href="${rechtAdr('priv', 1)}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>`;
+    <p class="muted center" style="font-size:13px">Mit „Neues Konto anlegen“ nimmst du die <a href="${rechtAdr('agb', 1)}" target="_blank" rel="noopener">AGB</a> an. Wie wir mit deinen Daten umgehen, steht in der <a href="${rechtAdr('priv', 1)}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>`;
   else if (u && !u.emailVerified) body = `${logo}<h1 class="center" style="font-size:30px">Bestätige deine E-Mail</h1>
     <p class="muted center">Wir haben einen Link an <b style="color:var(--ink)">${esc(u.email)}</b> geschickt. Tippe in der E-Mail auf den Link und komm dann hierher zurück. Schau auch im Spam-Ordner nach.</p>
     <button class="btn primary block" data-a="fbCheck" ${FB.busy ? 'disabled' : ''}>Ich habe bestätigt</button>
@@ -5232,8 +5250,9 @@ function drawGate() {
     <label class="field">Passwort<input id="fb-pass" type="password" autocomplete="${m === 'signup' ? 'new-password' : 'current-password'}" placeholder="${m === 'signup' ? 'mindestens 8 Zeichen' : 'dein Passwort'}"></label>
     ${m === 'signup' ? '<label class="field">Passwort wiederholen<input id="fb-pass2" type="password" autocomplete="new-password"></label>' : ''}
     <button class="btn primary block" data-a="fbSubmit" ${FB.busy ? 'disabled' : ''}>${FB.busy ? 'Bitte warten …' : m === 'signup' ? 'Konto erstellen' : 'Anmelden'}</button>${gAn() ? `<div class="oder">oder</div>${gKnopf('gAnmelden')}` : ''}
-    ${m === 'login' ? '<button class="btn small" style="align-self:center" data-a="fbMode" data-m="reset">Passwort vergessen?</button>' : `<p class="muted center" style="font-size:13px">Du bekommst danach eine E-Mail mit einem Bestätigungslink. Es gelten die <a href="${rechtAdr('agb', 1)}" target="_blank" rel="noopener">AGB</a> und die <a href="${rechtAdr('priv', 1)}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>`}
+    ${m === 'login' ? '<button class="btn small" style="align-self:center" data-a="fbMode" data-m="reset">Passwort vergessen?</button>' : `<p class="muted center" style="font-size:13px">Du bekommst danach eine E-Mail mit einem Bestätigungslink. Mit „Konto erstellen“ nimmst du die <a href="${rechtAdr('agb', 1)}" target="_blank" rel="noopener">AGB</a> an. Wie wir mit deinen Daten umgehen, steht in der <a href="${rechtAdr('priv', 1)}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>`}
     <button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="fbGuest">Ohne Konto weiter (nur dieses Gerät)</button>`;
+  if (m !== 'wait') body += `<p class="muted center" style="font-size:13px">${[['imp', 'Impressum'], ['priv', 'Datenschutz'], ['agb', 'AGB']].map(([k, t]) => `<a href="${rechtAdr(k, 1)}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}</p>`;
   if (m === 'login' && GG.gc && !(u && !u.emailVerified)) body += `<p class="muted center" style="font-size:13px">Danach wird Google verbunden (${esc(GG.gc.mail)}).</p>`;
   const keep = ['fb-pass', 'fb-pass2'].map(id => [id, ($('#' + id) || {}).value || '']), modeWas = g.dataset.mode; g.dataset.mode = m;
   g.innerHTML = `<div class="authbox card glass">${body}${FB.err ? `<p class="center" style="color:var(--bad);font-weight:600" role="alert">${esc(FB.err)}</p>` : ''}${FB.msg ? `<p class="center" style="color:var(--good);font-weight:600" role="status">${esc(FB.msg)}</p>` : ''}</div>`;
@@ -5246,9 +5265,11 @@ function useAccount(uid) {
   const key = LS0 + ':' + uid;
   let owner = null; try { owner = localStorage.getItem(LS0 + ':owner'); } catch (e) {}
   let gast = false, ohne = false; persistJetzt(); // ohne: kein Platz für eine zweite Kopie, dann geht es direkt mit den Gastdaten weiter
-  if (!owner) { try { localStorage.setItem(LS0 + ':owner', uid); const g = localStorage.getItem(LS0); if (!localStorage.getItem(key) && g) { gast = true; ohne = !legeS(key, g); } } catch (e) {} }
+  if (!owner || (owner === uid && !localStorage.getItem(key))) { try { localStorage.setItem(LS0 + ':owner', uid); const g = localStorage.getItem(LS0); if (!localStorage.getItem(key) && g) { gast = true; ohne = !legeS(key, g); } } catch (e) {} }
   try { localStorage.setItem(LS0 + ':last', uid); } catch (e) {}
   LS = key; S = loadLocal(ohne ? LS0 : key); if (gast && S.b) S.b.gast = 1; C = null; snapEarly();
+  // Ohne Konto galt die Zustimmung nur für dieses Gerät. Bevor die Einträge ins Konto gehen, fragt die App neu (zustMal). Bis dahin lädt sie nichts hoch
+  if (gast && (S.cfg.ok || cfgScore(S.cfg) > 0 || cache().all.length)) { S.gf = 1; legeS(LS, JSON.stringify(S)); }
   for (const k in dirty) dirty[k] = false;
   applyTheme(); try { checkBadges(true); } catch (e) {} ui.enter = true; render();
 }
@@ -5842,8 +5863,8 @@ Object.assign(A, {
   uhrKopie(d) { const x = d.k === 'name' ? KB_NAME : d.k === 'url' ? uhrAdr() : kbText(d.k.slice(2)); try { navigator.clipboard.writeText(x).then(() => toast('Kopiert.'), () => openSheet({ kind: 'export', txt: x })); } catch (e) { openSheet({ kind: 'export', txt: x }); } },
   uhrHol() { UHR.warte = Date.now(); UHR.err = UHR.msg = ''; if (S.cfg.uhr && !S.cfg.uhr.an) { S.cfg.uhr.an = Date.now(); S.cfg.u = Date.now(); persist(); markDirty('cfg'); } uhrHoer(); const w = UHR.warte; setTimeout(() => { if (UHR.warte === w) { UHR.warte = 0; if (ui.tab === 'uhr') { UHR.err = 'Nach einer Minute kam nichts an. Öffne den Kurzbefehl, starte ihn dort und schau, bei welcher Aktion er stehen bleibt.'; render(); } } }, 60000); setTimeout(render, 400); },
   uhrEin() { const x = ($('#uhr-t') || {}).value || ''; if (!x.trim()) return toast('Füge zuerst den Text ein.'); uhrText(x, false); },
-  uhrWegFrag() { openSheet({ kind: 'confirm', title: 'Uhr-Daten löschen?', msg: 'Alle Werte von der Uhr werden auf allen Geräten gelöscht und die Verbindung wird getrennt. Dein Training und dein Tagescheck bleiben.', yes: 'uhrWeg', yesLabel: 'Löschen' }); },
-  uhrWeg() { closeSheet(); if (NAT()) { hcMerk({ an: 0, w: 0, t: 0 }); HC.msg = HC.err = ''; } uhrZu(); S.cfg.uhr = null; const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; C = null; UHR.err = UHR.msg = ''; markDirty('hk'); touchCfg(); toast('Uhr-Daten gelöscht.'); },
+  uhrWegFrag() { openSheet({ kind: 'confirm', title: 'Uhr-Daten löschen?', msg: `Alle Werte ${NAT() ? 'aus Health Connect, auch eingelesenes Gewicht,' : 'von der Uhr'} werden auf allen Geräten gelöscht und die Verbindung wird getrennt. Dein Training und dein Tagescheck bleiben.`, yes: 'uhrWeg', yesLabel: 'Löschen' }); },
+  uhrWeg() { closeSheet(); if (NAT()) { hcMerk({ an: 0, w: 0, t: 0 }); HC.msg = HC.err = ''; } uhrZu(); S.cfg.uhr = null; S.cfg.weight = S.cfg.weight.filter(w => !w.hc); const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; C = null; UHR.err = UHR.msg = ''; markDirty('hk'); touchCfg(); toast('Uhr-Daten gelöscht.'); },
   // Coach
   coFrage(d) { ui.coF = ui.coF === d.k ? '' : d.k; bleib(); },
   coWake(d) { const s = S.cfg.set; if (d.k === 'wakeF') s.wakeF = clamp((s.wakeF || Math.max(s.wake || 0, 510)) + +d.d, 300, 780); else s.wake = s.wake ? clamp(s.wake + +d.d, 240, 660) : 405; touchCfg(); },
@@ -6029,7 +6050,7 @@ function cancelSheet() {
 
 /* ---------- legal texts (operator data comes from the admin app) ---------- */
 const impData = () => APPC.c.imp || {};
-const impMiss = () => { const i = impData(); return !(i.name && i.street && i.city && (i.mail || i.phone)); };
+const impMiss = () => { const i = impData(); return !(i.name && i.street && i.city && i.mail); };
 INFO.agb = () => ['AGB', [['', 'Die AGB gelten nur für die Website und die Android-App.']]]; INFO.wid = () => ['Widerrufsbelehrung', [['', 'In deiner privaten Version gibt es nichts zu kaufen.']]];
 
 /* ---------- backup: file, text, automatic snapshots ---------- */
@@ -6098,9 +6119,9 @@ function iconCard() {
   if (!window.HT_SITE || NAT()) return '';
   const cur = iconCur();
   return `<article class="card glass"><p class="label">App-Symbol</p><div class="icpick">${ICONS.map(([k, n]) => `<button data-a="iconSet" data-v="${k}" aria-pressed="${cur === k}" aria-label="${n}"><img src="icons/icon-${k}-180.png" alt="" width="60" height="60"><span>${n}</span></button>`).join('')}</div>
-    <p class="muted" style="font-size:13px;margin-top:10px">Das Symbol gilt, wenn du die App zum Home-Bildschirm hinzufügst. Ist sie schon drauf: halt das Symbol gedrückt, entferne es und füg die Seite in Safari über Teilen, „Zum Home-Bildschirm“ neu hinzu.</p></article>`;
+    <p class="muted" style="font-size:13px;margin-top:10px">Das Symbol gilt, wenn du die App zum Home-Bildschirm hinzufügst. Ist sie schon drauf: Öffne die Seite in Safari und füg sie über Teilen, „Zum Home-Bildschirm“ noch einmal hinzu. ${FB.user ? 'Melde dich im neuen Symbol an und schau, ob alles da ist. Lösch erst dann das alte.' : 'Achtung: Ohne Konto liegen deine Daten nur im alten Symbol und verschwinden mit ihm. Speichere sie vorher unten als Datei und lade sie im neuen.'}</p></article>`;
 }
-Object.assign(A, { iconSet(d) { try { localStorage.setItem('ht-icon', d.v); } catch (e) {} const l = $('#ati'); if (l) l.href = 'icons/icon-' + d.v + '-180.png'; const f = $('#fav'); if (f) { f.type = 'image/png'; f.href = 'icons/icon-' + d.v + '-192.png'; } render(); toast('App-Symbol gewählt. Füg die App neu zum Home-Bildschirm hinzu, damit es erscheint.'); } });
+Object.assign(A, { iconSet(d) { try { localStorage.setItem('ht-icon', d.v); } catch (e) {} const l = $('#ati'); if (l) l.href = 'icons/icon-' + d.v + '-180.png'; const f = $('#fav'); if (f) { f.type = 'image/png'; f.href = 'icons/icon-' + d.v + '-192.png'; } render(); toast('App-Symbol gewählt. Wie es auf den Home-Bildschirm kommt, steht unter den Symbolen.'); } });
 function backupCard() {
   const L = snapList(), bk = S.cfg.bk, ago = bk ? dayDiff(bk, today()) : null;
   return `<article class="card glass"><p class="label">Sicherung</p><p class="muted" style="margin-bottom:12px">${bk ? `Letzte Sicherung als Datei: ${ago === 0 ? 'heute' : ago === 1 ? 'gestern' : 'vor ' + ago + ' Tagen'}.${ago > 30 ? ' Zeit für eine neue.' : ''}` : `Speichere ab und zu eine Sicherung als Datei, zum Beispiel in ${NAT() ? 'Google' : 'iCloud'} Drive.`}</p>
@@ -6962,7 +6983,7 @@ function pubDoc(soc = S.cfg.soc) {
   return { name: frNam(soc.name), code: soc.code, wk: mon, pts: w.pts, sets: w.sets, days: w.days, lwk: addDays(mon, -7), lpts: lw.pts, lvl: x.L, rank: x.name, ri: x.ri, streak: st.cur, u: Date.now() };
 }
 function frPush() {
-  if (!frOn() || !FB.db || !FB.user || WEGT) return; clearTimeout(FR.pushT);
+  if (!frOn() || !FB.db || !FB.user || WEGT || !zustOk()) return; clearTimeout(FR.pushT);
   FR.pushT = setTimeout(() => { if (WEGT || !FB.user || !gesehen || FR.start || !frOn()) return; /* erst wissen, welcher Code gilt */ try { const d = pubDoc(); FB.db.collection(RTN('pub')).doc(FB.user.uid).set(d).catch(e => frNein(e, d.name)); FR.pubs[FB.user.uid] = d; } catch (e) {} }, 1500);
 }
 const nameFehler = n => n.length < 2 ? 'Bitte einen Spitznamen mit mindestens 2 Zeichen.' : /@/.test(n) ? 'Bitte keine E-Mail-Adresse als Spitznamen.' : /[<>]/.test(n) ? 'Die Zeichen < und > gehen im Spitznamen nicht.' : '';
@@ -7662,16 +7683,21 @@ const RTK = id => LS + ':rt:' + id, rtRef = id => window.HT_SITE && FB.db && FB.
 function rtLege(id, enc) { legeS(RTK(id), enc); rtHoch(id, enc); }
 // Offene Strecken merkt sich das Gerät, bis der Server sie hat. So fehlt keine, wenn die App vorher zugeht.
 const RTO = () => LS + ':rto', rtOffen = () => { try { return JSON.parse(localStorage.getItem(RTO()) || '[]'); } catch (e) { return []; } }, rtOffenS = L => { try { L.length ? localStorage.setItem(RTO(), JSON.stringify(L)) : localStorage.removeItem(RTO()); } catch (e) {} };
-function rtHoch(id, enc) { const r = rtRef(id), k = LS; rtOffenS([...new Set(rtOffen().concat(id))]); if (r) r.set({ p: enc, u: Date.now() }).then(() => { if (LS === k) rtOffenS(rtOffen().filter(x => x !== id)); }, () => {}); }
+function rtHoch(id, enc) { const r = zustOk() && rtRef(id), k = LS; rtOffenS([...new Set(rtOffen().concat(id))]); if (r) r.set({ p: enc, u: Date.now() }).then(() => { if (LS === k) rtOffenS(rtOffen().filter(x => x !== id)); }, () => {}); }
 // Nach dem Anmelden: Strecken aus der Zeit als Gast ins Konto holen, offene hochladen
 function rtNach() {
-  if (!FB.user || LS === LS0) return; try {
+  if (!FB.user || LS === LS0 || !zustOk()) return; try {
+    const da = new Set(S.cfg.runs.map(r => r.id)); for (const id of rtxHol()) if (da.has(id)) rtxS(rtxHol().filter(x => x !== id)); else rtWeg(id);
     const g = LS + ':rtg'; if (localStorage.getItem(LS0 + ':owner') === FB.user.uid && !localStorage.getItem(g)) { for (const r of S.cfg.runs) { const w = r.rt && localStorage.getItem(LS0 + ':rt:' + r.id); if (w && !localStorage.getItem(RTK(r.id))) rtLege(r.id, w); } localStorage.setItem(g, '1'); }
     for (const id of rtOffen()) { const w = localStorage.getItem(RTK(id)); if (w) rtHoch(id, w); else rtOffenS(rtOffen().filter(x => x !== id)); }
   } catch (e) {}
 }
 async function rtHol(id) { let s = null; try { s = localStorage.getItem(RTK(id)); } catch (e) {} if (!s) { const r = rtRef(id); if (r) try { const d = await r.get(); s = d.exists ? d.data().p : null; if (s) try { localStorage.setItem(RTK(id), s); } catch (e) {} } catch (e) {} } try { return s ? RTE.auf(s) : null; } catch (e) { return null; } }
-function rtWeg(id) { try { localStorage.removeItem(RTK(id)); rtOffenS(rtOffen().filter(x => x !== id)); } catch (e) {} const r = rtRef(id); if (r) r.delete().catch(() => {}); }
+// Gelöschte Strecken merkt sich das Gerät, bis der Server es bestätigt. War gerade kein Netz da, holt rtNach es nach
+const RTX = () => LS + ':rtx', rtxHol = () => { try { return JSON.parse(localStorage.getItem(RTX()) || '[]'); } catch (e) { return []; } }, rtxS = L => { try { L.length ? localStorage.setItem(RTX(), JSON.stringify(L)) : localStorage.removeItem(RTX()); } catch (e) {} };
+function rtWeg(id) { try { localStorage.removeItem(RTK(id)); rtOffenS(rtOffen().filter(x => x !== id)); } catch (e) {} const r = rtRef(id), k = LS; if (r) { rtxS([...new Set(rtxHol().concat(id))]); r.delete().then(() => { if (LS === k) rtxS(rtxHol().filter(x => x !== id)); }, () => {}); } }
+// Strecken ohne Lauf (auf einem anderen Gerät gelöscht) bleiben hier nicht liegen
+function rtRest() { try { const v = LS + ':rt:', da = new Set((S.cfg.runs || []).map(r => RTK(r.id))); for (const k of Object.keys(localStorage)) if (k.startsWith(v) && !da.has(k)) localStorage.removeItem(k); } catch (e) {} }
 // Speicher voll: Strecken alter Läufe nur noch in der Cloud lassen
 function rtPutz() { if (!FB.user) return; try { const offen = new Set(rtOffen()), alt = new Set((S.cfg.runs || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(20).filter(r => !offen.has(r.id)).map(r => RTK(r.id))); for (const k of Object.keys(localStorage)) if (alt.has(k)) localStorage.removeItem(k); } catch (e) {} }
 
@@ -7692,7 +7718,7 @@ function tempoTeile(P) {
 function streckeMal(cv, P, o = {}) {
   const dpr = Math.min(3, window.devicePixelRatio || 1), W = o.W || cv.clientWidth, H = o.H || cv.clientHeight; if (!W || !H) return; if (!o.W) { cv.width = W * dpr; cv.height = H * dpr; } const x = cv.getContext('2d'); x.save(); if (!o.W) { x.scale(dpr, dpr); x.clearRect(0, 0, W, H); } else x.translate(o.x || 0, o.y || 0);
   if (P.length > 1) {
-    const c = Math.cos(P[0][0] * Math.PI / 180), X = P.map(p => [p[1] * c, -p[0]]), xs = X.map(p => p[0]), ys = X.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), rd = o.rand || 26, k = Math.min((W - 2 * rd) / Math.max(1e-6, x1 - x0), (H - 2 * rd) / Math.max(1e-6, y1 - y0), 1 / 1e-6 * .4), ox = (W - (x1 - x0) * k) / 2 - x0 * k, oy = (H - (y1 - y0) * k) / 2 - y0 * k, Q = X.map(p => [p[0] * k + ox, p[1] * k + oy]), T = tempoTeile(P), w = o.w || 5;
+    const c = Math.cos(P[0][0] * Math.PI / 180), X = P.map(p => [p[1] * c, -p[0]]), xs = X.map(p => p[0]), ys = X.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), rd = o.rand || 26, ro = o.oben || rd, hh = H - ro - (o.unten || rd), k = Math.min((W - 2 * rd) / Math.max(1e-6, x1 - x0), hh / Math.max(1e-6, y1 - y0), 1 / 1e-6 * .4), ox = (W - (x1 - x0) * k) / 2 - x0 * k, oy = ro + (hh - (y1 - y0) * k) / 2 - y0 * k, Q = X.map(p => [p[0] * k + ox, p[1] * k + oy]), T = tempoTeile(P), w = o.w || 5;
     x.lineCap = x.lineJoin = 'round'; x.lineWidth = w + 4; x.strokeStyle = o.hof || (dunkel() ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)'); x.beginPath(); Q.forEach((q, i) => i && P[i][3] === P[i - 1][3] ? x.lineTo(...q) : x.moveTo(...q)); x.stroke();
     for (let i = 1; i < Q.length; i++) { if (P[i][3] !== P[i - 1][3]) continue; x.strokeStyle = KFARB[T[i - 1]]; x.lineWidth = w; x.beginPath(); x.moveTo(...Q[i - 1]); x.lineTo(...Q[i]); x.stroke(); }
     const pt = (q, f) => { x.beginPath(); x.arc(q[0], q[1], w * 1.35, 0, 7); x.fillStyle = f; x.fill(); x.lineWidth = Math.max(2, w * .5); x.strokeStyle = '#fff'; x.stroke(); }; if (!o.ohne) { pt(Q[0], '#5ad700'); pt(Q[Q.length - 1], o.live ? '#0a84ff' : '#fa114f'); }
@@ -7757,7 +7783,7 @@ function laufRett() {
   LAUF.rett = o; openSheet({ kind: 'laufrett' });
 }
 function laufKarte(neu) {
-  const m = LAUF.karte, P = LAUF.L ? LAUF.L.pts : [], cv = $('#lf-cv'); if (LAUF.zu) return; if (cv) { if (neu || !LAUF.kt || Date.now() - LAUF.kt > 1800) { LAUF.kt = Date.now(); streckeMal(cv, P, { live: LAUF.ph !== 'fertig' }); } return; }
+  const m = LAUF.karte, P = LAUF.L ? LAUF.L.pts : [], cv = $('#lf-cv'); if (LAUF.zu) return; if (cv) { if (neu || !LAUF.kt || Date.now() - LAUF.kt > 1800) { LAUF.kt = Date.now(); const kp = $('#lauf .lkopf'), fl = $('#lauf .lfeld'); streckeMal(cv, P, { live: LAUF.ph !== 'fertig', oben: (kp ? kp.offsetHeight : 0) + 18, unten: fl && fl.offsetWidth === cv.clientWidth ? 46 : 26 }); } return; }
   if (!m || LAUF.ph === 'fertig') return; try { if (LAUF.akt) m.getSource('ende').setData(geoPunkt(LAUF.akt)); if (neu || !LAUF.kt || Date.now() - LAUF.kt > 2500) { LAUF.kt = Date.now(); m.getSource('weg').setData(geoLinie(P)); m.getSource('start').setData(geoPunkt(P[0])); if (LAUF.akt && !(LAUF.frei && Date.now() - LAUF.frei < 9000)) m.easeTo({ center: [LAUF.akt[1], LAUF.akt[0]], duration: 900 }); } } catch (e) {}
 }
 async function laufKarteAuf() {
@@ -7773,7 +7799,7 @@ function laufMal() {
   const zahl = (id, l) => `<div><b class="num" id="${id}">–</b><span>${l}</span></div>`;
   if (ph === 'bereit' && ortFrage()) feld.innerHTML = `<h2>Dein Standort beim Laufen</h2><p class="muted">Heimtraining erfasst deinen genauen Standort, um Strecke, Tempo und Weg deines Laufs aufzuzeichnen. Das geht nach dem Start weiter, auch wenn der Bildschirm aus ist oder die App nicht offen ist, bis du den Lauf beendest. Hast du ein Konto, wird der Weg dort gespeichert. Niemand sonst sieht ihn. Für Werbung nutzen wir ihn nicht.</p><button class="btn primary block" data-a="lfOrt">Einverstanden</button><button class="btn block" data-a="lfZu">Nicht jetzt</button>`;
   else if (ph === 'bereit') feld.innerHTML = `${LAUF.fehler ? `<p class="uerr" role="alert">${esc(LAUF.fehler)}</p><button class="btn block" data-a="lfNoch">Noch einmal versuchen</button>${nat && LAUF.fc ? '<button class="btn block" data-a="lfRecht">Einstellungen öffnen</button>' : ''}` : `<h2>Bereit für deinen Lauf?</h2><p class="muted">${nat ? 'Du kannst den Bildschirm ausschalten und das Handy einstecken. Die Aufzeichnung läuft weiter.' : 'Lass die App offen und den Bildschirm an, sonst hört das GPS auf. Für die Hosentasche gibt es den Taschenmodus.'}</p>`}
-      <div class="lzwahl"><p class="label" id="lf-zl">Dein Ziel</p><div class="lziele" role="group" aria-labelledby="lf-zl">${LZIEL.map(([v, l]) => `<button data-a="lfZiel" data-v="${v}" aria-pressed="${LAUF.ziel === v}">${l}</button>`).join('')}</div><p class="lzs" aria-live="polite">${!LAUF.ziel ? 'Ohne Ziel: Du läufst, so weit du willst.' : `${LAUF.ton ? 'Die Stimme sagt dir Bescheid, wenn du die Hälfte und das Ziel geschafft hast.' : 'Ein Balken zeigt dir, wie weit es noch ist.'} Danach kannst du einfach weiterlaufen.`}</p></div>${karteFrage()}<button class="btn primary block lstart" data-a="lfStart" ${LAUF.fehler ? 'disabled' : ''}>Start</button>`;
+      <div class="lzwahl"><p class="label" id="lf-zl">Dein Ziel</p><div class="lziele" role="group" aria-labelledby="lf-zl">${LZIEL.map(([v, l]) => `<button data-a="lfZiel" data-v="${v}" aria-pressed="${LAUF.ziel === v}">${l}</button>`).join('')}</div><p class="lzs" aria-live="polite">${!LAUF.ziel ? 'Ohne Ziel: Du läufst, so weit du willst.' : `Ein Balken zeigt, wie weit es noch ist. ${LAUF.ton ? 'Die Stimme sagt dir Halbzeit und Ziel an.' : 'Am Ziel kannst du einfach weiterlaufen.'}`}</p></div>${karteFrage()}<button class="btn primary block lstart" data-a="lfStart" ${LAUF.fehler ? 'disabled' : ''}>Start</button>`;
   else if (ph === 'zaehl') feld.innerHTML = `<div class="lzaehl" id="lf-z" aria-live="assertive">${LAUF.z}</div>`;
   else if (ph === 'lauf' || ph === 'pause') feld.innerHTML = `<div class="lgross"><b class="num" id="lf-km">0,00</b><span>Kilometer</span></div><div class="lzr">${zahl('lf-t', 'Zeit')}${zahl('lf-p', 'Tempo jetzt')}${zahl('lf-d', 'im Schnitt')}</div>${LAUF.ziel ? '<div class="lzbar"><div class="ebar lz"><i id="lf-zb"></i></div><p id="lf-zt"></p></div>' : ''}<p class="lhin" id="lf-h"></p>
       ${ph === 'lauf' ? `<div class="lkn"><button class="btn" data-a="lfPause">Pause</button>${nat ? '' : '<button class="btn" data-a="lfTasche">Taschenmodus</button>'}</div>` : `<div class="lkn"><button class="btn primary" data-a="lfWeiter">Weiter</button><button class="btn" data-a="lfEnde">Beenden</button></div>`}`;
@@ -8062,8 +8088,14 @@ Object.assign(views, { hilfe: vHilfe }); Object.assign(TITLES, { hilfe: 'Hilfe' 
 /* ---------- v32: Rechtstexte. Die App zeigt dieselben Seiten, die auch öffentlich unter recht/ stehen ---------- */
 const RECHT = { priv: 'datenschutz', agb: 'agb', wid: 'widerruf', imp: 'impressum', lo: 'konto-loeschen' };
 const rechtAdr = (k, fest) => fest && NAT() ? SITE_URL + 'recht/' + RECHT[k] + '.html' : new URL((IS_TEST && !NAT() ? '../recht/' : 'recht/') + RECHT[k] + '.html', location.href).href;
+// Wer die App anbietet, muss jeder sehen können, auch ohne Konto und vor der Zustimmung. Nur dafür fragt die App hier die Datenbank. false = gerade nicht erreichbar
+async function impHol() {
+  if (!impMiss()) return true; if (!FB.db) return false;
+  try { const d = await Promise.race([FB.db.collection(RTN('config')).doc('app').get(), new Promise((_, nein) => setTimeout(nein, 4000))]), i = d.exists && d.data().imp; if (i) APPC.c.imp = i; return true; } catch (e) { return false; }
+}
 async function rechtHol(k) {
-  const r = await fetch(rechtAdr(k)); if (!r.ok) throw new Error('recht'); const d = new DOMParser().parseFromString(await r.text(), 'text/html'), m = d.querySelector('main'), i = impData();
+  const [r, da] = await Promise.all([fetch(rechtAdr(k)), impHol()]); if (!r.ok) throw new Error('recht'); const d = new DOMParser().parseFromString(await r.text(), 'text/html'), m = d.querySelector('main'), i = impData();
+  if (!da) for (const e of m.querySelectorAll('[data-wer]')) e.innerHTML = '<p>Name und Anschrift konnten gerade nicht geladen werden. Prüf dein Internet und öffne die Seite noch einmal.</p>';
   if (!impMiss()) for (const e of m.querySelectorAll('[data-wer]')) { e.textContent = ''; for (const t of [i.name, i.street, i.city, i.mail ? 'E-Mail: ' + i.mail : '', i.phone ? 'Telefon: ' + i.phone : '', e.dataset.wer && i.vat ? 'Umsatzsteuer: ' + i.vat : '', e.dataset.wer && i.resp ? 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: ' + i.resp : ''].filter(Boolean)) { const p = d.createElement('p'); p.textContent = t; e.append(p); } }
   for (const a of m.querySelectorAll('a')) { const q = Object.keys(RECHT).find(x => RECHT[x] + '.html' === a.getAttribute('href')); if (q) { const b = d.createElement('button'); b.className = 'lnk'; b.dataset.a = 'recht'; b.dataset.k = q; b.textContent = a.textContent; a.replaceWith(b); } else { a.href = SITE_URL; a.target = '_blank'; a.rel = 'noopener'; } }
   return { t: d.querySelector('h1').textContent, h: m.innerHTML };
@@ -8071,7 +8103,7 @@ async function rechtHol(k) {
 async function rechtAuf(k) { openSheet({ kind: 'recht', k }); const S0 = sh; try { Object.assign(S0, await rechtHol(k)); } catch (e) { S0.err = 1; } if (sh === S0) { drawSheet(); const el = $('#sheet'); if (el) el.scrollTop = 0; } }
 Object.assign(SHX, { recht: () => sh.err ? '<h2>Gerade nicht erreichbar</h2><p class="muted">Der Text konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.</p>' : !sh.h ? '<p class="muted center" style="padding:40px 0"><span class="think"><i></i><i></i><i></i></span></p>' : `<div class="recht"><h1>${esc(sh.t)}</h1>${sh.h}</div>` });
 /* ---------- Einwilligung: einmal, bevor etwas gespeichert wird. Danach kommt für Neue die Einrichtung ---------- */
-const OKV = 1, okDa = () => !!(S.cfg.ok && S.cfg.ok.v >= OKV), ZU = { a: 0, b: 0, k: '', vor: [] };
+const OKV = 1, okDa = () => !!(S.cfg.ok && S.cfg.ok.v >= OKV) && !(S.gf && FB.user), zustOk = () => !window.HT_SITE || !!window.HT_DEMO || okDa(), ZU = { a: 0, b: 0, k: '', vor: [] };
 function zustMal() {
   let el = $('#zust'); if (!el) { el = document.createElement('div'); el.id = 'zust'; el.className = 'evoll'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Einwilligung'); document.body.appendChild(el); document.body.classList.add('einr-open'); }
   if (ZU.k) { el.innerHTML = `<div class="ekopf"><button class="ezur" data-a="zuLies" data-k="" aria-label="Zurück">‹</button></div><div class="ebody"><div class="recht">${ZU.h || '<p class="muted center"><span class="think"><i></i><i></i><i></i></span></p>'}</div></div>`; return; }
@@ -8079,21 +8111,22 @@ function zustMal() {
   el.innerHTML = `<div class="ebody"><h1>Deine Daten gehören dir</h1>
     <ul class="zpkt"><li><b>Nur für deinen Coach</b><span>Training, Gewicht, Schlaf, Essen und wie es dir geht. Ein Teil davon sind Gesundheitsdaten, sie sind besonders geschützt.</span></li>
     <li><b>${u ? 'Sicher in deinem Konto' : 'Nur auf diesem Gerät'}</b><span>${u ? 'Auf Servern in Frankfurt (Google Firebase). Keine Werbung, kein Tracking, kein Verkauf.' : 'Ohne Konto wird nichts davon hochgeladen. Keine Werbung, kein Tracking.'}</span></li>
+    ${u && S.gf && (cfgScore(S.cfg) > 0 || cache().all.length) ? '<li><b>Dein bisheriges Training kommt mit</b><span>Was du auf diesem Gerät schon eingetragen hast, wird dann in deinem Konto gespeichert.</span></li>' : ''}
     <li><b>Du entscheidest</b><span>Du kannst alles jederzeit sichern oder löschen.</span></li></ul>
     ${box('a', 'Heimtraining darf meine Gesundheitsdaten dafür speichern und auswerten. Das kann ich jederzeit widerrufen.')}
     ${box('b', 'Ich bin mindestens 16. Oder ich bin 13 bis 15 und meine Eltern sind einverstanden.')}
-    <p class="muted eklein">Es gelten die <button class="lnk" data-a="zuLies" data-k="agb">AGB</button>. Mehr steht in der <button class="lnk" data-a="zuLies" data-k="priv">Datenschutzerklärung</button>.</p></div>
+    <p class="muted eklein">Mit „Weiter“ nimmst du die <button class="lnk" data-a="zuLies" data-k="agb">AGB</button> an. Wie wir mit deinen Daten umgehen, steht in der <button class="lnk" data-a="zuLies" data-k="priv">Datenschutzerklärung</button>, wer die App anbietet, im <button class="lnk" data-a="zuLies" data-k="imp">Impressum</button>.</p></div>
     <div class="efuss"><button class="btn primary block" data-a="zuOk" ${ZU.a && ZU.b ? '' : 'disabled'}>Weiter</button>${u ? '<button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="zuNein">Abmelden</button>' : '<button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="zuNein">Zurück zur Anmeldung</button>'}</div>`;
 }
 function zustMaybe() {
-  if (!window.HT_SITE || window.HT_DEMO || okDa() || $('#zust') || $('#onb') || $('#einr') || TOUR.an || sh || W || LAUF.an) return; const g = gate(); if (!g || !g.hidden || (FB.user && syncState !== 'ok')) return; if (!FB.user) { try { if (!localStorage.getItem(LS0 + ':guest')) return; } catch (e) { return; } }
+  if (!window.HT_SITE || window.HT_DEMO || okDa() || $('#zust') || $('#onb') || $('#einr') || TOUR.an || sh || W || LAUF.an) return; const g = gate(); if (!g || !g.hidden || (FB.user && !gesehen)) return; if (!FB.user) { try { if (!localStorage.getItem(LS0 + ':guest')) return; } catch (e) { return; } }
   Object.assign(ZU, { a: 0, b: 0, k: '', vor: [] }); zustMal();
 }
 function zustZu() { const el = $('#zust'); document.body.classList.remove('einr-open'); if (el) { el.classList.add('out'); el.id = 'zust-alt'; setTimeout(() => el.remove(), 380); } }
 Object.assign(A, {
   recht(d) { if ($('#zust')) { ZU.vor.push(ZU.k); return A.zuLies(d); } rechtAuf(d.k); }, zuTog(d) { ZU[d.k] = ZU[d.k] ? 0 : 1; zustMal(); },
   async zuLies(d) { if (!d.k) d = { k: ZU.vor.pop() || '' }; ZU.k = d.k; ZU.h = ''; zustMal(); if (!d.k) return; try { const r = await rechtHol(d.k); ZU.h = `<h1>${esc(r.t)}</h1>` + r.h; } catch (e) { ZU.h = '<p>Der Text konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.</p>'; } if (ZU.k === d.k) zustMal(); },
-  zuOk() { if (!ZU.a || !ZU.b) return; S.cfg.ok = { v: OKV, t: Date.now() }; zustZu(); touchCfg(); setTimeout(einVielleicht, 500); if (!FB.user) appcLoad(); }, zuNein() { zustZu(); if (FB.user) A.logout(); else A.fbLogin(); }
+  zuOk() { if (!ZU.a || !ZU.b) return; S.cfg.ok = { v: OKV, t: Date.now() }; delete S.gf; zustZu(); touchCfg(); setTimeout(einVielleicht, 500); if (!FB.user) return appcLoad(); allesLos(); setTimeout(rtNach, 1500); }, zuNein() { zustZu(); if (FB.user) A.logout(); else A.fbLogin(); }
 });
 /* ================= v32: Android-App. Alles hier läuft nur in der installierten App (window.HTNativ), nie auf der Website ================= */
 const natL = { get: k => { try { return JSON.parse(localStorage.getItem('ht-nat-' + k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('ht-nat-' + k, JSON.stringify(v)); } catch (e) {} } };
@@ -8127,7 +8160,7 @@ async function hcLies(tage, laut) {
   try {
     const s0 = hcS().seit, r = await NAT().hc.lesen(tage, s0 ? s0 - 30 * 864e5 : 0), x = hkRein({ d: r.d || {}, w: r.w || {} }), hab = new Set(S.cfg.weight.map(w => w.d)), kg = (r.kg || []).filter(w => HKD.test(w.d) && !hab.has(w.d) && w.kg >= 20 && w.kg <= 350);
     const gel = natL.get('hckg') || {}; for (const w of r.kg || []) if (HKD.test(w.d)) gel[w.d] = w.kg; for (const d in gel) if (d < addDays(today(), -40)) delete gel[d]; natL.set('hckg', gel); // gelesenes Gewicht nie zurückschreiben
-    if (kg.length) { S.cfg.weight = S.cfg.weight.concat(kg.map(w => ({ d: w.d, kg: w.kg }))).sort((a, b) => a.d < b.d ? -1 : 1); S.cfg.u = Date.now(); C = null; persist(); markDirty('cfg'); }
+    if (kg.length) { S.cfg.weight = S.cfg.weight.concat(kg.map(w => ({ d: w.d, kg: w.kg, hc: 1 }))).sort((a, b) => a.d < b.d ? -1 : 1); S.cfg.u = Date.now(); C = null; persist(); markDirty('cfg'); }
     hcMerk({ t: Date.now() }); if (laut) HC.msg = x ? `Fertig: ${x.tage} ${x.tage === 1 ? 'Tag' : 'Tage'}${x.tr ? ` und ${x.tr} ${x.tr === 1 ? 'Training' : 'Trainings'}` : ''} gelesen.` : 'Health Connect hat noch keine Werte. Schalte in der App deiner Uhr „Health Connect“ ein und versuch es später noch einmal.';
     HC.busy = false; if (laut || ((x && x.neu || kg.length) && !sh && !W && !LAUF.an)) render();
   } catch (e) { HC.busy = false; if (laut) { HC.err = (e && e.message) || 'Das hat nicht geklappt.'; render(); } }
@@ -8162,7 +8195,7 @@ function vHC() {
   const verb = `<article class="card glass rec"><p class="label" style="margin:0">Verbinden</p><p>Heimtraining liest dann Schlaf, Puls, HRV, Atmung, Sauerstoff, Schritte, Gewicht und andere Trainings mit Strecke. Daraus speichert die App Tageswerte in deinem Heimtraining-Konto (Google Firebase, Server in Frankfurt) und nutzt sie nur für deinen Coach. Niemand sonst sieht sie, auch Freunde nicht.</p><p class="muted" style="font-size:14px">Android fragt dich gleich, was die App lesen darf. Du kannst einzelne Punkte weglassen und alles jederzeit wieder ausschalten.${prof().age && prof().age < 16 ? ' <b>Du bist unter 16: Frag bitte zuerst deine Eltern.</b>' : ' Bist du unter 16, brauchst du das Okay deiner Eltern.'}</p><button class="btn primary" data-a="hcVerb">Einverstanden und verbinden</button></article>`;
   const eig = `<article class="card glass"><div class="row between" style="gap:12px;flex-wrap:nowrap"><div style="min-width:0"><b>Eigene Trainings eintragen</b><p class="muted" style="font-size:14px">Deine Trainings, Läufe und dein Gewicht erscheinen dann auch in Google Fit, Samsung Health und Co.</p></div><button class="btn small ${hcWan() ? 'primary' : ''}" data-a="hcW" aria-pressed="${hcWan()}">${hcWan() ? 'An' : 'Aus'}</button></div>${hcWan() && HC.schreiben < 4 ? `<p class="uerr" style="margin-top:10px">Android erlaubt davon gerade ${HC.schreiben ? 'nur einen Teil' : 'nichts'}. Öffne Health Connect, tippe auf „App-Berechtigungen“ und erlaube Heimtraining den Rest.</p>` : ''}</article>`;
   const hilf = `<h2>So kommen die Werte an</h2><article class="card glass"><ol class="ol"><li>Öffne die App deiner Uhr oder deines Armbands, zum Beispiel Samsung Health, Fitbit oder Garmin Connect.</li><li>Such in den Einstellungen nach <b>Health Connect</b> und schalte es ein.</li><li>Trag die Uhr nachts. Morgens stehen Schlaf und Puls von selbst im Coach.</li></ol><button class="btn small" data-a="hcAuf">Health Connect öffnen</button></article>`;
-  const ende = da || an ? `<article class="card glass"><p class="label">Daten</p><p class="muted" style="margin-bottom:12px">Löscht alle Werte aus Health Connect in dieser App und trennt die Verbindung. Dein Training bleibt.</p><button class="btn small danger" data-a="uhrWegFrag">Werte löschen</button></article>` : '';
+  const ende = da || an ? `<article class="card glass"><p class="label">Daten</p><p class="muted" style="margin-bottom:12px">Löscht alle Werte aus Health Connect in dieser App, auch eingelesenes Gewicht, und trennt die Verbindung. Dein Training und was du selbst eingetragen hast, bleibt.</p><button class="btn small danger" data-a="uhrWegFrag">Werte löschen</button></article>` : '';
   return rahmen(kopf + (HC.da === false ? fehlt : HC.da === null ? '' : an ? eig + sportCard() + hilf : verb) + ende);
 }
 Object.assign(A, {

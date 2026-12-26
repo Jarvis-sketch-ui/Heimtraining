@@ -19,7 +19,7 @@ def vorschau_text():
     s = open(os.path.join(WURZEL, 'index.html'), encoding='utf-8').read()
     # wie in bauen.py: ohne Schutzregel und ohne Firebase, dafür mit Beispieldaten
     s = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', s)
-    s = re.sub(r'<script src="https://www\.gstatic\.com/firebasejs/[^>]*></script>', '', s).replace('window.HT_SITE = true;', '')
+    s = re.sub(r'<script src="fb/firebase-[^>]*></script>', '', s).replace('window.HT_SITE = true;', '')
     s = s.replace('<script>', '<script>window.HT_DEMO = true;</script>\n<script>', 1)
     for alt, neu in TAUSCH:
         if alt not in s: print('Hinweis: Beispieldaten passen nicht mehr ganz, bitte TAUSCH in aufnahme.py prüfen:', alt[:50])

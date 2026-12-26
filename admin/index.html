@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rUzaELCBNNh/dGjbhbJ5B6akxv4jckjc0dOls3rEw2s='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-H0QNhkt/fopbOKYOEO8svP2XEmFKmzRihVB6GQFqo4c='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -251,7 +251,7 @@ function vUsers() {
 }
 function vLegal() {
   const I = st.cfg.imp, F = (k, l, ph) => `<label>${l}<input data-i="${k}" maxlength="150" value="${esc(I[k] || '')}" placeholder="${ph || ''}"></label>`;
-  const fehl = [[I.name, 'Name'], [I.street, 'Straße'], [I.city, 'Ort'], [I.mail || I.phone, 'E-Mail oder Telefon']].filter(x => !x[0]).map(x => x[1]);
+  const fehl = [[I.name, 'Name'], [I.street, 'Straße'], [I.city, 'Ort'], [I.mail, 'E-Mail']].filter(x => !x[0]).map(x => x[1]);
   return `<h2>Impressum</h2><div class="card"><p style="font-weight:600;margin-bottom:8px;color:var(${fehl.length ? '--warn' : '--good'})">${fehl.length ? 'Es fehlt noch: ' + fehl.join(', ') + '. Vorher erscheint in der App nichts davon.' : 'Vollständig. Es steht im Impressum, im Datenschutz und in den AGB.'}</p><p class="muted" style="margin-bottom:10px">Diese Angaben sind öffentlich, jeder kann sie lesen. Google verlangt sie für den Play Store. Unter 18: hier die Angaben deiner Eltern eintragen, die das Gewerbe anmelden.${st.env === 't' ? ' Auf der Testseite eingetragen, sieht man sie nur in der Test-App.' : ''}</p>
     <div class="row">${F('name', 'Name', 'Vor- und Nachname')}</div><div class="row" style="margin-top:10px">${F('street', 'Straße und Hausnummer')}${F('city', 'PLZ und Ort')}</div>
     <div class="row" style="margin-top:10px">${F('mail', 'E-Mail für Nutzer')}${F('phone', 'Telefon (optional)')}</div><div class="row" style="margin-top:10px">${F('vat', 'Umsatzsteuer: USt-IdNr. oder Hinweis (optional)', 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.')}${F('resp', 'Verantwortlich für Inhalte (optional)')}</div>
