@@ -1,0 +1,23 @@
+# Baut die iPhone-App auf einem Mac von GitHub. Es wird nichts veröffentlicht.
+name: iPhone-App bauen
+on:
+  push:
+    branches: [werkstatt]
+    paths: ['ios-app/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ios
+  cancel-in-progress: true
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Was ist da
+        run: |
+          sw_vers; ls /Applications | grep -i xcode
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devices available | grep -i iphone | head -20
