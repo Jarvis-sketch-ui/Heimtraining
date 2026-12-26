@@ -31,6 +31,10 @@ class Nutzer:
             s.pg.wait_for_timeout(60)
         if muss: s.F.append((s.tag,('geht nicht weg: ' if weg else 'kommt nicht: ')+sel))
         return False
+    def auf(s,k,w=350):
+        # klappt einen Abschnitt auf, falls er noch zu ist (Plan: ueb, plane; Fortschritt: woche, ziele, rang, rek, musk, mess, schlaf, lauf, gew, kal). mehr = „Mehr anzeigen“ auf der Startseite
+        if s.da(f'[data-a=faltTog][data-k={k}][aria-expanded=false],[data-a=pTog][data-k={k}][aria-expanded=false]'): s.k(f'[data-a=faltTog][data-k={k}],[data-a=pTog][data-k={k}]',w); return 1
+        return 0
     def tab(s,t,w=350): s.k(f'#nav [data-t={t}]',w)
     def text(s,sel='body'): return s.ev("s=>{const e=document.querySelector(s);return e?e.innerText:''}",sel)
     def store(s): return json.loads(s.ev("localStorage.getItem('__fbstore')"))

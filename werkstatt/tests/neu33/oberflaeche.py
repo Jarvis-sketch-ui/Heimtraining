@@ -50,9 +50,23 @@ with sync_playwright() as p:
         ok(n + 'Zahnrad liegt nie auf Punkt oder Rang', u.da('#top .rankbtn') == 1 and not any(r), r)
         r = u.ev("()=>{const b=[...document.querySelectorAll('.bmehr')].map(e=>Math.round(e.getBoundingClientRect().width)),n=[...document.querySelectorAll('.brow span b')].find(e=>e.textContent=='Eva').getBoundingClientRect(),c=document.querySelector('.frcode'),g=document.createRange();g.selectNodeContents(c);return {mehr:b.length&&b.every(x=>x==44),name:n.width>60,code:g.getBoundingClientRect().right<=c.getBoundingClientRect().right+8,feld:document.querySelector('#fr-code').getBoundingClientRect().width>120}}")
         ok(n + 'Freunde: Name, Code, Feld und „⋯“ haben Platz', all(r.values()), r); u.zu()
+    # Leiste unten: Die Schrift malt das Glas, tippen kann man auf die Knöpfe darunter. Beides muss auch nach dem Ein- und Ausblenden von Bereichen übereinander liegen
+    u = Nutzer(p, 'o', '2026-12-23', store={'test_users/u1/docs/cfg': {'u': 5, 'ex': [], 'plan': {str(i): [] for i in range(7)}, 'b2': 1, 'set': {'start': 1, 'theme': 'dark'}}}); u.heute('2026-12-23'); u.warte('#nav [data-t=food]'); u.pg.wait_for_timeout(1500)
+    def leiste():
+        # Spalten mit heller Schrift oder hellem Bild in der Höhe der Symbole, zusammengefasst zu Gruppen, gegen die Mitten der Knöpfe
+        import io; r = u.ev("()=>[...document.querySelectorAll('#nav button')].filter(b=>b.getClientRects().length).map(b=>{const q=b.getBoundingClientRect();return [q.left+q.width/2,q.top,q.height]})"); y = r[0][1]
+        im = Image.open(io.BytesIO(u.pg.screenshot(clip={'x': 0, 'y': y, 'width': 390, 'height': r[0][2]}))).convert('L'); sp = [x for x in range(25, 365) if max(im.getpixel((x, j)) for j in range(8, 30)) > 135]; G = []
+        for x in sp:
+            if G and x - G[-1][1] < 14: G[-1][1] = x
+            else: G.append([x, x])
+        return [round((a + b) / 2) for a, b in G], [round(q[0]) for q in r]
+    passt = lambda q: len(q[0]) == len(q[1]) and all(abs(a - b) <= 6 for a, b in zip(*q))
+    q = leiste(); ok('Leiste unten: fünf Bereiche, Schrift und Knöpfe liegen übereinander', len(q[1]) == 5 and passt(q), q)
+    for k, n in (('food', 4), ('coach', 3), ('food', 4), ('coach', 5)): tu(u, 'berTog', k=k); u.pg.wait_for_timeout(1200); q = leiste(); ok(f'… {k} umgeschaltet, noch {n} Bereiche: Schrift und Knöpfe liegen übereinander', len(q[1]) == n and passt(q), q)
+    u.zu()
     # Android: alles kostenlos, also auch kein geschenkter Monat; Überschrift mit Leerzeichen
     os.chdir(T); sys.path[:0] = [os.path.join(T, 'nativ')]; from basis2 import Handy
     u = Handy(p, 'a', '2026-12-23', store=json.loads(json.dumps(ST))); u.heute('2026-12-23'); tu(u, 'tab', t='friends'); t = u.text('#page'); ok('Android: Einladung verspricht keinen Monat Plus', 'Freunde einladen' in t and 'Monat Plus' not in t, t[:200])
     tu(u, 'tab', t='more'); ok('Android: Sicherung nennt nicht iCloud', 'iCloud' not in u.text('#page') and 'Google Drive' in u.text('#page'))
-    tu(u, 'aboOpen'); r = u.ev("()=>{const s=[...document.querySelectorAll('#view h1 span')];return s.map(e=>e.offsetWidth)}"); ok('Android: Leerzeichen in der Überschrift', len(r) == 10 and min(r) > 3, r); u.zu()
+    tu(u, 'aboOpen'); r = u.text('#view h1'); ok('Android: Überschrift „Alles frei“ mit Leerzeichen', r == 'Alles frei', r); u.zu()
 sys.exit(1 if schlecht else 0)
