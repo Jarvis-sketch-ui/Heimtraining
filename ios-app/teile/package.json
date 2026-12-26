@@ -1,0 +1,16 @@
+{
+  "name": "mantaro-teile",
+  "version": "1.0.0",
+  "description": "Eingebaute Teile der iPhone-App von Mantaro: Gerät, Läufe, Apple Health, Abos",
+  "license": "ISC",
+  "private": true,
+  "files": ["ios", "Package.swift"],
+  "peerDependencies": {
+    "@capacitor/core": "^9.2.1"
+  },
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  }
+}
