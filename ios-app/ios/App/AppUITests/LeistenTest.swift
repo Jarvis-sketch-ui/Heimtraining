@@ -44,16 +44,22 @@ final class LeistenTest: XCTestCase {
         app.buttons["zahnrad"].tap(); sleep(1)
         bild("menue")
         XCTAssertTrue(app.buttons["Alle Einstellungen"].exists)
-        app.buttons["Aussehen"].tap(); sleep(1)
-        bild("menue-aussehen")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.75)).tap(); sleep(1)
-        if !app.buttons["Hilfe"].exists { app.buttons["zahnrad"].tap() }
-        XCTAssertTrue(app.buttons["Hilfe"].waitForExistence(timeout: 5))
-        app.buttons["Hilfe"].tap()
-        // „Hilfe“ versteckt in der Probe die Leiste kurz
-        XCTAssertTrue(app.tabBars.firstMatch.waitForNonExistence(timeout: 2), "Die Leiste ging nicht weg")
+        app.buttons["Darstellung"].tap(); sleep(1)
+        bild("menue-darstellung")
+        app.buttons["Hell"].tap(); sleep(2)
+        bild("hell")
+        XCTAssertTrue(app.tabBars.buttons["Heute"].exists, "Die Leiste ist nach dem Umstellen weg")
+        // Ein Fenster der App versteckt die Leiste, nach dem Schließen kommt sie wieder
+        let anpassen = app.webViews.buttons["Anpassen"].firstMatch
+        for _ in 0..<4 where !anpassen.isHittable { app.swipeUp(); sleep(1) }
+        anpassen.tap()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForNonExistence(timeout: 5), "Die Leiste ging nicht weg")
         bild("leiste-weg")
-        XCTAssertTrue(app.tabBars.buttons["Heute"].waitForExistence(timeout: 6), "Die Leiste kam nicht wieder")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+        XCTAssertTrue(app.tabBars.buttons["Heute"].waitForExistence(timeout: 8), "Die Leiste kam nicht wieder")
+        app.buttons["zahnrad"].tap(); sleep(1)
+        app.buttons["Alle Einstellungen"].tap(); sleep(2)
+        bild("einstellungen")
     }
 
     /// Neben der schwebenden Leiste muss sich die Seite bedienen lassen, und die Leiste darf nicht durchlassen

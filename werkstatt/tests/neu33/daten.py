@@ -7,7 +7,7 @@ SEED=int(os.environ.get('HT_SEED') or 7); rnd=random.Random(SEED); f=0; T0=time.
 def ok(n,b,mehr=''):
     global f
     print(('ok     ' if b else 'FEHLER ')+n+('' if b else '  '+str(mehr)[:700]),flush=True); f+=not b
-HEUTE=D.date.today().isoformat(); MON=HEUTE[:7]; NOW=int(time.time()*1000)
+HEUTE=D.datetime.now(__import__('zoneinfo').ZoneInfo('Europe/Berlin')).date().isoformat(); MON=HEUTE[:7]; NOW=int(time.time()*1000)
 def tag(n): return (D.date.today()-D.timedelta(days=n)).isoformat()
 def cfg(**k):
     c={'u':1000,'ok':{'v':9,'t':1},'b2':1,'ex':[{'id':i,'name':n,'type':t,'goal':0} for i,n,t in (('pu','Liegestütze','reps'),('su','Sit-ups','reps'),('pl','Plank','time'),('kb','Kniebeugen','reps'))],

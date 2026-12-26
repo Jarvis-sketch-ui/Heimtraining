@@ -64,7 +64,7 @@ with sync_playwright() as p:
     ok('angepasster Tag bleibt nach 9 Tagen in Ordnung', ev("__t.dayStatus('2026-12-18')") == 'rest' and ev("__t.streaks().cur") == m0, (ev("__t.streaks()"), m0))
 
     # ---- 3 krank
-    uhr('2026-12-25'); ev("()=>{H.basis(70,1);H.zeig();}"); s0 = ev("__t.streaks().cur"); x = ev("()=>{__t.S.cfg.chk={'2026-12-25':{k:1,e:1}};return H.zeig()}"); ok('krank: kein Startknopf, kurzer Hinweis', 'Training starten' not in x and 'heute ist Pause' in x, x[:300])
+    uhr('2026-12-25'); ev("()=>{H.basis(70,1);H.zeig();}"); s0 = ev("__t.streaks().cur"); x = ev("()=>{__t.S.cfg.chk={'2026-12-25':{k:1,e:1}};return H.zeig()}"); ok('krank: kein Startknopf, kurzer Hinweis', 'Training starten' not in x and 'Heute ist Pause' in x, x[:300])
     uhr('2026-12-26', '10:00'); x = ev("()=>{__t.ui.pOpen.mehr=true;return H.zeig()}"); ok('Tag nach krank: Serie steht, keine Aufforderung', ev("__t.streaks().cur") == s0 > 10 and 'Heute nachholen' not in x, ev("__t.streaks()"))
     ev("()=>{__t.S.cfg.chk={};__t.neu()}"); ok('krank bleibt vermerkt, auch wenn der Tagescheck später aufgeräumt wird', ev("__t.streaks().cur") == s0)
     uhr('2026-12-26', '10:00'); ev("()=>{H.basis(70,2)}"); x = ev("H.zeig()"); ok('ohne krank: Aufforderung wie bisher', 'Heute nachholen' in x)
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     ev("()=>{H.leer({plan:{0:[{id:'a',x:'pu',sets:3,target:10}],2:[{id:'b',x:'pu',sets:3,target:10}],4:[{id:'c',x:'pu',sets:3,target:10}]}});H.satz('2026-12-01','pu',9);H.satz('2026-12-22','pu',10);H.satz('2026-12-24','pu',10);H.satz('2026-12-25','pu',10,'c')}"); h, s, w, k = woche()
     ok('Woche A: 0 von 3 Trainings, 2 extra an beiden Stellen', '0 von 3 Trainings, 2 extra' in h and '0 von 3 geplanten Trainings geschafft. Dazu 2 extra.' in s and '0 von 3 geplanten' in k and w['planned'] == 3, (s, k)); ok('„neu“ nur bei wirklich neuen Übungen', ' neu' not in s, s)
     ev("()=>{H.leer({set:{rest:60,start:new Date(2026,11,24,12).getTime()},plan:{0:[{id:'a',x:'pu',sets:1,target:10}],2:[{id:'b',x:'pu',sets:1,target:10}],4:[{id:'c',x:'pu',sets:1,target:10}]}});H.satz('2026-12-25','pu',10,'c')}"); h, s, w, k = woche()
-    ok('Woche B: erst ab der Einrichtung, 1 von 1', '1 von 1 Training' in h and 'Alle geplanten Trainings geschafft' in s and 'auslassen' not in s, (h[:300], s)); st = ev("H.zeig('stats')") + ev("H.zeig()"); f = re.findall(r'(?<!/ )\b1[ \xa0](?:Tage|Sätze|Trainings)\b', st); ok('Einzahl: 1 Tag, 1 Satz', not f and re.search(r'\b1[ \xa0]Tag\b', st) and '1 Satz' in st, f)
+    ok('Woche B: erst ab der Einrichtung, 1 von 1', '1 von 1 Training' in h and 'Alle geplanten Trainings geschafft' in s and 'auslassen' not in s, (h[:300], s)); st = ev("H.zeig('stats')") + ev("H.zeig()"); f = re.findall(r'(?<!/ )\b1[ \xa0](?:Tage|Sätze|Trainings)\b', st); ok('Einzahl: 1 Tag, 1 Satz', not f and re.search(r'\b1\s*Tag\b', st) and '1 Satz' in st, f)
 
     # ---- 8 lange Pause
     ev("()=>{H.basis(130,60,{prof:{age:30}});H.zeig('coach')}"); r = ev("()=>{const r=__t.readiness();return [r.score,r.lvl,r.weak.k,__t.insights()[0].title,__t.insights().some(i=>/bereit für mehr/i.test(i.title)),__t.tagesZiel(r)]}")

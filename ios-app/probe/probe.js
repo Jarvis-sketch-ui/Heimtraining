@@ -10,17 +10,14 @@
     const d = window.HT_PROBE_DATEN; d.cfg.ok = { v: 9, t: Date.now() };
     localStorage.setItem('heimtraining-v1', JSON.stringify(d)); localStorage.setItem('heimtraining-v1:guest', '1'); localStorage.setItem('ht-onb', '1'); localStorage.setItem('heimtraining-seen', '999');
   } catch (e) { sag('speicher', String(e)); }
-  const TABS = [{ k: 'today', n: 'Heute', s: 'checkmark.circle.fill' }, { k: 'plan', n: 'Plan', s: 'calendar' }, { k: 'food', n: 'Essen', s: 'fork.knife' }, { k: 'coach', n: 'Coach', s: 'bubble.left.and.text.bubble.right.fill' }, { k: 'stats', n: 'Fortschritt', s: 'chart.bar.fill' }];
-  const PUNKTE = [{ k: 'lauf', n: 'Lauf starten', s: 'figure.run' }, { k: 'gewicht', n: 'Gewicht eintragen', s: 'scalemass.fill' }, { k: 'hilfe', n: 'Hilfe', s: 'questionmark.circle' }, { n: 'Aussehen', s: 'circle.lefthalf.filled', punkte: [{ k: 'auto', n: 'Automatisch', an: true }, { k: 'hell', n: 'Hell' }, { k: 'dunkel', n: 'Dunkel' }] }, { k: 'mehr', n: 'Alle Einstellungen', s: 'gearshape' }, { k: 'aus', n: 'Abmelden', s: 'rectangle.portrait.and.arrow.right', rot: true }];
   addEventListener('load', async () => {
-    const L = HTNativ.leiste, root = document.documentElement, css = document.createElement('style');
-    css.textContent = '#nav,#gear,#qm{display:none!important}#view{padding-bottom:calc(var(--leiste-unten,83px) + 16px)!important}'; document.head.append(css);
-    let an = 'today', weg = false;
-    const zeig = () => L.zeig({ tabs: TABS, an, dunkel: root.dataset.mode === 'dark', akzent: getComputedStyle(root).getPropertyValue('--acc').trim() || '#0a84ff', weg });
-    L.tipp(k => { sag('tipp', k); an = k; const b = document.querySelector('#nav [data-v="' + k + '"], #nav [data-tab="' + k + '"], #nav [data-t="' + k + '"]'); if (b) b.click(); zeig(); });
-    L.wahl(k => { sag('wahl', k); if (k === 'hilfe') { weg = true; zeig(); setTimeout(() => { weg = false; zeig(); }, 2500); } if (['meer', 'sonne', 'mensch'].includes(k)) HTNativ.symbol(k).then(() => sag('symbol', k), e => sag('symbol-fehler', String(e && e.message))); });
-    new MutationObserver(zeig).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
-    await zeig(); await L.menue({ punkte: window.HT_PROBE === 'symbol' ? ['meer', 'sonne', 'mensch'].map(k => ({ k, n: k })) : PUNKTE, titel: 'Schnellmenü' });
+    const L = HTNativ.leiste, root = document.documentElement;
+    // Leiste und Zahnrad steuert die App selbst (natLeiste). Nur für die Symbole ein eigenes Menü, das die App dann nicht überschreiben darf
+    if (window.HT_PROBE === 'symbol') {
+      const menue = L.menue.bind(L); L.menue = () => {};
+      L.wahl(k => { sag('wahl', k); HTNativ.symbol(k).then(() => sag('symbol', k), e => sag('symbol-fehler', String(e && e.message))); });
+      await menue({ punkte: ['meer', 'sonne', 'mensch'].map(k => ({ k, n: k })), titel: 'Symbole' });
+    }
     // Startbild: die Seite malt dasselbe Logo an dieselbe Stelle, danach muss der Wechsel unsichtbar sein. Der graue Punkt links unten verrät auf den Bildern, dass schon die Seite zu sehen ist
     if (window.HT_PROBE === 'start') {
       const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#05060b';

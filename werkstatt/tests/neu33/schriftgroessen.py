@@ -20,7 +20,7 @@ def offen(p, w, s):
     # volle Testdaten, jeder zugeklappte Abschnitt aufgeklappt, alle Reiter von Fortschritt, Coach, Essen und Plan
     D0 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sim', 'demo.json') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sim', 'demo.json')) else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'demo.json')))
     c = D0['cfg']; c.setdefault('set', {}).update({'st_' + k: 1 for k in re.findall(r"\bfalt\('(\w+)'", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'index.html'), encoding='utf-8').read())})
-    st = {'test_users/u1/docs/cfg': c, 'test_users/u1/docs/hk': D0.get('hk'), 'test_config/app': {'u': 1, 'pay': False}}; st.update({'test_users/u1/docs/m-' + k: {'u': v['u'], 'e': v['e'], 'del': v['del']} for k, v in D0['m'].items()})
+    c['ok'] = {'v': 9, 't': 1}; st = {**PRO, 'test_users/u1/docs/cfg': c, 'test_users/u1/docs/hk': D0.get('hk'), 'test_config/app': {'u': 1, 'pay': False}}; st.update({'test_users/u1/docs/m-' + k: {'u': v['u'], 'e': v['e'], 'del': v['del']} for k, v in D0['m'].items()})
     u = U(p, st, tag='2026-12-24', w=w, h=700 if w < 350 else 844, **({'schrift': s} if s != 1 else {})); u.pg.wait_for_timeout(700); F = {}
     for t in SEITEN:
         seite(u, t); n = 0

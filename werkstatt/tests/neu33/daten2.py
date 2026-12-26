@@ -3,7 +3,7 @@
 import sys,os; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 from geraete import *
 import time,datetime as D
-f=0; T0=time.time(); HEUTE=D.date.today().isoformat()
+f=0; T0=time.time(); HEUTE=D.datetime.now(__import__('zoneinfo').ZoneInfo('Europe/Berlin')).date().isoformat()
 def ok(n,b,mehr=''):
     global f
     print(('ok     ' if b else 'FEHLER ')+n+('' if b else '  '+str(mehr)[:900]),flush=True); f+=not b
