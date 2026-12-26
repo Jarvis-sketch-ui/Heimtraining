@@ -32,9 +32,14 @@ a.signInWithEmailAndPassword=async(m,p)=>{await vor('an',m);if(!p)nein('missing-
 a.createUserWithEmailAndPassword=async(m,p)=>{await vor('neu '+m,m);if(!p)nein('missing-password');if(p.length<6)nein('weak-password');m=m.toLowerCase();const k=K();if(k.some(x=>x.email===m))nein('email-already-in-use');const n=(+L.getItem('__nr')||0)+1;L.setItem('__nr',n);k.push({uid:'neu'+n,email:m,pw:p,ok:false,c:Date.now()});leg(k);await an(m,p);return{user:a.currentUser}}})()"""
 # Ohne Glas-Grafik: Hier geht es um Maße und Abläufe, das spart viel Zeit
 OHNEGLAS = "{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}}"
+def gross(ctx, k):
+    # wie die große Schrift am Handy: jede Schrift mal k, alle anderen Maße bleiben
+    f = lambda m: m[1] + '%gpx' % (float(m[2]) * k)
+    def h(r): x = r.fetch(); b = re.sub(r'(font-size:\s*(?:calc\()?)([0-9.]+)px', f, x.text()); r.fulfill(response=x, body=re.sub(r'(font:\s*[^;"}]*?)([0-9.]+)px', f, b))
+    ctx.route(re.compile(r'/test/$'), h)
 class U(Nutzer):
     def __init__(s, p, st=None, tag=TAG, uhr='16:30', glas=False, **k):
-        s.uhr = uhr; ls = k.pop('ls', None) or {}; super().__init__(p, 'liste19', tag, store=st if st is not None else grund(), **k); s.ctx.add_init_script(NETZ); glas or s.ctx.add_init_script(OHNEGLAS)
+        s.uhr = uhr; ls = k.pop('ls', None) or {}; f = k.pop('schrift', 0); f and k.setdefault('csp', False); super().__init__(p, 'liste19', tag, store=st if st is not None else grund(), **k); s.ctx.add_init_script(NETZ); glas or s.ctx.add_init_script(OHNEGLAS); f and gross(s.ctx, f)
         s.lade(tag, **ls)
     def lade(s, tag=None, **ls): s.pg.goto(URL + 'v.txt'); s.ls(**ls); s.heute(tag or s.tag, s.uhr); s.bis("()=>document.querySelector('#page').children.length>0")
     def ls(s, **k): s.ev("o=>{for(const k in o)o[k]==null?localStorage.removeItem(k):localStorage.setItem(k,o[k])}", {a: b if b is None or isinstance(b, str) else json.dumps(b) for a, b in k.items()})
@@ -293,6 +298,139 @@ def p18(p):
     # Arabische Tastatur: Ziffern ٠ bis ٩ und das Komma ٫
     kg = lambda: (u.cfg().get('weight') or [{}])[-1].get('kg'); u.tu('weight', 400); u.tipp('#sh-kg', '٧٥٫٥'); u.k('#sheet [data-a=weightSave]', 400); u.pg.wait_for_timeout(900); ok('Gewicht mit arabischen Ziffern wird verstanden', kg() == 75.5, (kg(), u.toast())); u.tu('close'); u.tu('runNew', 400); u.tipp('#sh-km', '٥٫٢'); u.wert('#sh-min', '30'); u.k('#sheet [data-a=runSave]', 400); u.pg.wait_for_timeout(900); ok('Lauf mit arabischen Ziffern wird verstanden', (u.cfg().get('runs') or [{}])[-1].get('km') == 5.2, u.toast()); u.tu('close'); u.fehler(); u.zu()
     u = konten(p, [{'uid': 'neu9', 'email': MAIL}], locale='ar-EG', tz='Africa/Cairo'); anmeld(u, MAIL, 'richtig1'); zustimmen(u); u.bis("()=>document.querySelector('#einr #ein-age')"); u.tipp('#ein-age', '٢٠'); u.k('#einr [data-a=einNext]', 500); ok('Einrichtung: Alter mit arabischen Ziffern', not u.da('#einr .uerr') and not u.da('#ein-age'), u.text('#einr .uerr')); u.fehler(); u.zu()
+
+SEITEN = ['today', 'plan', 'cal', 'food', 'supp', 'coach', 'coach/koerper', 'coach/analyse', 'coach/training', 'coach/fragen', 'stats', 'recs', 'friends', 'uhr', 'more', 'hilfe', 'abo']
+FENSTER = [('logFree', {}), ('weight', {}), ('runNew', {}), ('measOpen', {}), ('goalOpen', {}), ('remOpen', {}), ('libList', {}), ('profile', {}), ('exNew', {}), ('planNew', {}), ('adjOpen', {}), ('nutGoal', {}), ('newsOpen', {}), ('suppNew', {}), ('fAdd', {'m': '0'}), ('fOwn', {}), ('scanOpen', {}), ('calQ', {}), ('import', {}), ('guide', {'x': 'pu'}), ('testStart', {'x': 'pu'}), ('frName', {}), ('aboBuy', {'k': 'pro'}), ('delAccAsk', {}), ('wipeAsk', {}), ('info', {'k': 'imp'}), ('gesFrag', {})]
+def seite(u, s, w=350): t, _, c = s.partition('/'); u.tu('tab', t=t, w=w); c and u.k(f'[data-a=ctab][data-k={c}]', w)
+def alleOrte(u, hin, alles=True):
+    # ruft hin(Name) an jeder Stelle der App auf: Seiten, Fenster, große Karten, Training mit Pause, Einrichtung
+    for s in SEITEN: seite(u, s); hin('Seite ' + s)
+    seite(u, 'today')
+    for a, d in FENSTER:
+        if a == 'fOwn': u.tu('fAdd', m='0', w=250)
+        u.tu(a, 380, **d)
+        if not u.da('#sheet'): ok(f'Fenster {a} geht auf', False, u.toast()); continue
+        hin('Fenster ' + a); u.tu('close', 330)
+    for k in ('rings', 'rank'): u.tu('zoom', 700, k=k); u.da('#zoom.on') and hin('Karte ' + k); u.tu('zoomClose', 500)
+    if not alles: return
+    u.tu('woStart', 800); ok('Training startet', u.da('#wo')); hin('Training, Anfang')
+    for i in range(12):
+        if u.da('#wo .effort') or not u.k('#wo [data-a=woSkip]', 350, False): break
+    hin('Training, Satz'); u.k('#wo .effort button', 600, False); hin('Training, danach'); u.tu('woClose', 500)
+    u.tu('einAuf', 600); u.wert('#ein-age', '20')
+    for i in range(1, 9):
+        hin(f'Einrichtung {i}'); u.da('#einr [data-k=pu]') and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 60); v = u.ev("()=>document.querySelector('#einr').innerHTML.length")
+        if not u.k('#einr [data-a=einNext]', 300, False): break
+        u.bis("()=>[...document.querySelectorAll('#einr [data-a=einNext],#einr [data-a=einOk]')].some(b=>b.getClientRects().length)", 20000); u.pg.wait_for_timeout(250)
+    u.tu('einEnd', 600)
+def formate(p, G, st=None, alles=True, **k):
+    # an jeder Stelle alle Größen G durchschalten, Fehler nach Stelle und Größe sammeln
+    u = U(p, st or mitFreund(), w=G[0][0], h=G[0][1], **k); u.pg.wait_for_timeout(900); F = {}; n = [0]
+    def hin(name):
+        for w, h in G:
+            u.pg.set_viewport_size({'width': w, 'height': h}); u.pg.wait_for_timeout(180); r = u.ev(MASS); n[0] += 1
+            if r: F.setdefault(name, {})[f'{w}x{h}'] = r[:4]; u.bild(re.sub(r'\W+', '_', f'f-{name}-{w}'))
+        u.pg.set_viewport_size({'width': G[0][0], 'height': G[0][1]}); u.pg.wait_for_timeout(120)
+    alleOrte(u, hin, alles); [ok(k, False, v) for k, v in F.items()]; ok(f'{n[0]} Stellen geprüft, {n[0] - sum(len(v) for v in F.values())} davon ohne Fehler', n[0] > 40 and not F); u.fehler(); u.zu()
+
+# Kontrast wie bei WCAG: Bild ohne Text aufnehmen, Hintergrund unter jedem Text messen
+KTEXT = r"""()=>{const R=__OBEN__,o=[],w=document.createTreeWalker(R,4),cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),nav=document.querySelector('#nav'),nb=nav&&nav.getClientRects().length&&!R.closest('#sheetwrap')&&R.id==='view'?nav.getBoundingClientRect().top:innerHeight,tb=R.id==='view'?78:0;while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!n.data.trim()||!e.getClientRects().length||e.closest('defs,script,style,.odo,.sr,[aria-hidden=true],[inert]')||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;const s=getComputedStyle(e),b=e.closest('button,input');if(b&&b.disabled)continue;const g=document.createRange();g.selectNodeContents(n);const r=g.getBoundingClientRect();if(r.width<3||r.top<tb||r.bottom>nb||r.left<0||r.right>innerWidth+1)continue;let a=1;for(let q=e;q;q=q.parentElement)a*=+getComputedStyle(q).opacity;cv.clearRect(0,0,1,1);cv.fillStyle=e.namespaceURI.includes('svg')?s.fill:s.color;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;if(!d[3])continue;o.push({t:n.data.trim().slice(0,26),r:[r.x,r.y,r.right,r.bottom],c:[d[0],d[1],d[2]],a:a*d[3]/255,f:parseFloat(s.fontSize),b:+s.fontWeight,k:(typeof e.className==='string'?e.className:e.className.baseVal)||e.tagName})}
+document.querySelectorAll('input,textarea').forEach(e=>{if(e.placeholder&&!e.value&&R.contains(e)&&e.getClientRects().length){const r=e.getBoundingClientRect(),s=getComputedStyle(e,'::placeholder');cv.clearRect(0,0,1,1);cv.fillStyle=s.color;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;if(r.top>tb&&r.bottom<nb)o.push({t:'Platzhalter '+e.placeholder.slice(0,20),r:[r.x+14,r.y+10,Math.min(r.right,r.x+120),r.bottom-10],c:[d[0],d[1],d[2]],a:d[3]/255*+s.opacity,f:parseFloat(s.fontSize),b:400,k:'placeholder'})}});return o}""".replace('__OBEN__', OBEN)
+LUM = lambda c: sum(k * ((v / 255 / 12.92) if v / 255 <= .03928 else ((v / 255 + .055) / 1.055) ** 2.4) for k, v in zip((.2126, .7152, .0722), c))
+def kontrast(u, wo, F):
+    import io
+    u.pg.evaluate("()=>Promise.race([new Promise(r=>setTimeout(r,1500)),Promise.all(document.getAnimations().filter(a=>a.effect&&a.effect.getTiming().iterations<9).map(a=>a.finished.catch(()=>0)))])"); T = u.ev(KTEXT); u.ev("()=>{const s=document.createElement('style');s.id='weg';s.textContent='*,*::placeholder{color:transparent!important;transition:none!important;caret-color:transparent!important}svg text,svg tspan{fill:transparent!important}';document.head.append(s)}"); u.pg.wait_for_timeout(70); im = Image.open(io.BytesIO(u.pg.screenshot())).convert('RGB'); u.ev("()=>document.querySelector('#weg').remove()")
+    for t in T:
+        x = [int(v) for v in t['r']]; bg = im.crop((max(0, x[0]), max(0, x[1]), max(x[2], x[0] + 1), max(x[3], x[1] + 1))).resize((1, 1), Image.BOX).getpixel((0, 0)); fg = [t['c'][i] * t['a'] + bg[i] * (1 - t['a']) for i in range(3)]; l = sorted((LUM(fg), LUM(bg))); k = (l[1] + .05) / (l[0] + .05); soll = 3 if t['f'] >= 24 or (t['f'] >= 18.6 and t['b'] >= 700) else 4.5
+        if k < soll - .05: q = (t['k'][:30], '#%02x%02x%02x' % tuple(t['c'])); F[q] = min(F.get(q, (99,)), (round(k, 1), wo, t['t'], '#%02x%02x%02x' % bg))
+    return len(T)
+SEITEN = ['today', 'plan', 'cal', 'food', 'supp', 'coach', 'coach/koerper', 'coach/analyse', 'coach/training', 'coach/fragen', 'stats', 'recs', 'friends', 'uhr', 'more', 'hilfe', 'abo']
+FENSTER = [('logFree', {}), ('weight', {}), ('runNew', {}), ('measOpen', {}), ('goalOpen', {}), ('remOpen', {}), ('libList', {}), ('profile', {}), ('exNew', {}), ('planNew', {}), ('adjOpen', {}), ('nutGoal', {}), ('newsOpen', {}), ('suppNew', {}), ('fAdd', {'m': '0'}), ('fOwn', {}), ('scanOpen', {}), ('calQ', {}), ('import', {}), ('guide', {'x': 'pu'}), ('testStart', {'x': 'pu'}), ('frName', {}), ('aboBuy', {'k': 'pro'}), ('delAccAsk', {}), ('wipeAsk', {}), ('info', {'k': 'imp'}), ('gesFrag', {})]
+def seite(u, s, w=350): t, _, c = s.partition('/'); u.tu('tab', t=t, w=w); c and u.k(f'[data-a=ctab][data-k={c}]', w)
+def alleOrte(u, hin, alles=True):
+    # ruft hin(Name) an jeder Stelle der App auf: Seiten, Fenster, große Karten, Training mit Pause, Einrichtung
+    for s in SEITEN: seite(u, s); hin('Seite ' + s)
+    seite(u, 'today')
+    for a, d in FENSTER:
+        if a in ('fOwn', 'scanOpen'): u.tu('fAdd', m='0', w=250)
+        u.tu(a, 380, **d)
+        if not u.da('#sheet'): ok(f'Fenster {a} geht auf', False, u.toast()); continue
+        hin('Fenster ' + a); u.tu('close', 330)
+    for k in ('rings', 'rank'): u.tu('zoom', 700, k=k); u.da('#zoom.on') and hin('Karte ' + k); u.tu('zoomClose', 500)
+    if not alles: return
+    u.tu('woStart', 800); ok('Training startet', u.da('#wo')); hin('Training, Anfang')
+    for i in range(12):
+        if u.da('#wo .effort') or not u.k('#wo [data-a=woSkip]', 350, False): break
+    hin('Training, Satz'); u.k('#wo .effort button', 600, False); u.pg.wait_for_timeout(700); u.da('#unlock.on') and hin('Neues Abzeichen'); u.k('#unlock [data-a=unlockOk]', 500, False); hin('Training, danach'); u.tu('woClose', 500); u.bis("()=>!document.querySelector('#unlock.on')", 2500) or u.k('#unlock [data-a=unlockOk]', 500, False)
+    u.tu('einAuf', 600); u.wert('#ein-age', '20')
+    for i in range(1, 9):
+        hin(f'Einrichtung {i}'); u.da('#einr [data-k=pu]') and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 60); v = u.ev("()=>document.querySelector('#einr').innerHTML.length")
+        if not u.k('#einr [data-a=einNext]', 300, False): break
+        u.bis("()=>[...document.querySelectorAll('#einr [data-a=einNext],#einr [data-a=einOk]')].some(b=>b.getClientRects().length)", 20000); u.pg.wait_for_timeout(250)
+    u.tu('einEnd', 600)
+def formate(p, G, st=None, alles=True, **k):
+    # an jeder Stelle alle Größen G durchschalten, Fehler nach Stelle und Größe sammeln
+    u = U(p, st or mitFreund(), w=G[0][0], h=G[0][1], **k); u.pg.wait_for_timeout(900); F = {}; n = [0]
+    def hin(name):
+        for w, h in G:
+            u.pg.set_viewport_size({'width': w, 'height': h}); u.pg.wait_for_timeout(180); r = u.ev(MASS); n[0] += 1
+            if r: F.setdefault(name, {})[f'{w}x{h}'] = r[:4]; u.bild(re.sub(r'\W+', '_', f'f-{name}-{w}'))
+        u.pg.set_viewport_size({'width': G[0][0], 'height': G[0][1]}); u.pg.wait_for_timeout(120)
+    alleOrte(u, hin, alles); [ok(k, False, v) for k, v in F.items()]; ok(f'{n[0]} Stellen geprüft, {n[0] - sum(len(v) for v in F.values())} davon ohne Fehler', n[0] > 40 and not F); u.fehler(); u.zu()
+
+def p3(p):
+    'Handy drehen'
+    formate(p, [(844, 390), (390, 844)])
+    # Drehen mitten in einer Eingabe, im Training und in der Einrichtung: Nichts geht verloren
+    u = U(p, mitFreund()); quer = lambda: (u.pg.set_viewport_size({'width': 844, 'height': 390}), u.pg.wait_for_timeout(350)); hoch = lambda: (u.pg.set_viewport_size({'width': 390, 'height': 844}), u.pg.wait_for_timeout(350))
+    u.tu('exNew', 400); u.tipp('#sh-name', 'Archer'); quer(); a = u.ev("()=>[document.querySelector('#sh-name')?.value,document.activeElement.id]"); hoch(); ok('Text im Fenster bleibt, das Feld bleibt angetippt', a == ['Archer', 'sh-name'] and u.ev("()=>document.querySelector('#sh-name').value") == 'Archer', a); u.tu('close')
+    u.tu('tab', t='stats', w=500); u.ev("()=>document.querySelector('#scr').scrollTop=500"); quer(); hoch(); ok('gleiche Seite, ungefähr gleiche Stelle', u.ev("()=>document.querySelector('#scr').scrollTop") > 200, u.ev("()=>document.querySelector('#scr').scrollTop"))
+    u.tu('woStart', 800); t0 = u.text('#wo'); quer(); t1 = u.text('#wo'); u.bild('3-training'); hoch(); z = lambda t: re.sub(r'[\d:]+', '', t)[:80]; ok('Training läuft beim Drehen weiter', z(t0) == z(t1) == z(u.text('#wo')), (t0[:80], t1[:80])); u.tu('woClose', 400)
+    u.tu('einAuf', 500); u.wert('#ein-age', '17'); quer(); hoch(); ok('Einrichtung: Alter bleibt stehen', u.ev("()=>document.querySelector('#ein-age').value") == '17'); u.fehler(); u.zu()
+    u = konten(p, w=844, h=390); r = u.ev(MASS); modus(u, 'signup'); r2 = u.ev(MASS); ok('Anmelden und Registrieren im Querformat', not r and not r2, (r, r2)); u.zu()
+
+def p6(p):
+    'Faltbare Handys und Tablets'
+    formate(p, [(344, 882), (280, 653), (600, 960), (720, 1280), (884, 1104)])
+    u = konten(p, w=280, h=653); r = {}
+    for m in ('login', 'signup', 'reset'):
+        m == 'reset' and modus(u, 'login'); modus(u, m)
+        for w, h in ((280, 653), (344, 882), (600, 960), (720, 1280), (884, 1104)): u.pg.set_viewport_size({'width': w, 'height': h}); u.pg.wait_for_timeout(150); x = u.ev(MASS); x and r.setdefault(m, {}).update({w: x[:3]})
+        u.pg.set_viewport_size({'width': 280, 'height': 653})
+    ok('Anmelden, Registrieren, Passwort vergessen in allen Größen', not r, r); u.zu()
+
+def p13(p):
+    'Riesige Schrift'
+    formate(p, [(390, 844)], schrift=1.5); formate(p, [(390, 844)], schrift=2, alles=True); formate(p, [(320, 640)], schrift=1.5)
+
+# Kontrast wie bei WCAG: Bild ohne Text aufnehmen, Hintergrund unter jedem Text messen
+KTEXT = r"""()=>{const R=__OBEN__,o=[],w=document.createTreeWalker(R,4),cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),nav=document.querySelector('#nav'),nb=nav&&nav.getClientRects().length&&!R.closest('#sheetwrap')&&R.id==='view'?nav.getBoundingClientRect().top:innerHeight,tb=R.id==='view'?78:0;while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!n.data.trim()||!e.getClientRects().length||e.closest('defs,script,style,.odo,.sr,[aria-hidden=true],[inert]')||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;const s=getComputedStyle(e),b=e.closest('button,input');if(b&&b.disabled)continue;const g=document.createRange();g.selectNodeContents(n);const r=g.getBoundingClientRect();if(r.width<3||r.top<tb||r.bottom>nb||r.left<0||r.right>innerWidth+1)continue;let a=1;for(let q=e;q;q=q.parentElement)a*=+getComputedStyle(q).opacity;cv.clearRect(0,0,1,1);cv.fillStyle=e.namespaceURI.includes('svg')?s.fill:s.color;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;if(!d[3])continue;o.push({t:n.data.trim().slice(0,26),r:[r.x,r.y,r.right,r.bottom],c:[d[0],d[1],d[2]],a:a*d[3]/255,f:parseFloat(s.fontSize),b:+s.fontWeight,k:(typeof e.className==='string'?e.className:e.className.baseVal)||e.tagName})}
+document.querySelectorAll('input,textarea').forEach(e=>{if(e.placeholder&&!e.value&&R.contains(e)&&e.getClientRects().length){const r=e.getBoundingClientRect(),s=getComputedStyle(e,'::placeholder');cv.clearRect(0,0,1,1);cv.fillStyle=s.color;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;if(r.top>tb&&r.bottom<nb)o.push({t:'Platzhalter '+e.placeholder.slice(0,20),r:[r.x+14,r.y+10,Math.min(r.right,r.x+120),r.bottom-10],c:[d[0],d[1],d[2]],a:d[3]/255*+s.opacity,f:parseFloat(s.fontSize),b:400,k:'placeholder'})}});return o}""".replace('__OBEN__', OBEN)
+LUM = lambda c: sum(k * ((v / 255 / 12.92) if v / 255 <= .03928 else ((v / 255 + .055) / 1.055) ** 2.4) for k, v in zip((.2126, .7152, .0722), c))
+def kontrast(u, wo, F):
+    import io
+    u.pg.evaluate("()=>Promise.race([new Promise(r=>setTimeout(r,1500)),Promise.all(document.getAnimations().filter(a=>a.effect&&a.effect.getTiming().iterations<9).map(a=>a.finished.catch(()=>0)))])"); T = u.ev(KTEXT); u.ev("()=>{const s=document.createElement('style');s.id='weg';s.textContent='*,*::placeholder{color:transparent!important;transition:none!important;caret-color:transparent!important}svg text,svg tspan{fill:transparent!important}';document.head.append(s)}"); u.pg.wait_for_timeout(70); im = Image.open(io.BytesIO(u.pg.screenshot())).convert('RGB'); u.ev("()=>document.querySelector('#weg').remove()")
+    for t in T:
+        x = [int(v) for v in t['r']]; bg = im.crop((max(0, x[0]), max(0, x[1]), max(x[2], x[0] + 1), max(x[3], x[1] + 1))).resize((1, 1), Image.BOX).getpixel((0, 0)); fg = [t['c'][i] * t['a'] + bg[i] * (1 - t['a']) for i in range(3)]; l = sorted((LUM(fg), LUM(bg))); k = (l[1] + .05) / (l[0] + .05); soll = 3 if t['f'] >= 24 or (t['f'] >= 18.6 and t['b'] >= 700) else 4.5
+        if k < soll - .05: q = (t['k'][:30], '#%02x%02x%02x' % tuple(t['c'])); F[q] = min(F.get(q, (99,)), (round(k, 1), wo, t['t'], '#%02x%02x%02x' % bg))
+    return len(T)
+def p4(p):
+    'Dunkel und hell'
+    for hell in (0, 1):
+        n = 'hell' if hell else 'dunkel'; u = U(p, mitFreund(), dark=not hell, glas=True); u.pg.wait_for_timeout(1500); ok(f'{n}: folgt dem System', u.ev("()=>document.documentElement.dataset.mode||getComputedStyle(document.documentElement).colorScheme") == ('light' if hell else 'dark'), u.ev("()=>[document.documentElement.dataset.mode,getComputedStyle(document.documentElement).colorScheme]")); F = {}; z = 0
+        for s in SEITEN:
+            seite(u, s, 450)
+            for y in (0, 560, 1120): u.ev("y=>document.querySelector('#scr').scrollTop=y", y); u.pg.wait_for_timeout(200); z += kontrast(u, s, F)
+            u.ev("()=>document.querySelector('#scr').scrollTop=0")
+        seite(u, 'today')
+        for a, d in FENSTER: a in ('fOwn', 'scanOpen') and u.tu('fAdd', m='0', w=250); u.tu(a, 480, **d); z += kontrast(u, 'Fenster ' + a, F); u.tu('close', 350)
+        u.tu('woStart', 900); z += kontrast(u, 'Training', F); u.tu('woClose', 500); u.tu('einAuf', 700); z += kontrast(u, 'Einrichtung', F); u.tu('einEnd', 500)
+        for q, v in sorted(F.items(), key=lambda x: x[1][0]): print(f'       {n}: {v[0]} zu 1, {q[0]} {q[1]} auf {v[3]}, {v[1]}: „{v[2]}“')
+        ok(f'{n}: {z} Texte gemessen, alle gut lesbar (4,5 zu 1, große 3 zu 1)', not F, f'{len(F)} Arten zu blass')
+        if not hell:
+            u.pg.emulate_media(color_scheme='light'); u.pg.wait_for_timeout(700); ok('System wechselt auf hell, während die App offen ist: sie macht mit', u.ev("()=>document.documentElement.dataset.mode") == 'light'); u.tu('theme', 500, v='dark'); ok('von Hand auf dunkel gestellt gilt mehr als das System', u.ev("()=>document.documentElement.dataset.mode") == 'dark'); u.pg.wait_for_timeout(900); u.lade(); ok('das bleibt nach dem Neustart', u.ev("()=>document.documentElement.dataset.mode") == 'dark'); ok('Eingabefelder und Datum sind auch dunkel', u.ev("()=>getComputedStyle(document.documentElement).colorScheme").startswith('dark'), u.ev("()=>getComputedStyle(document.documentElement).colorScheme"))
+        u.fehler(); u.zu()
+    u = konten(p, dark=True, glas=True); F = {}; n = kontrast(u, 'Anmelden', F); modus(u, 'signup'); n += kontrast(u, 'Registrieren', F); u.pg.emulate_media(color_scheme='light'); u.pg.wait_for_timeout(600); n += kontrast(u, 'Registrieren hell', F); modus(u, 'login'); n += kontrast(u, 'Anmelden hell', F); ok(f'Anmelden: {n} Texte gut lesbar', not F, F); u.zu()
 
 if __name__ == '__main__':
     P = {int(k[1:]): f for k, f in list(globals().items()) if re.fullmatch(r'p\d+', k)}; W = [int(x) for x in sys.argv[1:]] or sorted(P)
