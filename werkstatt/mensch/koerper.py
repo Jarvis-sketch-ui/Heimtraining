@@ -209,6 +209,9 @@ def baue():
     AERMEL, HOSE = .60, .66
     ganz = aus([f for f, g in zip(F, G) if g == 'helper-tights'], M, W, m_['shirt'])
 
+    # Saum vom Shirt und Bund der Hose gehen beim Beugen gleich mit, sonst stoßen sie durcheinander. Hinten folgt der Stoff dem Bein mehr als vorn
+    def hueft(N, t):
+        bk = [i for i, n in enumerate(KN) if n.startswith('bein')]; f = 1 - t * (1 - (.34 + .34 * stufe(.03, -.05, N.M[:, 2]))); w = N.B[:, bk].sum(1) * (1 - f); N.B[:, bk] *= f[:, None]; N.B[:, 0] += w
     # Shirt
     def fA(N, t): return np.where(aB(N) > .5, tA(N.M) - t, -1.)
     s = schneide(ganz.kopie(), fA(ganz, AERMEL)); s = schneide(s, .128 - s.M[:, 1]); s = schneide(s, kragen(s.M))
@@ -221,17 +224,17 @@ def baue():
     # Bündchen am Hals und an den Ärmeln in anderem Ton
     s, f = teile(s, kragen(s.M) + .016); s.mat[seite(s, f)] = m_['bund']
     s, f = teile(s, fA(s, AERMEL - .055)); s.mat[seite(s, f)] = m_['bund']
-    bk = [i for i, n in enumerate(KN) if n.startswith('bein')]; w = s.B[:, bk].sum(1) * .72; s.B[:, bk] *= .28; s.B[:, 0] += w
+    hueft(s, np.ones(len(s.M)))
     shirt = s
 
     # Hose
-    s = schneide(ganz.kopie(), ganz.M[:, 1] - .205); s = schneide(s, np.where(bein_(s) > .4, tB(s.M) - HOSE, -1.)); s = loop(s); t = np.where(bein_(s) > .3, np.clip(tB(s.M), 0, 1), 0)
-    d = .0055 + .019 * stufe(.05, HOSE, t); s = raus(s, d); s = glatt(s, 10, .5)
+    s = schneide(ganz.kopie(), ganz.M[:, 1] - .172); s = schneide(s, np.where(bein_(s) > .4, tB(s.M) - HOSE, -1.)); s = loop(s); t = np.where(bein_(s) > .3, np.clip(tB(s.M), 0, 1), 0)
+    d = .0055 + .019 * stufe(.05, HOSE, t) - .007 * stufe(.10, .135, s.M[:, 1]); s = raus(s, d); s = glatt(s, 10, .5)
     for X in 'MW':
         P = getattr(s, X); L = s.B[:, [KN.index(n + 'L') for n in ('bein1', 'bein2')]].sum(1) - s.B[:, [KN.index(n + 'R') for n in ('bein1', 'bein2')]].sum(1); u = t > .12
         P[:, 0] = np.where(u & (L > .05), np.maximum(P[:, 0], .004), np.where(u & (L < -.05), np.minimum(P[:, 0], -.004), P[:, 0]))
     s.mat[:] = m_['hose']; s, f = teile(s, np.where(bein_(s) > .3, tB(s.M) - (HOSE - .05), -1.)); s.mat[seite(s, f)] = m_['streif']
-    hose = s
+    hueft(s, stufe(.07, .13, s.M[:, 1])); hose = s
 
     # Socken und Schuhe
     yk = j('fussL')[1]; boden = M[:, 1][pkt('body')].min(); fussN = schneide(ganz.kopie(), ganz.M[:, 1] - (yk + .075))

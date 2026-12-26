@@ -70,7 +70,7 @@
       let dicke = 0, h = g('hand' + s), hi = ix['hand' + s]; for (let i = 0; i < K.n; i++) if (D.kn[i * 4] === hi && D.gw[i * 4] > 150) { const p = [P[i * 3], P[i * 3 + 1] - boden, P[i * 3 + 2]], d = sub(p, h); if (dot(d, a) > .02) dicke = Math.max(dicke, dot(d, n)); }
       S.s[s] = { v, oa: len(o), ua: len(u), os: len(t), us: len(w), o0: norm(o), u0: norm(u), ha: norm(kreuz(o, u)), t0: norm(t), w0: norm(w), a, q, n, dicke, handL: len(sub(g('mittel1' + s), h)), daum: (() => { const d = sub(g('daumen3' + s), g('daumen1' + s)), si = Math.sign(dot(kreuz(a, q), n)); return si * Math.atan2(dot(d, n), dot(d, q)) / RAD; })(), ballen: sub(g('zehen' + s), g('fuss' + s)) };
     }
-    S.hoch = EE.scheitel[1]; return S;
+    S.hoch = EE.scheitel[1]; S.mass = S.hoch / 1.82; return S;
   }
 
   /* ---------- Haltung: aus Winkeln und festen Griffen werden Knochen ---------- */
@@ -115,9 +115,36 @@
       }
       const kb = kreuz(t, w), lat = norm(senkrecht(qv(qa(t, -v * (h['x' + s] || 0)), qv(qb, X)), t)), ka = norm(add(mal(lat, .2 * (1 - stufe(.1, .5, len(kb)))), kb)), h0 = norm(senkrecht(X, m.t0)), h1 = norm(senkrecht(X, m.w0)), qt = vonNach(m.t0, h0, t, ka), ts = qm(qzu(qv(qb, m.t0), t), qb), td = drall(qm(qt, qk(ts)), t);
       R[Hf] = qm(teilDreh(td, .5), ts); R[I('bein2' + s)] = qm(teilDreh(td, .95), ts); von('bein2' + s); P[I('bein2' + s)] = add(Hu, qv(R[Hf], sub(J[I('bein2' + s)], J[Hf]))); const kni = I('wade1' + s); P[kni] = add(Hu, mal(t, m.os)); const qw = vonNach(m.w0, h1, w, ka); R[kni] = qw;
-      const fq = fussLage(S, m, fz, w, W, v, ka).q, fd = drall(qm(fq, qk(qw)), w); R[I('wade2' + s)] = qm(teilDreh(fd, .4), qw); P[I('wade2' + s)] = add(P[kni], qv(qw, sub(J[I('wade2' + s)], J[kni]))); const fi_ = I('fuss' + s); P[fi_] = add(P[kni], mal(w, m.us)); R[fi_] = fq; von('zehen' + s); const zi = I('zehen' + s); R[zi] = fz && fz.typ === 'ballen' ? fu.zeh : qm(fq, qa(X, -(fz && fz.zeh || 0)));
+      const wfr = fz && fz.typ && fz.w != null ? fz.w : 1, fq0 = fussLage(S, m, fz, w, W, v, ka).q, fq = wfr < 1 ? qmix(fussLage(S, m, { a: fz.los }, w, W, v, ka).q, fq0, wfr) : fq0, fd = drall(qm(fq, qk(qw)), w); R[I('wade2' + s)] = qm(teilDreh(fd, .4), qw); P[I('wade2' + s)] = add(P[kni], qv(qw, sub(J[I('wade2' + s)], J[kni]))); const fi_ = I('fuss' + s); P[fi_] = add(P[kni], mal(w, m.us)); R[fi_] = fq; von('zehen' + s); const zi = I('zehen' + s); R[zi] = fz && fz.typ === 'ballen' ? (wfr < 1 ? qmix(fq, fu.zeh, wfr) : fu.zeh) : qm(fq, qa(X, -(fz && fz.zeh || 0)));
     }
     return aus;
+  }
+  /* Schwerpunkt des Körpers aus den Anteilen der Körperteile (Winter, Biomechanics and Motor Control of Human Movement) */
+  function schwer(S, e) {
+    const g = k => e.P[S.ix[k]], m = (a, b, t) => mixV(a, b, t), T = [[m(g('becken'), mixV(g('oberarm1L'), g('oberarm1R'), .5), .5), .497], [add(g('kopf'), qv(e.R[S.ix.kopf], [0, .06, .01])), .081]]; for (const s of ['L', 'R']) T.push([m(g('oberarm1' + s), g('unterarm1' + s), .44), .028], [m(g('unterarm1' + s), g('hand' + s), .43), .016], [m(g('hand' + s), g('mittel2' + s), .5), .006], [m(g('bein1' + s), g('wade1' + s), .43), .1], [m(g('wade1' + s), g('fuss' + s), .43), .0465], [m(g('fuss' + s), g('zehen' + s), .6), .0145]);
+    const o = [0, 0, 0]; let w = 0; for (const [p, k] of T) { w += k; for (let c = 0; c < 3; c++) o[c] += p[c] * k; } return mal(o, 1 / w);
+  }
+  /* Haltung einpassen: passe = [[was, ziel, wert]]. was dreht 'alles', 'arme', 'rumpf', 'beine', 'unterarme' oder 'becken'. ziel: 'arm' = Armstreckung (1 = ganz gestreckt), 'lot' = Schwerpunkt so viel vor der Stütze,
+     'schulter' oder 'huefte' = Höhe über dem Boden, 'knie' = Oberschenkel reicht genau bis zur Stelle am Oberarm */
+  const DREH = { alles: ['b', 'r', 'k', 'aL', 'aR', 'bL', 'bR'], rumpf: ['b', 'r', 'k'], arme: ['aL', 'aR'], beine: ['bL', 'bR'], becken: ['b'], oberkoerper: ['r', 'k'] };
+  function gedreht(o, was, d) { const n = Object.assign({}, o); if (was === 'unterarme' || was === 'oberarme' || was === 'schenkel') { const i = was === 'unterarme' ? 2 : 0; for (const s of ['L', 'R']) { const k = (was === 'schenkel' ? 'b' : 'a') + s; n[k] = o[k].slice(); n[k][i] += d; } return n; } for (const k of DREH[was]) n[k] = Array.isArray(o[k]) ? [o[k][0] + d, o[k][1], o[k][2] + d, o[k][3]] : o[k] + d; return n; }
+  function knieZiel(S, e, s, t) { const m = S.s[s], so = e.P[S.ix['oberarm1' + s]], el = e.P[S.ix['unterarm1' + s]], u = norm(sub(el, so)), q = norm(senkrecht([m.v * .85, .1, -.62], u)); return add(mixV(so, el, t), mal(q, .083 * S.mass)); }
+  function miss(S, o, ziel, wert) {
+    const e = loese(S, o), I = k => S.ix[k]; if (ziel === 'arm') { let x = 0, n = 0; for (const s of ['L', 'R']) if (o['h' + s].typ !== 'frei') { const m = S.s[s], g = greif(S, m, o['h' + s], null, e.W).p; x += len(sub(g, e.P[I('oberarm1' + s)])) / (m.oa + m.ua); n++; } return x / n - wert; }
+    if (ziel === 'lot') { const c = schwer(S, e); let z = 0, n = 0, h = 0; for (const s of ['L', 'R']) if (o['h' + s].typ !== 'frei') { z += o['h' + s].p[2]; n++; h = 1; } if (!h) for (const s of ['L', 'R']) if (o['f' + s] && o['f' + s].typ) { z += o['f' + s].p[2]; n++; } return c[2] - z / n - wert * S.mass; }
+    if (ziel === 'schulter') return (e.P[I('oberarm1L')][1] + e.P[I('oberarm1R')][1]) / 2 - wert * S.mass; if (ziel === 'huefte') return e.P[0][1] - wert * S.mass; if (ziel === 'knie') return len(sub(knieZiel(S, e, 'L', wert), e.P[I('bein1L')])) - S.s.L.os; return 0;
+  }
+  function einpassen(S, o, L, ort) {
+    for (let runde = 0; runde < (L.length > 1 ? 8 : 1); runde++) {
+      let rest = 0; for (const [was, ziel, wert, weit] of L) {
+        const W = weit || 70, f = d => miss(S, ort(gedreht(o, was, d)), ziel, wert); let d = 0, y = f(0); rest = Math.max(rest, Math.abs(y)); if (Math.abs(y) < 2e-4) continue;
+        let d1 = 1.5, y1 = f(d1); for (let i = 0; i < 9 && Math.abs(y1) > 5e-5; i++) { const k = Math.abs(y1 - y) < 1e-9 ? 0 : (y1 - y) / (d1 - d), n = klemm(k ? d1 - y1 / k : d1 + 3, d1 - 14, d1 + 14); d = d1; y = y1; d1 = n; y1 = f(d1); }
+        if (Math.abs(y1) > 2e-4 || Math.abs(d1) > W) { d1 = 0; y1 = f(0); for (let k = 2; k <= W; k += 2) for (const v of [k, -k]) { const z = f(v); if (Math.abs(z) < Math.abs(y1)) { y1 = z; d1 = v; } } let h = 1; while (h > .02) { let gut = 0; for (const v of [d1 - h, d1 + h]) { const z = f(v); if (Math.abs(z) < Math.abs(y1)) { y1 = z; d1 = v; gut = 1; } } if (!gut) h /= 2; } }
+        o = ort(gedreht(o, was, d1));
+      }
+      if (rest < 3e-4) break;
+    }
+    return o;
   }
   /* Hände. typ: 'boden' (flach, p = Mitte der Handfläche), 'stange' (Stange quer, p = Griffpunkt), 'barren' (Stange nach vorn), 'pfosten' (senkrecht), 'kante' (Kante hinter dem Körper).
      a = Winkel der Hand um die Stange (90 = hängt darunter, 0 = liegt oben drauf), d = Finger nach außen drehen, um = Untergriff */
@@ -146,12 +173,15 @@
   function voll(S, H, p) { // eine Haltung vollständig machen; p darf auf einer anderen aufbauen (von)
     let q = Object.assign({}, p); while (q.von) { const o = H[q.von]; q = Object.assign({}, o, q, { von: o.von }); } const w = (k, i) => q[k + i] !== undefined ? q[k + i] : q[k] !== undefined ? q[k] : GRUND[k === 'b_' ? 'bn' : k], o = { b: q.b == null ? (q.r == null ? 90 : q.r) : q.b, r: q.r == null ? 90 : q.r, sn: q.sn || 0, dr: q.dr || 0, bd: q.bd || 0, kd: q.kd || 0, g: q.g || null }; o.k = q.k == null ? o.r : q.k;
     for (const s of ['L', 'R']) { const a = w('a', s), b = q['bein' + s] || q.bein || GRUND.bn; o['a' + s] = a.length === 2 ? [a[0], GRUND.a[1], a[1], GRUND.a[3]] : a.slice(); o['b' + s] = b.length === 2 ? [b[0], GRUND.bn[1], b[1], GRUND.bn[3]] : b.slice(); o['f' + s] = q['fuss' + s] !== undefined ? q['fuss' + s] : q.fuss !== undefined ? q.fuss : 'p'; o['h' + s] = q['hand' + s] || q.hand || HAND0; o['s' + s] = w('s', s); o['x' + s] = w('x', s); o['d' + s] = w('d', s); }
-    if (q.pos) o.pos = q.pos.slice(); else { // Ort der Hüfte aus dem festen Punkt rechnen
-      const an = q.anker || (o.hL.typ !== 'frei' ? 'H' : 'F'), z = Object.assign({}, o, { pos: [0, 0, 0] }); for (const s of ['L', 'R']) { z['h' + s] = HAND0; if (typeof o['f' + s] === 'object') z['f' + s] = Object.assign({}, o['f' + s], { p: null, typ: null }); } const e = loese(S, z), I = k => S.ix[k], W = e.W; let soll = [], ist = [];
-      for (const s of ['L', 'R']) { const m = S.s[s]; if (an === 'H' && o['h' + s].typ !== 'frei') { soll.push(greif(S, m, o['h' + s], null, W).p); ist.push(e.P[I('hand' + s)]); } if (an === 'F' && o['f' + s] && o['f' + s].typ) { soll.push(fussLage(S, m, o['f' + s], [0, -1, 0], W, m.v).p); ist.push(e.P[I('fuss' + s)]); } }
-      if (an === 'B') { soll = [W(q.ort || [0, .11, 0])]; ist = [[0, 0, 0]]; } if (an === 'S') { soll = [W(q.ort || [0, .1, 0])]; ist = [mal(add(e.P[I('oberarm1L')], e.P[I('oberarm1R')]), .5)]; }
-      if (!soll.length) { soll = [[0, S.J[0][1], 0]]; ist = [[0, 0, 0]]; } const n = soll.length, d = [0, 0, 0]; soll.forEach((p, i) => { for (let c = 0; c < 3; c++) d[c] += (p[c] - ist[i][c]) / n; }); if (q.vers) for (let c = 0; c < 3; c++) d[c] += q.vers[c]; o.pos = d;
-    }
+    // Punkte gelten für den Mann, für andere Größen rechnen sie sich mit. Höhen von Geräten bleiben
+    for (const k of ['hL', 'hR', 'fL', 'fR']) if (o[k] && o[k].p) o[k] = Object.assign({}, o[k], { p: [o[k].p[0] * S.mass, o[k].p[1], o[k].p[2] * S.mass] }, k[0] === 'f' ? { bal: S.s[k[1]].ballen, bx: S.s[k[1]].ballen[0] * S.s[k[1]].v } : {}); const an = q.anker || (o.hL.typ !== 'frei' || o.hR.typ !== 'frei' ? 'H' : 'F');
+    const ort = o => { if (q.pos) return Object.assign(o, { pos: mal(q.pos, S.mass) }); // Ort der Hüfte aus dem festen Punkt rechnen
+      const z = Object.assign({}, o, { pos: [0, 0, 0] }); for (const s of ['L', 'R']) { z['h' + s] = HAND0; if (typeof o['f' + s] === 'object') z['f' + s] = Object.assign({}, o['f' + s], { p: null, typ: null }); } const e = loese(S, z), I = k => S.ix[k], W = e.W; let soll = [], ist = [];
+      for (const s of ['L', 'R']) { const m = S.s[s]; if (an[0] === 'H' && (!an[1] || an[1] === s) && o['h' + s].typ !== 'frei') { soll.push(greif(S, m, o['h' + s], null, W).p); ist.push(e.P[I('hand' + s)]); } if (an[0] === 'F' && (!an[1] || an[1] === s) && o['f' + s] && o['f' + s].typ) { soll.push(fussLage(S, m, o['f' + s], [0, -1, 0], W, m.v).p); ist.push(e.P[I('fuss' + s)]); } }
+      const or = q.ort && [q.ort[0] * S.mass, q.ort[1], q.ort[2] * S.mass]; if (an === 'B') { soll = [W(or || [0, .11, 0])]; ist = [[0, 0, 0]]; } if (an === 'S') { soll = [W(or || [0, .1, 0])]; ist = [mal(add(e.P[I('oberarm1L')], e.P[I('oberarm1R')]), .5)]; }
+      if (!soll.length) { soll = [[0, S.J[0][1], 0]]; ist = [[0, 0, 0]]; } const n = soll.length, d = [0, 0, 0]; soll.forEach((p, i) => { for (let c = 0; c < 3; c++) d[c] += (p[c] - ist[i][c]) / n; }); if (q.vers) for (let c = 0; c < 3; c++) d[c] += q.vers[c] * S.mass; return Object.assign(o, { pos: d }); };
+    Object.assign(o, ort(o)); if (q.passe) Object.assign(o, einpassen(S, o, q.passe, ort));
+    if (q.knieArm) { const e = loese(S, o); for (const s of ['L', 'R']) { const d = norm(sub(knieZiel(S, e, s, q.knieArm), e.P[S.ix['bein1' + s]])), v = S.s[s].v, k = o['b' + s].slice(); k[0] = Math.atan2(d[1], d[2]) / RAD; k[1] = Math.asin(klemm(d[0] * v, -1, 1)) / RAD; o['b' + s] = k; } }
     return o;
   }
   const kurz = (a, b, t) => a + (((b - a + 540) % 360) - 180) * t; // Winkel auf kurzem Weg
@@ -163,13 +193,17 @@
     return o;
   }
   const kurzD = (a, b) => ((b - a + 540) % 360) - 180;
-  function mixG(a, b, t) { // Griff: gleiche Art gleitet, sonst löst sich die Hand und greift neu
-    if (a.typ === 'frei' && b.typ === 'frei') return t < .5 ? a : b; if (a.typ === b.typ) { const o = Object.assign({}, b); o.p = mixV(a.p, b.p, t); const da = a.a == null ? (a.typ === 'stange' ? 90 : 0) : a.a, db = b.a == null ? (b.typ === 'stange' ? 90 : 0) : b.a; o.a = mix(da, db, t); if (a.d != null || b.d != null) o.d = mix(a.d == null ? 12 : a.d, b.d == null ? 12 : b.d, t); if (a.e && b.e) o.e = mixV(a.e, b.e, t); else o.e = t < .5 ? a.e : b.e; if (a.hub || b.hub) o.p[1] += Math.sin(t * PI) * (b.hub || 0); return o; }
-    const g = a.typ === 'frei' ? b : b.typ === 'frei' ? a : t < .5 ? a : b, w = a.typ === 'frei' ? stufe(.1, 1, t) : b.typ === 'frei' ? 1 - stufe(0, .9, t) : t < .5 ? 1 - stufe(0, .5, t) : stufe(.5, 1, t); return Object.assign({}, g, { w, f: w < .75 ? 'locker' : g.f });
+  // Halt gibt es ganz oder teilweise: w = 1 fest, 0 frei. Beim Lösen und Greifen gleitet w, nichts springt
+  const halt = z => z.typ && z.typ !== 'frei' ? (z.w == null ? 1 : z.w) : 0, haltMix = (a, b, t) => a + (b - a) * (b > a ? stufe(.12, 1, t) : stufe(0, .88, t));
+  function mixG(a, b, t) {
+    const wa = halt(a), wb = halt(b); if (!wa && !wb) return t < .5 ? a : b; const w = haltMix(wa, wb, t); let g; if (a.typ === b.typ) { g = Object.assign({}, b); g.p = mixV(a.p, b.p, t); const st = z => z.a == null ? (z.typ === 'stange' ? 90 : 0) : z.a; g.a = mix(st(a), st(b), t); if (a.d != null || b.d != null) g.d = mix(a.d == null ? 12 : a.d, b.d == null ? 12 : b.d, t); g.e = a.e && b.e ? mixV(a.e, b.e, t) : t < .5 ? a.e : b.e; g.f = t < .5 ? a.f : b.f; if (b.hub && len(sub(a.p, b.p)) > .001) g.p[1] += Math.sin(t * PI) * b.hub; g.w = w; }
+    else if (wa && wb) { const k = t < .5 ? a : b; g = Object.assign({}, k, { w: t < .5 ? wa * (1 - stufe(0, .5, t)) : wb * stufe(.5, 1, t) }); } else g = Object.assign({}, wa ? a : b, { w }); if (g.w < .7) g.f = 'locker'; return g;
   }
+  const alsBallen = z => { if (z.typ !== 'flach') return z; const d = (z.d == null ? 9 : z.d) * RAD, b = z.bal || [0, 0, .12]; return Object.assign({}, z, { typ: 'ballen', a: 0, p: [z.p[0] + Math.abs(b[0]) * Math.cos(d) * 0 + Math.sin(d) * b[2] + (z.bx || 0) * Math.cos(d), z.p[1], z.p[2] + Math.cos(d) * b[2] - (z.bx || 0) * Math.sin(d)] }); };
   function mixF(a, b, t) {
-    const o = z => typeof z === 'object' && z ? z : { a: z }, A = o(a), B = o(b); if (A.typ && B.typ) { if (A.typ === B.typ) { const q = Object.assign({}, B, { p: mixV(A.p, B.p, t), a: mix(A.a || 0, B.a || 0, t), d: mix(A.d == null ? 9 : A.d, B.d == null ? 9 : B.d, t) }); if (B.hub) q.p[1] += Math.sin(t * PI) * B.hub; return q; } const f = z => z.typ === 'flach' ? Object.assign({}, z, { typ: 'ballen', a: 0, p: add(z.p, [0, 0, 0]), fl: 1 }) : z; void f; return t < .5 ? A : B; }
-    if (A.typ || B.typ) { const g = A.typ ? A : B, w = A.typ ? 1 - stufe(0, .85, t) : stufe(.15, 1, t); return Object.assign({}, g, { w }); } return t < .5 ? a : b;
+    const o = z => typeof z === 'object' && z ? z : { a: z }; let A = o(a), B = o(b); const wa = halt(A), wb = halt(B); if (!wa && !wb) return t < .5 ? A : B; const w = haltMix(wa, wb, t);
+    if (A.typ && B.typ) { if (A.typ !== B.typ) { A = alsBallen(A); B = alsBallen(B); } const q = Object.assign({}, B, { p: mixV(A.p, B.p, t), a: mix(A.a || 0, B.a || 0, t), d: mix(A.d == null ? 9 : A.d, B.d == null ? 9 : B.d, t), zeh: mix(A.zeh || 0, B.zeh || 0, t), w }); if (B.hub && len(sub(A.p, B.p)) > .001) q.p[1] += Math.sin(t * PI) * B.hub; return q; }
+    return Object.assign({}, wa ? A : B, { w, los: wa ? B.a : A.a });
   }
 
   /* ---------- Zeichnen ---------- */
@@ -194,7 +228,7 @@ void main(){ vec3 n=normalize(oN), v=normalize(au-oP); if(!gl_FrontFacing) n=-n;
  vec3 li2=normalize(vec3(-li.x*.9,.25,-li.z*.7)); float ge=max(dot(n,li2),0.)*.28; float rand=pow(1.-nv,3.2)*max(0.,.55+.45*n.y);
  vec3 him=mix(vec3(.30,.29,.31),vec3(.62,.66,.72),n.y*.5+.5)*mix(.55,1.,ao)*(ao*.35+.65); if(hell>.5) him*=1.22;
  vec3 o=g*(him+dif*vec3(1.62,1.56,1.48)+ge*vec3(.8,.88,1.))+glanz*vec3(1.5)+rand*(stoff>.5?.12:.09)*vec3(.9,.95,1.)*(.4+.6*sh); if(oM>=9&&oM<=11) o+=pow(max(dot(n,normalize(li+v*1.4)),0.),160.)*1.2;
- o=mix(o,akz*(.40+.85*(him.g+dif.g*.75)),mus*.62); o=o*(1.+o*.10)/(1.+o*.42); c=vec4(pow(max(o,0.),vec3(.4545)),1.); }`;
+ o=mix(o,vec3(.86,.11,.07)*(.45+.95*(him.g+dif.g*.75)),mus*.78); o=o*(1.+o*.10)/(1.+o*.42); c=vec4(pow(max(o,0.),vec3(.4545)),1.); }`;
   const VB = `#version 300 es
 layout(location=0) in vec3 p; uniform mat4 V, L; out vec3 oP; out vec4 oL; void main(){ oP=p; oL=L*vec4(p,1.); gl_Position=V*vec4(p,1.); }`;
   const FB = `#version 300 es
@@ -209,7 +243,7 @@ void main(){ vec3 q=oL.xyz/oL.w*.5+.5; float s=1.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.
   const persp = (fy, as, n, f) => { const t = 1 / Math.tan(fy / 2); return new Float32Array([t / as, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); }, ortho = (r, n, f) => new Float32Array([1 / r, 0, 0, 0, 0, 1 / r, 0, 0, 0, 0, 2 / (n - f), 0, 0, 0, (f + n) / (n - f), 1]);
   const lin = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => Math.pow(v / 255, 2.2)); };
   /* Geräte: einfache Körper aus Rohren und Kästen. mat 13 = Metall, 14 = Holz, 15 = Wand, 16 = Polster */
-  function geraete(L) {
+  function geraete(L, ma = 1) {
     const P = [], N = [], T = [], M = [], punkt = (p, n, m) => { P.push(...p); N.push(...n); M.push(m); return P.length / 3 - 1; };
     const rohr = (a, b, r, m, n = 20) => { const d = norm(sub(b, a)), u = norm(kreuz(d, Math.abs(d[1]) > .9 ? X : Y)), w = kreuz(d, u), ring = (o, q, s) => { const i = P.length / 3; for (let k = 0; k <= n; k++) { const f = k / n * 2 * PI, e = add(mal(u, Math.cos(f)), mal(w, Math.sin(f))); punkt(add(o, mal(e, r * s)), q || e, m); } return i; }; let i = ring(a, 0, 1), j = ring(b, 0, 1); for (let k = 0; k < n; k++) T.push(i + k, j + k, i + k + 1, i + k + 1, j + k, j + k + 1); for (const [o, q] of [[a, mal(d, -1)], [b, d]]) { const c = punkt(o, q, m), g = ring(o, q, 1); for (let k = 0; k < n; k++) T.push(c, g + k, g + k + 1); } };
     const kasten = (mi, gr, m, f = .012, dreh = 0) => { // Kasten mit gebrochenen Kanten
@@ -217,7 +251,7 @@ void main(){ vec3 q=oL.xyz/oL.w*.5+.5; float s=1.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.
       for (let c = 0; c < 3; c++) for (const s of [1, -1]) for (const z of [1, -1]) { const u = (c + 1) % 3, w = (c + 2) % 3, i = P.length / 3, n = [0, 0, 0]; n[u] = s * .707; n[w] = z * .707; for (const [x, k] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[c] = x * (h[c] - f); p[u] = s * (h[u] - (k ? f : 0)); p[w] = z * (h[w] - (k ? 0 : f)); punkt(add(mi, qv(q, p)), qv(q, n), m); } T.push(...(s * z > 0 ? [i, i + 1, i + 2, i, i + 2, i + 3] : [i, i + 2, i + 1, i, i + 3, i + 2])); }
     };
     for (const g of L) {
-      const [t, o = {}] = Array.isArray(g) ? g : [g];
+      const t = Array.isArray(g) ? g[0] : g, o = Object.assign({}, Array.isArray(g) ? g[1] : {}); for (const k of ['z', 'x']) if (o[k] != null) o[k] *= ma;
       if (t === 'stange') { const y = o.y || 2.5, z = o.z || 0, b = o.b || .72; rohr([-b, y, z], [b, y, z], .0155, 13); for (const s of [-1, 1]) { rohr([s * b, 0, z], [s * b, y + .02, z], .024, 13); kasten([s * b, .012, z], [.09, .024, .5], 13, .008); } }
       if (t === 'barren') { const y = o.y || 1.25, x = o.x || .27, l = o.l || .42; for (const s of [-1, 1]) { rohr([s * x, y, -l], [s * x, y, l], .0185, 13); for (const z of [-l * .8, l * .8]) { rohr([s * x, 0, z], [s * x, y, z], .02, 13); } kasten([s * x, .012, 0], [.11, .024, l * 2], 13, .008); } }
       if (t === 'griffe') { const y = o.y || .11, x = o.x || .25, l = o.l || .13; for (const s of [-1, 1]) { rohr([s * x, y, -l + (o.z || 0)], [s * x, y, l + (o.z || 0)], .018, 14); for (const z of [-l * .72, l * .72]) { rohr([s * x, .02, z + (o.z || 0)], [s * x, y, z + (o.z || 0)], .013, 13); kasten([s * x, .01, z + (o.z || 0)], [.12, .02, .045], 13, .006); } } }
@@ -245,7 +279,7 @@ void main(){ vec3 q=oL.xyz/oL.w*.5+.5; float s=1.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.
     const MU = muskeln(S), KK = new Float32Array(132 * 4), PA = new Float32Array(24 * 4), farbe = (i, h, r) => { PA.set([...lin(h), r], i * 4); }; let akz = lin('#4d8dff'), hell = false, muL = [], KAPS = [];
     const kleid = f => { hell = !!f.hell; const a = f.akzent || '#4d8dff', aL = akz = lin(a), misch = (x, y, t) => x.map((v, i) => mix(v, y[i], t)), setz = (i, v, r) => PA.set([...v, r], i * 4); farbe(0, f.haut || FARB.haut[art === 'w' ? 1 : 0], .52); setz(1, misch(aL, [.10, .11, .13], .12), .92); setz(2, misch(aL, [.01, .012, .02], .5), .92); farbe(3, hell ? '#23262e' : '#2c303a', .9); farbe(4, hell ? '#3a3f4b' : '#454b58', .9); farbe(5, '#e9ebef', .6); farbe(6, '#ffffff', .7); farbe(7, '#d6d9e0', .95); farbe(8, f.haar || FARB.haar[art === 'w' ? 1 : 0], .5); farbe(9, '#dedcd8', .25); farbe(10, '#4a2f1c', .2); farbe(11, '#050505', .15); farbe(12, '#1d120c', .8); farbe(13, hell ? '#8d95a3' : '#a4adbd', .35); farbe(14, '#b98a5a', .6); farbe(15, hell ? '#cfd4dd' : '#474d5a', .95); farbe(16, hell ? '#5a6272' : '#59617a', .85); };
     kleid(o.farben || {});
-    const st = { gl, S, D, art, kleid, geraete(L) { if (ger) { gl.deleteVertexArray(ger.a); ger.bf.forEach(b => gl.deleteBuffer(b)); ger = null; } if (!L || !L.length) return; const g = geraete(L), k = g.M.length; if (!k) return; const F = new Uint8Array(k * 4), K = new Uint8Array(k * 4), W = new Uint8Array(k * 4); for (let i = 0; i < k; i++) { F.set([255, 0, 128, g.M[i]], i * 4); K[i * 4] = 65; W[i * 4] = 255; } ger = netz(g.P, g.N, F, K, W, g.T); }, muskel(l) { muL = l || []; } };
+    const st = { gl, S, D, art, kleid, geraete(L) { if (ger) { gl.deleteVertexArray(ger.a); ger.bf.forEach(b => gl.deleteBuffer(b)); ger = null; } if (!L || !L.length) return; const g = geraete(L, S.mass), k = g.M.length; if (!k) return; const F = new Uint8Array(k * 4), K = new Uint8Array(k * 4), W = new Uint8Array(k * 4); for (let i = 0; i < k; i++) { F.set([255, 0, 128, g.M[i]], i * 4); K[i * 4] = 65; W[i * 4] = 255; } ger = netz(g.P, g.N, F, K, W, g.T); }, muskel(l) { muL = l || []; } };
     st.knochen = e => { // Haltung in Doppel-Quaternionen umrechnen
       for (let i = 0; i < e.R.length; i++) { const q = e.R[i], j = S.J[i], t = sub(e.P[i], qv(q, [j[0], j[1], j[2]])), t2 = add(t, qv(q, [0, -S.boden, 0])), d = qm([t2[0] / 2, t2[1] / 2, t2[2] / 2, 0], q); KK.set(q, i * 8); KK.set(d, i * 8 + 4); } KK.set([0, 0, 0, 1, 0, 0, 0, 0], 65 * 8);
       const g = k => e.P[S.ix[k]], c = (a, b, r, q) => KAPS.push([...a, r], [...b, q == null ? r : q]); KAPS = []; c(g('becken'), g('brust2'), .13, .14); c(g('brust2'), g('hals1'), .14, .09); c(g('hals2'), add(g('kopf'), mal(sub(g('kopf'), g('hals1')), .9)), .07, .10); for (const s of ['L', 'R']) { c(g('oberarm1' + s), g('unterarm1' + s), .06, .045); c(g('unterarm1' + s), g('hand' + s), .045, .03); c(g('hand' + s), g('mittel3' + s), .038, .02); c(g('bein1' + s), g('wade1' + s), .09, .06); c(g('wade1' + s), g('fuss' + s), .06, .04); c(g('fuss' + s), g('zehen' + s), .05, .045); }
@@ -274,6 +308,28 @@ void main(){ vec3 q=oL.xyz/oL.w*.5+.5; float s=1.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.
   }
   const STELLE = { kopf: ['kopf', 0, .09, .02], kinn: ['kopf', 0, 0, .09], blick: ['kopf', 0, .05, .12], hals: ['hals1', 0, 0, 0], brust: ['brust3', 0, -.02, .13], ruecken: ['brust1', 0, 0, -.11], unten: ['bauch2', 0, 0, -.10], bauch: ['bauch2', 0, .03, .12], huefte: ['becken', 0, 0, 0], po: ['becken', 0, -.06, -.12] };
   function stelle(S, e, k) { const q = STELLE[k]; if (q) { const i = S.ix[q[0]]; return add(e.P[i], qv(e.R[i], [q[1], q[2], q[3]])); } const n = { schulter: 'oberarm1', ellbogen: 'unterarm1', hand: 'hand', finger: 'mittel2', knie: 'wade1', oberschenkel: 'bein2', ferse: 'fuss', fuss: 'zehen', zehen: 'zehen', unterarm: 'unterarm2' }, m = /^(.*?)([LR])?$/.exec(k), nm = (n[m[1]] || m[1]) + (m[2] || 'L'); return e.P[S.ix[nm] == null ? 0 : S.ix[nm]]; }
+  /* Prüft einen Ablauf wie ein strenger Trainer: Kontakt, Rutschen, Boden, Gelenke, Gleichgewicht, Sprünge, Körperteile ineinander. Rückgabe: Liste von Texten */
+  function pruefe(S, U, falsch) {
+    const A = ablauf(S, U, falsch), F = [], n = Math.ceil(A.dauer * 20), g = (e, k) => e.P[S.ix[k]], sag = (t, x) => { const o = F.find(f => f.x === x); if (o) { o.n++; return; } F.push({ x, t, n: 1 }); }; let vor = null, vV = null; const W = (a, b) => Math.acos(klemm(dot(norm(a), norm(b)), -1, 1)) / RAD;
+    for (let i = 0; i <= n; i++) {
+      const t = A.dauer * i / n, h = A.bei(t), e = loese(S, h), z = t.toFixed(1) + ' s: '; for (const k in e.kontakt) { const q = h[(k[0] === 'h' ? 'h' : 'f') + k.slice(-1)]; if (e.kontakt[k] > .012 && (q.w == null || q.w > .98)) sag(z + k + ' erreicht den Halt nicht, es fehlen ' + (e.kontakt[k] * 100).toFixed(1) + ' cm', 'kontakt' + k); }
+      for (const [k, r] of [['kopf', .07], ['hals1', .06], ['oberarm1L', .05], ['oberarm1R', .05], ['unterarm1L', .035], ['unterarm1R', .035], ['handL', .015], ['handR', .015], ['becken', .09], ['wade1L', .045], ['wade1R', .045], ['fussL', .04], ['fussR', .04], ['zehenL', .012], ['zehenR', .012], ['mittel3L', .004], ['mittel3R', .004]]) if (g(e, k)[1] < r * (U.weich || 1) - .012) sag(z + k + ' steckt ' + ((r - g(e, k)[1]) * 100).toFixed(1) + ' cm im Boden', 'boden' + k);
+      for (const s of ['L', 'R']) { const kn = W(sub(g(e, 'wade1' + s), g(e, 'bein1' + s)), sub(g(e, 'fuss' + s), g(e, 'wade1' + s))), el = W(sub(g(e, 'unterarm1' + s), g(e, 'oberarm1' + s)), sub(g(e, 'hand' + s), g(e, 'unterarm1' + s))); if (kn > 154) sag(z + 'Knie ' + s + ' zu stark gebeugt (' + kn.toFixed(0) + ')', 'knie' + s); if (el > 156) sag(z + 'Ellbogen ' + s + ' zu stark gebeugt (' + el.toFixed(0) + ')', 'ell' + s); const q = qm(qk(e.R[0]), EIN), th = qv(q, norm(sub(g(e, 'wade1' + s), g(e, 'bein1' + s)))), sh = qv(q, norm(sub(g(e, 'fuss' + s), g(e, 'wade1' + s)))), hb = Math.atan2(th[2], -th[1]) / RAD; if (hb < -28) sag(z + 'Bein ' + s + ' zu weit nach hinten (' + hb.toFixed(0) + ')', 'hues' + s); const kr = kreuz(th, sh)[0]; if (kn > 12 && kr < -.12 && Math.abs(th[0]) < .55) sag(z + 'Knie ' + s + ' knickt nach vorn durch', 'durch' + s); }
+      const bi = ((h.r - h.b + 540) % 360) - 180; if (Math.abs(bi) > 62) sag(z + 'Rücken zu stark gebogen (' + bi.toFixed(0) + ')', 'ruecken'); const nk = ((h.k - h.r + 540) % 360) - 180; if (Math.abs(nk) > 66) sag(z + 'Hals zu stark gebogen (' + nk.toFixed(0) + ')', 'hals');
+      // Gleichgewicht nur, wenn die Person ruhig hält
+      const x = A.T.find(x => t >= x.b + .1 && t <= x.c - .1), fest = []; for (const s of ['L', 'R']) { const a = h['h' + s], b = h['f' + s]; if (halt(a) > .98) { fest.push([a, 'h']); } if (b && halt(b) > .98) fest.push([b, 'f']); } if (x && fest.length && !U.lehnt && !falsch) { const c = schwer(S, e), haengt = fest.every(f => f[0].typ === 'stange' || f[0].typ === 'pfosten') && c[1] < fest[0][0].p[1]; let z0 = 9, z1 = -9; for (const [f, a] of fest) { const v = a === 'h' ? [f.typ === 'boden' ? -.09 : -.03, f.typ === 'boden' ? .11 : .03] : f.typ === 'flach' ? [-.07, .19] : [-.05, .06]; z0 = Math.min(z0, f.p[2] + v[0]); z1 = Math.max(z1, f.p[2] + v[1]); } if (haengt) { z0 = fest[0][0].p[2] - .05; z1 = fest[0][0].p[2] + .05; } if (U.halt) { z0 -= 9; z1 += 9; } if (c[2] < z0 || c[2] > z1) sag(z + 'nicht im Gleichgewicht, Schwerpunkt ' + (c[2] < z0 ? ((z0 - c[2]) * 100).toFixed(0) + ' cm zu weit hinten' : ((c[2] - z1) * 100).toFixed(0) + ' cm zu weit vorn'), 'lot'); }
+      // Sprünge und Rutschen
+      if (vor) for (const k of ['kopf', 'handL', 'handR', 'fussL', 'fussR', 'wade1L', 'wade1R', 'unterarm1L', 'unterarm1R', 'becken']) { const v = mal(sub(g(e, k), g(vor.e, k)), n / A.dauer), l = len(v); if (l > (U.tempo || 4.2)) sag(z + k + ' springt (' + l.toFixed(1) + ' m/s)', 'spr' + k); if (vV && vV[k] && len(sub(v, vV[k])) > (U.ruck || 1.6)) sag(z + k + ' ruckt', 'ruck' + k); (vor.v = vor.v || {})[k] = v; }
+      if (vor) for (const s of ['L', 'R']) for (const [a, b] of [['h', 'hand'], ['f', 'fuss']]) { const p = h[a + s], q = vor.h[a + s]; if (p && q && halt(p) > .98 && halt(q) > .98 && p.p && len(sub(p.p, q.p)) < 1e-5 && (a === 'h' || p.typ === 'flach') && len(sub(g(e, b + s), g(vor.e, b + s))) > .006) sag(z + b + s + ' rutscht', 'rutsch' + b + s); }
+      // Körperteile ineinander: Kapseln
+      const K = []; for (const s of ['L', 'R']) K.push(['Oberarm' + s, g(e, 'oberarm1' + s), g(e, 'unterarm1' + s), .042], ['Unterarm' + s, g(e, 'unterarm1' + s), g(e, 'hand' + s), .033], ['Oberschenkel' + s, g(e, 'bein1' + s), g(e, 'wade1' + s), .062], ['Unterschenkel' + s, g(e, 'wade1' + s), g(e, 'fuss' + s), .045]); K.push(['Bauch', g(e, 'becken'), g(e, 'brust1'), .10], ['Kopf', g(e, 'kopf'), add(g(e, 'kopf'), qv(e.R[S.ix.kopf], [0, .10, .01])), .085]); for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) { const p = K[a], q = K[b], na = p[0].slice(0, -1), nb = q[0].slice(0, -1); if ((p[0].slice(-1) === q[0].slice(-1) && ((na === 'Oberarm' && nb === 'Unterarm') || (na === 'Oberschenkel' && nb === 'Unterschenkel'))) || (na === 'Oberschenkel' && (nb === 'Oberschenkel' || q[0] === 'Bauch'))) continue; const d = strecken(p[1], p[2], q[1], q[2]), so = (p[3] + q[3]) * S.mass * (U.eng || .72); if (d < so) sag(z + p[0] + ' steckt in ' + q[0] + ' (' + ((so - d) * 100).toFixed(1) + ' cm)', 'in' + p[0] + q[0]); }
+      if (vor) vV = vor.v; vor = { e, h };
+    }
+    if (A.rund) { const a = loese(S, A.bei(0)), b = loese(S, A.bei(A.dauer)); if (len(sub(g(a, 'kopf'), g(b, 'kopf'))) > .02) F.push({ t: 'Anfang und Ende passen nicht zusammen', n: 1 }); } else F.push({ t: 'Hinweis: läuft nicht rund, am Ende wird überblendet', n: 0 }); return F.map(f => f.t + (f.n > 1 ? ' (' + f.n + ' Bilder)' : ''));
+  }
+  function strecken(p1, q1, p2, q2) { // kleinster Abstand zweier Strecken
+    const d1 = sub(q1, p1), d2 = sub(q2, p2), r = sub(p1, p2), a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r), c = dot(d1, r), b = dot(d1, d2), n = a * e - b * b; let s = n > 1e-9 ? klemm((b * f - c * e) / n, 0, 1) : 0, t = (b * s + f) / e; if (t < 0) { t = 0; s = klemm(-c / a, 0, 1); } else if (t > 1) { t = 1; s = klemm((b - c) / a, 0, 1); } return len(sub(add(p1, mal(d1, s)), add(p2, mal(d2, t))));
+  }
   let AKTIV = null;
   /* Startet die Vorführung in einem Kasten. o: { uebung, koerper, farben, still (nur ein Bild), schritt(i), bereit(), fehler(e) } */
   function zeige(kasten, U, o) {
@@ -304,5 +360,5 @@ void main(){ vec3 q=oL.xyz/oL.w*.5+.5; float s=1.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.
     return H;
   }
 
-  window.FIGUR = { laden, lies, skelett, loese, voll, zwischen, normalen, Buehne, ablauf, zeige, muskeln, V: { add, sub, mal, dot, len, kreuz, norm, qm, qk, qa, qv, ri, mix, stufe, klemm }, GRUND, FINGER, BASIS };
+  window.FIGUR = { laden, lies, skelett, loese, voll, zwischen, normalen, Buehne, ablauf, zeige, muskeln, schwer, stelle, pruefe, V: { add, sub, mal, dot, len, kreuz, norm, qm, qk, qa, qv, ri, mix, stufe, klemm }, GRUND, FINGER, BASIS };
 })();

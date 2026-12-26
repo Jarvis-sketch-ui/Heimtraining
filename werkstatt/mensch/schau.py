@@ -25,5 +25,16 @@ def bogen(ziel, liste, spalten=4, seite='/werkstatt/mensch/buehne.html', **alle)
 def film(ziel, k, n=8, spalten=4, **o):
     """Bilder über den ganzen Ablauf einer Übung verteilt"""
     d = bogen(ziel, [(None, dict(k=k, t=0))], 1, **o)[0]['dauer']; return bogen(ziel, [(None, dict(k=k, t=d * i / (n - 1), text=f'{k} {d * i / (n - 1):.1f}s')) for i in range(n)], spalten, **o)
+def pruefen(keys=None):
+    """alle Übungen durchrechnen, ohne Bilder: Kontakt, Boden, Gelenke, Gleichgewicht, Sprünge"""
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Still, directory=WEB)); threading.Thread(target=srv.serve_forever, daemon=True).start(); n = 0
+    with sync_playwright() as p:
+        b = p.chromium.launch(); g = b.new_page(); g.on('pageerror', lambda e: print('FEHLER Seite', e)); g.goto(f'http://127.0.0.1:{srv.server_address[1]}/werkstatt/mensch/buehne.html'); g.wait_for_function('window.bereit')
+        for k in keys or g.evaluate('Object.keys(BEWEGUNG)'):
+            r = g.evaluate("async k => { const D = await FIGUR.laden(), o = {}; for (const a of ['m', 'w']) for (const f of [0, 1]) { const U = BEWEGUNG[k]; if (f && !U.falsch) continue; try { o[a + (f ? ' falsch' : '')] = FIGUR.pruefe(FIGUR.skelett(D, a), U, f ? U.falsch : null); } catch (e) { o[a + f] = ['ABSTURZ ' + e.message + ' ' + (e.stack || '').split('\\n')[1]]; } } return o; }", k); alle = {t: [a for a in r if t in r[a]] for a in r for t in r[a]}; print(k, 'ok' if not [t for t in alle if not t.startswith('Hinweis')] else ''); n += len([t for t in alle if not t.startswith('Hinweis')])
+            for t, a in alle.items(): print('   ', '/'.join(a), t)
+        b.close()
+    srv.shutdown(); print(n, 'Funde'); return n
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'pruefen': sys.exit(1 if pruefen(sys.argv[2:]) else 0)
 if __name__ == '__main__': # python3 schau.py <übung> <ziel.png> [seite=90] [falsch]
     a = sys.argv; o = dict(x.split('=') for x in a[3:] if '=' in x); print(film(a[2], a[1], int(o.get('n', 8)), int(o.get('spalten', 4)), **({'dreh': float(o['seite'])} if 'seite' in o else {}), **({'falsch': 1} if 'falsch' in a else {}), **({'koerper': o['koerper']} if 'koerper' in o else {}), w=int(o.get('w', 400)), h=int(o.get('h', 420))))
