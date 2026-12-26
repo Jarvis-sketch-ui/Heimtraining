@@ -30,6 +30,8 @@ jobs:
           npm ci --no-audit --no-fund
           python3 bauen.py test sync
           git status --short
+      - name: Vorläufig, bis die Zeile in ios-app/teile berichtigt ist
+        run: sed -i '' 's/isNaN ? NSNull() : $0 }/isNaN ? NSNull() as Any : $0 as Any }/' ios-app/teile/ios/Sources/MantaroTeile/LaufPlugin.swift
       - name: App bauen
         working-directory: ios-app/ios/App
         run: |
@@ -113,6 +115,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           python3 bauen.py echt sync
+      - name: Vorläufig, bis die Zeile in ios-app/teile berichtigt ist
+        run: sed -i '' 's/isNaN ? NSNull() : $0 }/isNaN ? NSNull() as Any : $0 as Any }/' ios-app/teile/ios/Sources/MantaroTeile/LaufPlugin.swift
       - name: App bauen
         working-directory: ios-app/ios/App
         run: |
