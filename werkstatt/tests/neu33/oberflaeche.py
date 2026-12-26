@@ -4,7 +4,7 @@ from basis import *
 schlecht = 0
 def ok(n, b, x=''):
     global schlecht; print(('ok     ' if b else 'FEHLER ') + n, '' if b else x, flush=True); schlecht += not b
-D0 = json.load(open('demo.json')); C0 = dict(D0['cfg'], ok={'v': 1, 't': 1}); C0['set'] = dict(C0.get('set') or {}, start=1)
+D0 = json.load(open('demo.json')); C0 = dict(D0['cfg'], ok={'v': 9, 't': 1}); C0['set'] = dict(C0.get('set') or {}, start=1)
 ST = {'test_users/u1/docs/cfg': C0, **{'test_users/u1/docs/m-' + k: {'u': v['u'], 'e': v['e'], 'del': v['del']} for k, v in D0['m'].items()}}
 # Text, der über den Rand von Knopf, Karte oder Bild hinausgeht
 RAUS = """()=>{const o=[],w=document.createTreeWalker(document.querySelector('#sheet').getClientRects().length?document.querySelector('#sheet'):document.querySelector('#view'),4);while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!n.data.trim()||!e.getClientRects().length||e.closest('svg,.odo,.icpick'))continue;

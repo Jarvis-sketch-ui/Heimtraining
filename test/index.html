@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-DLtU6j83y9o0jRwHnPZcHtvdm5qotgOkv2WyoIgXRms=' 'sha256-rOaRyrhc9yoVyeIcPRBQkgeXwLrDX+jddCuNGMJNk4w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4xYpKYzpO+ymq/yT8p778JhoSBwyyAjgB3bpFLJfQxQ=' 'sha256-DLtU6j83y9o0jRwHnPZcHtvdm5qotgOkv2WyoIgXRms=' 'sha256-DitP3vG6UMeBBqQd+lertxznEsZwW73HUt8oz2N47F4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1577,6 +1577,8 @@ const CWARM = { basis: [['Hampelmann', 45, 'Locker auf den Fußballen, bis dir w
 // Die Krähe heißt seit Version 33 Frogstand. Gespeicherte Skill-Übungen ziehen mit, eigene Übungen behalten ihren Namen
 const EXNEU = { 'krähe': 'Frogstand', 'krähe, zehen am boden': 'Frogstand, Zehen am Boden' }, exNeuN = n => { n = String(n || '').trim(); return EXNEU[n.toLowerCase()] || n; };
 const exNeu = L => L.some(x => x && /^c_krz?$/.test(x.id) && exNeuN(x.name) !== x.name) ? L.map(x => x && /^c_krz?$/.test(x.id) ? Object.assign({}, x, { name: exNeuN(x.name) }) : x) : L;
+// ges = Einwilligung für Gesundheitsdaten: j = letztes Ja, n = letztes Nein (Uhrzeit). null = noch nie einzeln gefragt, dann gilt cfg.ok
+const gesK = g => g && (+g.j > 0 || +g.n > 0) ? (+g.j || 0) + '|' + (+g.n || 0) : '', gesForm = g => gesK(g) ? { j: +g.j || 0, n: +g.n || 0 } : null;
 function normCfg(c) {
   const d = defCfg(); c = c || {};
   const plan = d.plan;
@@ -1590,7 +1592,7 @@ function normCfg(c) {
     ch: c.ch && typeof c.ch === 'object' && !Array.isArray(c.ch) ? c.ch : {},
     eq: Array.isArray(c.eq) ? c.eq.filter(k => ['stuhl', 'stange', 'rucksack', 'band', 'hantel', 'handtuch'].includes(k)) : [],
     adj: normAdj(c.adj), prog: normProg(c.prog), progDone: Array.isArray(c.progDone) ? c.progDone.filter(r => r && r.x).slice(-30) : [],
-    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: normSoc(c.soc), fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), ok: c.ok && +c.ok.v ? { v: +c.ok.v, t: +c.ok.t || 0 } : null, ki: c.ki && +c.ki.ok ? { ok: +c.ki.ok, w: c.ki.w ? 1 : 0 } : null, demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, weg: Array.isArray(c.weg) ? c.weg.filter(z => typeof z === 'string' && z.lastIndexOf(' ') > 0) : [], refUsed: c.refUsed || '', refN: +c.refN || 0,
+    supp: Array.isArray(c.supp) ? c.supp : [], suppLog: c.suppLog && typeof c.suppLog === 'object' ? c.suppLog : {}, food: c.food && typeof c.food === 'object' ? c.food : {}, water: c.water && typeof c.water === 'object' ? c.water : {}, fsum: c.fsum && typeof c.fsum === 'object' ? c.fsum : {}, myFood: Array.isArray(c.myFood) ? c.myFood : [], nut: c.nut && typeof c.nut === 'object' ? c.nut : {}, photoN: c.photoN || null, soc: normSoc(c.soc), fr: Array.isArray(c.fr) ? c.fr : [], bk: c.bk || '', cal: normCal(c.cal), uhr: normUhr(c.uhr), ok: c.ok && +c.ok.v ? { v: +c.ok.v, t: +c.ok.t || 0 } : null, ki: c.ki && +c.ki.ok ? { ok: +c.ki.ok, w: c.ki.w ? 1 : 0 } : null, demo: typeof c.demo === 'string' ? c.demo : '', wipe: +c.wipe || 0, ges: gesForm(c.ges), weg: Array.isArray(c.weg) ? c.weg.filter(z => typeof z === 'string' && z.lastIndexOf(' ') > 0) : [], refUsed: c.refUsed || '', refN: +c.refN || 0,
     set: Object.assign(d.set, c.set || {}) };
 }
 // soc.sp = Leute, die ich gesperrt habe: { Kennung: Name }
@@ -1795,7 +1797,7 @@ function flach(c0, roh) {
   // Pläne: gibt es nur einen, heißt er wie in ensurePlans p1. Vom aktiven Plan gilt immer cfg.plan.
   const P = c.plans.filter(p => p && p.id), Q = P.length ? P : [{ id: 'p1', name: 'Normal' }], ak = Q.some(p => p.id === c.activePlan) ? c.activePlan : Q[0].id; if (P.length) set('mehrPl', 1); set('activePlan', ak); set('#plans', Q.map(p => p.id));
   for (const p of Q) { set('plans/' + p.id, Object.assign({}, p, { plan: undefined })); const pl = p.id === ak ? c.plan : p.plan || {}; for (let d = 0; d < 7; d++) { const L = Array.isArray(pl[d]) ? pl[d].filter(Boolean) : [], k = L.map(it => it.id || kurzH(kan(it))); L.forEach((it, i) => set(`pl/${p.id}/${d}/${k[i]}`, it)); set(`#pl/${p.id}/${d}`, k); } }
-  const weg = new Map(); c.weg.forEach(z => { const i = z.lastIndexOf(' '); weg.set(z.slice(0, i), z.slice(i + 1)); }); return { m, weg };
+  const weg = new Map(); c.weg.forEach(z => { const i = z.lastIndexOf(' '); weg.set(z.slice(0, i), z.slice(i + 1)); }); return { m, weg, g: gesK(c.ges) };
 }
 function falte(M) {
   const c = { plans: [], cal: null, prof: { hs: [] }, set: {} }, O = {}, P = {}, T = { p: {}, t: {} }, K = { lv: {}, pain: {}, fertig: {}, up: [] }, sp = {}; for (const n in CLI) c[n] = []; for (const n of ['water', 'fsum', 'adj', 'chk', 'meas', 'suppLog', 'food', 'ch']) c[n] = {};
@@ -1814,6 +1816,21 @@ function falte(M) {
 }
 const merkB = (f, u) => { const h = {}; for (const [p, s] of f.m) h[p] = kurzH(s); for (const p of f.weg.keys()) if (!f.m.has(p)) h[p] = WEGX; return { u: u || 0, h }; };
 const gleichM = (a, b) => { if (a.size !== b.size) return false; for (const [k, v] of a) if (b.get(k) !== v) return false; return true; };
+/* ---------- Einwilligung für Gesundheitsdaten. Ist das letzte Nein neuer als das letzte Ja, bleiben nur Plan und Training ---------- */
+const GESL = /^(weight|food|fsum|water|supp|suppLog|chk|meas|prof\/hs|cal\/pain)\//, GESE = /^(prof\/h|#supp|nut|uhr|ki)$/, gesP = p => GESL.test(p) || GESE.test(p);
+const gesN = c => +((c && c.ges) || {}).n || 0, ohneG = c => !!(c && c.ges) && c.ges.n > c.ges.j, ohneGP = o => Object.fromEntries(Object.entries(o).filter(([p]) => !gesP(p)));
+const gemacht = d => (cache().byDay[d] || []).length > 0 || (S.cfg.runs || []).some(r => r.d === d);
+// Was von einem Eintrag ohne Gesundheitsdaten übrig bleibt, null = nichts
+function gesOhne(p, s) {
+  if (gesP(p)) return null;
+  if (p.startsWith('adj/')) { const v = JSON.parse(s); if (!v || !v.s) return s; delete v.s; delete v.er; return v.m || v.e || (v.no || []).length ? kan(v) : null; } // schmerzende Stelle
+  if (p.startsWith('tag/') && s.startsWith('"!')) { return gemacht(p.slice(4)) ? '"' + s.slice(2) : '0'; } // krank: ohne Training zählt der Tag weiter als Pause
+  return s;
+}
+const mitM = (c, m) => Object.assign(normCfg(falte(m)), { u: c.u || 0, weg: c.weg || [], wipe: c.wipe || 0, ges: c.ges || null });
+function gesLeer(c) {
+  const f = flach(c, c).m, m = new Map(); for (const [p, s] of f) { let x = gesOhne(p, s); if (p.startsWith('tag/') && +(f.get('chk/' + p.slice(4) + '/k') || 0) && !gemacht(p.slice(4))) x = '0'; if (x !== null) m.set(p, x); } return mitM(c, m); // krank, aber anders festgeschrieben: auch dann bleibt es eine Pause
+}
 // So alt, dass die App es ohnehin wegräumt (fPrune, Tagescheck, normAdj, moveDo)
 function zuAlt(p) { const x = /^(food|water|suppLog|chk|adj|moves)\/(\d{4}-\d\d-\d\d)/.exec(p); return !!x && x[2] < addDays(today(), -({ chk: 180, adj: 400, moves: 400 }[x[1]] || 120)); }
 // Gelöscht, aber Version 30 schickt es noch mit: ihr alter Stand. Nur was sich leicht neu eintragen lässt (heute, eigene Lebensmittel), darf wiederkommen. d = Tag des Löschens
@@ -1829,6 +1846,12 @@ function cfgMerge(L, R, B) {
   // Version 30 konnte Größe und Lernplan nicht hochladen: Kennt die Wolke sie nicht, war dieses Gerät ausgesperrt, und sein Stand gilt als der neuere
   if (erst && [...l0.keys()].some(p => /^(prof\/hs|cal\/lv)\//.test(p) && !r0.has(p))) { lz = Math.max(lu, ru + 1); u0 = Math.max(u0, ru + 1); }
   if (neu) { if (!u0) l.m = new Map([...l0].filter(([p, s]) => kurzH(s) !== h[p])); if (!u0 || u0 > ru) h = Object.fromEntries(Object.entries(h).filter(([p]) => !l0.has(p))); }
+  // Weiß eine Seite noch nichts vom letzten Nein, kommen ihre alten Gesundheitsdaten nicht zurück, nur was danach neu dazukam. Gilt das Nein noch, fällt alles weg.
+  // Ist die Frage nach dem Anmelden noch offen (S.gf), bleibt alles, bis sie beantwortet ist
+  const ln = gesN(L), rn = gesN(R), ges = gesForm({ j: Math.max(+(L.ges || {}).j || 0, +(R.ges || {}).j || 0), n: Math.max(ln, rn) }), ohne = ohneG({ ges }) && !S.gf;
+  if (ohne) { const um = m => new Map([...m].map(([p, s]) => [p, gesP(p) ? s : gesOhne(p, s)]).filter(x => x[1] !== null)); l.m = um(l.m); r.m = um(r.m); }
+  else if (ln > rn) r.m = new Map([...r.m].filter(([p, s]) => !gesP(p) || (ru > ln && kurzH(s) !== h[p])));
+  else if (rn > ln && !(B && B.gast)) { l.m = new Map([...l.m].filter(([p, s]) => !gesP(p) || (lu > rn && kurzH(s) !== h[p]))); h = Object.fromEntries(Object.entries(h).filter(([p, s]) => !gesP(p) || (!l0.has(p) && r0.has(p) && kurzH(r0.get(p)) === s))); vs = ohneGP(vs); } // was dieses Gerät selbst schon gelöscht hat, bleibt gelöscht
   const plZ = (m, a, nur) => { let t = 0; for (const p of m.keys()) if (p.startsWith(a) || (a === 'pl/' && p.startsWith('plans/'))) if (!nur || p in nur) t = Math.max(t, idZeit(p.slice(p.lastIndexOf('/') + 1))); return t; };
   const seiten = {}, seite = pid => { // l, r oder '' = Übung für Übung
     if (pid in seiten) return seiten[pid]; const a = 'pl/' + pid + '/', hat = m => [...m.keys()].some(p => p.startsWith(a)), H = Object.keys(h0).filter(p => p.startsWith(a) && h0[p] !== WEGX);
@@ -1838,6 +1861,7 @@ function cfgMerge(L, R, B) {
   const leer = leerM(), M = new Map(), weg = new Map(), n = {}, tag = ymd(new Date(Math.max(Date.now(), ru))).replace(/-/g, ''), liste = p => p.startsWith('cal/lv/') ? p.slice(0, p.lastIndexOf('/')) : /^(prof\/hs|cal\/up)\//.test(p) ? p.slice(0, p.indexOf('/', 5)) : p.slice(0, p.indexOf('/')); for (const p of l0.keys()) { const k = liste(p); n[k] = (n[k] || 0) + 1; }
   const kapp = p => { const k = liste(p), c = CVOLL[k.startsWith('cal/lv') ? 'cal/lv' : k]; return !!c && n[k] >= c; };
   for (const p of new Set([...l.m.keys(), ...r.m.keys(), ...Object.keys(h), ...l.weg.keys(), ...r.weg.keys()])) {
+    if (ohne && gesP(p)) { if (GESL.test(p) && !zuAlt(p)) weg.set(p, l.weg.get(p) || r.weg.get(p) || tag); continue; }
     const sp = /^#?pl\//.test(p) && seite(p.split('/')[1]);
     if (sp) {
       const x = l0.get(p), y = r0.get(p); if (sp === 'l') { if (x !== undefined) M.set(p, x); continue; } if (p[0] === '#') { if (y !== undefined) M.set(p, y); continue; }
@@ -1859,9 +1883,10 @@ function cfgMerge(L, R, B) {
     }
     if (z === WEGX) weg.set(p, l.weg.get(p) || r.weg.get(p) || tag); else if (z !== null) M.set(p, z);
   }
-  const zur = !!B && !neu && ru < (B.u || 0), W = [...weg].sort((a, b) => a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : a[0] < b[0] ? -1 : 1).slice(0, 1200);
-  const cfg = normCfg(falte(M)); cfg.weg = W.map(([p, d]) => p + ' ' + d); cfg.wipe = Math.max(lw, rw); const f = flach(cfg, cfg), push = !gleichM(f.m, vollst(r0, f.m)) || lw > rw || zur || W.some(([p]) => !rweg0.has(p)); // zur: Version 30 hat die Uhrzeit in der Wolke zurückgedreht, der nächste Stand muss für alle wieder neuer sein
-  cfg.u = Math.max(lu, push ? ru + 1 : ru, zur ? B.u + 1 : 0); return { cfg, f, ch: !gleichM(f.m, vollst(l0, f.m)), push };
+  const zur = !!B && !neu && ru < (B.u || 0), nachTag = (a, b) => a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : a[0] < b[0] ? -1 : 1, wA = [...weg].sort(nachTag),
+    W = (ges && ges.n && wA.length > 1200 ? [...wA.filter(([p]) => !gesP(p)), ...wA.filter(([p]) => gesP(p))].slice(0, 1200).sort(nachTag) : wA.slice(0, 1200)); // die vielen Vermerke nach einem Nein verdrängen keinen gelöschten Lauf
+  const cfg = normCfg(falte(M)); cfg.weg = W.map(([p, d]) => p + ' ' + d); cfg.wipe = Math.max(lw, rw); cfg.ges = ges; const f = flach(cfg, cfg), push = !gleichM(f.m, vollst(r0, f.m)) || f.g !== r.g || lw > rw || zur || W.some(([p]) => !rweg0.has(p)); // zur: Version 30 hat die Uhrzeit in der Wolke zurückgedreht, der nächste Stand muss für alle wieder neuer sein
+  cfg.u = Math.max(lu, push ? ru + 1 : ru, zur ? B.u + 1 : 0); return { cfg, f, ch: f.g !== l.g || !gleichM(f.m, vollst(l0, f.m)), push, wieder: ohne && rn >= ln && [...r0.keys()].some(p => GESL.test(p)) }; // wieder: Version 33 hat sie nach dem Nein noch einmal hochgeladen
 }
 // Felder, die im rohen Stand fehlten und im Ergebnis nur den Leerwert haben, sind kein Unterschied
 const leerM = () => vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m);
@@ -1869,7 +1894,7 @@ const leerM = () => vollst.l || (vollst.l = flach(normCfg({}), normCfg({})).m);
 function vorm(b, L) { if (!b || b.neu) return; for (const [p, s] of L.m) if (p[0] !== '#' && !(p in b.h)) (b.v = b.v || {})[p] = kurzH(s); }
 function vollst(m, f) { let o = m; const leer = leerM(); for (const [p, s] of f) if (!m.has(p) && leer.get(p) === s) { if (o === m) o = new Map(m); o.set(p, s); } return o; }
 // Beim Laden einer Sicherung kommen Einträge dazu. Gibt es einen schon, gilt der auf diesem Gerät, er ist der neuere (Übungen, Supplemente und Wasser siehe unten)
-function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (CLOG.test(p) && (!n.m.has(p) || !/^(ex|supp)\//.test(p))) n.m.set(p, p.startsWith('water/') && n.m.has(p) ? kan(Math.max(+s || 0, +n.m.get(p) || 0)) : s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
+function cfgEin(neu) { const a = flach(S.cfg, S.cfg), n = flach(neu, neu); for (const [p, s] of a.m) if (CLOG.test(p) && (!n.m.has(p) || !/^(ex|supp)\//.test(p))) n.m.set(p, p.startsWith('water/') && n.m.has(p) ? kan(Math.max(+s || 0, +n.m.get(p) || 0)) : s); const c = normCfg(falte(n.m)); c.weg = S.cfg.weg || []; c.wipe = S.cfg.wipe || 0; c.ges = S.cfg.ges || null; if (FB.user) { const q = normSoc(S.cfg.soc); c.soc = Object.assign({}, q, { name: q.name || c.soc.name || '' }); c.fr = c.fr.filter(f => f && !(f.uid in (q.sp || {}))); } /* der Code in der Datei gilt vielleicht nicht mehr, und Gesperrte bleiben draußen */ return c; }
 
 let S = { cfg: defCfg(), m: {}, hk: normHk() };
 // Version 30 konnte einen Stand mit Größe oder Lernplan nie hochladen. Kam beim Öffnen ein neuerer aus dem Konto, hat sie den eigenen damit überschrieben.
@@ -1892,7 +1917,7 @@ function loadLocal(key) {
 }
 S = loadLocal(LS);
 let persistT;
-function persist() { try { frPush(); if (NAT()) natNach(); } catch (e) {} clearTimeout(persistT); persistT = setTimeout(persistJetzt, 200); }
+function persist() { try { gesWache(); } catch (e) { console.warn('Einwilligung', e); } try { frPush(); if (NAT()) natNach(); } catch (e) {} clearTimeout(persistT); persistT = setTimeout(persistJetzt, 200); }
 // Wartet noch etwas, wird es sofort geschrieben (App geht zu, Konto wechselt).
 function persistJetzt() {
   if (!persistT) return; clearTimeout(persistT); persistT = 0; if (legeS(LS, JSON.stringify(S))) return;
@@ -1914,7 +1939,7 @@ const fehltAlt = () => !!S.duenn && (toast('Ältere Monate liegen gerade nur im 
 addEventListener('storage', e => {
   if (e.key !== LS || !e.newValue) return; const N = loadLocal(LS); if (!FB.user) { if (persistT) return; S = N; C = null; applyTheme(); return render(); }
   if (!S.b || S.b.neu || N.b.neu || N.b.u !== S.b.u) return; let ch = false; const nm = flach(N.cfg, N.cfg).m, h = S.b.h, tag = today().replace(/-/g, '');
-  N.cfg.weg = N.cfg.weg.concat(Object.keys(h).filter(p => p[0] !== '#' && h[p] !== WEGX && !nm.has(p)).map(p => p + ' ' + tag)); const r = cfgMerge(S.cfg, N.cfg, S.b); if (r.ch) { S.cfg = r.cfg; ch = true; markDirty('cfg'); }
+  N.cfg.weg = N.cfg.weg.concat(Object.keys(h).filter(p => p[0] !== '#' && h[p] !== WEGX && !nm.has(p)).map(p => p + ' ' + tag)); const n0 = gesN(S.cfg), r = cfgMerge(S.cfg, N.cfg, S.b); if (r.ch) { S.cfg = r.cfg; ch = true; markDirty('cfg'); } if (gesN(S.cfg) > n0) { C = null; gesNach(false); }
   for (const k in N.m) { const q = mergeMonth(S.m[k] || normMonth(), N.m[k]); if (q.localChanged) { S.m[k] = q.doc; ch = true; markDirty('m-' + k); } } if (ch) { C = null; persist(); render(); }
 });
 addEventListener('pagehide', persistJetzt); document.addEventListener('visibilitychange', () => { if (document.hidden) { persistJetzt(); for (const id in dirty) if (dirty[id]) flush(id); } });
@@ -2318,7 +2343,7 @@ function vMore() {
     <button data-a="info" data-k="med"><span>Hinweise zur Gesundheit</span><span class="muted">›</span></button>
     <button data-a="info" data-k="lic"><span>Dienste und Lizenzen</span><span class="muted">›</span></button></div></article>
   <article class="card glass"><p class="label">Synchronisation</p><div class="row" style="gap:8px;margin-bottom:6px"><i class="dot ${syncLabels[syncState][0]}"></i><b>${syncLabels[syncState][1]}</b></div><p class="muted">${syncTxt}</p></article>
-  ${window.HT_DEMO ? '<article class="card glass"><p class="label">Vorschau</p><p class="muted" style="margin-bottom:10px">Füllt die Vorschau neu mit Beispieldaten.</p><button class="btn" data-a="demoAsk">Beispieldaten neu laden</button></article>' : ''}${iconCard()}${backupCard()}
+  ${window.HT_DEMO ? '<article class="card glass"><p class="label">Vorschau</p><p class="muted" style="margin-bottom:10px">Füllt die Vorschau neu mit Beispieldaten.</p><button class="btn" data-a="demoAsk">Beispieldaten neu laden</button></article>' : ''}${iconCard()}${backupCard()}${gesCard()}
   <article class="card glass"><p class="label">Zurücksetzen</p><div class="row">${planEmpty() ? '<button class="btn" data-a="sample">Beispielplan laden</button>' : ''}<button class="btn danger" data-a="wipeAsk">Alle Daten löschen</button></div></article></div>`;
 }
 
@@ -3074,7 +3099,7 @@ function recordsCard() {
 /* ---------- "what is new": shown once per device after each update ---------- */
 const APP_VER = 34, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
-  { v: 34, items: [['Mehr Datenschutz', 'Beim Öffnen spricht die Website nur noch mit ihrem eigenen Server. Google kommt erst dazu, wenn du dich anmeldest oder ohne Konto weitermachst.'], ['Klarere Texte', 'Datenschutz, AGB und Impressum sind überarbeitet und leichter zu lesen.']] },
+  { v: 34, items: [['Glas läuft ruhiger', 'Karten und Leisten haben beim Scrollen und beim Wechseln der Seiten weniger zu rechnen. Das Aussehen ist gleich geblieben.'], ['Leiste oben', 'Unter der Uhrzeit läuft der Inhalt jetzt auf allen Seiten sauber aus.'], ['Ziel beim Laufen', 'Vor dem Start kannst du eine Strecke oder eine Zeit wählen. Ein Balken zeigt dir, wie weit es noch ist, und die Stimme sagt Halbzeit und Ziel an.'], ['Du entscheidest über Gesundheitsdaten', 'Gewicht, Schlaf, Essen und Ähnliches speichert die App nur, wenn du zustimmst. In den Einstellungen kannst du das jederzeit widerrufen. Plan und Trainings bleiben.'], ['Mehr Datenschutz', 'Beim Öffnen spricht die Website nur noch mit ihrem eigenen Server. Google kommt erst dazu, wenn du dich anmeldest oder ohne Konto weitermachst. Datenschutz, AGB und Impressum sind klarer geschrieben.']] },
   { v: 33, items: [['Deine Daten sind sicherer', 'Nutzt du mehrere Geräte, überschreiben sie sich nicht mehr gegenseitig. Läufe, Essen, Gewicht und Plan werden einzeln zusammengeführt. In der Sicherungsdatei stecken jetzt auch deine Laufstrecken.'], ['Deine Serie bleibt', 'Änderst du deinen Plan oder verschiebst ein Training, bleiben vergangene Tage, wie sie waren. Krank zählt als Pause, deine Serie bleibt dann stehen.'], ['Coach passt besser auf', 'Er achtet zuerst auf Krankheit, Schmerzen und Schlaf und lässt dich nach einer Pause langsam einsteigen. Unter 18 gibt es keine Versuche ans Limit.'], ['Skills im Wochenplan', 'Pausiert dein normaler Plan für die Skills, stehen an diesen Tagen die Skill-Übungen im Wochenplan. Dein Plan bleibt gespeichert. Die Krähe heißt jetzt Frogstand.'], ['Essen und Trinken', 'Die Suche versteht jetzt auch 2 EL Honig, 1 Dose Thunfisch oder 3 Scheiben Brot. Suppen zählen als Trinken.'], ['Freunde', 'Tippe in der Rangliste auf ⋯, um jemanden zu entfernen, zu melden oder zu sperren. Du siehst jetzt auch, wer dich sieht, und kannst deinen Code erneuern.'], ['Laufen', 'Ein unterbrochener Lauf bleibt 7 Tage gespeichert. Die Karte ist abends besser zu lesen, und du kannst sie in den Einstellungen ausschalten.'], ['Nichts mehr aus Versehen', 'Ein doppelter Tipp löscht nichts mehr und trägt keinen Satz zu viel ein.']] },
   { v: 32, items: [['Führung durch die App', 'Neue Leute richten in einer Minute ihren eigenen Plan ein und bekommen danach alles gezeigt. Du findest die Führung unter Einstellungen, Hilfe.'], ['Laufen mit Karte', 'Du siehst deinen Weg, dein Tempo in Farbe und die Zeit für jeden Kilometer. Dazu Ansagen, Ziele, automatische Pause und ein Taschenmodus.'], ['Bessere Trainingspläne', 'Der Coach stellt Pläne jetzt passend zu deinem Stand, deinen Tagen und deinen Geräten zusammen.'], ['Hilfe', 'Antworten auf häufige Fragen, direkt in der App.']] },
   { v: 31, items: [['Frag den Coach', 'Schreib dem Coach frei, was du wissen willst. Er kennt auf Wunsch deine Werte und antwortet in Sekunden. Du findest es im Coach unter Fragen.'], ['Ferien und Wochenende', 'Der Schlafplan kennt jetzt deine Schulferien, Feiertage und Wochenenden und hat dafür eine eigene Aufstehzeit.'], ['Mehreres auf einmal eintragen', 'Schreib beim Essen alles mit Komma hintereinander, zum Beispiel 200 g Kartoffeln, 2 Eier, 1 Paprika.'], ['Sicherer', 'Deine Daten sind besser gegen Hacker geschützt, auch bei Freunden, Sicherungen und in der Admin-App.']] },
@@ -3365,6 +3390,7 @@ function checkBadges(quiet) {
 /* daily check */
 const CHK = [['e', 'Energie', '#ff9f0a', ['sehr müde', 'müde', 'okay', 'gut', 'top']], ['s', 'Schlaf', '#00b4fe', ['kaum', 'wenig', 'okay', 'gut', 'super']], ['m', 'Muskelkater', '#fa114f', ['keiner', 'leicht', 'mittel', 'stark', 'heftig']], ['st', 'Stress', '#bf5af2', ['keiner', 'wenig', 'mittel', 'viel', 'extrem']], ['n', 'Essen', '#30d158', ['schlecht', 'wenig', 'okay', 'gut', 'super']]];
 function chkCard() {
+  if (ohneG(S.cfg)) return ''; // ohne Einwilligung fragt die App nicht jeden Tag danach
   const c = chkOf(today()), done = c.e && c.s && c.m;
   if (done && !ui.pOpen.chk) return `<article class="card glass chk"><button class="chkzu" data-a="pTog" data-k="chk" aria-expanded="false"><span><b>Tagescheck erledigt</b><span class="muted">${c.h != null ? nf(c.h) + ' h Schlaf' : ''}</span></span><span class="muted">Ändern</span></button></article>`;
   return `<article class="card glass chk"><div class="row between"><h3>Wie geht es dir heute?</h3>${done ? '<span class="muted">eingetragen</span>' : ''}</div>${CHK.filter(([k]) => k !== 'n').map(([k, n, col, w]) => { const v = c[k] || 0;
@@ -3849,8 +3875,8 @@ function insights() {
   { const G = wachstum(); if (G && G.je >= .6) add(43, 'info', 'Wachstum', 'Du wächst gerade schnell', `${nf(G.cm)} cm in ${Math.round(G.mon * 4.35)} Wochen. In solchen Phasen gab es bei jungen Fußballern mehr Verletzungen. Weniger Sprünge, saubere Technik, und bei Schmerzen an Knie oder Ferse Pause.`); }
   { const m = [0, 1, 2, 3, 4, 5, 6].map(i => (hkDay(addDays(t, -i - 1)) || {}).tm).filter(x => x != null); if (minor && m.length >= 5 && avgOf(m) < 45) add(20, 'info', 'Alltag', 'Mehr Bewegung am Tag', `Im Schnitt ${Math.round(avgOf(m))} aktive Minuten. Für 5- bis 17-Jährige empfiehlt die WHO etwa 60 am Tag. Rad fahren oder zu Fuß gehen zählt mit.`); }
   { const fx = suppFx(); if (has('supp') && fx.creatDays && fx.creat < 2) add(8, 'info', 'Supplements', 'Kreatin baut sich auf', `${fx.creatDays} von 28 Tagen genommen. Die volle Wirkung kommt nach etwa 3 Wochen täglicher Einnahme.`); }
-  { const f = []; if (!ck.e) f.push('Energie'); if (!ck.m) f.push('Muskelkater'); if (!ck.st) f.push('Stress'); if (ck.h == null && !ck.s) f.push('Schlaf'); if (f.length >= 2) add(10, 'info', 'Genauer', 'Der Coach rät noch', `Für heute fehlen ${f.join(', ')}. Mit dem Tagescheck wird die Bereitschaft genauer.`, btnK('tab', 'Eintragen', ' data-t="today"')); }
-  if (has('watch') && !hkHat()) add(9, 'info', 'Genauer', UHRN() + ' verbinden', 'Mit Schlaf, HRV und Ruhepuls kann der Coach viel genauer rechnen.', btnK('uhrAuf', 'Verbinden'));
+  { const f = []; if (!ck.e) f.push('Energie'); if (!ck.m) f.push('Muskelkater'); if (!ck.st) f.push('Stress'); if (ck.h == null && !ck.s) f.push('Schlaf'); if (f.length >= 2 && !ohneG(S.cfg)) add(10, 'info', 'Genauer', 'Der Coach rät noch', `Für heute fehlen ${f.join(', ')}. Mit dem Tagescheck wird die Bereitschaft genauer.`, btnK('tab', 'Eintragen', ' data-t="today"')); }
+  if (has('watch') && !hkHat() && !ohneG(S.cfg)) add(9, 'info', 'Genauer', UHRN() + ' verbinden', 'Mit Schlaf, HRV und Ruhepuls kann der Coach viel genauer rechnen.', btnK('uhrAuf', 'Verbinden'));
   out.sort((a, b) => b.s - a.s); c0.ins = { ky, out }; return out;
 }
 /* ---------- Bausteine ---------- */
@@ -4521,7 +4547,7 @@ function tickRest() {
 /* ---------- sheets ---------- */
 let closeT;
 function openSheet(state) { const w = $('#sheetwrap'); clearTimeout(closeT); w.classList.remove('closing'); if (sh && sh.swI) clearInterval(sh.swI); sh = state; drawSheet(); w.hidden = false; const el = $('#sheet'), t = el.querySelector('h2'); el.scrollTop = 0; el.setAttribute('aria-label', t ? t.textContent : 'Fenster'); if (!el.contains(document.activeElement)) el.focus({ preventScroll: true }); document.body.classList.add('sheet-open'); }
-function closeSheet() {  try { scanStop(); } catch (e) {} const w = $('#sheetwrap'); if (sh && sh.swI) clearInterval(sh.swI); sh = null; document.body.classList.remove('sheet-open'); if (w.hidden) return; w.classList.add('closing'); clearTimeout(closeT); closeT = setTimeout(() => { w.hidden = true; w.classList.remove('closing'); }, 210); }
+function closeSheet() { try { scanStop(); } catch (e) {} if (sh && sh.kind === 'gesfrage') gesNein(); const w = $('#sheetwrap'); if (sh && sh.swI) clearInterval(sh.swI); sh = null; document.body.classList.remove('sheet-open'); if (w.hidden) return; w.classList.add('closing'); clearTimeout(closeT); closeT = setTimeout(() => { w.hidden = true; w.classList.remove('closing'); }, 210); }
 const bump = el => { if (el && el.animate) el.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' }); };
 /* Grenzen für einen Satz: liefert eine Meldung oder nichts */
 const satzMax = time => time ? 7200 : 999;
@@ -4671,7 +4697,7 @@ function drawSheet() {
   } else if (sh.kind === 'confirm') {
     h = `<h2>${sh.title}</h2><p class="muted">${sh.msg}</p><button class="btn danger block" data-a="${sh.yes}">${sh.yesLabel}</button>`;
   }
-  el.innerHTML = h + (sh.kind === 'laufrett' || sh.kind === 'news' || sh.kind === 'kamok' ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' || sh.kind === 'calEx' || sh.kind === 'calSk' || sh.kind === 'calQ' || (sh.kind === 'frmeld' && sh.da) ? 'Schließen' : 'Abbrechen'}</button>`);
+  el.innerHTML = h + (/^(laufrett|news|kamok|gesfrage|zuweg)$/.test(sh.kind) ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' || sh.kind === 'calEx' || sh.kind === 'calSk' || sh.kind === 'calQ' || (sh.kind === 'frmeld' && sh.da) ? 'Schließen' : 'Abbrechen'}</button>`);
 }
 const lastVal = x => { const es = cache().all.filter(e => e.x === x); return es.length ? es[es.length - 1].v : (exBy(x).type === 'time' ? 30 : 10); };
 const findItem = id => { for (let d = 0; d < 7; d++) { const i = S.cfg.plan[d].findIndex(it => it.id === id); if (i >= 0) return { d, i, it: S.cfg.plan[d][i] }; } return null; };
@@ -5036,7 +5062,7 @@ const A = {
     const e = await melden('ki', { grund: d.k, frage: L[j] ? L[j].t : '', antwort: m.t }); KC.meld = 0; if (e === 'ok' || e === 'spaeter') { m.g = 1; if (ui.kiM === i) ui.kiM = null; kiMerk(); } bleib();
     toast(e === 'ok' ? 'Danke, die Meldung ist da.' : e === 'spaeter' ? 'Die Meldung geht raus, sobald du Internet hast.' : e === 'netz' ? 'Keine Verbindung. Versuch es später noch einmal.' : 'Das hat nicht geklappt. Versuch es später noch einmal.');
   },
-  kiNeu() { KC.L = []; KC.err = ''; ui.kiM = null; ui.pOpen.kie = false; kiMerk(); bleib(); toast('Chat gelöscht.'); }, kiOk() { S.cfg.ki = { ok: Date.now(), w: $('#ki-w') && $('#ki-w').checked ? 1 : 0 }; touchCfg(); }, kiAus() { S.cfg.ki = null; KC.L = []; KC.err = ''; ui.pOpen.kie = false; kiMerk(); touchCfg(); toast('KI-Coach ausgeschaltet.'); },
+  kiNeu() { KC.L = []; KC.err = ''; ui.kiM = null; ui.pOpen.kie = false; kiMerk(); bleib(); toast('Chat gelöscht.'); }, kiOk() { const w = $('#ki-w') && $('#ki-w').checked ? 1 : 0, los = () => { S.cfg.ki = { ok: Date.now(), w }; touchCfg(); }; if (!gesErst(los)) los(); }, kiAus() { S.cfg.ki = null; KC.L = []; KC.err = ''; ui.pOpen.kie = false; kiMerk(); touchCfg(); toast('KI-Coach ausgeschaltet.'); },
   async kiUrl() {
     const u = (($('#ki-url') || {}).value || '').trim().replace(/\/+$/, ''), vor = APPC.c.ki; ui.kiU = u; ui.kiUe = ''; APPC.c.ki = u; const gut = kiUrl(); APPC.c.ki = vor; if (!gut) { ui.kiUe = 'Die Adresse muss mit https:// anfangen und auf workers.dev enden, ohne etwas dahinter.'; return bleib(); }
     ui.kiUb = true; bleib(); let ok = false; try { const r = await fetch(gut); ok = r.ok && /KI-Coach von Heimtraining/.test(await r.text()); } catch (e) {}
@@ -5049,7 +5075,7 @@ const A = {
     if (NAT()) NAT().lauf.vergiss(true); else try { for (const k of Object.keys(localStorage)) if (k === LS + ':lauf' || k.startsWith(LS + ':lauf:')) localStorage.removeItem(k); } catch (e) {} // auch unterbrochene Läufe
     const ids = [];
     for (const k in S.m) { const m = S.m[k]; m.del.push(...m.e.map(e => e.id)); m.e = []; m.u = Date.now(); ids.push('m-' + k); }
-    uhrZu(); const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; ids.push('hk'); const okA = S.cfg.ok; socWeg((S.cfg.soc || {}).code); const w0 = S.cfg.wipe || 0; S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.u = Date.now(); S.cfg.wipe = Math.max(Date.now(), w0 + 1); C = null; closeSheet(); stopRest(); applyTheme(); kopienWeg(gast); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
+    uhrZu(); const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; ids.push('hk'); const okA = S.cfg.ok, gesA = S.cfg.ges; socWeg((S.cfg.soc || {}).code); const w0 = S.cfg.wipe || 0; S.cfg = defCfg(); S.cfg.ok = okA; S.cfg.ges = gesA; S.cfg.u = Date.now(); S.cfg.wipe = Math.max(Date.now(), w0 + 1); C = null; closeSheet(); stopRest(); applyTheme(); kopienWeg(gast); persist(); markDirty('cfg'); ids.forEach(markDirty); ui.tab = 'today'; render(); toast('Alle Daten gelöscht.');
   }
 };
 // Doppeltipp-Sperre: heikle Knöpfe reagieren nicht, wenn der Finger gerade eben an derselben Stelle etwas ausgelöst hat. Plus und Minus sind nicht dabei
@@ -5109,11 +5135,11 @@ function zuSchreiben(id, roh) {
 }
 function uebernimm(id, z, L) {
   if (id === 'cfg') {
-    if (S.b && !S.b.neu && S.b.u > z.doc.u) return false; const jetzt = flach(S.cfg, S.cfg), gleich = gleichM(jetzt.m, L.m);
-    const w0 = S.cfg.wipe || 0, gast = z.doc.wipe > w0 && gastDrin(FB.user && FB.user.uid), r = gleich ? { cfg: normCfg(z.doc), ch: !gleichM(L.m, z.f.m) } : cfgMerge(S.cfg, z.doc, merkB(L, 0)); S.b = merkB(z.f, z.doc.u);
-    if (r.ch) { S.cfg = r.cfg; C = null; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (S.cfg.wipe > w0) kopienWeg(gast); return r.ch;
+    if (S.b && !S.b.neu && S.b.u > z.doc.u) return false; const jetzt = flach(S.cfg, S.cfg), gleich = jetzt.g === L.g && gleichM(jetzt.m, L.m);
+    const w0 = S.cfg.wipe || 0, n0 = gesN(S.cfg), gast = (z.doc.wipe > w0 || gesN(z.doc) > n0) && gastDrin(FB.user && FB.user.uid), r = gleich ? { cfg: normCfg(z.doc), ch: L.g !== z.f.g || !gleichM(L.m, z.f.m) } : cfgMerge(S.cfg, z.doc, merkB(L, 0)); S.b = merkB(z.f, z.doc.u);
+    if (r.ch) { S.cfg = r.cfg; C = null; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (S.cfg.wipe > w0) kopienWeg(gast); if (gesN(S.cfg) > n0) gesNach(gast); return r.ch;
   }
-  if (id === 'hk') { const vor = hkKey(S.hk); S.hk = hkMerge(S.hk, normHk(z.doc)); if (hkKey(S.hk) === vor) return false; C = null; return true; }
+  if (id === 'hk') { const vor = hkKey(S.hk); S.hk = hkMerge(S.hk, normHk(z.doc)); gesStill(); if (hkKey(S.hk) === vor) return false; C = null; return true; }
   const k = id.slice(2), r = mergeMonth(S.m[k] || normMonth(), normMonth(z.doc)); if (!r.localChanged) return false; S.m[k] = r.doc; C = null; return true;
 }
 // Schreiben heißt: Stand vom Server lesen, zusammenführen, schreiben, alles in einem Zug. Ohne Netz bleibt es liegen und kommt später dran.
@@ -5153,7 +5179,7 @@ async function kontoWeg() {
 const gastKopie = k => k.startsWith(LS0) && /^(|:(rt:.*|rto|snap|pre|ki|lauf(:\d*)?))$/.test(k.slice(LS0.length));
 function gastDrin(uid) {
   try {
-    if (!uid || localStorage.getItem(LS0 + ':owner') !== uid || !localStorage.getItem(LS0)) return false; const K = S, G = loadLocal(LS0), da = new Set(), a = flach(K.cfg, K.cfg), g = flach(G.cfg, G.cfg); for (const k in K.m) { K.m[k].e.forEach(e => da.add(e.id)); K.m[k].del.forEach(i => da.add(i)); }
+    if (S.gf || !uid || localStorage.getItem(LS0 + ':owner') !== uid || !localStorage.getItem(LS0)) return false; const K = S, G = loadLocal(LS0), da = new Set(), a = flach(K.cfg, K.cfg), g = flach(G.cfg, G.cfg); for (const k in K.m) { K.m[k].e.forEach(e => da.add(e.id)); K.m[k].del.forEach(i => da.add(i)); }
     return Object.values(G.m).every(m => m.e.every(e => da.has(e.id))) && (K.cfg.wipe > (G.cfg.u || 0) || [...g.m.keys()].every(p => !/^(runs|food|weight|meas|tests)\//.test(p) || a.m.has(p) || a.weg.has(p) || zuAlt(p)));
   } catch (e) { return false; }
 }
@@ -5162,6 +5188,49 @@ function kopienWeg(gast) {
   try { for (const k of Object.keys(localStorage)) if (k === SNAP() || k === LS + ':pre' || (gast && gastKopie(k))) localStorage.removeItem(k); } catch (e) {} rtRest();
   if (NAT()) { natL.set('hckg', {}); if (!S.cfg.uhr) hcMerk({ an: 0, w: 0, t: 0 }); }
 }
+/* ---------- Einwilligung zurücknehmen: Gesundheitsdaten weg, Plan, Trainings und Läufe bleiben ---------- */
+let gesM = 0, GESH = null, gesT; // GESH: gerade eingetragen, solange die Frage offen ist. Liegt nur im Arbeitsspeicher
+const hkVoll = () => Object.keys(S.hk.d).length + Object.keys(S.hk.w).length > 0, gesListe = c => { const leer = leerM(); return [...flach(c, c).m].filter(([p, s]) => s !== leer.get(p) && gesOhne(p, s) !== s); }, gesDrin = () => hkVoll() || gesListe(S.cfg).length > 0;
+function hkLeer() { const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; C = null; markDirty('hk'); }
+// Werte der Uhr, die ein anderes Gerät nach dem Nein noch hochgeladen hat
+function gesStill() { if (S.gf || !ohneG(S.cfg) || !hkVoll()) return false; hkLeer(); return true; }
+// Automatische Stände und die Kopie aus der Zeit ohne Konto: Die Trainings bleiben darin. Was sich nicht lesen lässt, geht weg, nur die Kopie selbst nie
+function gesKopien(gast) {
+  const um = s => { const p = JSON.parse(s); p.cfg = gesLeer(normCfg(p.cfg)); delete p.hk; return JSON.stringify(p); }, geh = (k, f, muss) => { try { const s = localStorage.getItem(k); if (!s) return; let x = ''; try { x = f(s); } catch (e) {} if (x) localStorage.setItem(k, x); else if (!muss) localStorage.removeItem(k); } catch (e) {} };
+  for (const b of gast && LS !== LS0 ? [LS, LS0] : [LS]) { geh(b + ':snap', s => JSON.stringify(JSON.parse(s).map(x => Object.assign(x, { data: um(x.data) })))); geh(b + ':pre', s => { const x = JSON.parse(s); x.data = um(x.data); return JSON.stringify(x); }); try { localStorage.removeItem(b + ':ki'); } catch (e) {} }
+  if (gast && LS !== LS0) geh(LS0, s => { const p = JSON.parse(s), n = Date.now(); p.cfg = gesLeer(normCfg(p.cfg)); p.cfg.ges = { j: 0, n }; p.hk = { u: n, w0: n, d: {}, w: {} }; return JSON.stringify(p); }, 1);
+}
+// Nach jedem neuen Nein, auch wenn es von einem anderen Gerät kommt
+function gesNach(gast) { if (S.gf) return; gesKopien(gast); if (!ohneG(S.cfg)) return; if (S.hk.u) hkLeer(); if (KC.ab) KC.ab.abort(); KC.L = []; KC.fuer = null; if (NAT()) { hcMerk({ an: 0, w: 0, t: 0 }); natL.set('hckg', {}); HC.msg = HC.err = ''; } }
+function gesWeg() {
+  const g = S.cfg.ges || { j: 0, n: 0 }, gast = gastDrin(FB.user && FB.user.uid), n = Math.max(Date.now(), g.n + 1, g.j + 1); uhrZu(); S.cfg = gesLeer(S.cfg); S.cfg.ges = { j: g.j, n }; C = null; ui.chkP = false; gesNach(gast);
+}
+function gesOk() { const g = S.cfg.ges || { j: 0, n: 0 }; S.cfg.ges = { j: Math.max(Date.now(), g.n + 1), n: g.n }; }
+// Ohne Einwilligung speichert die App keine Gesundheitsdaten. Trägt jemand doch etwas ein, nimmt sie es vor dem Speichern heraus und fragt
+function gesWache() {
+  if (!ohneG(S.cfg) || S.gf || !window.HT_SITE || window.HT_DEMO) return; const L = gesListe(S.cfg), hk = hkVoll(); if (!L.length && !hk) return;
+  const H = GESH || { m: [], hk: null }; H.m.push(...L); if (hk) { H.hk = H.hk ? hkMerge(H.hk, S.hk) : S.hk; S.hk = Object.assign(normHk(), { u: S.hk.u, w0: S.hk.w0 }); } if (L.length) S.cfg = gesLeer(S.cfg); GESH = H; C = null; clearTimeout(gesT); gesT = setTimeout(() => { if (GESH) openSheet({ kind: 'gesfrage' }); }, 450);
+}
+// Vorher fragen, wenn es gleich danach mit Fenstern des Handys weitergeht (Uhr, Health Connect, KI-Coach)
+const gesErst = f => { if (!ohneG(S.cfg) || S.gf || !window.HT_SITE || window.HT_DEMO) return false; openSheet({ kind: 'gesfrage', dann: f }); return true; };
+const GESTXT = 'dein Gewicht, deine Größe und Maße, Tagescheck, Schlaf, Essen, Trinken, Supplements, eingetragene Schmerzen, die Werte deiner Uhr und deine Fragen an den KI-Coach';
+const gesCard = () => !window.HT_SITE || window.HT_DEMO ? '' : ohneG(S.cfg) ? '<article class="card glass"><p class="label">Gesundheitsdaten</p><p class="muted" style="margin-bottom:10px">Ausgeschaltet. Gewicht, Tagescheck, Schlaf, Essen und Werte der Uhr speichert die App erst, wenn du zustimmst. Plan und Training gehen auch so.</p><button class="btn" data-a="gesAn">Einwilligen</button></article>' : '<article class="card glass"><p class="label">Gesundheitsdaten</p><p class="muted" style="margin-bottom:10px">Du hast erlaubt, dass Heimtraining deine Gesundheitsdaten speichert und auswertet. Das kannst du hier zurücknehmen.</p><button class="btn" data-a="gesFrag">Einwilligung widerrufen</button></article>';
+Object.assign(SHX, {
+  gesfrage: () => `<h2>Dafür brauchen wir dein Okay</h2><p class="muted">${sh.an ? 'Gewicht, Tagescheck, Schlaf, Essen und Werte der Uhr sind' : 'Das gehört zu deinen'} Gesundheitsdaten${sh.an ? '' : ', genau wie Gewicht, Schlaf, Essen und Schmerzen'}. Heimtraining speichert und nutzt sie nur, wenn du zustimmst. Du kannst das in den Einstellungen jederzeit widerrufen. Mehr steht dort unter „Datenschutz“.</p><button class="btn primary block" data-a="gesJa">Einverstanden</button><button class="btn block" data-a="close">${sh.an || sh.dann ? 'Nein' : 'Nein, nicht speichern'}</button>`,
+  zuweg: () => `<h2>Nicht einverstanden?</h2><p class="muted">Dann geht es hier nicht weiter. Deine Daten gehören trotzdem dir. Du kannst sie vorher als Datei sichern.</p><button class="btn block" data-a="bkFile">Als Datei sichern</button><button class="btn danger block" data-a="${FB.user ? 'delAccAsk' : 'wipeAsk'}">${FB.user ? 'Konto löschen' : 'Alle Daten löschen'}</button><button class="btn block" data-a="close">Zurück</button>`
+});
+Object.assign(A, {
+  gesFrag() { openSheet({ kind: 'confirm', title: 'Einwilligung widerrufen?', msg: `Dann löscht die App auf allen Geräten ${GESTXT}. Das lässt sich nicht rückgängig machen. Dein Plan, deine Trainings und deine Läufe bleiben. Willst du etwas behalten, sichere es vorher als Datei.`, yes: 'gesDo', yesLabel: 'Widerrufen und löschen' }); },
+  gesDo() { closeSheet(); const off = navigator.onLine === false; gesWeg(); touchCfg(); persistJetzt(); toast(FB.user && off ? 'Hier gelöscht. Im Konto und auf anderen Geräten, sobald du wieder Internet hast.' : 'Widerrufen. Deine Gesundheitsdaten sind gelöscht.'); },
+  gesAn() { openSheet({ kind: 'gesfrage', an: 1 }); },
+  gesJa() {
+    const H = GESH, f = sh && sh.dann; GESH = null; clearTimeout(gesT); gesOk();
+    if (H) { const m = flach(S.cfg, S.cfg).m; for (const [p, s] of H.m) m.set(p, s); S.cfg = mitM(S.cfg, m); if (H.hk) { S.hk = hkMerge(S.hk, H.hk); markDirty('hk'); } C = null; }
+    closeSheet(); touchCfg(); if (f) return f(); toast(H ? 'Danke. Dein Eintrag ist gespeichert.' : 'Danke. Gesundheitsdaten sind an.');
+  }
+});
+// Fenster zu ohne Ja: Das Eingetragene wird nicht gespeichert
+function gesNein() { if (!GESH) return; const u = GESH.hk || GESH.m.some(x => x[0] === 'uhr'); GESH = null; clearTimeout(gesT); if (u && NAT()) hcMerk({ an: 0, w: 0, t: 0 }); toast('Nicht gespeichert.'); }
 // Alles von diesem Konto vom Gerät nehmen. Gastdaten gehen mit, wenn sie schon im Konto waren, sonst landen sie im nächsten neuen Konto.
 function geraetLeer(uid) {
   clearTimeout(persistT); persistT = 0; const key = LS0 + ':' + uid;
@@ -5180,8 +5249,8 @@ function onSnap(snap) {
     if (id === 'cfg') {
       if (Array.isArray(data.weg) && S.b && !S.b.neu && ((data.u || 0) < S.b.u || (gesehen && data.u === S.b.u))) { if (def && data.u < S.b.u && !busy.cfg) dirty.cfg = true; continue; } // kennt dieses Gerät schon oder ist älter. Wirklich älter oder von Version 30 zurückgedreht? Das klärt flush direkt am Server
       const fd = flach(data, data); if (fahrt && fahrt.z.doc.u === data.u && gleichM(fahrt.z.f.m, fd.m)) { const x = fahrt; fahrt = null; if (uebernimm('cfg', x.z, x.L)) ch = true; continue; } // der eigene Stand kommt zurück, oft bevor flush ihn bestätigt hat
-      const w0 = S.cfg.wipe || 0, gast = data.wipe > w0 && gastDrin(FB.user && FB.user.uid), r = cfgMerge(S.cfg, data, S.b); S.b = merkB(fd, data.u);
-      if (r.ch) { S.cfg = r.cfg; C = null; ch = true; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (r.push && !busy.cfg) dirty.cfg = true; if (S.cfg.wipe > w0) kopienWeg(gast);
+      const w0 = S.cfg.wipe || 0, n0 = gesN(S.cfg), gast = (data.wipe > w0 || gesN(data) > n0) && gastDrin(FB.user && FB.user.uid), r = cfgMerge(S.cfg, data, S.b); S.b = merkB(fd, data.u);
+      if (r.ch) { S.cfg = r.cfg; C = null; ch = true; } else { S.cfg.u = Math.max(S.cfg.u || 0, r.cfg.u); S.cfg.weg = r.cfg.weg; S.cfg.wipe = r.cfg.wipe; } if (r.push && !busy.cfg && !(r.wieder && ++gesM > 5)) dirty.cfg = true; if (S.cfg.wipe > w0) kopienWeg(gast); if (gesN(S.cfg) > n0) { C = null; gesNach(gast); }
     } else if (id === 'hk') {
       const r = normHk(data), m = hkMerge(S.hk, r), k = hkKey(m); if (k !== hkKey(S.hk) || m.w0 !== S.hk.w0) { S.hk = m; C = null; ch = true; } else S.hk.u = m.u;
       if (def && (k !== hkKey(r) || m.w0 !== r.w0) && !busy.hk) dirty.hk = true;
@@ -5191,6 +5260,7 @@ function onSnap(snap) {
       if (r.needPush && def && !busy[id]) dirty[id] = true;
     }
   }
+  if (gesStill()) ch = true;
   if (def) {
     clearTimeout(loadT); delete S.duenn;
     if (!seen.has('cfg') && S.b && !S.b.neu && FB.user) { gesehen = true; return kontoWeg(); }
@@ -5267,7 +5337,9 @@ function useAccount(uid) {
   let gast = false, ohne = false; persistJetzt(); // ohne: kein Platz für eine zweite Kopie, dann geht es direkt mit den Gastdaten weiter
   if (!owner || (owner === uid && !localStorage.getItem(key))) { try { localStorage.setItem(LS0 + ':owner', uid); const g = localStorage.getItem(LS0); if (!localStorage.getItem(key) && g) { gast = true; ohne = !legeS(key, g); } } catch (e) {} }
   try { localStorage.setItem(LS0 + ':last', uid); } catch (e) {}
-  LS = key; S = loadLocal(ohne ? LS0 : key); if (gast && S.b) S.b.gast = 1; C = null; snapEarly();
+  LS = key; S = loadLocal(ohne ? LS0 : key); if (gast && S.b) S.b.gast = 1; C = null;
+  if (gast && S.cfg.ges) { S.cfg.ges = null; S.cfg.weg = S.cfg.weg.filter(z => !gesP(z.slice(0, z.lastIndexOf(' ')))); if (S.b && S.b.h) S.b.h = ohneGP(S.b.h); } // Ein Nein ohne Konto löscht nichts im Konto, die App fragt neu
+  snapEarly();
   // Ohne Konto galt die Zustimmung nur für dieses Gerät. Bevor die Einträge ins Konto gehen, fragt die App neu (zustMal). Bis dahin lädt sie nichts hoch
   if (gast && (S.cfg.ok || cfgScore(S.cfg) > 0 || cache().all.length)) { S.gf = 1; legeS(LS, JSON.stringify(S)); }
   for (const k in dirty) dirty[k] = false;
@@ -5800,7 +5872,10 @@ function uhrHoer() {
   const c = S.cfg.uhr, tok = uhrKann() && c && c.tok && has('watch') ? c.tok : ''; if (UHR.tok === tok && (UHR.unsub || !tok)) return; if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; } UHR.tok = tok; if (!tok) return;
   UHR.unsub = uhrDoc().onSnapshot(d => { const x = d.exists ? d.data() : null; if (x && x.t) uhrText(x.t, true); }, () => { UHR.unsub = null; });
 }
-async function uhrZu() { const c = S.cfg.uhr; if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; } UHR.tok = ''; if (c && c.tok && window.HT_SITE && FB.user && FB.db) try { await uhrDoc().delete(); } catch (e) {} }
+function uhrZu() { const c = S.cfg.uhr; if (UHR.unsub) { UHR.unsub(); UHR.unsub = null; } UHR.tok = ''; if (c && c.tok && window.HT_SITE && FB.user && FB.db) uhxLos(c.tok); }
+// Die geheime Adresse merkt sich das Gerät, bis der Server das Löschen bestätigt. War gerade kein Netz da, holt rtNach es nach
+const UHX = () => LS + ':uhx', uhxHol = () => { try { return JSON.parse(localStorage.getItem(UHX()) || '[]'); } catch (e) { return []; } }, uhxS = L => { try { L.length ? localStorage.setItem(UHX(), JSON.stringify(L)) : localStorage.removeItem(UHX()); } catch (e) {} };
+function uhxLos(tok) { const k = LS, fertig = () => { if (LS === k) uhxS(uhxHol().filter(x => x !== tok)); }; uhxS([...new Set(uhxHol().concat(tok))]); try { FB.db.collection(RTN('watch')).doc(tok).delete().then(fertig, e => { if (/permission|not-found/.test((e && e.code) || '')) fertig(); }); } catch (e) {} }
 const uhrTeile = T => Object.entries({ schlaf: 'Schlaf', hv: 'HRV', rp: 'Ruhepuls', at: 'Atmung', te: 'Temperatur', sa: 'Sauerstoff', st: 'Schritte', ka: 'Energie', tm: 'Minuten', vo: 'VO2max' }).filter(([k]) => T[k] != null).map(([k, n]) => [n, T[k]]);
 function uhrText(txt, vonFern) {
   let r = null; try { r = hkText(txt); } catch (e) {} UHR.warte = 0; UHR.roh = r ? uhrTeile(r.teile) : null;
@@ -5854,7 +5929,7 @@ function vUhr() {
 const uhrHeute = () => uhrKann() && has('watch') && S.cfg.uhr && S.cfg.uhr.an && !(hkDay(today()) || {}).sl && new Date().getHours() >= 5;
 Object.assign(A, {
   uhrAuf() { ui.tab = 'uhr'; ui.enter = true; UHR.err = UHR.msg = ''; if (NAT()) { HC.err = HC.msg = ''; hcStand(); } render(); scr.scrollTop = 0; }, uhrZurueck() { ui.tab = 'coach'; ui.ct = 'koerper'; ui.enter = true; render(); scr.scrollTop = 0; },
-  uhrOk() { S.cfg.uhr = { ok: Date.now(), tok: '', an: 0 }; touchCfg(); },
+  uhrOk() { if (gesErst(() => A.uhrOk())) return; S.cfg.uhr = { ok: Date.now(), tok: '', an: 0 }; touchCfg(); },
   uhrDatei() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.zip,.xml,application/zip,text/xml'; i.style.display = 'none'; i.onchange = () => { const f = i.files && i.files[0]; i.remove(); if (f) uhrLies(f); }; document.body.appendChild(i); i.click(); },
   async uhrTok() {
     const a = new Uint8Array(40); crypto.getRandomValues(a); const tok = [...a].map(x => 'abcdefghjkmnpqrstuvwxyz234567890'[x & 31]).join(''); UHR.regel = true; render();
@@ -5863,7 +5938,7 @@ Object.assign(A, {
   uhrKopie(d) { const x = d.k === 'name' ? KB_NAME : d.k === 'url' ? uhrAdr() : kbText(d.k.slice(2)); try { navigator.clipboard.writeText(x).then(() => toast('Kopiert.'), () => openSheet({ kind: 'export', txt: x })); } catch (e) { openSheet({ kind: 'export', txt: x }); } },
   uhrHol() { UHR.warte = Date.now(); UHR.err = UHR.msg = ''; if (S.cfg.uhr && !S.cfg.uhr.an) { S.cfg.uhr.an = Date.now(); S.cfg.u = Date.now(); persist(); markDirty('cfg'); } uhrHoer(); const w = UHR.warte; setTimeout(() => { if (UHR.warte === w) { UHR.warte = 0; if (ui.tab === 'uhr') { UHR.err = 'Nach einer Minute kam nichts an. Öffne den Kurzbefehl, starte ihn dort und schau, bei welcher Aktion er stehen bleibt.'; render(); } } }, 60000); setTimeout(render, 400); },
   uhrEin() { const x = ($('#uhr-t') || {}).value || ''; if (!x.trim()) return toast('Füge zuerst den Text ein.'); uhrText(x, false); },
-  uhrWegFrag() { openSheet({ kind: 'confirm', title: 'Uhr-Daten löschen?', msg: `Alle Werte ${NAT() ? 'aus Health Connect, auch eingelesenes Gewicht,' : 'von der Uhr'} werden auf allen Geräten gelöscht und die Verbindung wird getrennt. Dein Training und dein Tagescheck bleiben.`, yes: 'uhrWeg', yesLabel: 'Löschen' }); },
+  uhrWegFrag() { openSheet({ kind: 'confirm', title: 'Uhr-Daten löschen?', msg: `Alle Werte ${NAT() ? 'aus Health Connect' : 'von der Uhr'}${S.cfg.weight.some(w => w.hc) ? ', auch eingelesenes Gewicht,' : ''} werden auf allen Geräten gelöscht und die Verbindung wird getrennt. Dein Training und dein Tagescheck bleiben.`, yes: 'uhrWeg', yesLabel: 'Löschen' }); },
   uhrWeg() { closeSheet(); if (NAT()) { hcMerk({ an: 0, w: 0, t: 0 }); HC.msg = HC.err = ''; } uhrZu(); S.cfg.uhr = null; S.cfg.weight = S.cfg.weight.filter(w => !w.hc); const hu = Math.max(Date.now(), S.hk.u + 1); S.hk = normHk(); S.hk.u = S.hk.w0 = hu; C = null; UHR.err = UHR.msg = ''; markDirty('hk'); touchCfg(); toast('Uhr-Daten gelöscht.'); },
   // Coach
   coFrage(d) { ui.coF = ui.coF === d.k ? '' : d.k; bleib(); },
@@ -7687,7 +7762,7 @@ function rtHoch(id, enc) { const r = zustOk() && rtRef(id), k = LS; rtOffenS([..
 // Nach dem Anmelden: Strecken aus der Zeit als Gast ins Konto holen, offene hochladen
 function rtNach() {
   if (!FB.user || LS === LS0 || !zustOk()) return; try {
-    const da = new Set(S.cfg.runs.map(r => r.id)); for (const id of rtxHol()) if (da.has(id)) rtxS(rtxHol().filter(x => x !== id)); else rtWeg(id);
+    const da = new Set(S.cfg.runs.map(r => r.id)); for (const id of rtxHol()) if (da.has(id)) rtxS(rtxHol().filter(x => x !== id)); else rtWeg(id); for (const t of uhxHol()) if (t !== (S.cfg.uhr || {}).tok) uhxLos(t);
     const g = LS + ':rtg'; if (localStorage.getItem(LS0 + ':owner') === FB.user.uid && !localStorage.getItem(g)) { for (const r of S.cfg.runs) { const w = r.rt && localStorage.getItem(LS0 + ':rt:' + r.id); if (w && !localStorage.getItem(RTK(r.id))) rtLege(r.id, w); } localStorage.setItem(g, '1'); }
     for (const id of rtOffen()) { const w = localStorage.getItem(RTK(id)); if (w) rtHoch(id, w); else rtOffenS(rtOffen().filter(x => x !== id)); }
   } catch (e) {}
@@ -7941,7 +8016,7 @@ function einMal(vor) {
   const opt = (k, v, t, u) => `<button class="eopt" data-a="einSet" data-k="${k}" data-v="${v}" aria-pressed="${String(d[k]) === String(v)}"><b>${t}</b>${u ? `<span>${u}</span>` : ''}</button>`;
   const F = (k, l, ph, inf) => `<label class="field">${l}<input id="ein-${k}" data-ein="${k}" type="text" inputmode="${inf}" value="${esc(d[k])}" placeholder="${ph}" autocomplete="off"></label>`;
   const S1 = [
-    () => `<h1>Schön, dass du da bist</h1><p class="muted">Ein paar kurze Fragen, dann hast du deinen eigenen Trainingsplan.</p><div class="ereihe">${F('age', 'Dein Alter', 'z. B. 16', 'numeric')}${F('h', 'Größe in cm', 'z. B. 175', 'numeric')}${F('kg', 'Gewicht in kg', 'z. B. 65', 'decimal')}</div><div class="field">Geschlecht<div class="seg">${[['m', 'Männlich'], ['w', 'Weiblich'], ['', 'Keine Angabe']].map(([v, l]) => `<button data-a="einSet" data-k="sex" data-v="${v}" aria-pressed="${d.sex === v}">${l}</button>`).join('')}</div></div><p class="muted eklein">Nur das Alter ist nötig. Mit Größe und Gewicht rechnet die App deinen Energiebedarf genauer aus.</p>`,
+    () => `<h1>Schön, dass du da bist</h1><p class="muted">Ein paar kurze Fragen, dann hast du deinen eigenen Trainingsplan.</p><div class="ereihe">${F('age', 'Dein Alter', 'z. B. 16', 'numeric')}${ohneG(S.cfg) ? '' : F('h', 'Größe in cm', 'z. B. 175', 'numeric') + F('kg', 'Gewicht in kg', 'z. B. 65', 'decimal')}</div><div class="field">Geschlecht<div class="seg">${[['m', 'Männlich'], ['w', 'Weiblich'], ['', 'Keine Angabe']].map(([v, l]) => `<button data-a="einSet" data-k="sex" data-v="${v}" aria-pressed="${d.sex === v}">${l}</button>`).join('')}</div></div><p class="muted eklein">${ohneG(S.cfg) ? 'Nur das Alter ist nötig.' : 'Nur das Alter ist nötig. Mit Größe und Gewicht rechnet die App deinen Energiebedarf genauer aus.'}</p>`,
     () => `<h1>Wie viele Liegestütze schaffst du?</h1><p class="muted">Saubere, am Stück. Schätzen reicht, der Coach passt es später an.</p><div class="eopts">${PULV.map(([v, t], j) => opt('pu', v, t, ['Wir fangen ganz leicht an.', 'Ein guter Start.', 'Du hast schon eine Grundlage.', 'Stark.', 'Sehr stark.'][j])).join('')}</div>`,
     () => `<h1>Was willst du erreichen?</h1><p class="muted">Danach richten sich Übungen und Wiederholungen.</p><div class="eopts">${opt('goal', 'all', 'Rundum fit werden', 'Von allem etwas')}${opt('goal', 'kraft', 'Stärker werden, Muskeln aufbauen', 'Schwerere Übungen, weniger Wiederholungen')}${opt('goal', 'ausdauer', 'Mehr Ausdauer', 'Mehr Wiederholungen und Bewegung')}</div>`,
     () => `<h1>Wann trainierst du?</h1><p class="muted">Zwei bis vier Tage reichen, um besser zu werden.</p><div class="etage">${DAYS.map((n, j) => `<button data-a="einTag" data-d="${j}" aria-pressed="${d.days.includes(j)}" aria-label="${DAYS_L[j]}">${n}</button>`).join('')}</div><div class="field">Zeit pro Training<div class="seg">${[15, 30, 45].map(v => `<button data-a="einSet" data-k="dur" data-v="${v}" aria-pressed="${+d.dur === v}">${v} Min</button>`).join('')}</div></div>${d.days.length > 5 ? '<p class="muted eklein">Lass dir mindestens einen Tag Pause. Muskeln wachsen in der Erholung.</p>' : ''}`,
@@ -8075,6 +8150,7 @@ const HILFE = [
   ['Freunde', 'Wie melde oder sperre ich jemanden?', 'Tippe unter „Freunde“ neben dem Namen auf ⋯. Dort kannst du einen Spitznamen melden oder die Person sperren. Gesperrte sehen dich nicht mehr.'],
   ['Konto', 'Wo sind meine Daten?', 'Mit Konto liegen sie geschützt in der Cloud und sind auf allen deinen Geräten da. Ohne Konto liegen sie nur auf diesem Gerät. Eine Sicherung kannst du in den Einstellungen speichern.'],
   ['Konto', 'Geht die App ohne Internet?', 'Ja. Du kannst alles eintragen. Sobald du wieder Netz hast, wird es übertragen.'],
+  ['Konto', 'Kann ich ohne Gesundheitsdaten trainieren?', 'Ja. Die Zustimmung zu Gesundheitsdaten ist freiwillig. Willst du sie zurücknehmen, tippe in den Einstellungen ganz unten auf „Einwilligung widerrufen“. Dann löscht die App Gewicht, Schlaf, Essen und alles andere über deine Gesundheit. Dein Plan, deine Trainings und deine Läufe bleiben.'],
   ['Konto', 'Wie lösche ich mein Konto?', 'In den Einstellungen unter „Konto und Daten löschen“. Danach sind alle Daten weg.']
 ];
 function vHilfe() {
@@ -8094,7 +8170,7 @@ async function impHol() {
   try { const d = await Promise.race([FB.db.collection(RTN('config')).doc('app').get(), new Promise((_, nein) => setTimeout(nein, 4000))]), i = d.exists && d.data().imp; if (i) APPC.c.imp = i; return true; } catch (e) { return false; }
 }
 async function rechtHol(k) {
-  const [r, da] = await Promise.all([fetch(rechtAdr(k)), impHol()]); if (!r.ok) throw new Error('recht'); const d = new DOMParser().parseFromString(await r.text(), 'text/html'), m = d.querySelector('main'), i = impData();
+  const [r, da] = await Promise.all([fetch(rechtAdr(k)), /^(priv|imp|wid)$/.test(k) ? impHol() : true]); if (!r.ok) throw new Error('recht'); const d = new DOMParser().parseFromString(await r.text(), 'text/html'), m = d.querySelector('main'), i = impData();
   if (!da) for (const e of m.querySelectorAll('[data-wer]')) e.innerHTML = '<p>Name und Anschrift konnten gerade nicht geladen werden. Prüf dein Internet und öffne die Seite noch einmal.</p>';
   if (!impMiss()) for (const e of m.querySelectorAll('[data-wer]')) { e.textContent = ''; for (const t of [i.name, i.street, i.city, i.mail ? 'E-Mail: ' + i.mail : '', i.phone ? 'Telefon: ' + i.phone : '', e.dataset.wer && i.vat ? 'Umsatzsteuer: ' + i.vat : '', e.dataset.wer && i.resp ? 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: ' + i.resp : ''].filter(Boolean)) { const p = d.createElement('p'); p.textContent = t; e.append(p); } }
   for (const a of m.querySelectorAll('a')) { const q = Object.keys(RECHT).find(x => RECHT[x] + '.html' === a.getAttribute('href')); if (q) { const b = d.createElement('button'); b.className = 'lnk'; b.dataset.a = 'recht'; b.dataset.k = q; b.textContent = a.textContent; a.replaceWith(b); } else { a.href = SITE_URL; a.target = '_blank'; a.rel = 'noopener'; } }
@@ -8103,30 +8179,36 @@ async function rechtHol(k) {
 async function rechtAuf(k) { openSheet({ kind: 'recht', k }); const S0 = sh; try { Object.assign(S0, await rechtHol(k)); } catch (e) { S0.err = 1; } if (sh === S0) { drawSheet(); const el = $('#sheet'); if (el) el.scrollTop = 0; } }
 Object.assign(SHX, { recht: () => sh.err ? '<h2>Gerade nicht erreichbar</h2><p class="muted">Der Text konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.</p>' : !sh.h ? '<p class="muted center" style="padding:40px 0"><span class="think"><i></i><i></i><i></i></span></p>' : `<div class="recht"><h1>${esc(sh.t)}</h1>${sh.h}</div>` });
 /* ---------- Einwilligung: einmal, bevor etwas gespeichert wird. Danach kommt für Neue die Einrichtung ---------- */
-const OKV = 1, okDa = () => !!(S.cfg.ok && S.cfg.ok.v >= OKV) && !(S.gf && FB.user), zustOk = () => !window.HT_SITE || !!window.HT_DEMO || okDa(), ZU = { a: 0, b: 0, k: '', vor: [] };
+const OKV = 2, okDa = () => !!(S.cfg.ok && S.cfg.ok.v >= OKV) && !(S.gf && FB.user), zustOk = () => !window.HT_SITE || !!window.HT_DEMO || okDa(), ZU = { a: 0, b: 0, k: '', vor: [], s: 0 }, zuO = () => ZU.b && !ZU.a, zuW = () => zuO() ? 'Weiter ohne Gesundheitsdaten' : 'Weiter';
 function zustMal() {
   let el = $('#zust'); if (!el) { el = document.createElement('div'); el.id = 'zust'; el.className = 'evoll'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Einwilligung'); document.body.appendChild(el); document.body.classList.add('einr-open'); }
   if (ZU.k) { el.innerHTML = `<div class="ekopf"><button class="ezur" data-a="zuLies" data-k="" aria-label="Zurück">‹</button></div><div class="ebody"><div class="recht">${ZU.h || '<p class="muted center"><span class="think"><i></i><i></i><i></i></span></p>'}</div></div>`; return; }
-  const u = FB.user, box = (k, t) => `<button class="chkrow" data-a="zuTog" data-k="${k}" role="checkbox" aria-checked="${!!ZU[k]}" aria-pressed="${!!ZU[k]}"><i>${ZU[k] ? '✓' : ''}</i><span>${t}</span></button>`;
+  if (ZU.s) { el.innerHTML = `<div class="ekopf"><button class="ezur" data-a="zuDoch" aria-label="Zurück">‹</button></div><div class="ebody"><h1>Gesundheitsdaten löschen?</h1><p class="muted">Du hast schon Gesundheitsdaten eingetragen. Ohne dein Okay löscht die App ${FB.user ? 'auf allen Geräten' : 'auf diesem Gerät'} ${GESTXT}.</p><p class="muted">Dein Plan, deine Trainings und deine Läufe bleiben. Das Löschen lässt sich nicht rückgängig machen.</p></div><div class="efuss"><button class="btn danger block" data-a="zuOhneDo">Löschen und weiter</button><button class="btn block" data-a="zuDoch">Zurück</button></div>`; return; }
+  const u = FB.user, voll = cfgScore(S.cfg) > 0 || cache().all.length > 0, box = (k, t) => `<button class="chkrow" data-a="zuTog" data-k="${k}" role="checkbox" aria-checked="${!!ZU[k]}" aria-pressed="${!!ZU[k]}"><i>${ZU[k] ? '✓' : ''}</i><span>${t}</span></button>`;
   el.innerHTML = `<div class="ebody"><h1>Deine Daten gehören dir</h1>
-    <ul class="zpkt"><li><b>Nur für deinen Coach</b><span>Training, Gewicht, Schlaf, Essen und wie es dir geht. Ein Teil davon sind Gesundheitsdaten, sie sind besonders geschützt.</span></li>
+    ${S.cfg.ok && S.cfg.ok.v < OKV ? '<p class="muted">Wir haben die AGB und die Datenschutzerklärung überarbeitet. Deshalb fragen wir dich noch einmal.</p>' : ''}<ul class="zpkt"><li><b>Nur für deinen Coach</b><span>Training, Gewicht, Schlaf, Essen und wie es dir geht. Ein Teil davon sind Gesundheitsdaten, sie sind besonders geschützt.</span></li>
     <li><b>${u ? 'Sicher in deinem Konto' : 'Nur auf diesem Gerät'}</b><span>${u ? 'Auf Servern in Frankfurt (Google Firebase). Keine Werbung, kein Tracking, kein Verkauf.' : 'Ohne Konto wird nichts davon hochgeladen. Keine Werbung, kein Tracking.'}</span></li>
-    ${u && S.gf && (cfgScore(S.cfg) > 0 || cache().all.length) ? '<li><b>Dein bisheriges Training kommt mit</b><span>Was du auf diesem Gerät schon eingetragen hast, wird dann in deinem Konto gespeichert.</span></li>' : ''}
+    ${u && S.gf && voll ? '<li><b>Dein bisheriges Training kommt mit</b><span>Was du auf diesem Gerät schon eingetragen hast, wird dann in deinem Konto gespeichert.</span></li>' : ''}
     <li><b>Du entscheidest</b><span>Du kannst alles jederzeit sichern oder löschen.</span></li></ul>
-    ${box('a', 'Heimtraining darf meine Gesundheitsdaten dafür speichern und auswerten. Das kann ich jederzeit widerrufen.')}
     ${box('b', 'Ich bin mindestens 16. Oder ich bin 13 bis 15 und meine Eltern sind einverstanden.')}
+    ${box('a', 'Freiwillig: Heimtraining darf meine Gesundheitsdaten dafür speichern und auswerten. Das kann ich jederzeit widerrufen.')}
+    <p class="muted eklein zuohne"${zuO() ? '' : ' hidden'}>Ohne dieses Okay kannst du trainieren. Gewicht, Tagescheck, Schlaf und Essen speichert die App dann nicht.</p>
     <p class="muted eklein">Mit „Weiter“ nimmst du die <button class="lnk" data-a="zuLies" data-k="agb">AGB</button> an. Wie wir mit deinen Daten umgehen, steht in der <button class="lnk" data-a="zuLies" data-k="priv">Datenschutzerklärung</button>, wer die App anbietet, im <button class="lnk" data-a="zuLies" data-k="imp">Impressum</button>.</p></div>
-    <div class="efuss"><button class="btn primary block" data-a="zuOk" ${ZU.a && ZU.b ? '' : 'disabled'}>Weiter</button>${u ? '<button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="zuNein">Abmelden</button>' : '<button class="btn small" style="align-self:center;background:none;color:var(--ink-2)" data-a="zuNein">Zurück zur Anmeldung</button>'}</div>`;
+    <div class="efuss"><button class="btn primary block" data-a="zuOk" ${ZU.b ? '' : 'disabled'}>${zuW()}</button><div class="row" style="justify-content:center;gap:4px 8px">${[['zuNein', u ? 'Abmelden' : 'Zurück zur Anmeldung']].concat(u || voll ? [['zuWeg', 'Nicht einverstanden?']] : []).map(([a, x]) => `<button class="btn small" style="background:none;color:var(--ink-2);padding-left:10px;padding-right:10px" data-a="${a}">${x}</button>`).join('')}</div></div>`;
 }
 function zustMaybe() {
   if (!window.HT_SITE || window.HT_DEMO || okDa() || $('#zust') || $('#onb') || $('#einr') || TOUR.an || sh || W || LAUF.an) return; const g = gate(); if (!g || !g.hidden || (FB.user && !gesehen)) return; if (!FB.user) { try { if (!localStorage.getItem(LS0 + ':guest')) return; } catch (e) { return; } }
-  Object.assign(ZU, { a: 0, b: 0, k: '', vor: [] }); zustMal();
+  Object.assign(ZU, { a: 0, b: 0, k: '', vor: [], s: 0 }); zustMal();
 }
 function zustZu() { const el = $('#zust'); document.body.classList.remove('einr-open'); if (el) { el.classList.add('out'); el.id = 'zust-alt'; setTimeout(() => el.remove(), 380); } }
 Object.assign(A, {
-  recht(d) { if ($('#zust')) { ZU.vor.push(ZU.k); return A.zuLies(d); } rechtAuf(d.k); }, zuTog(d) { ZU[d.k] = ZU[d.k] ? 0 : 1; zustMal(); },
+  recht(d) { if ($('#zust')) { ZU.vor.push(ZU.k); return A.zuLies(d); } rechtAuf(d.k); }, zuTog(d) { // nur das Nötige ändern, sonst springt das Fenster auf kleinen Handys bei jedem Häkchen nach oben
+    const v = ZU[d.k] = ZU[d.k] ? 0 : 1, b = $(`#zust .chkrow[data-k=${d.k}]`), w = $('#zust [data-a=zuOk]'), h = $('#zust .zuohne'); if (!b || !w || !h) return zustMal();
+    b.setAttribute('aria-checked', !!v); b.setAttribute('aria-pressed', !!v); b.querySelector('i').textContent = v ? '✓' : ''; w.disabled = !ZU.b; w.textContent = zuW(); h.hidden = !zuO();
+  },
   async zuLies(d) { if (!d.k) d = { k: ZU.vor.pop() || '' }; ZU.k = d.k; ZU.h = ''; zustMal(); if (!d.k) return; try { const r = await rechtHol(d.k); ZU.h = `<h1>${esc(r.t)}</h1>` + r.h; } catch (e) { ZU.h = '<p>Der Text konnte nicht geladen werden. Prüf dein Internet und versuch es noch einmal.</p>'; } if (ZU.k === d.k) zustMal(); },
-  zuOk() { if (!ZU.a || !ZU.b) return; S.cfg.ok = { v: OKV, t: Date.now() }; delete S.gf; zustZu(); touchCfg(); setTimeout(einVielleicht, 500); if (!FB.user) return appcLoad(); allesLos(); setTimeout(rtNach, 1500); }, zuNein() { zustZu(); if (FB.user) A.logout(); else A.fbLogin(); }
+  zuDoch() { ZU.s = 0; zustMal(); }, zuOhneDo() { A.zuOk(); }, zuWeg() { zustZu(); openSheet({ kind: 'zuweg' }); },
+  zuOk() { if (!ZU.b) return; if (!ZU.a && !ZU.s && gesDrin()) { ZU.s = 1; return zustMal(); } S.cfg.ok = { v: OKV, t: Date.now() }; delete S.gf; if (ZU.a) gesOk(); else gesWeg(); zustZu(); touchCfg(); setTimeout(einVielleicht, 500); if (!FB.user) return appcLoad(); allesLos(); setTimeout(rtNach, 1500); }, zuNein() { zustZu(); if (FB.user) A.logout(); else A.fbLogin(); }
 });
 /* ================= v32: Android-App. Alles hier läuft nur in der installierten App (window.HTNativ), nie auf der Website ================= */
 const natL = { get: k => { try { return JSON.parse(localStorage.getItem('ht-nat-' + k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('ht-nat-' + k, JSON.stringify(v)); } catch (e) {} } };
@@ -8171,7 +8253,7 @@ function hcEintraege(tage) { // eigene Trainings der letzten Tage: Sätze mit we
   const von = addDays(today(), -tage), L = [], G = {}; const amTag = e => ymd(new Date(e.t)) === e.d; for (const e of cache().all) if (e.d >= von && e.t && (amTag(e) || ymd(new Date(e.t - 216e5)) === e.d)) (G[e.d] = G[e.d] || []).push(e);
   for (const d in G) { const s = G[d].slice().sort((a, b) => a.t - b.t); let a = 0; for (let i = 1; i <= s.length; i++) if (i === s.length || s[i].t - s[i - 1].t > 27e5) { const t0 = Math.round(s[a].t) - 6e4, sek = Math.round((s[i - 1].t - t0) / 1000); if (sek >= 180 && amTag(s[a])) L.push({ art: 'kraft', id: s[a].id, t: t0, s: sek, v: Math.round(s[i - 1].t), n: 'Heimtraining' }); a = i; } }
   for (const r of S.cfg.runs || []) if (r.d >= von && r.t && r.g) L.push({ art: 'lauf', id: r.id, t: r.t + (parse(r.d) - parse(ymd(new Date(r.t)))), s: r.s, km: r.km, kc: laufKcal(r.km), v: 1, n: 'Lauf' });
-  const gel = natL.get('hckg') || {}; for (const w of S.cfg.weight) if (w.d >= von && w.d < today() && gel[w.d] !== w.kg) L.push({ art: 'kg', id: 'kg' + w.d, t: natZeit(w.d, 720), kg: w.kg, v: Math.round(w.kg * 10) }); return L;
+  const gel = natL.get('hckg') || {}; for (const w of S.cfg.weight) if (!w.hc && w.d >= von && w.d < today() && gel[w.d] !== w.kg) L.push({ art: 'kg', id: 'kg' + w.d, t: natZeit(w.d, 720), kg: w.kg, v: Math.round(w.kg * 10) }); return L;
 }
 async function hcSchreib() {
   const s = hcS(), g = gate(); if (!s.an || !hcWan() || !S.cfg.uhr || !HC.schreiben || HC.schr || (g && !g.hidden)) return; HC.schr = true;
@@ -8199,7 +8281,7 @@ function vHC() {
   return rahmen(kopf + (HC.da === false ? fehlt : HC.da === null ? '' : an ? eig + sportCard() + hilf : verb) + ende);
 }
 Object.assign(A, {
-  async hcVerb() { S.cfg.uhr = Object.assign({ tok: '', an: 0 }, S.cfg.uhr, { ok: Date.now() }); touchCfg(); HC.err = HC.msg = ''; try { const r = await NAT().hc.erlauben(false); Object.assign(HC, { lesen: r.lesen, schreiben: r.schreiben }); if (!r.lesen) { HC.err = 'Android hat keinen Zugriff erlaubt. Öffne Health Connect, tippe auf „App-Berechtigungen“ und wähle Heimtraining.'; return render(); } hcMerk({ an: 1, t: 0, seit: Date.now() }); await hcLies(30, true); } catch (e) { HC.err = (e && e.message) || 'Das hat nicht geklappt.'; render(); } },
+  async hcVerb() { if (gesErst(() => A.hcVerb())) return; S.cfg.uhr = Object.assign({ tok: '', an: 0 }, S.cfg.uhr, { ok: Date.now() }); touchCfg(); HC.err = HC.msg = ''; try { const r = await NAT().hc.erlauben(false); Object.assign(HC, { lesen: r.lesen, schreiben: r.schreiben }); if (!r.lesen) { HC.err = 'Android hat keinen Zugriff erlaubt. Öffne Health Connect, tippe auf „App-Berechtigungen“ und wähle Heimtraining.'; return render(); } hcMerk({ an: 1, t: 0, seit: Date.now() }); await hcLies(30, true); } catch (e) { HC.err = (e && e.message) || 'Das hat nicht geklappt.'; render(); } },
   hcHol() { hcLies(30, true); }, hcAuf() { NAT().hc.oeffnen().catch(e => toast((e && e.message) || 'Das lässt sich hier nicht öffnen.')); },
   async hcW() { if (hcWan()) { hcMerk({ w: 0 }); return render(); } try { const r = await NAT().hc.erlauben(true); Object.assign(HC, { lesen: r.lesen, schreiben: r.schreiben }); if (!r.schreiben) return toast('Android hat das Eintragen nicht erlaubt.'); hcMerk({ w: 1, wk: '', wer: LS }); render(); hcSchreib(); toast('Neue Trainings erscheinen jetzt auch dort.'); } catch (e) { toast((e && e.message) || 'Das hat nicht geklappt.'); } },
   melAuf() { openSheet(Object.assign({ kind: 'mel' }, melS())); }, melZ(d) { sh.t = clamp(sh.t + 15 * +d.d, 300, 1380); drawSheet(); }, melT(d) { sh[d.k] = sh[d.k] ? 0 : 1; drawSheet(); },

@@ -3,6 +3,7 @@
 import sys,os,json,re,threading,subprocess,urllib.request,urllib.error
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 HIER=os.path.dirname(os.path.abspath(__file__)); WURZEL=os.path.abspath(os.path.join(HIER,'..','..')); sys.path.insert(0,HIER)
+GIT=os.environ.get('HT_GIT') or WURZEL # für Prüfkopien ohne eigene Geschichte
 import pfad; from pfad import sync_playwright
 pfad.AUTO=False
 EMU='8285' if os.environ.get('HT_EMU') else ''; PROJ='heimtraining-d3218'
@@ -10,7 +11,7 @@ SITE='http://localhost:%d/test/'%(8765+pfad.PLUS)
 REG=os.environ.get('HT_REGELN') or '' # neu = die richtigen Regeln aus der Vorlage, alt = die Fassung davor, leer = alles erlaubt
 def regeln():
     if not REG: return "rules_version='2';service cloud.firestore{match /databases/{d}/documents{match /{x=**}{allow read,write:if true;}}}"
-    v='werkstatt/regeln/firestore.rules.vorlage'; t=open(os.path.join(WURZEL,v)).read() if REG=='neu' else subprocess.run(['git','-C',WURZEL,'show','4ba9199:'+v],capture_output=True,check=True).stdout.decode()
+    v='werkstatt/regeln/firestore.rules.vorlage'; t=open(os.path.join(WURZEL,v)).read() if REG=='neu' else subprocess.run(['git','-C',GIT,'show','4ba9199:'+v],capture_output=True,check=True).stdout.decode()
     return t.replace('ADMIN-MAIL-HIER','admin@beispiel.de')
 def emulator():
     import glob,tempfile,atexit,time
@@ -97,21 +98,24 @@ AUTH=r"""(()=>{const post=window.__post||(async o=>{const r=await fetch('http://
 let cur=mk(localStorage.getItem('__u'));const a={languageCode:'de',get currentUser(){return cur},onAuthStateChanged(f){cbs.push(f);setTimeout(()=>f(cur),20)},async signOut(){cur=null;localStorage.removeItem('__u');cbs.forEach(f=>f(null))},async signInWithEmailAndPassword(m){const u=m.split('@')[0];localStorage.setItem('__u',u);cur=mk(u);cbs.forEach(f=>f(cur))}};
 const authFn=()=>a;authFn.EmailAuthProvider={credential:()=>({})};Object.defineProperty(firebase,'auth',{value:authFn,configurable:true,writable:true});
 if(__EMU__){const F=firebase.firestore;let db=null;Object.defineProperty(firebase,'firestore',{value:Object.assign(()=>{if(!db){db=F();const u=localStorage.getItem('__u');db.useEmulator('127.0.0.1',__EMU__,__REG__&&u?{mockUserToken:{sub:u,user_id:u,email:u+'@b.de',email_verified:true}}:{});window.__db=db}return db},{FieldValue:F.FieldValue}),configurable:true,writable:true})}})()"""
+def fassung(k):
+    # die Website, wie sie in einem bestimmten Stand war, z. B. cb13f9c = Version 33
+    return subprocess.run(['git','-C',GIT,'show',k+':index.html'],capture_output=True,check=True).stdout.decode()
 def alt30():
     # die letzte Fassung mit APP_VER = 30, also was auf der echten Website läuft
-    r=subprocess.run(['git','-C',WURZEL,'show','aaa96f0:index.html'],capture_output=True); return r.stdout.decode() if r.returncode==0 else None
+    r=subprocess.run(['git','-C',GIT,'show','aaa96f0:index.html'],capture_output=True); return r.stdout.decode() if r.returncode==0 else None
 T_NEU="hkRein,setEntry,vorm,falte,kan,cfgEin,cfgMerge,flach,merkB,normCfg,defCfg,addDays,rtLege,RTK,bkMitWegen,persistJetzt,"
-def seite(html,W,neu):
+def seite(html,W,neu,g34=False):
     html=re.sub(r' integrity="[^"]*"','',html); i=html.index('</script>',html.index('firebase-firestore-compat.js'))+9
     js=('' if EMU else FIRE)+AUTH; html=html[:i]+'<script>'+js.replace('__PORT__',str(W.port)).replace('__EMU__',EMU or '0').replace('__REG__','1' if REG else '0')+'</script>'+html[i:]
     m="if (document.visibilityState === 'visible') setTimeout(chk, 600); });\n}\n})();"; assert html.count(m)==1
-    return html.replace(m,m[:-5]+"window.__t={"+(T_NEU if neu else '')+"checkBadges,get S(){return S},A,ui,touchCfg,touchM,addEntry,persist,markDirty,today,newId,busy,dirty,LS:()=>LS,sync:()=>syncState,FB,restoreData,backup,render};\n})();")
+    return html.replace(m,m[:-5]+"window.__t={"+(T_NEU if neu else '')+('gesLeer,gesListe,gesDrin,ohneG,streaks,dayStatus,tageFest,cache,get sh(){return sh},' if g34 else '')+"checkBadges,get S(){return S},A,ui,touchCfg,touchM,addEntry,persist,markDirty,today,newId,busy,dirty,LS:()=>LS,sync:()=>syncState,FB,restoreData,backup,render};\n})();")
 class Geraet:
-    def __init__(s,b,W,name,uid='u1',alt=None):
+    def __init__(s,b,W,name,uid='u1',alt=None,neu=None):
         s.name=name; s.W=W; s.alt=alt; s.ctx=b.new_context(viewport={'width':390,'height':844},service_workers='block',locale='de-DE',timezone_id='Europe/Berlin',bypass_csp=True,has_touch=True,reduced_motion='reduce')
         FB=os.path.join(WURZEL,'android-app','www','fb',''); kopf={'access-control-allow-origin':'*'}
         for f in ('app','firestore','auth'): s.ctx.route(f'**/firebase-{f}-compat.js',(lambda f:lambda r:r.fulfill(path=FB+f'firebase-{f}-compat.js',content_type='text/javascript',headers=kopf) if EMU and f!='auth' else r.fulfill(body='',content_type='text/javascript',headers=kopf))(f))
-        s.html=seite(alt or open(os.path.join(WURZEL,'test','index.html'),encoding='utf-8').read(),W,not alt); s.ctx.route('**/test/',lambda r:r.fulfill(body=s.html,content_type='text/html'))
+        s.html=seite(alt or open(os.path.join(WURZEL,'test','index.html'),encoding='utf-8').read(),W,not alt if neu is None else neu,not alt); s.ctx.route('**/test/',lambda r:r.fulfill(body=s.html,content_type='text/html'))
         # ohne Glas-Grafik und Endlos-Animationen: Hier zählen nur die Daten, das spart die halbe Zeit
         s.ctx.add_init_script("{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}}")
         s.ctx.add_init_script("window.__fehler=[];addEventListener('error',e=>__fehler.push(String(e.message)));addEventListener('unhandledrejection',e=>__fehler.push('Promise: '+(e.reason&&(e.reason.message||e.reason.code)||e.reason)))")
@@ -126,7 +130,7 @@ class Geraet:
     def ja(s,a=True):
         # Zustimmungsfenster ausfüllen und bestätigen, falls es kommt
         if not s.bis("()=>document.querySelector('#zust [data-a=zuOk]')",6000): return False
-        s.pg.wait_for_timeout(150); [s.ev("k=>{const b=document.querySelector(`#zust [data-a=zuTog][data-k=${k}]`);if(b)b.click()}",k) for k in (('a','b') if a else ('b',))]; s.pg.wait_for_timeout(120); s.ev("()=>document.querySelector('#zust [data-a=zuOk]').click()"); return True
+        s.pg.wait_for_timeout(150); [s.ev("k=>{const b=document.querySelector(`#zust [data-a=zuTog][data-k=${k}]`);if(b)b.click()}",k) for k in (('a','b') if a else ('b',))]; s.pg.wait_for_timeout(120); s.ev("()=>document.querySelector('#zust [data-a=zuOk]').click()"); s.ev("()=>{const b=document.querySelector('#zust [data-a=zuOhneDo]');if(b)b.click()}"); return True
     def bereit(s): s.los(); return s.bis("()=>__t.sync()==='ok'")
     def weg(s):
         if s.offen: s.F+=s.ev('window.__fehler||[]'); s.pg.goto(SITE+'v.txt') if s.an else s.pg.goto('about:blank')

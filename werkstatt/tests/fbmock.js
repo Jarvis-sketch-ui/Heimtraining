@@ -1,5 +1,5 @@
 (() => {
-  const store = JSON.parse(localStorage.getItem('__fbstore') || '{}'); for (const k in store) if (/\/cfg$/.test(k) && store[k] && !store[k].ok) store[k].ok = { v: 1, t: 1 }; // Testkonten mit Daten haben schon zugestimmt
+  const store = JSON.parse(localStorage.getItem('__fbstore') || '{}'); for (const k in store) if (/\/cfg$/.test(k) && store[k] && !store[k].ok) store[k].ok = { v: 9, t: 1 }; // Testkonten mit Daten haben schon zugestimmt
   const save = () => localStorage.setItem('__fbstore', JSON.stringify(store));
   const U = JSON.parse(localStorage.getItem('__fbuser') || 'null'), ADMIN = localStorage.getItem('__fbadmin') === '1';
   const user = U && { uid: U.uid, email: U.email, emailVerified: true, metadata: { creationTime: new Date(Date.now() - (U.age || 0) * 864e5).toUTCString() }, getIdToken: async () => localStorage.getItem('__fbtok') || 'tok', reload: async () => {}, reauthenticateWithCredential: async c => { if (c.pw !== 'richtig1') throw { code: 'auth/invalid-credential' }; }, delete: async () => { localStorage.removeItem('__fbuser'); localStorage.setItem('__fbweg', '1'); } };

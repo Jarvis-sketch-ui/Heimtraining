@@ -38,4 +38,4 @@ def warte(u, js, s=6):
         u.pg.wait_for_timeout(60)
     return False
 PW = {'uid': 'p1', 'email': 'max@web.de', 'pw': 'richtig1'}; PG = dict(PW, g={'sub': '100', 'email': 'max@gmail.com'}); NG = {'uid': 'g200', 'email': 'nur@gmail.com', 'g': {'sub': '200', 'email': 'nur@gmail.com'}}
-D0 = json.load(open('demo.json'))['cfg']; C0 = dict(D0, uhr=None, ok={'v': 1, 't': 1}); C0['set'] = dict(C0.get('set') or {}, start=1, tour=1)
+D0 = json.load(open('demo.json'))['cfg']; C0 = dict(D0, uhr=None, ok={'v': 9, 't': 1}); C0['set'] = dict(C0.get('set') or {}, start=1, tour=1)

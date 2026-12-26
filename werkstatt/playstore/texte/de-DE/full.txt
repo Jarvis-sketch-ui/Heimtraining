@@ -38,7 +38,7 @@ DEINE DATEN
 
 GUT ZU WISSEN
 • Für Android 8 oder neuer. Werte einer Uhr kommen über Health Connect in die App. Dafür muss die App deiner Uhr Health Connect unterstützen.
-• Das Mitzählen, der Barcode-Scanner und die Foto-Erkennung brauchen eine Kamera. Beim ersten Mal lädt die App dafür Dateien aus dem Internet.
+• Das Mitzählen, der Barcode-Scanner und die Foto-Erkennung brauchen eine Kamera. Für die Foto-Erkennung lädt die App beim ersten Mal eine große Datei aus dem Internet.
 • Für Jugendliche ab 13. Unter 16 brauchst du das Okay deiner Eltern.
 
 WICHTIGER HINWEIS

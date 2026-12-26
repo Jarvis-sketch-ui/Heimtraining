@@ -53,7 +53,7 @@ class Seite: # wer = Konto (Adresse wer@b.de, Admin ist chef). „neu…“ hat 
     def da(s): return s.bis("()=>!document.querySelector('#tabs').hidden")
     def zu(s): f = s.ev('window.__fehler||[]'); s.ctx.close(); return f
     def tu(s, a, w=120, **d): s.ev("([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.assign(b.dataset,d);document.querySelector('#page').append(b);b.click();b.remove()}", [a, d]); s.pg.wait_for_timeout(w)
-P0 = {'plus': [2.99, 24.99], 'pro': [5.99, 49.99]}; C0 = json.load(open('demo.json'))['cfg']; C0 = dict(C0, uhr=None, ok={'v': 1, 't': 1}, set=dict(C0.get('set') or {}, start=1)); FLAGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--proxy-server=direct://', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessChecks,BlockInsecurePrivateNetworkRequests', '--disable-web-security']
+P0 = {'plus': [2.99, 24.99], 'pro': [5.99, 49.99]}; C0 = json.load(open('demo.json'))['cfg']; C0 = dict(C0, uhr=None, ok={'v': 9, 't': 1}, set=dict(C0.get('set') or {}, start=1)); FLAGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--proxy-server=direct://', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessChecks,BlockInsecurePrivateNetworkRequests', '--disable-web-security']
 MEIN = lambda uid, **k: dict({'uid': uid, 'per': 'm', 'price': 2.99, 'since': JETZT - TAG, 'test': True, 'trial': False, 'renew': True}, **k)
 tage = lambda ms: round((ms - JETZT) / TAG)
 

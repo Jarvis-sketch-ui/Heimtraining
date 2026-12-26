@@ -10,7 +10,7 @@ def ok(n,b,mehr=''):
 HEUTE=D.date.today().isoformat(); MON=HEUTE[:7]; NOW=int(time.time()*1000)
 def tag(n): return (D.date.today()-D.timedelta(days=n)).isoformat()
 def cfg(**k):
-    c={'u':1000,'ok':{'v':1,'t':1},'b2':1,'ex':[{'id':i,'name':n,'type':t,'goal':0} for i,n,t in (('pu','Liegestütze','reps'),('su','Sit-ups','reps'),('pl','Plank','time'),('kb','Kniebeugen','reps'))],
+    c={'u':1000,'ok':{'v':9,'t':1},'b2':1,'ex':[{'id':i,'name':n,'type':t,'goal':0} for i,n,t in (('pu','Liegestütze','reps'),('su','Sit-ups','reps'),('pl','Plank','time'),('kb','Kniebeugen','reps'))],
        'plan':{str(d):([{'id':'a%d'%d,'x':'pu','sets':3,'target':10}] if d in (0,2) else []) for d in range(7)},'set':{'start':1,'tour':1,'theme':'auto','accent':'blue','rest':60},'seenB':[]}; c.update(k); return c
 LAUF="(id)=>{__t.S.cfg.runs=__t.S.cfg.runs.concat({id,d:__t.today(),km:5,s:1500,t:Date.now(),g:1,rt:1,hm:40,sp:[300,300]});__t.touchCfg()}"
 RAUS="(id)=>{__t.S.cfg.runs=__t.S.cfg.runs.filter(r=>r.id!==id);__t.touchCfg()}"

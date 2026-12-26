@@ -3,7 +3,7 @@ import os, sys; T = os.path.dirname(os.path.dirname(os.path.abspath(__file__)));
 from basis import *
 schlecht = []; TAG = '2026-12-24'; UM = D.datetime(2026, 12, 24, 16, 30).timestamp() * 1000
 def ok(n, b, x=''): print(('ok     ' if b else 'FEHLER ') + n, '' if b else str(x)[:900], flush=True); b or schlecht.append(n)
-D0 = json.load(open('demo.json')); C0 = dict(D0['cfg'], uhr=None, ok={'v': 1, 't': 1}, fr=[]); C0['set'] = dict(C0.get('set') or {}, start=1)
+D0 = json.load(open('demo.json')); C0 = dict(D0['cfg'], uhr=None, ok={'v': 9, 't': 1}, fr=[]); C0['set'] = dict(C0.get('set') or {}, start=1)
 P = lambda n, c, pts=50: {'name': n, 'code': c, 'wk': '2026-12-21', 'lwk': '2026-12-14', 'pts': pts, 'lpts': 5, 'sets': 5, 'days': 1, 'lvl': 3, 'ri': 1, 'streak': 2, 'rank': 'Bronze', 'u': 1}
 def welt(f1=(), f2=(), alle=''):
     kopie = lambda **k: dict(json.loads(json.dumps(C0)), **k); s = {}

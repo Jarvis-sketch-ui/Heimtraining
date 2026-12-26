@@ -74,7 +74,7 @@ with sync_playwright() as p:
     ok('keine Fehler auf der Seite', not E, E); b.close()
 
     # ---- Teil 2: Android
-    D0 = json.load(open('demo.json')); C0 = dict(D0['cfg'], ok={'v': 1, 't': 1}, uhr={'tok': '', 'an': 0, 'ok': 1}); C0['set'] = dict(C0.get('set') or {}, start=1)
+    D0 = json.load(open('demo.json')); C0 = dict(D0['cfg'], ok={'v': 9, 't': 1}, uhr={'tok': '', 'an': 0, 'ok': 1}); C0['set'] = dict(C0.get('set') or {}, start=1)
     st = {'test_users/u1/docs/cfg': C0}
     u = Handy(p, 'zus', '2026-12-24', store=st); u.heute('2026-12-24', '16:30'); u.pg.wait_for_timeout(2500)
     LAUF = "()=>{const n=Date.now(),P=[];for(let i=0;i<120;i++)P.push([n-6e5+i*3000,48+i*7e-5,9,5,null,2.6]);__nat.datei={start:n-6e5,auto:true,ton:true,ziel:'',P,pau:false};__nat.dienst=null;__nat.halt()}"

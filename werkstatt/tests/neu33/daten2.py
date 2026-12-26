@@ -8,7 +8,7 @@ def ok(n,b,mehr=''):
     global f
     print(('ok     ' if b else 'FEHLER ')+n+('' if b else '  '+str(mehr)[:900]),flush=True); f+=not b
 ids=lambda c:sorted(r['id'] for r in (c or {}).get('runs',[]))
-LEER={'u':1000,'ok':{'v':1,'t':1},'b2':1}
+LEER={'u':1000,'ok':{'v':9,'t':1},'b2':1}
 LAUF="(id)=>{__t.S.cfg.runs.push({id,d:__t.today(),km:5,s:1500,t:Date.now(),g:1});__t.touchCfg();__t.addEntry(__t.today(),'pu',id.length)}"
 SAETZE="()=>Object.values(__t.S.m).reduce((a,m)=>a+m.e.length,0)"
 def neu(b,W,n,**k): g=Geraet(b,W,n,**k); g.los() if k.get('uid')=='' else (g.bereit(),g.ruhe()); return g
@@ -132,7 +132,7 @@ def t_echt(b,W):
     if not h: return print('ok     Fall des Nutzers übersprungen: Version 30 fehlt in diesem Git-Stand')
     demo=json.load(open(os.path.join(HIER,'demo.json'))); u=int(time.time()*1000)-30*864*10**5
     for fall in ('iPad zuerst neu','iPhone abgemeldet, iPad inzwischen benutzt, Version 30 nimmt den alten Stand','in Version 30 alles gelöscht'):
-        W.leer(); c=json.loads(json.dumps(demo['cfg']).replace('my20zg','mwxxzg')); c.update(u=u,cal=None,prof={'age':16,'h':0,'sex':'m'},ok={'v':1,'t':1}); W.lege('u1','cfg',c); [W.lege('u1','m-'+k,v) for k,v in demo['m'].items()]
+        W.leer(); c=json.loads(json.dumps(demo['cfg']).replace('my20zg','mwxxzg')); c.update(u=u,cal=None,prof={'age':16,'h':0,'sex':'m'},ok={'v':9,'t':1}); W.lege('u1','cfg',c); [W.lege('u1','m-'+k,v) for k,v in demo['m'].items()]
         I=neu(b,W,'iPhone',alt=h); P=neu(b,W,'iPad',alt=h); P.weg(); I.ev(TIPP); I.pg.wait_for_timeout(1300); st=I.ev('__t.sync()'); I.weg(); zu=not [x for x in ids(W.lies('u1','cfg')) if x.startswith('iph')]
         if 'gelöscht' in fall:
             I.bereit(); I.ev("()=>{window.confirm=()=>true;__t.A.wipeDo()}"); I.pg.wait_for_timeout(1500); auf33(I,W); auf33(P,W); ok(f'{fall}: Die automatische Kopie bringt es nicht zurück',not ids(I.cfg()) and not ids(P.cfg()) and I.cfg()['prof']['h']==0,(ids(I.cfg()),ids(P.cfg()))); I.zu(); P.zu(); continue

@@ -46,7 +46,8 @@ Anmelden unter `https://play.google.com/console/signup`.
 
 **Was du auswählst**
 
-- Kontotyp: `Privat` (englisch „Personal“). Ein Konto für Organisationen ist Pflicht für medizinische Apps. Heimtraining ist eine Fitness-App ohne medizinischen Zweck.
+- Kontotyp: `Privat` (englisch „Personal“). Achtung: Google verlangt ein Konto für Organisationen bei „Health apps, such as medical apps“. Heimtraining ist keine medizinische App. An anderer Stelle zählt Google aber auch Fitness-Apps zu den Gesundheits-Apps. Frag deshalb den Support von Google, bevor du die 25 Dollar bezahlst, und heb die Antwort auf. Text zum Kopieren:
+  > I am a private individual. My app is a fitness and workout tracker that reads data from Health Connect. It is not a medical app and not a research app. Can I publish it with a personal developer account, or do I need an organization account?
 - Entwicklername: frei wählbar, er steht im Store. Zum Beispiel der Name der App. Nimm nicht den Namen einer fremden Firma.
 - Händler oder nicht (englisch „Trader“)? Das musst du beim Anlegen angeben.
   - Solange die App nichts kostet, keine Werbung zeigt und ein Hobby ist: **kein Händler**.
@@ -257,7 +258,7 @@ Imports the body weight from a connected scale or another app into the user's we
 `WRITE_EXERCISE`: eigene Trainings und Läufe.
 
 ```
-Saves the workouts and runs the user recorded in Heimtraining to Health Connect. This is off by default and starts only after the user switches it on. Workouts deleted in the app are removed there as well.
+Saves the workouts and runs the user recorded in Heimtraining to Health Connect. This is off by default and starts only after the user switches it on. Workouts and runs deleted in the app within 7 days are removed there as well.
 ```
 
 `WRITE_DISTANCE`: Strecke des Laufs.
@@ -392,14 +393,14 @@ Für alle gilt: **erhoben: ja**, **geteilt: nein**, **nur kurz verarbeitet: nein
 | Standort: **Genauer Standort** | Weg eines Laufs im Konto; Ausschnitt der Karte, wenn man sie einschaltet | App-Funktionen |
 | Persönliche Angaben: **Name** | Spitzname für Freunde, kein echter Name nötig. Beim Anmelden mit Google schickt Android auch den Namen des Google-Kontos mit, die App benutzt ihn nicht | App-Funktionen |
 | Persönliche Angaben: **E-Mail-Adresse** | Anmeldung, auch die vom Google-Konto | App-Funktionen, Kontoverwaltung |
-| Persönliche Angaben: **Nutzer-IDs** | zufällige Kennung des Kontos, Kennung des Google-Kontos beim Anmelden mit Google, Freundescode, wer wen gesperrt hat | App-Funktionen, Kontoverwaltung |
+| Persönliche Angaben: **Nutzer-IDs** | zufällige Kennung des Kontos, Kennung des Google-Kontos beim Anmelden mit Google, Freundescode, wer wen gesperrt hat | App-Funktionen, Kontoverwaltung, Betrugsprävention, Sicherheit und Compliance |
 | Persönliche Angaben: **Sonstige Angaben** | Alter und Geschlecht, wenn man sie einträgt | App-Funktionen, Personalisierung |
 | Gesundheit und Fitness: **Gesundheitsdaten** | Größe, Gewicht, Maße, Schlaf, Puls, Tagescheck, Essen, Supplements, Werte aus Health Connect | App-Funktionen, Personalisierung |
 | Gesundheit und Fitness: **Fitnessdaten** | Trainings, Läufe, Schritte, Rekorde, Pläne | App-Funktionen, Personalisierung |
 | Kontakte: **Kontakte** | nur die Freundesliste in der App und wer deinen Code benutzt hat. Das Adressbuch liest die App nie | App-Funktionen |
 | App-Aktivitäten: **App-Interaktionen** | letzte Nutzung und Version der App | Analyse |
 | App-Aktivitäten: **Suchverlauf in der App** | Suchwort oder Barcode an Open Food Facts | App-Funktionen |
-| App-Aktivitäten: **Sonstige nutzergenerierte Inhalte** | eigene Übungen, eigene Lebensmittel, Notizen, gemeldete Spitznamen | App-Funktionen |
+| App-Aktivitäten: **Sonstige nutzergenerierte Inhalte** | eigene Übungen, eigene Lebensmittel, gemeldete Spitznamen | App-Funktionen, Betrugsprävention, Sicherheit und Compliance |
 
 Zu „Kontakte“ und „Suchverlauf“: Hier kann man streiten, ob sie dazugehören. Lieber zu viel angeben als zu wenig.
 
@@ -427,7 +428,7 @@ Zu „Kontakte“ und „Suchverlauf“: Hier kann man streiten, ob sie dazugeh�
 | Open Food Facts | Suchwort oder Barcode, IP-Adresse. Kein Name, kein Konto | Nein, der Nutzer löst es aus |
 | Cloudflare | nur für den KI-Coach, in Android aus | zurzeit gar nicht |
 | GitHub | IP-Adresse, wenn die Bilderkennung zum ersten Mal geladen wird | Nein, arbeitet im Auftrag |
-| Health Connect | eigene Trainings und Gewicht, nur wenn eingeschaltet. Bleibt auf dem Handy | Nein, der Nutzer schaltet es ein |
+| Health Connect | eigene Trainings, Läufe mit Strecke und Kalorien und Gewicht, nur wenn eingeschaltet. Bleibt auf dem Handy | Nein, der Nutzer schaltet es ein |
 
 **Sobald der KI-Coach in Android läuft**, zusätzlich ankreuzen: Nachrichten, „Sonstige In-App-Nachrichten“ (erhoben, freiwillig, App-Funktionen). „Nur kurz verarbeitet“ passt hier nicht, weil gemeldete Antworten gespeichert werden.
 

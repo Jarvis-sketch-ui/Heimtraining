@@ -3,7 +3,7 @@ import os, sys, json; T = os.path.dirname(os.path.dirname(os.path.abspath(__file
 import geraete as G
 schlecht = []
 def ok(n, b, x=''): print(('ok     ' if b else 'FEHLER ') + n, '' if b else str(x)[:900], flush=True); b or schlecht.append(n)
-C0 = dict(json.load(open('demo.json'))['cfg'], uhr=None, ok={'v': 1, 't': 1}); C0['set'] = dict(C0.get('set') or {}, start=1)
+C0 = dict(json.load(open('demo.json'))['cfg'], uhr=None, ok={'v': 9, 't': 1}); C0['set'] = dict(C0.get('set') or {}, start=1)
 P = lambda n, c: {'name': n, 'code': c, 'wk': '2026-12-21', 'lwk': '2026-12-14', 'pts': 50, 'lpts': 5, 'sets': 5, 'days': 1, 'lvl': 3, 'ri': 1, 'streak': 2, 'rank': 'Bronze', 'u': 1}
 EVA = {'uid': 'u2', 'name': 'Eva', 'code': 'EVAEVA'}; NAME = "n=>{__t.A.frName();const e=document.querySelector('#sheet input');e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}));__t.A.frNameSave()}"
 ZAEHL = "()=>{window.__q=[];const C=__t.FB.db.collection.bind(__t.FB.db);const um=(r,p)=>new Proxy(r,{get(z,k){const v=z[k];if(typeof v!=='function')return v;return(...a)=>{if(k==='get'||k==='set')__q.push(k+' '+p);const n=v.apply(z,a);return k==='doc'||k==='collection'?um(n,p+'/'+a[0]):k==='limit'?um(n,p):n}}});__t.FB.db.collection=n=>um(C(n),n)}"

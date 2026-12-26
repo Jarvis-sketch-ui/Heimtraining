@@ -13,7 +13,7 @@ class Nutzer:
         if ua: kw['user_agent']=ua
         kw.update(extra or {}); s.ctx=s.b.new_context(**kw); s.ctx.route("**/fb/firebase-*",lambda r:r.abort()); s.ctx.add_init_script(UHR); s.ctx.add_init_script(path='./fbmock.js'); s.ctx.add_init_script("window.__fehler=[];addEventListener('error',e=>__fehler.push(String(e.message)));addEventListener('unhandledrejection',e=>__fehler.push('Promise: '+(e.reason&&(e.reason.message||e.reason.code)||e.reason)))")
         s.pg=s.ctx.new_page(); s.F=[]; s.pg.on('console',lambda m:s.F.append(('konsole',m.text[:200])) if m.type=='error' and 'net::ERR' not in m.text and 'gstatic' not in m.text and 'WebGL' not in m.text else None); s.pg.on('dialog',lambda d:(s.F.append(('dialog',d.message)),d.dismiss()))
-        [v.setdefault('ok',{'v':1,'t':1}) for k,v in (store or {}).items() if k.endswith('/cfg') and v]
+        [v.setdefault('ok',{'v':9,'t':1}) for k,v in (store or {}).items() if k.endswith('/cfg') and v]
         s.pg.goto(URL+'v.txt'); s.pg.evaluate("([st,o,onb])=>{localStorage.clear();if(onb){localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')}localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('__fbstore',JSON.stringify(st));localStorage.setItem('__off',o)}",[store or {},0,not onb]); s.tag=None
     def heute(s,tag,uhr='16:30'):
         ziel=D.datetime.fromisoformat(f'{tag}T{uhr}:00').timestamp(); s.pg.goto(URL+'v.txt') if s.pg.url!=URL+'v.txt' else None; s.pg.evaluate("z=>localStorage.setItem('__off',Math.round(z*1000-(window.__R||Date).now()))",ziel); s.tag=tag; s.pg.goto(URL); s.pg.wait_for_timeout(900)

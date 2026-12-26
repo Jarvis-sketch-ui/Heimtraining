@@ -3,7 +3,7 @@ import os, sys; T = os.path.dirname(os.path.dirname(os.path.abspath(__file__)));
 from basis import *
 TAG = '2026-12-24'; ms = lambda s: int(D.datetime.fromisoformat(s + 'T12:00:00').timestamp() * 1000); schlecht = []
 def ok(n, b, x=''): print(('ok     ' if b else 'FEHLER ') + n, '' if b else x, flush=True); b or schlecht.append(n)
-D0 = json.load(open('demo.json')); C0 = dict(D0['cfg'], uhr=None, ok={'v': 1, 't': 1}); C0['set'] = dict(C0.get('set') or {}, start=1)
+D0 = json.load(open('demo.json')); C0 = dict(D0['cfg'], uhr=None, ok={'v': 9, 't': 1}); C0['set'] = dict(C0.get('set') or {}, start=1)
 def grund(cfg=None, **extra):
     st = {'test_users/u1/docs/cfg': dict(json.loads(json.dumps(C0)), **(cfg or {}))}; st.update({'test_users/u1/docs/m-' + k: {'u': v['u'], 'e': v['e'], 'del': v['del']} for k, v in D0['m'].items()}); st.update(extra); return st
 # Schalter für den Nachbau: __weg = so oft scheitert das Löschen des Kontos, __netz=0 = ohne Netz, __lahm = langsame Antworten; dazu Regeln wie in der echten Datenbank
