@@ -27,7 +27,7 @@ Ohne diese Punkte lehnt Google die App ab oder du kommst nicht weiter:
 
 - [ ] **Name entscheiden.** Der Name im Store lässt sich später ändern. Die Kennung `io.github.jarvissketchui.heimtraining` lässt sich nach dem ersten Hochladen **nie mehr** ändern.
 - [ ] **Neue E-Mail-Adresse nur für die App anlegen.** Mehr dazu in Punkt 2.
-- [ ] **Version 33 auf die Website laden.** Erst dann gibt es die Seiten für Datenschutz und Konto löschen im Internet.
+- [ ] **Version 34 auf die Website laden.** Seit Version 33 stehen die Seiten für Datenschutz und Konto löschen im Internet, mit Version 34 passen die Texte genau zu diesem Formular.
 - [ ] **Impressum in der Admin-App ausfüllen.** Datenschutz und „Konto löschen“ verweisen darauf. Ist es leer, fehlt der Kontakt.
 - [ ] **Android-Handy ausleihen.** Du brauchst es zweimal: für dein Entwicklerkonto und für das Beweis-Video.
 - [ ] **Neue Regeln in Firebase eintragen.** Erst danach klappen „Antwort melden“, Freunde sperren und das vollständige Löschen eines Kontos.
@@ -569,7 +569,7 @@ Das Wichtigste zuerst. „Für Claude“ heißt: Das muss im Code geändert werd
 
 ### 4. Datenschutz-Seite fehlt oder hat keinen Kontakt
 
-**Problem:** Beide Seiten gibt es erst mit Version 33 im Internet. Ohne Impressum fehlt der Kontakt.
+**Problem:** Beide Seiten sind seit Version 33 im Internet. Ohne ausgefülltes Impressum fehlt dort aber der Kontakt.
 
 **Lösung:** Punkt 1, Kästchen drei und vier. Danach beide Adressen auf dem Handy ansehen.
 

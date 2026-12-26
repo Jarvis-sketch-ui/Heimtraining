@@ -17,3 +17,5 @@
 - Suppen zählen als Trinken, mit ihrem Wasseranteil.
 - Anmelden mit Google bleibt vorerst aus (25.12.2026). Google zeigt dabei jedem die E-Mail-Adresse des Betreibers, und die eigene Adresse darf niemand sehen. Es bräuchte also erst ein Google-Konto nur für die App. Der Einbau in App und Master-App ist fertig, aber unsichtbar, solange `GOOGLE_ID` leer ist.
 - Der KI-Coach bei Cloudflare kommt, aber an einem anderen Tag (25.12.2026).
+- Joggen: Die Zeile mit Minuten und Kilometern muss sich selbst erklären. Sie heißt jetzt „Dein Ziel“ (26.12.2026).
+- Das Glas soll flüssiger laufen, das Aussehen bleibt (26.12.2026).

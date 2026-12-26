@@ -14,7 +14,8 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 | `HeuteWidget` | Widget auf dem Startbildschirm |
 | `AboPlugin` | Google-Play-Abos `plus` und `pro`, noch ausgeschaltet |
 | `GooglePlugin` | Anmelden mit Google über den Android Credential Manager, gibt nur den Ausweis (idToken) an den Web-Teil |
-| `DatenschutzActivity` | Datenschutz für Health Connect |
+| `MainActivity` | Start der App ohne Titelleiste. Stürzt der eingebaute Browser ab, lädt sie die Seite neu, höchstens dreimal in 10 Minuten |
+| `DatenschutzActivity` | Datenschutz für Health Connect. Lädt die öffentliche Seite mit dem Impressum, ohne Netz die Fassung aus dem Paket |
 
 ## Bauen
 
@@ -44,7 +45,7 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 
 - Das Entwicklerkonto gibt es erst ab 18 und es kostet einmalig 25 US-Dollar ([Quelle](https://support.google.com/googleplay/android-developer/answer/6112435)). Google prüft dabei die Identität.
 - Neue private Konten brauchen vor der Veröffentlichung einen geschlossenen Test mit mindestens 12 Testern, 14 Tage am Stück ([Quelle](https://support.google.com/googleplay/android-developer/answer/14151465)).
-- Datenschutz-Adresse: `https://jarvis-sketch-ui.github.io/Heimtraining/recht/datenschutz.html`, Konto löschen: `.../recht/konto-loeschen.html`. Beide sind erst online, wenn Version 33 hochgeladen ist, und brauchen das ausgefüllte Impressum.
+- Datenschutz-Adresse: `https://jarvis-sketch-ui.github.io/Heimtraining/recht/datenschutz.html`, Konto löschen: `.../recht/konto-loeschen.html`. Beide sind online, brauchen aber noch das ausgefüllte Impressum.
 - Formulare: Datensicherheit, Gesundheits-Apps mit Health Connect ([Quelle](https://support.google.com/googleplay/android-developer/answer/12991134)), Dienst im Vordergrund mit Standort, Zielgruppe ab 13, Altersfreigabe.
 - Texte liegen in `werkstatt/playstore/texte/`, `python3 werkstatt/playstore/pruefen.py` prüft Texte und Bilder. Symbol, Titelbild und acht Bildschirmfotos liegen in `werkstatt/playstore/bilder/`.
 - Empfehlung: kostenlos starten, Bezahlen später.

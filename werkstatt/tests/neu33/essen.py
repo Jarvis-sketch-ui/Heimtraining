@@ -33,7 +33,7 @@ with sync_playwright() as p:
     supp=[{'id':'w1','k':'whey','name':'Whey','dose':30,'u':'g','freq':'daily','times':1,'n':3,'p':.8,'kc':4,'on':1},{'id':'k1','k':'kreatin','name':'Krea','dose':3,'u':'g','freq':'week','times':1,'n':3,'on':1}]
     log={'2026-12-24':{'w1':{'c':1,'t':0}},'2026-12-21':{'k1':{'c':1,'t':0}},'2026-12-23':{'k1':{'c':1,'t':0}},'2026-12-25':{'k1':{'c':1,'t':0}}}
     n=Nutzer(p,'e','2026-12-25',store=st(supp=supp,suppLog=log,myFood=[{'n':'Testbier','br':'','k':43,'p':.5,'c':3,'f':0,'pg':0,'pl':'','pk':500,'ml':1,'tr':0,'b':'4012345678901'}]),csp=False); n.ctx.add_init_script(STUB); mode={'zx':0,'off':'aus'}; anfr=[]
-    n.ctx.route('**/cdn.jsdelivr.net/**',lambda r:r.fulfill(status=200,body=ZX,headers={**CORS,'content-type':'text/javascript'}) if mode['zx'] else r.abort())
+    n.ctx.route('**/zxing/index.min.js',lambda r:r.fulfill(status=200,body=ZX,headers={**CORS,'content-type':'text/javascript'}) if mode['zx'] else r.abort())
     def off(r):
         anfr.append(r.request.url)
         if mode['off']=='aus': return r.abort()

@@ -12,7 +12,8 @@
 - **KI-Coach:** `server/ki` (Cloudflare Worker mit Workers AI). Er prüft Anmeldung und Pro, begrenzt Fragen und hilft bei Krisenwörtern mit Notrufnummern. Die Android-App (Herkunft `https://localhost`) ist erlaubt, angezeigt wird der Chat dort erst mit `config/app.droid.ki` (Admin-App, Preise). Solange `droid.kauf` aus ist, braucht es dort kein Pro. Die Liste der Krisensätze steht wortgleich in `server/ki/src/krise.js` und `index.html` (`node werkstatt/ki-dienst/krise.mjs`).
 - **Bilderkennung:** `ki/` läuft auf dem Gerät. Die großen Dateien merkt sie sich selbst (`ht-ki-1`), ihr Programm merkt sich `sw.js` (`ht-kip-1`), damit sie auch ohne Netz startet. Karte: MapLibre in `karte/`, Kacheln von OpenFreeMap, nur nach Zustimmung.
 - **Läufe:** `LM` rechnet Strecke und Zeit, `RTE` speichert den Weg klein, einzeln unter `routes`.
-- **Rechtstexte:** `werkstatt/recht/texte.py` ist die Quelle, `recht/*.html` das Ergebnis, die App zeigt dieselben Seiten. Name und Anschrift kommen aus der Admin-App (`config/app`, Feld `imp`).
+- **Rechtstexte:** `werkstatt/recht/texte.py` ist die Quelle, `recht/*.html` das Ergebnis, die App zeigt dieselben Seiten. Name und Anschrift kommen aus der Admin-App (`config/app`, Feld `imp`). In die Texte gehören keine langen Striche, `bau.py` bricht sonst ab.
+- **Eigene Kopien:** Firebase 10.12.2 liegt in `fb/`, der Barcode-Leser in `zxing/`. So fragt die Website beim Öffnen keinen fremden Server. `sw.js` hält `fb/` für den Start ohne Netz bereit (`ht-fb-1`, bei einer neuen Fassung `ht-fb-2`).
 - **Fassungen:** Website (`HT_SITE`), private Artifact-Fassung (alles frei, ohne Firebase), Vorschau (`HT_DEMO`, Beispieldaten), Android (`HTNativ`).
 - **Schutz:** CSP mit Prüfsummen, SRI, `esc()` für alle Eingaben, `rein()` für Sicherungen, `frRein()` für Daten von Freunden.
 
@@ -55,100 +56,123 @@
 - Sicherung laden: `bkForm` lässt nur herein, was die richtige Form hat. Einträge kommen dazu, bei gleichem Eintrag gilt der auf dem Gerät, Plan und Einstellungen kommen aus der Datei. Der Stand davor liegt danach unter den automatischen Ständen.
 - Tests: `werkstatt/tests/neu33/daten.py` und `daten2.py`, mit `HT_EMU=1` gegen den echten Emulator, dazu `HT_REGELN=neu` oder `alt` mit den richtigen Regeln.
 
-## Wo steht was in index.html (Zeilen am 25.12.2026)
+## Einwilligung und Gesundheitsdaten (seit Version 34)
+- `cfg.ok = { v, t }` ist das Ja zu den AGB, `OKV` die Fassung. **Bei jeder echten Änderung der AGB `OKV` um 1 erhöhen**, dann fragt die App alle einmal neu. Alter ist Pflicht, Gesundheitsdaten sind ein eigenes, freiwilliges Häkchen.
+- `cfg.ges = { j, n }` merkt sich das letzte Ja und das letzte Nein zu Gesundheitsdaten, `null` heißt: nie einzeln gefragt, dann gilt `cfg.ok`. `ohneG(c)` ist wahr, wenn das Nein neuer ist. Beim Abgleich zählt von beiden Seiten jeweils der höhere Wert.
+- Was Gesundheit ist, steht an einer Stelle: `GESL` (Listen, werden gelöscht) und `GESE` (einzelne Werte, werden geleert). `gesOhne` sagt, was von einem Eintrag übrig bleibt: Ein kranker Tag bleibt eine Pause, damit die Serie stimmt. **Neue Felder mit Gesundheitsdaten dort eintragen.**
+- Widerruf (`gesWeg`): leert die Einstellungen, die Uhr-Werte, die automatischen Stände und den KI-Chat, auf jedem Gerät, sobald es das neue Nein sieht (`gesNach`). Alte Gesundheitsdaten eines Geräts, das das Nein noch nicht kannte, lässt `cfgMerge` nicht mehr herein, Trainings und Läufe immer.
+- Trägt jemand nach dem Nein etwas ein, hält `gesWache` (am Anfang von `persist`) es in `GESH` fest und fragt. Erst nach dem Ja wird es gespeichert. `gesErst(f)` fragt vorher, etwa bei der Uhr und beim KI-Coach.
+- Version 33 kennt `ges` nicht und kann Gesundheitsdaten wieder hochladen. Die neue Version löscht sie dann noch einmal, höchstens fünfmal je Sitzung (`gesM`).
+- **Ohne Konto:** `S.gf` heißt, dass Daten aus der Zeit ohne Konto auf die Frage warten. Solange wird nichts hochgeladen, und ein Nein von vorher löscht nichts im Konto.
+- Die geheime Adresse der Uhr löscht `uhrZu`. Klappt das ohne Netz nicht, steht sie bis dahin in `…:uhx` (`uhxLos`).
+- Tests: `werkstatt/tests/neu33/schutz.py` (`wider` bis `wider7`, `wuerfel`), `werkstatt/tests/sim/einr2.py` und `zust.py`.
 
-- 1372: state
-- 1380: v28: Calisthenics lernen
-- 1516: v29: Daten von der Apple Watch
-- 1554: sammelt einzelne Messungen und rechnet daraus Tageswerte
-- 1593: Text aus dem Kurzbefehl
-- 1626: Export aus der Health-App: export.zip auf dem Gerät lesen
-- 1721: deload: a lighter week that leaves the plan itself untouched
-- 1736: calculations
-- 1818: views
-- 2040: muscles
-- 2107: coach engine: personal strength, load, recovery, readiness
-- 2219: v29: Vitalwerte, dein eigener Normalbereich
-- 2241: andere Sportarten von der Uhr zählen in Belastung und Erholung
-- 2260: Bereitschaft aus bis zu 21 Faktoren
-- 2311: Leistung je Tag und was bei dir einen Unterschied macht
-- 2348: Form: Fitness (42 Tage) gegen Müdigkeit (7 Tage)
-- 2356: jede Übung: geht es voran, und wenn nicht, warum?
-- 2380: Ferien und Feiertage: Tage ab 1.12.2026, Quelle OpenHolidays (ODbL), reicht bis Sommer 2030
-- 2391: Schlafplan für heute Abend
-- 2400: Gleichgewicht
-- 2405: Wachstum: nur für 10 bis 17 Jahre, aus deinen Größen-Einträgen
-- 2443: profile: age and height tune recovery, step size, deload timing
-- 2497: weekly review
-- 2539: deload advice
-- 2559: exercise guides
-- 2585: exercise library: 100 exercises, text only, with equipment and muscles
-- 2691: 3: warm-up and stretching, chosen by today's muscles
-- 2724: 2: badges and records
-- 2760: "what is new": shown once per device after each update
-- 2825: monthly goals: targets come from last month, finished ones are stored and give points
-- 2849: jogging, body measurements, weekly goal, reminders
-- 2961: rank, badges, daily check, widget details
-- 3230: 4: monthly max test
-- 3242: 5: move a training
-- 3252: exercise library: search, filter by muscle, level and equipment
-- 3269: adjust today: shorter, easier, without a muscle group
-- 3297: 8-week programs: test, plan, final test
-- 3352: 6: several plans
-- 3363: one plan proposal from the coach
-- 3405: coach: rule-based progression + optional answers from Claude
-- 3469: v29: Coach, Hinweise nach Wichtigkeit
-- 3525: Bausteine
-- 3590: Fragen, ohne KI aus deinen Daten beantwortet
-- 3606: worauf sich der Coach stützt
-- 3665: KI-Coach: freie Fragen. Website: eigener Dienst bei Cloudflare, Claude-Version: Claude
-- 3777: Glas zum Anfassen: alles bleibt an seinem Platz, dehnt sich aber leicht; Linsen lassen sich ziehen
-- 3866: Hintergrund und Widgets in einem Bild: weiches Farblicht, das sich in den Glaskarten wirklich bricht
-- 4059: rest timer
-- 4072: sheets
-- 4229: workout mode: guided, full screen, every set saved at once
-- 4321: actions
-- 4619: sync (per-person data in the artifact's database)
-- 4698: website: accounts with Firebase (e-mail, password, confirmation link)
-- 5116: v29: Apple Watch verbinden
-- 5207: v17: subscriptions, legal, backup, records
-- 5349: legal texts (operator data comes from the admin app)
-- 5354: backup: file, text, automatic snapshots
-- 5411: personal records
-- 5460: v17: supplements
-- 5565: v17: food and drinks
-- 5570: Getränke: zählen mit ihrem Wasseranteil zum Trinken, egal ob gesucht, gescannt oder fotografiert
-- 5631: Portionen: zu jedem Lebensmittel passende Mengen
-- 5783: Zählen: aus 17 Körperpunkten wird eine Bewegung von 0 (Start) bis 1 (ganz ausgeführt)
-- 5837: Kamera zählt mit: Bild bleibt auf dem Gerät, die Punkte rechnet ein Hintergrund-Arbeiter aus
-- 5934: Foto: Bilderkennung direkt auf dem Gerät (Website) oder über Claude (private Version)
-- 5953: Foto: ganze Teller. Aus den Bereichen im Bild wird eine Liste, ohne Doppeltes und ohne Zutaten eines fertigen Gerichts
-- 6125: nutrition and supplements inside the coach
-- 6144: v17: friends and leaderboard (website with account)
-- 6235: v17: charts, section looks, motion
-- 6317: example data for the private preview
-- 6359: v18: invite friends, first-run intro, share pictures
-- 6403: share pictures
-- 6446: intro on the very first start
-- 6547: Calisthenics: Stand, Steigerung und Wochenplan
-- 6608: Calisthenics: Ansichten
-- 6696: Lauf-Motor: macht aus GPS-Punkten Strecke, Zeit und Kilometerzeiten. Gleiche Rechnung wie in der Android-App
-- 6743: Strecken: liegen einzeln, damit die App beim Start schnell bleibt
-- 6751: Karte: wird erst geladen, wenn man sie erlaubt. Sonst zeichnet die App nur die Linie
-- 6787: Lauf aufzeichnen
-- 6890: gespeicherten Lauf ansehen
-- 6912: v32: Einrichtung, Plan-Baukasten, Führung und Hilfe
-- 6913: Plan-Baukasten: wählt Übungen nach Stand, Geräten, Zeit und Ziel
-- 6961: Einrichtung nach der ersten Anmeldung
-- 7021: Führung: dunkelt ab und zeigt nacheinander die wichtigen Stellen
-- 7086: Hilfe: Führungen und häufige Fragen
-- 7110: v32: Rechtstexte. Die App zeigt dieselben Seiten, die auch öffentlich unter recht/ stehen
-- 7121: Einwilligung: einmal, bevor etwas gespeichert wird. Danach kommt für Neue die Einrichtung
-- 7146: v32: Android-App. Alles hier läuft nur in der installierten App (window.HTNativ), nie auf der Website
-- 7148: Mitteilungen: Training, Serie und Schlafenszeit. Die nächsten 14 Tage werden bei jeder Änderung neu geplant
-- 7161: Widget auf dem Startbildschirm
-- 7168: Health Connect: die Sammelstelle von Android für Gesundheitsdaten (früher Google Fit)
-- 7226: Zurück-Taste: schließt immer das Oberste. false heißt: App in den Hintergrund
-- 7240: Lauf: Anschluss an den Dienst, der im Hintergrund aufzeichnet
-- 7250: Abo in der App: solange Bezahlen aus ist, sind alle Funktionen frei
-- 7267: Start der App
+## Glas (seit Version 34)
+- Zwei Malflächen: `WELLE` malt Hintergrund und Karten, `Glas` die Leisten darüber. Unter die Leisten kommt kein Bild der ganzen Seite mehr, sondern nur der Streifen, der wirklich unter dem Glas liegt (`streifen`), mit Hintergrund und Karten frisch gemalt (`szene`) und der Schrift aus einem Ring von Kacheln (`kachel`).
+- Kacheln entstehen in Pausen, beim Scrollen nur die fehlende. `Glas.seite()` wirft sie bei einer neuen Seite weg, `Glas.wach()` meldet, dass sich der Hintergrund bewegt hat. `takt` bremst die Bewegung im Ruhezustand.
+- Der Seitenwechsel läuft über CSS (`#page.herein`), nicht mehr Bild für Bild im Programm.
+- Leiste oben: Ein altes Symbol auf dem iPhone-Startbildschirm lässt die Seite hinter der Uhrzeit beginnen (`altkopf`), dort legt iOS 26 seine eigene Unschärfe darüber. Die App hält deshalb Abstand (`--oben`, `--saum`, `#rand`). Mit einem neu angelegten Symbol beginnt die Seite unter der Uhrzeit.
+
+## Wo steht was in index.html (Zeilen am 26.12.2026)
+
+- 1405: Start
+- 1456: state
+- 1468: v28: Calisthenics lernen
+- 1615: v29: Daten von der Apple Watch
+- 1658: sammelt einzelne Messungen und rechnet daraus Tageswerte
+- 1697: Text aus dem Kurzbefehl
+- 1730: Export aus der Health-App: export.zip auf dem Gerät lesen
+- 1772: Abgleich der Einstellungen (cfg): Eintrag für Eintrag statt „der Neuere gewinnt ganz“
+- 1818: Einwilligung für Gesundheitsdaten. Ist das letzte Nein neuer als das letzte Ja, bleiben nur Plan und Training
+- 1990: deload: a lighter week that leaves the plan itself untouched
+- 2012: vergangene Tage bleiben, wie sie waren
+- 2046: calculations
+- 2127: views
+- 2351: muscles
+- 2419: coach engine: personal strength, load, recovery, readiness
+- 2531: v29: Vitalwerte, dein eigener Normalbereich
+- 2553: andere Sportarten von der Uhr zählen in Belastung und Erholung
+- 2572: Bereitschaft aus bis zu 21 Faktoren
+- 2644: Leistung je Tag und was bei dir einen Unterschied macht
+- 2684: Form: Fitness (42 Tage) gegen Müdigkeit (7 Tage)
+- 2692: jede Übung: geht es voran, und wenn nicht, warum?
+- 2718: Ferien und Feiertage: Tage ab 1.12.2026, Quelle OpenHolidays (ODbL), reicht bis Sommer 2030
+- 2729: Schlafplan für heute Abend
+- 2738: Gleichgewicht
+- 2743: Wachstum: nur für 10 bis 17 Jahre, aus deinen Größen-Einträgen
+- 2781: profile: age and height tune recovery, step size, deload timing
+- 2835: weekly review
+- 2877: deload advice
+- 2897: exercise guides
+- 2923: exercise library: 100 exercises, text only, with equipment and muscles
+- 3029: 3: warm-up and stretching, chosen by today's muscles
+- 3062: 2: badges and records
+- 3098: "what is new": shown once per device after each update
+- 3165: monthly goals: targets come from last month, finished ones are stored and give points
+- 3189: jogging, body measurements, weekly goal, reminders
+- 3305: rank, badges, daily check, widget details
+- 3575: 4: monthly max test
+- 3590: 5: move a training
+- 3601: exercise library: search, filter by muscle, level and equipment
+- 3618: adjust today: shorter, easier, without a muscle group
+- 3647: 8-week programs: test, plan, final test
+- 3702: 6: several plans
+- 3713: one plan proposal from the coach
+- 3757: coach: rule-based progression + optional answers from Claude
+- 3824: v29: Coach, Hinweise nach Wichtigkeit
+- 3881: Bausteine
+- 3951: Fragen, ohne KI aus deinen Daten beantwortet
+- 3967: worauf sich der Coach stützt
+- 4029: KI-Coach: freie Fragen. Website: eigener Dienst bei Cloudflare, Claude-Version: Claude
+- 4080: Meldungen an den Betreiber, ohne Konto-Kennung
+- 4212: Glas zum Anfassen: alles bleibt an seinem Platz, dehnt sich aber leicht; Linsen lassen sich ziehen
+- 4301: Hintergrund und Widgets in einem Bild: weiches Farblicht, das sich in den Glaskarten wirklich bricht
+- 4533: rest timer
+- 4546: sheets
+- 4706: workout mode: guided, full screen, every set saved at once
+- 4798: actions
+- 5109: sync (per-person data in the artifact's database)
+- 5190: Einwilligung zurücknehmen: Gesundheitsdaten weg, Plan, Trainings und Läufe bleiben
+- 5290: website: accounts with Firebase (e-mail, password, confirmation link)
+- 5861: v29: Apple Watch verbinden
+- 5958: v17: subscriptions, legal, backup, records
+- 6125: legal texts (operator data comes from the admin app)
+- 6130: backup: file, text, automatic snapshots
+- 6208: personal records
+- 6257: v17: supplements
+- 6385: v17: food and drinks
+- 6392: Getränke: zählen mit ihrem Wasseranteil zum Trinken, egal ob gesucht, gescannt oder fotografiert
+- 6457: Portionen: zu jedem Lebensmittel passende Mengen
+- 6671: Zählen: aus 17 Körperpunkten wird eine Bewegung von 0 (Start) bis 1 (ganz ausgeführt)
+- 6725: Kamera zählt mit: Bild bleibt auf dem Gerät, die Punkte rechnet ein Hintergrund-Arbeiter aus
+- 6824: Foto: Bilderkennung direkt auf dem Gerät (Website) oder über Claude (private Version)
+- 6845: Foto: ganze Teller. Aus den Bereichen im Bild wird eine Liste, ohne Doppeltes und ohne Zutaten eines fertigen Gerichts
+- 7019: nutrition and supplements inside the coach
+- 7038: v17: friends and leaderboard (website with account)
+- 7232: v17: charts, section looks, motion
+- 7314: example data for the private preview
+- 7357: v18: invite friends, first-run intro, share pictures
+- 7407: share pictures
+- 7450: intro on the very first start
+- 7551: Calisthenics: Stand, Steigerung und Wochenplan
+- 7616: Calisthenics: Ansichten
+- 7704: Lauf-Motor: macht aus GPS-Punkten Strecke, Zeit und Kilometerzeiten. Gleiche Rechnung wie in der Android-App
+- 7755: Strecken: liegen einzeln, damit die App beim Start schnell bleibt
+- 7778: Karte: wird erst geladen, wenn man sie erlaubt. Sonst zeichnet die App nur die Linie
+- 7814: Lauf aufzeichnen
+- 7925: gespeicherten Lauf ansehen
+- 7947: v32: Einrichtung, Plan-Baukasten, Führung und Hilfe
+- 7948: Plan-Baukasten: wählt Übungen nach Stand, Geräten, Zeit und Ziel
+- 8003: Einrichtung nach der ersten Anmeldung
+- 8066: Führung: dunkelt ab und zeigt nacheinander die wichtigen Stellen
+- 8136: Hilfe: Führungen und häufige Fragen
+- 8163: v32: Rechtstexte. Die App zeigt dieselben Seiten, die auch öffentlich unter recht/ stehen
+- 8180: Einwilligung: einmal, bevor etwas gespeichert wird. Danach kommt für Neue die Einrichtung
+- 8212: v32: Android-App. Alles hier läuft nur in der installierten App (window.HTNativ), nie auf der Website
+- 8214: Mitteilungen: Training, Serie und Schlafenszeit. Die nächsten 14 Tage werden bei jeder Änderung neu geplant
+- 8227: Widget auf dem Startbildschirm
+- 8234: Health Connect: die Sammelstelle von Android für Gesundheitsdaten (früher Google Fit)
+- 8297: Zurück-Taste: schließt immer das Oberste. false heißt: App in den Hintergrund
+- 8312: Lauf: Anschluss an den Dienst, der im Hintergrund aufzeichnet
+- 8326: Abo in der App: solange Bezahlen aus ist, sind alle Funktionen frei
+- 8345: Start der App

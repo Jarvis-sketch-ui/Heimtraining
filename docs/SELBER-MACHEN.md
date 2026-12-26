@@ -50,7 +50,8 @@ Die Regeln schützen die Daten aller Nutzer. **Erst eintragen, wenn Version 33 a
 
 1. Leg ein neues Postfach nur für die App an, ohne deinen Namen in der Adresse. Diese Adresse sehen später alle.
 2. Admin-App öffnen, unten auf „Impressum“.
-3. Name, Anschrift und die neue E-Mail eintragen, speichern. Bist du unter 18, tragen deine Eltern sich ein.
+3. Name, Straße, **Postleitzahl und Ort** und die neue E-Mail eintragen, speichern. Bist du unter 18, tragen deine Eltern sich ein.
+4. Nur du trägst das ein, nicht Claude: Das Projekt auf GitHub ist öffentlich, dort dürfen die Angaben nicht hinein. Alle Rechtstexte holen sie sich danach von selbst.
 
 Das steht dann öffentlich in der App. Ohne Impressum lehnt Google die App ab.
 

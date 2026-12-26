@@ -1,10 +1,10 @@
-# Stand vom 25. Dezember 2026
+# Stand vom 26. Dezember 2026
 
 | Wo | Version |
 |---|---|
 | Echte Website | 33, seit dem 25. Dezember |
 | Testseite `/test/` | 33, seit dem 25. Dezember |
-| Zweig `werkstatt` | 33, auf GitHub gesichert (Entwurf Nr. 1, nie zusammenführen) |
+| Zweig `werkstatt` | 34, fertig gebaut, noch nicht hochgeladen. Auf GitHub gesichert (Entwurf Nr. 1, nie zusammenführen) |
 
 ## Der große Auftrag
 
@@ -12,7 +12,21 @@ App fehlerfrei machen, als Android-App in den Google Play Store bringen (Apple s
 
 ## Wichtig zuerst
 
-**Version 30 (bis 25. Dezember online) speichert Einstellungen nicht mehr in der Wolke, sobald eine Körpergröße eingetragen ist.** `prof.hs` ist eine Liste in einer Liste, das lehnt Firestore ab (mit der echten Bibliothek 10.12.2 nachgestellt). Betroffen sind Plan, Läufe, Essen, Gewicht und Profil, Trainingssätze nicht. Auf dem Gerät ist alles da. Version 33 behebt das und führt beim ersten Start alles zusammen. Darum: Version 33 bald online bringen, bis dahin Sicherung als Datei.
+**Version 34 wartet auf das Ja des Nutzers**, erst für die Testseite, dann für die echte Website. Achtung: `veroeffentlichen.sh test` lädt auch `recht/`, `fb/` und `zxing/` hoch, die Rechtstexte der echten Website ändern sich also schon dabei. Sie beschreiben Version 34, darum bald danach auch `echt`.
+
+**Offene Entscheidungen des Nutzers** (Einzelheiten in `privat/befunde/`): Mindestalter 13 oder 16, Uhr-Werte nur auf dem Gerät oder im Konto, Frage an Google zum Kontotyp, neue Nummer 11 der AGB.
+
+**Version 30 (bis 25. Dezember online) speichert Einstellungen nicht mehr in der Wolke, sobald eine Körpergröße eingetragen ist.** `prof.hs` ist eine Liste in einer Liste, das lehnt Firestore ab (mit der echten Bibliothek 10.12.2 nachgestellt). Betroffen sind Plan, Läufe, Essen, Gewicht und Profil, Trainingssätze nicht. Auf dem Gerät ist alles da. Version 33 behebt das und führt beim ersten Start alles zusammen. Seit dem 25. Dezember ist Version 33 online.
+
+## Fertig in Version 34
+
+- **Gesundheitsdaten freiwillig:** eigenes Häkchen, in den Einstellungen widerrufbar. Dann löscht die App nur die Gesundheitsdaten, auf allen Geräten. Plan, Trainings und Läufe bleiben. Alle Nutzer werden einmal neu gefragt.
+- **Rechtstexte:** 36 Punkte geprüft und gegengeprüft, Wortlaut angepasst. Offen ist nur, was der Nutzer entscheiden muss.
+- **Weniger fremde Server:** Firebase und Barcode-Leser liegen auf der eigenen Website. Vor der Zustimmung geht keine Anfrage an Google.
+- **Joggen:** Die Auswahl heißt „Dein Ziel“, darunter steht, was sie tut. Beim Laufen steht am Balken, wie weit es noch ist.
+- **Leiste oben:** Abstand und weicher Rand auf allen Seiten. Ganz weg geht die iOS-Unschärfe nur mit einem neu angelegten Symbol auf dem Startbildschirm.
+- **Glas:** weniger Arbeit beim Scrollen und beim Seitenwechsel, gleiches Aussehen. Gemessen am Rechner, nicht am iPhone.
+- **Android:** keine Titelleiste, Neustart der Seite nach einem Absturz des eingebauten Browsers, Datenschutz-Seite mit Impressum.
 
 ## Fertig in Version 33
 
