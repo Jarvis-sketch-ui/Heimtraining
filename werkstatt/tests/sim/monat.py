@@ -22,19 +22,18 @@ with sync_playwright() as p:
     for i,tag in enumerate(tage(START,N)):
         wt=D.date.fromisoformat(tag).weekday(); uhr=R.choice(['06:50','12:30','16:45','18:20','21:15']); n.heute(tag,uhr)
         if i==0:
-            for _ in range(3): n.k('[data-a=onbNext]',400,False)
-            n.k('[data-a=onbEnd]',600,False); meld('nach Einführung')
-            n.pg.wait_for_timeout(2600)
-            if not n.da('#einr'): print('  !! Einrichtung kommt nicht')
-            n.pg.fill('#ein-age',str(P['alter'])); n.pg.fill('#ein-h',str(P['h_cm'])); n.pg.fill('#ein-kg',P['kg']); n.k(f"[data-a=einSet][data-k=sex][data-v={P['sex']}]",150); n.k('[data-a=einNext]',400)
-            n.k(f"[data-a=einSet][data-k=pu][data-v='{dict(lena=3,marco=22,ute=0)[wer]}']",700); n.k(f"[data-a=einSet][data-k=goal][data-v={dict(lena='all',marco='kraft',ute='ausdauer')[wer]}]",100); n.k('[data-a=einNext]',400)
+            n.warte('#onb [data-a=onbEnd]'); n.k('[data-a=onbEnd][data-m=signup]',100); n.warte('#onb',weg=True); meld('nach Einführung')
+            n.warte('#zust'); n.pg.wait_for_timeout(300); n.k('[data-a=zuTog][data-k=a]',150); n.k('[data-a=zuTog][data-k=b]',150); n.k('[data-a=zuOk]',100)
+            if not n.warte('#einr',muss=False): print('  !! Einrichtung kommt nicht')
             soll=dict(lena=[0,2,4],marco=[0,1,3,4,5],ute=[1,4])[wer]
-            for d in range(7):
-                an=n.ev("d=>document.querySelector('#einr [data-a=einTag][data-d=\"'+d+'\"]').getAttribute('aria-pressed')=='true'",d)
-                if an!=(d in soll): n.k(f'#einr [data-a=einTag][data-d="{d}"]',80)
-            n.k(f"[data-a=einSet][data-k=dur][data-v='{dict(lena=30,marco=45,ute=15)[wer]}']",100); n.k('[data-a=einNext]',400)
-            for g in dict(lena=['stuhl'],marco=['stange','hantel','stuhl'],ute=['band','stuhl'])[wer]: n.k(f'[data-a=einGer][data-k={g}]',80)
-            n.k('[data-a=einNext]',500); meld('Plan-Vorschlag'); L.append(n.shot(f'm_{wer}_plan')); print(n.text('#einr .eplan').replace('\n',' ')[:700]); n.k('[data-a=einOk]',1500); n.k('[data-a=tourGo]',900)
+            einrichten(n,P['alter'],P['h_cm'],P['kg'],P['sex'],pu=dict(lena=3,marco=22,ute=0)[wer],goal=dict(lena='all',marco='kraft',ute='ausdauer')[wer],tage=soll,dur=dict(lena=30,marco=45,ute=15)[wer],
+                geraete=dict(lena=['stuhl'],marco=['stange','hantel','stuhl'],ute=['band','stuhl'])[wer],ber=('coach','food','run','fr') if wer=='marco' else ('coach','food','run'),fertig=False)
+            meld('Plan-Vorschlag'); L.append(n.shot(f'm_{wer}_plan')); print(n.text('#einr .eplan').replace('\n',' ')[:700]); n.k('[data-a=einOk]',600)
+            # Hinweis auf Plus: nur für Ute (62, kostenlos). Lena ist 15, Marco hat schon Pro
+            abo=n.da('#einr .eabo'); print('Hinweis auf Plus:',abo)
+            if abo!=(wer=='ute'): print('  !! Hinweis auf Plus',wer,abo)
+            if abo: meld('Hinweis auf Plus'); n.k('[data-a=aboNein]',100)
+            n.warte('#einr',weg=True); n.pg.wait_for_timeout(700); n.k('.neuhier [data-a=tourAb]',900)
             for _ in range(20):
                 if not n.da('#tour .tkarte') : break
                 n.k('[data-a=tourNext]',450,False); 

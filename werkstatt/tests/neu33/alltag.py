@@ -12,13 +12,13 @@ def start(p,plan=PLAN,**k):
     c={'u':5,'ex':[{'id':'bu','name':'Burpees','type':'reps','goal':0},{'id':'su','name':'Sit-ups','type':'reps','goal':0}],'plan':plan,'b2':1,'prof':{'age':20,'h':180,'sex':'m','hs':[]},'weight':[{'d':MO,'kg':75}],'set':{'theme':'dark','accent':'blue','rest':0,'start':int(D.datetime.fromisoformat(MO+'T00:00').timestamp()*1000)},
        'cal':{'from':MO,'goals':['kr'],'days':[0,2,4],'dur':30,'mode':'solo','bar':1,'lv':{'kr':[[MO,1]]},'pain':{},'fertig':{},'up':[],'off':0}}
     return Nutzer(p,'a',MO,store={'test_users/u1/docs/cfg':c},**k)
-namen=lambda n: n.ev("()=>[...document.querySelectorAll('#page .ex-name h3')].map(e=>e.innerText)")
+namen=lambda n: n.ev("()=>[...document.querySelectorAll('#page .uebl .uebn b')].map(e=>e.innerText)")
 with sync_playwright() as p:
     n=start(p); n.heute('2026-11-09'); n.pg.wait_for_timeout(500); n.k('#page [data-a=moveDo]',400)
     n.heute('2026-11-10'); n.pg.wait_for_timeout(500); v=namen(n); ok('Montags Skill-Training steht am Dienstag dabei',v[:1]==['Sit-ups'] and len(v)>2 and 'Burpees' not in v,v)
     n.tab('plan'); n.k('#page [data-a=tab][data-t=cal]',400); n.k('[data-a=calStart]',400); n.k('[data-a=csNext]',300); n.k('[data-a=csSet][data-k=dur][data-v="45"]',200); n.k('[data-a=csNext]',300); n.k('[data-a=csNein]',300); n.k('[data-a=csNext]',600)
     n.tab('today'); w=namen(n); ok('Skill-Plan geändert: das verschobene Skill-Training bleibt eins, der pausierte Montag taucht nicht auf',set(v)<=set(w) and 'Burpees' not in w,(v,w))
-    n.tab('plan'); n.k('#page [data-a=planDay][data-d="2"]',300); n.k('#page [data-a=exNew]',400); n.pg.fill('#sheet input','Testübung'); n.k('#sheet [data-a=exSave]',400); n.pg.wait_for_timeout(1500)
+    n.tab('plan'); n.k('#page [data-a=planDay][data-d="2"]',300); n.k('#page [data-a=faltTog][data-k=ueb]',400); n.k('#page [data-a=exNew]',400); n.pg.fill('#sheet input','Testübung'); n.k('#sheet [data-a=exSave]',400); n.pg.wait_for_timeout(1500)
     P=n.store()['test_users/u1/docs/cfg']['plan']; ok('neue Übung an einem pausierten Tag ändert den ausgeblendeten Plan nicht',[[q['x'] for q in P[str(i)]] for i in range(7)]==[['bu'],['su'],['bu'],['su'],['bu'],[],[]],P); ok('keine Fehler',not n.F,n.F[:3])
     n.ev("()=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.t='more';document.querySelector('#page').append(b);b.click();b.remove()}"); n.pg.wait_for_timeout(500)
     with n.pg.expect_download() as dl: n.k('[data-a=bkFile]',300)
