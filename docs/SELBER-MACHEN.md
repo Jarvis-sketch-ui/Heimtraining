@@ -77,7 +77,7 @@ Solange du das nicht machst, sieht niemand etwas davon. Am besten am Computer. A
 1. `console.firebase.google.com` öffnen und dein Projekt „heimtraining“ antippen.
 2. Links auf „Authentication“ (steht unter „Sicherheit“ oder „Entwickeln“), oben auf „Anmeldemethode“.
 3. Auf „Neuen Anbieter hinzufügen“, dann auf „Google“.
-4. Den Schalter „Aktivieren“ einschalten. Bei „Öffentlicher Name des Projekts“ `Heimtraining` eintragen.
+4. Den Schalter „Aktivieren“ einschalten. Bei „Öffentlicher Name des Projekts“ `Mantaro` eintragen.
 5. Bei „Support-E-Mail“ eine Adresse auswählen. Nutzer können sie bei der Anmeldung sehen. Hast du die neue App-Adresse aus Schritt 3 als Google-Konto, nimm die.
 6. Auf „Speichern“ tippen.
 7. In der Liste noch einmal auf „Google“ tippen und „Web-SDK-Konfiguration“ aufklappen. Dort steht die **Web-Client-ID**. Sie endet auf `.apps.googleusercontent.com`.

@@ -1,4 +1,4 @@
-Heimtraining begleitet dich beim Training mit dem eigenen Körpergewicht. Du sagst, was du erreichen willst und wie viel Zeit du hast. Die App stellt dir daraus einen Plan zusammen und passt ihn an, wenn es leichter oder schwerer werden soll.
+Mantaro begleitet dich beim Training mit dem eigenen Körpergewicht. Du sagst, was du erreichen willst und wie viel Zeit du hast. Die App stellt dir daraus einen Plan zusammen und passt ihn an, wenn es leichter oder schwerer werden soll.
 
 TRAINIEREN
 • 102 Übungen mit Anleitung, mehr als die Hälfte ganz ohne Geräte
@@ -42,4 +42,4 @@ GUT ZU WISSEN
 • Für Jugendliche ab 13. Unter 16 brauchst du das Okay deiner Eltern.
 
 WICHTIGER HINWEIS
-Heimtraining ist kein Medizinprodukt. Die App dient nicht dazu, Krankheiten zu erkennen, zu behandeln, zu heilen oder zu verhindern. Alle Werte und Vorschläge sind nur zur Orientierung beim Sport gedacht. Frag bei gesundheitlichen Fragen, Schmerzen oder Vorerkrankungen einen Arzt oder eine Ärztin, bevor du trainierst.
+Mantaro ist kein Medizinprodukt. Die App dient nicht dazu, Krankheiten zu erkennen, zu behandeln, zu heilen oder zu verhindern. Alle Werte und Vorschläge sind nur zur Orientierung beim Sport gedacht. Frag bei gesundheitlichen Fragen, Schmerzen oder Vorerkrankungen einen Arzt oder eine Ärztin, bevor du trainierst.

@@ -46,7 +46,7 @@ Anmelden unter `https://play.google.com/console/signup`.
 
 **Was du auswählst**
 
-- Kontotyp: `Privat` (englisch „Personal“). Achtung: Google verlangt ein Konto für Organisationen bei „Health apps, such as medical apps“. Heimtraining ist keine medizinische App. An anderer Stelle zählt Google aber auch Fitness-Apps zu den Gesundheits-Apps. Frag deshalb den Support von Google, bevor du die 25 Dollar bezahlst, und heb die Antwort auf. Text zum Kopieren:
+- Kontotyp: `Privat` (englisch „Personal“). Achtung: Google verlangt ein Konto für Organisationen bei „Health apps, such as medical apps“. Mantaro ist keine medizinische App. An anderer Stelle zählt Google aber auch Fitness-Apps zu den Gesundheits-Apps. Frag deshalb den Support von Google, bevor du die 25 Dollar bezahlst, und heb die Antwort auf. Text zum Kopieren:
   > I am a private individual. My app is a fitness and workout tracker that reads data from Health Connect. It is not a medical app and not a research app. Can I publish it with a personal developer account, or do I need an organization account?
 - Entwicklername: frei wählbar, er steht im Store. Zum Beispiel der Name der App. Nimm nicht den Namen einer fremden Firma.
 - Händler oder nicht (englisch „Trader“)? Das musst du beim Anlegen angeben.
@@ -84,7 +84,7 @@ Startseite der Play Console, dann „App erstellen“.
 
 | Frage | Antwort |
 |---|---|
-| App-Name | `Heimtraining` (oder der neue Name) |
+| App-Name | `Mantaro` (oder der neue Name) |
 | Paketname | `io.github.jarvissketchui.heimtraining` |
 | Standardsprache | Deutsch (Deutschland), de-DE |
 | App oder Spiel | App |
@@ -177,7 +177,7 @@ Kreuz an:
 - **Ernährung und Gewicht** (Nutrition and Weight Management)
 - **Schlaf** (Sleep Management)
 
-Alles andere bleibt leer. Bei „Stress“ geht es um Apps mit Anleitungen gegen Stress. Heimtraining lässt dich nur eine Zahl eintragen. Bei „Medizinisch“ kreuzt du nichts an und bei „Medizinprodukt“ **Nein**.
+Alles andere bleibt leer. Bei „Stress“ geht es um Apps mit Anleitungen gegen Stress. Mantaro lässt dich nur eine Zahl eintragen. Bei „Medizinisch“ kreuzt du nichts an und bei „Medizinprodukt“ **Nein**.
 
 ### Health Connect: jedes Recht mit Begründung
 
@@ -188,7 +188,7 @@ Es sind 14 Rechte, 10 zum Lesen und 4 zum Schreiben. `READ_VO2_MAX` und `READ_AC
 Fragt Google allgemein nach dem Zweck, wähl **Fitness, Wellness und Coaching** und nimm diesen Text:
 
 ```
-Heimtraining is a fitness app. The user connects Health Connect with one tap after reading what is accessed. The in-app coach uses the data to estimate recovery and training load and shows the user which values led to the result. The app stores daily values and a short summary of each imported workout in the user's account, not single measurements. Each permission is optional and the app works without it. Data is not used for ads, not sold and not shared with other users.
+Mantaro is a fitness app. The user connects Health Connect with one tap after reading what is accessed. The in-app coach uses the data to estimate recovery and training load and shows the user which values led to the result. The app stores daily values and a short summary of each imported workout in the user's account, not single measurements. Each permission is optional and the app works without it. Data is not used for ads, not sold and not shared with other users.
 ```
 
 **Lesen**
@@ -258,25 +258,25 @@ Imports the body weight from a connected scale or another app into the user's we
 `WRITE_EXERCISE`: eigene Trainings und Läufe.
 
 ```
-Saves the workouts and runs the user recorded in Heimtraining to Health Connect. This is off by default and starts only after the user switches it on. Workouts and runs deleted in the app within 7 days are removed there as well.
+Saves the workouts and runs the user recorded in Mantaro to Health Connect. This is off by default and starts only after the user switches it on. Workouts and runs deleted in the app within 7 days are removed there as well.
 ```
 
 `WRITE_DISTANCE`: Strecke des Laufs.
 
 ```
-Saves the distance of a run recorded in Heimtraining together with the workout. Only after the user switched on writing.
+Saves the distance of a run recorded in Mantaro together with the workout. Only after the user switched on writing.
 ```
 
 `WRITE_ACTIVE_CALORIES_BURNED`: verbrauchte Energie des Laufs.
 
 ```
-Saves the estimated energy of a run recorded in Heimtraining together with the workout. Only after the user switched on writing.
+Saves the estimated energy of a run recorded in Mantaro together with the workout. Only after the user switched on writing.
 ```
 
 `WRITE_WEIGHT`: eigenes Gewicht.
 
 ```
-Saves the body weight the user typed into Heimtraining, so that other health apps show the same value. Only after the user switched on writing.
+Saves the body weight the user typed into Mantaro, so that other health apps show the same value. Only after the user switched on writing.
 ```
 
 Wichtig: Android gibt der App nur Werte aus den letzten 30 Tagen vor der Erlaubnis. Versprich also nirgends „deine ganzen alten Daten“. Im Hintergrund liest die App nichts.
@@ -289,7 +289,7 @@ Seit Dezember 2026 will Google wissen, warum eine App den genauen Standort brauc
 - Warum reichen der ungefähre Standort oder der Standort-Knopf nicht?
 
 ```
-Heimtraining records runs that the user starts by tapping a button. Distance, pace and route are calculated from a continuous series of precise positions, usually for 20 to 90 minutes. Coarse location is accurate to a few kilometres, so distance and pace would be wrong. The location button gives access for one-time actions, but a run needs updates until the user stops it, also while the screen is off. The recording is visible in a notification and ends when the user stops the run. Location is not used for ads or analytics and is not shared with other users.
+Mantaro records runs that the user starts by tapping a button. Distance, pace and route are calculated from a continuous series of precise positions, usually for 20 to 90 minutes. Coarse location is accurate to a few kilometres, so distance and pace would be wrong. The location button gives access for one-time actions, but a run needs updates until the user stops it, also while the screen is off. The recording is visible in a notification and ends when the user stops the run. Location is not used for ads or analytics and is not shared with other users.
 ```
 
 - Fragt Google nach **Standort im Hintergrund** (ACCESS_BACKGROUND_LOCATION): Nein. Dieses Recht hat die App nicht.
@@ -423,7 +423,7 @@ Zu „Kontakte“ und „Suchverlauf“: Hier kann man streiten, ob sie dazugeh�
 | Firma | Was | Zählt als „geteilt“? |
 |---|---|---|
 | Google Firebase | Konto und alle Einträge, Datenbank in Frankfurt | Nein, arbeitet im Auftrag |
-| Google (Anmelden mit Google) | dass man sich bei Heimtraining anmeldet. Keine Trainings- oder Gesundheitsdaten | Nein, der Nutzer löst es aus |
+| Google (Anmelden mit Google) | dass man sich bei Mantaro anmeldet. Keine Trainings- oder Gesundheitsdaten | Nein, der Nutzer löst es aus |
 | OpenFreeMap | IP-Adresse und Kartenausschnitt, erst nach Tipp auf „Karte anzeigen“. Der Weg selbst nicht | Nein, der Nutzer löst es aus und wird vorher informiert |
 | Open Food Facts | Suchwort oder Barcode, IP-Adresse. Kein Name, kein Konto | Nein, der Nutzer löst es aus |
 | Cloudflare | nur für den KI-Coach, in Android aus | zurzeit gar nicht |

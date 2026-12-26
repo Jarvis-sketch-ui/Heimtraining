@@ -1,4 +1,4 @@
-Die erste Version von Heimtraining für Android.
+Die erste Version von Mantaro für Android.
 
 • Trainingsplan und Übungen für zu Hause
 • Läufe aufzeichnen, auch bei ausgeschaltetem Bildschirm

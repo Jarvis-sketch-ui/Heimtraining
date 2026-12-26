@@ -8,7 +8,7 @@
 - Der KI-Chat läuft ohne Claude über einen eigenen Dienst bei Cloudflare.
 - Schlafplan erkennt Wochenenden und Ferien, Bundesland Baden-Württemberg.
 - Die Website bleibt. Android bekommt eine eigene, bessere App: Laufen mit ausgeschaltetem Bildschirm, Google Fit (heute Health Connect), alles an Android angepasst.
-- Apple erst, wenn Android genug Geld eingebracht hat.
+- **Jetzt zuerst Apples App Store (26.12.2026).** Android liegt still, vielleicht in einem Jahr wieder. Der fertige Android-Teil bleibt im Projekt, bekommt aber keine Arbeit mehr. Das Apple-Abo (99 US-Dollar im Jahr) schließt er später ab, vorher wird nichts bezahlt.
 - Bezahlen darf anfangs fehlen, wenn es zu schwierig ist.
 - Videos lädt er selbst mit Buffer hoch.
 - Er hat ein iPhone, kein Android-Handy.
@@ -19,3 +19,12 @@
 - Der KI-Coach bei Cloudflare kommt, aber an einem anderen Tag (25.12.2026).
 - Joggen: Die Zeile mit Minuten und Kilometern muss sich selbst erklären. Sie heißt jetzt „Dein Ziel“ (26.12.2026).
 - Das Glas soll flüssiger laufen, das Aussehen bleibt (26.12.2026).
+- Name der App: **Mantaro** (26.12.2026). Alles Technische (Speicher, Firebase, Adressen) behält den alten Namen, sonst gingen Daten verloren.
+- Logo: der Rochen von vorn auf dunklem Grund. Vier Symbole stehen in der App zur Wahl (Manta, Meer, Sonne, Mensch).
+- Die App soll es auch auf Englisch geben, als eigene Version nach 34.
+- Ruhiger Anfang: wenig auf einmal zeigen, Bereiche lassen sich ausblenden, nach dem Einrichten einmal ein Abo vorschlagen. Der Knopf „ohne Konto“ steht nur noch beim allerersten Start.
+- Weniger „nach KI aussehen“: keine Mini-Überschriften über Titeln, keine Punkte zwischen Angaben, keine Leucht-Knöpfe.
+- iPhone-App: Leiste und Menüs mit Apples echtem Glas, Karten und Website mit dem eigenen.
+- Er hat ein iPhone und ein MacBook Neo. Das Fake-Handy (Simulator) ist dafür zu schwer, die App kommt per Kabel aufs iPhone.
+- Vor dem fertigen Plan soll man sehen, wie der Coach ihn aus den Angaben baut (26.12.2026).
+- Skills: Eine schönere Person macht die Übung in Bewegung vor und zeigt alles Wichtige, kein Standbild (26.12.2026).

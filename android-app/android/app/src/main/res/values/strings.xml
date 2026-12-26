@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Heimtraining</string>
-    <string name="title_activity_main">Heimtraining</string>
+    <string name="app_name">Mantaro</string>
+    <string name="title_activity_main">Mantaro</string>
     <string name="custom_url_scheme">heimtraining</string>
     <string name="datenschutz">Datenschutz</string>
     <string name="kurz_training">Training starten</string>

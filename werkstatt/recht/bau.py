@@ -15,11 +15,11 @@ def seite(k,t,b):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src {H}; connect-src https://firestore.googleapis.com; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>{t} · Heimtraining</title>
+<title>{t} · Mantaro</title>
 <style>{CSS}</style>
 </head>
 <body>
-<header><a href="../">Heimtraining</a><h1>{t}</h1></header>
+<header><a href="../">Mantaro</a><h1>{t}</h1></header>
 <main>{b}</main>
 <footer>{fuss}</footer>
 <script>{JS}</script>

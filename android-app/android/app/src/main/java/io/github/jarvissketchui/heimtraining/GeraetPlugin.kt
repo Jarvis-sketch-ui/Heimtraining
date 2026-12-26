@@ -41,7 +41,7 @@ class GeraetPlugin : Plugin() {
     /** Datei speichern: der Nutzer sucht sich selbst aus, wohin */
     @PluginMethod
     fun speichern(call: PluginCall) {
-        val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(call.getString("typ") ?: "application/octet-stream").putExtra(Intent.EXTRA_TITLE, call.getString("name") ?: "Heimtraining")
+        val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(call.getString("typ") ?: "application/octet-stream").putExtra(Intent.EXTRA_TITLE, call.getString("name") ?: "Mantaro")
         try { startActivityForResult(call, i, "gespeichert") } catch (e: Exception) { call.reject("Auf diesem Gerät lässt sich keine Datei speichern.", e) }
     }
 

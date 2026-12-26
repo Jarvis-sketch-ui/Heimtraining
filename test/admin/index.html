@@ -2,14 +2,14 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CXbIoYBpuzQyHHjhUv74cTcs7V6MMjxS2GB1h1eU7+w='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7KAnAFuEpo3z71hXsso08OsAwUMWemdGZvlCji8YzXs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HT Admin">
 <meta name="theme-color" content="#101114">
-<link rel="apple-touch-icon" href="../icons/icon-ringe-180.png">
-<title>Heimtraining Admin</title>
+<link rel="apple-touch-icon" href="../icons/icon-manta-180.png">
+<title>Mantaro Admin</title>
 <script src="../../fb/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9"></script>
 <script src="../../fb/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1"></script>
 <script src="../../fb/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC"></script>
@@ -77,7 +77,7 @@ const TN = { free: 'Kostenlos', plus: 'Plus', pro: 'Pro' };
 const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const st = { user: null, ok: false, env: localStorage.getItem('ht-admin-env') === 'l' ? 'l' : 't', tab: 'home', cfg: null, promo: [], subs: [], meta: [], pub: [], fehlt: [], entw: {}, lauf: 0, busy: false, err: '' };
 const R = n => (st.env === 't' ? 'test_' : '') + n;
-if (!window.firebase) { $('#app').innerHTML = '<h1 style="margin:30px 0 12px">Heimtraining Admin</h1><div class="card"><p>Keine Verbindung zu Firebase. Prüf dein Internet und versuch es noch einmal.</p><button class="btn p" id="nochmal" style="margin-top:12px;width:100%">Noch einmal versuchen</button></div>'; $('#nochmal').onclick = () => location.reload(); return; }
+if (!window.firebase) { $('#app').innerHTML = '<h1 style="margin:30px 0 12px">Mantaro Admin</h1><div class="card"><p>Keine Verbindung zu Firebase. Prüf dein Internet und versuch es noch einmal.</p><button class="btn p" id="nochmal" style="margin-top:12px;width:100%">Noch einmal versuchen</button></div>'; $('#nochmal').onclick = () => location.reload(); return; }
 firebase.initializeApp(FB_CFG); const auth = firebase.auth(), db = firebase.firestore();
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000 + String(t).length * 45); }
 const fmtD = ms => ms ? new Date(ms).toLocaleDateString('de-DE') : '–', eur = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
@@ -111,7 +111,7 @@ async function load() {
   } catch (e) {
     if (weg()) return; const u = st.user || {};
     if (st.cfg && st.ok && offline(e)) toast(NETZ + ' Du siehst den letzten Stand.');
-    else { st.ok = false; st.err = offline(e) ? NETZ : e.code !== 'permission-denied' ? grund(e) : u.emailVerified === false ? `Die E-Mail-Adresse ${u.email} ist noch nicht bestätigt. Tippe auf den Link in der E-Mail von Heimtraining, melde dich hier ab und wieder an.` : `Das Konto ${u.email || ''} hat hier keinen Zugriff. Melde dich mit deiner Admin-E-Mail an. Ist es schon die richtige, dann stehen in Firebase noch nicht die richtigen Regeln (Anleitung „Selber machen“, Punkt 2).`; }
+    else { st.ok = false; st.err = offline(e) ? NETZ : e.code !== 'permission-denied' ? grund(e) : u.emailVerified === false ? `Die E-Mail-Adresse ${u.email} ist noch nicht bestätigt. Tippe auf den Link in der E-Mail von Mantaro, melde dich hier ab und wieder an.` : `Das Konto ${u.email || ''} hat hier keinen Zugriff. Melde dich mit deiner Admin-E-Mail an. Ist es schon die richtige, dann stehen in Firebase noch nicht die richtigen Regeln (Anleitung „Selber machen“, Punkt 2).`; }
   }
   st.busy = false; draw(); if (st.ok) meldLad();
 }
@@ -297,7 +297,7 @@ async function gRein(a) {
 const gFehler = e => typeof e === 'string' ? e : { 'auth/operation-not-allowed': 'Google ist in Firebase noch nicht eingeschaltet. Nimm dein Passwort.', 'auth/account-exists-with-different-credential': 'Zu dieser E-Mail gibt es ein Konto mit Passwort. Nimm hier dein Passwort und verbinde Google in den Einstellungen der App.', 'auth/network-request-failed': 'Keine Internetverbindung. Versuch es noch einmal.', 'auth/user-disabled': 'Dieses Konto ist gesperrt.' }[e && e.code] || 'Google hat nicht geklappt. Versuch es noch einmal.';
 function draw() {
   const app = $('#app'), tabs = $('#tabs');
-  if (!st.user) { tabs.hidden = true; app.innerHTML = `<h1 style="margin:30px 0 6px">Heimtraining Admin</h1><p class="muted" style="margin-bottom:18px">Nur für den Betreiber.</p><div class="card"><label>E-Mail<input id="m" type="email" autocomplete="username"></label><label style="margin-top:10px">Passwort<input id="pw" type="password" autocomplete="current-password"></label><button class="btn p" data-a="in" style="margin-top:14px;width:100%">Anmelden</button>${gKnopf()}${st.err ? `<p class="muted" role="alert" style="color:var(--bad);margin-top:10px">${esc(st.err)}</p>` : ''}${st.gmsg ? `<p class="muted" role="status" style="margin-top:10px">${esc(st.gmsg)}</p>` : ''}</div>`; return; }
+  if (!st.user) { tabs.hidden = true; app.innerHTML = `<h1 style="margin:30px 0 6px">Mantaro Admin</h1><p class="muted" style="margin-bottom:18px">Nur für den Betreiber.</p><div class="card"><label>E-Mail<input id="m" type="email" autocomplete="username"></label><label style="margin-top:10px">Passwort<input id="pw" type="password" autocomplete="current-password"></label><button class="btn p" data-a="in" style="margin-top:14px;width:100%">Anmelden</button>${gKnopf()}${st.err ? `<p class="muted" role="alert" style="color:var(--bad);margin-top:10px">${esc(st.err)}</p>` : ''}${st.gmsg ? `<p class="muted" role="status" style="margin-top:10px">${esc(st.gmsg)}</p>` : ''}</div>`; return; }
   const envBar = `<div class="row between" style="margin-bottom:6px"><h1>Admin</h1><button class="btn s" data-a="neu" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Lädt…' : 'Neu laden'}</button></div><div class="seg" style="margin-bottom:6px"><button data-a="env" data-v="t" aria-pressed="${st.env === 't'}">Testseite</button><button data-a="env" data-v="l" aria-pressed="${st.env === 'l'}">Echte Seite</button></div><p class="kopf"><span class="env ${st.env}">${st.env === 't' ? 'Testseite: Hier kannst du alles ausprobieren' : 'Echte Seite: Das sehen alle Leute'}</span></p>`;
   if (st.busy && !st.cfg) { app.innerHTML = envBar + '<p class="muted">Lädt…</p>'; return; }
   if (!st.ok) { tabs.hidden = true; app.innerHTML = envBar + `<div class="card"><p style="overflow-wrap:anywhere">${esc(st.err)}</p><div class="row" style="margin-top:12px"><button class="btn p" data-a="neu">Noch einmal versuchen</button><button class="btn" data-a="out">Abmelden</button></div></div>`; return; }
@@ -315,7 +315,7 @@ const A = {
   async kiSave() {
     const v = $('#kiadr').value, a = kiAdr(v), env = st.env, nein = t => { st.kbusy = false; if (st.env === env) { st.kerr = t; draw(); } }; if (st.kbusy) return;
     if (!a) return nein('Die Adresse muss mit https:// anfangen und auf workers.dev enden, ohne etwas dahinter.');
-    st.kerr = ''; st.kbusy = true; draw(); let gut = false; try { const r = await fetch(a, { signal: AbortSignal.timeout(15000) }); gut = r.ok && /KI-Coach von Heimtraining/.test(await r.text()); } catch (e) {}
+    st.kerr = ''; st.kbusy = true; draw(); let gut = false; try { const r = await fetch(a, { signal: AbortSignal.timeout(15000) }); gut = r.ok && /KI-Coach von (?:Heimtraining|Mantaro)/.test(await r.text()); } catch (e) {}
     if (!gut) return nein('Unter dieser Adresse antwortet der KI-Dienst nicht. Prüf, ob du sie ganz kopiert hast.'); st.kbusy = false; if (st.env !== env) return;
     if (!await saveCfg(() => ({ ki: a }), 'KI-Coach verbunden.', 'kiadr')) draw();
   },

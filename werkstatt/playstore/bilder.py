@@ -11,7 +11,7 @@ ORT = os.path.dirname(os.path.abspath(__file__)); WERK = os.path.dirname(ORT); R
 sys.path[:0] = [WERK + '/tests']
 import pfad; from pfad import sync_playwright
 
-NAME, UNTER = 'Heimtraining', 'Dein Training unter deinem Dach'
+NAME, UNTER = 'Mantaro', 'Dein Training unter deinem Dach'
 # (Aufnahme, Überschrift, oberer Rand des Ausschnitts in Bildpunkten der App)
 FOLGE = [
     ('training',    'Die App führt dich Satz für Satz',     62),
@@ -49,7 +49,7 @@ def titelbild(pg):
       <div style="position:absolute;left:602px;top:212px;width:308px;height:320px;border-radius:44px 44px 0 0;overflow:hidden;background:#05060c;box-shadow:0 24px 60px rgba(10,6,50,.45),0 0 0 7px #fff"><img src="{uri(aus, 'JPEG')}" style="width:308px;display:block;margin-top:2px"></div>
       <svg width="1024" height="500" style="position:absolute;inset:0"><path d="M548 236 L756 66 L964 236" fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div style="{SCHRIFT};position:absolute;left:72px;top:0;height:500px;width:460px;display:flex;flex-direction:column;justify-content:center;color:#fff"><div style="font-weight:750;font-size:70px;letter-spacing:-.04em;line-height:1">{NAME}</div><div style="font-weight:500;font-size:32px;letter-spacing:-.015em;line-height:1.25;margin-top:18px;max-width:330px">{UNTER}</div></div></body>""", 1024, 500), 1024, 500, 'titelbild.png')
-def symbol(): fertig(Image.open(WERK + '/symbol/haus-1024.png').convert('RGBA'), 512, 512, 'symbol.png')
+def symbol(): fertig(Image.open(WERK + '/symbol/ebenen/manta-1024.png').convert('RGBA'), 512, 512, 'symbol.png')
 
 if __name__ == '__main__':
     will = sys.argv[1:]
