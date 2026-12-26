@@ -168,3 +168,107 @@ B.pis = {
   zeig: [[0, 'fussR', 'Ein Bein gestreckt'], [1, 'brust', 'Vorbeugen, dann hoch'], [1, 'knieL', 'Knie über den Zehen'], [2, 'po', 'Langsam hinsetzen']],
   falsch: { text: 'Das Knie fällt nach innen.', h: { vor: { beinL: [10, -22, 250, 12], beinR: [352, 6, 352, 6] }, mitte: { beinL: [328, -22, 249, 15], beinR: [334, 6, 334, 6] } }, zeig: [[1, 'knieL', 'Knie nach außen drücken'], [2, 'knieL', 'Knie nach außen drücken']], sicht: [32, 8] }
 };
+
+// ---------- Auf dem Rücken: Kopf nach hinten (180), Hüfte liegt am Boden (anker B) ----------
+const rl = (b, r, k, bein, m) => Object.assign({ b, r, k, bein, anker: 'B', ort: [0, .115, 0] }, m), MATTE = [0, -.02, .36, 1.12];
+B.hollow = {
+  ger: [], sicht: [74, 10], mu: [['bauch', 1], ['quad', .3]], matte: MATTE,
+  h: {
+    flach: rl(178, 181, 183, [359, 2, 360, 2], { a: [183, 6, 182, 4] }),
+    druck: rl(185, 178, 176, [358, 2, 358, 2], { a: [180, 6, 180, 4] }),
+    halt: rl(186, 160, 148, [14, 2, 14, 2], { a: [164, 5, 166, 3] }),
+    leicht: rl(188, 158, 146, [88, 2, -6, 2], { a: [162, 5, 164, 3] })
+  },
+  ab: [['flach', 0, .7, 0], ['druck', .7, .7, 0], ['halt', 1, 2.6, 1], ['leicht', .9, 1.4, 2], ['flach', 1.2, .4, 2]],
+  zeig: [[0, 'unten', 'Rücken fest in den Boden'], [1, 'schulterL', 'Schultern knapp anheben'], [1, 'fussL', 'Beine lang und knapp hoch'], [2, 'knieL', 'Zu schwer? Knie anziehen']],
+  falsch: { text: 'Der untere Rücken hebt ab.', h: { halt: { b: 150, r: 192, k: 172, bein: [14, 2, 14, 2], a: [176, 5, 176, 3] } }, zeig: [[1, 'unten', 'Rücken an den Boden drücken']], sicht: [86, 5] }
+};
+const SEITE = bo(.27, .09, { d: 4, e: [1, .25, 0] });
+B.beinh = {
+  ger: [], sicht: [74, 10], mu: [['bauch', 1], ['quad', .5]], matte: MATTE, lehnt: 1,
+  h: {
+    tief: rl(184, 179, 183, [6, 1, 6, 1], { a: [352, 6, 2, 2], hand: SEITE }),
+    hoch: rl(186, 179, 183, [89, 1, 89, 1], { a: [352, 6, 2, 2], hand: SEITE })
+  },
+  ab: [['tief', 0, .8, 0], ['hoch', 1.4, .4, 1], ['tief', 2.2, .4, 2], ['hoch', 1.4, .4, 1], ['tief', 2.2, .3, 2]],
+  zeig: [[0, 'handL', 'Hände neben dem Po'], [1, 'fussL', 'Gestreckt bis ganz oben'], [2, 'fussL', 'Kurz vor dem Boden stoppen'], [2, 'unten', 'Rücken bleibt am Boden']],
+  falsch: { text: 'Hohlkreuz beim Absenken.', h: { tief: { b: 150, r: 192, k: 188 } }, zeig: [[0, 'unten', 'Rücken an den Boden drücken'], [2, 'unten', 'Rücken an den Boden drücken']], sicht: [86, 5] }
+};
+// Dragon Flag: Hände halten sich hinter dem Kopf am Pfosten fest, das Gewicht liegt auf den Schultern (anker S), der Körper dreht sich um sie
+const PFOST = h => ({ typ: 'pfosten', p: [0, h, -.47], a: 180, e: [.75, 1, .25] });
+const df = (b, r, k, bein, y, m) => Object.assign({ b, r, k, bein, a: [118, 14, 214, -16], handL: PFOST(.24), handR: PFOST(.15), s: [4, 0], anker: 'S', ort: [0, y, 0] }, m);
+const DGER = [['pfosten', { x: 0, z: -.47, y: 1.2 }]], DMATTE = [0, .42, .36, .98];
+const DHOCH = df(238, 217, 157, [60, 1, 60, 1], .139), DTIEF = df(188, 187, 174, [8, 1, 8, 1], .122), DHOCK = df(232, 214, 154, [172, 2, 32, 2], .135);
+B.dft = {
+  ger: DGER, sicht: [74, 8], mu: [['bauch', 1], ['lat', .5], ['ruecken', .3]], matte: DMATTE, lehnt: 1,
+  h: {
+    start: df(181, 180, 174, [66, 2, 306, 2], .115), brust: df(186, 182, 172, [122, 2, -12, 2], .118),
+    oben: DHOCK, tief: df(190, 188, 172, [128, 2, -14, 2], .12)
+  },
+  ab: [['start', 0, .8, 0], ['brust', .9, .2, 1], ['oben', 1.1, .7, 1], ['tief', 2.6, .3, 2], ['oben', 1.2, .6, 1], ['tief', 2.6, .3, 2], ['start', .9, .3, 0]],
+  zeig: [[0, 'handL', 'Gut festhalten'], [1, 'knieL', 'Knie zur Brust'], [1, 'schulterL', 'Gewicht auf den Schultern'], [2, 'unten', 'Rücken bleibt gerade']],
+  falsch: { text: 'Du liegst auf dem Nacken.', h: { oben: df(258, 250, 186, [196, 2, 60, 2], .238) }, zeig: [[1, 'kopf', 'Kein Gewicht auf den Nacken']] }
+};
+B.dfn = {
+  ger: DGER, sicht: [74, 8], mu: [['bauch', 1], ['ruecken', .5], ['lat', .5]], matte: DMATTE, lehnt: 1,
+  h: { hoch: DHOCH, tief: DTIEF, hock1: df(191, 188, 172, [118, 2, -20, 2], .12), hock2: DHOCK },
+  ab: [['hoch', 0, 1.1, 0], ['tief', 4, .3, 1], ['hock1', .9, 0, 2], ['hock2', 1, .1, 2], ['hoch', .9, .8, 2]],
+  zeig: [[0, 'schulterL', 'Gewicht auf den Schultern'], [1, 'huefte', 'Gerade wie ein Brett'], [1, 'fussL', '4 Sekunden nach unten'], [2, 'knieL', 'Angehockt wieder hoch']],
+  falsch: { text: 'Die Hüfte knickt ein.', h: { tief: { b: 186, r: 184, bein: [48, 1, 48, 1] } }, zeig: [[1, 'huefte', 'Hüfte gestreckt lassen']] }
+};
+B.df = {
+  ger: DGER, sicht: [74, 8], mu: [['bauch', 1], ['ruecken', .5], ['lat', .5]], matte: DMATTE, lehnt: 1,
+  h: { hoch: DHOCH, tief: DTIEF },
+  ab: [['hoch', 0, 1.1, 0], ['tief', 3, .4, 1], ['hoch', 1.7, .8, 2]],
+  zeig: [[0, 'handL', 'Gut festhalten'], [0, 'huefte', 'Ganz gestreckt'], [1, 'fussL', 'Kurz über dem Boden stoppen'], [2, 'huefte', 'Hüfte bleibt gestreckt']],
+  falsch: { text: 'Du machst ein Hohlkreuz.', h: { tief: { b: 158, r: 202, k: 178, bein: [354, 1, 350, 1], ort: [0, .143, 0] } }, zeig: [[1, 'unten', 'Kein Hohlkreuz'], [2, 'unten', 'Bauch und Po fest machen']] }
+};
+
+// ---------- Kniebeugen auf zwei Füßen: Ort der Hüfte (pos) fest, beide Beine beugen sich passend, Knie zeigen über die Zehen (e) ----------
+const VOR2 = [2, 3, 5, 0], hoch2 = { b: 90, r: 90, k: 88, a: [276, 8, 282, 2] };
+const SFUSS = steht(.40, 0, 34, { e: [.6, 0, .8] });
+const XBEIN = steht(.40, 0, 34, { e: [-.12, 0, 1] });
+B.sumo = {
+  ger: [], sicht: [26, 8], mu: [['quad', 1], ['po', 1], ['beinhinten', .5]],
+  h: {
+    oben: Object.assign({ fuss: SFUSS, pos: [0, .952, -.01] }, hoch2),
+    unten: { b: 76, r: 78, k: 86, a: VOR2, fuss: SFUSS, pos: [0, .54, -.10], passe: [['rumpf', 'lot', .035, 30]] }
+  },
+  ab: [['oben', 0, 1.1, 0], ['unten', 1.7, .4, 1], ['oben', 1.1, .5, 2], ['unten', 1.7, .4, 1], ['oben', 1.1, .4, 2]],
+  zeig: [[0, 'fussL', 'Sehr breit, Zehen nach außen'], [1, 'knieL', 'Knie über die Zehen'], [1, 'ruecken', 'Rücken bleibt aufrecht'], [2, 'ferseL', 'Über die Fersen hochdrücken']],
+  falsch: { text: 'Die Knie fallen nach innen.', h: { oben: { fuss: XBEIN }, unten: { fuss: XBEIN } }, zeig: [[1, 'knieL', 'Knie nach außen drücken'], [2, 'knieL', 'Knie nach außen drücken']], sicht: [6, 6] }
+};
+// Bulgarisch: vorderer Fuß flach, hinterer Fuß mit dem Fußrücken auf dem Stuhl
+const BV = steht(.10, 0, 4, { e: [.05, 0, 1] }), BH = ballen(.12, -.91, -148, { p: [.12, .462, -.91], d: 2, zeh: -172, e: [0, -1, .6] });
+B.bulg = {
+  ger: [['stuhl', { y: .45, z: -1.0, r: -1 }]], sicht: [66, 6], mu: [['quad', 1], ['po', 1], ['beinhinten', .4]],
+  h: {
+    oben: { b: 84, r: 86, k: 88, a: [280, 8, 290, 0], fussL: BV, fussR: BH, pos: [0, .955, -.14] },
+    unten: { b: 74, r: 76, k: 84, a: [280, 8, 300, 0], fussL: BV, fussR: BH, pos: [0, .555, -.33] }
+  },
+  ab: [['oben', 0, 1.1, 0], ['unten', 1.7, .3, 1], ['oben', 1.1, .5, 2], ['unten', 1.7, .3, 1], ['oben', 1.1, .4, 2]],
+  zeig: [[0, 'fussR', 'Hinterer Fuß auf den Stuhl'], [1, 'knieR', 'Hinteres Knie Richtung Boden'], [1, 'ferseL', 'Vordere Ferse bleibt unten'], [2, 'huefte', 'Mit dem vorderen Bein hoch']],
+  falsch: { text: 'Die vordere Ferse hebt ab.', h: { unten: { fussL: ballen(.10, .13, -34, { d: 4, e: [.05, 0, 1] }), pos: [0, .56, -.17] } }, zeig: [[1, 'ferseL', 'Ferse bleibt am Boden'], [2, 'ferseL', 'Fuß weiter nach vorn stellen']] }
+};
+// Kosak: Füße sehr breit, die Hüfte geht über ein Bein, das andere bleibt lang und steht auf der Ferse
+const KF = steht(.61, 0, 24, { e: [.42, 0, .9] }), KL = steht(.61, 0, 14, { p: [.61, .022, 0], a: -48, e: [0, .2, 1] });
+const kos = (s, m) => ({ b: 66, r: 68, k: 84, a: VOR2, ['fuss' + (s > 0 ? 'L' : 'R')]: KF, ['fuss' + (s > 0 ? 'R' : 'L')]: KL, pos: [s * .345, .37, -.15], passe: [['rumpf', 'lot', .04, 34]], ...m });
+B.kosak = {
+  ger: [], sicht: [14, 8], mu: [['quad', 1], ['po', 1], ['beinhinten', .6]],
+  h: { oben: Object.assign({ fuss: KF, pos: [0, .835, -.02] }, hoch2, { a: [300, 8, 330, 0] }), links: kos(1), rechts: kos(-1) },
+  ab: [['oben', 0, 1, 0], ['links', 1.7, .5, 1], ['oben', 1.2, .3, 2], ['rechts', 1.7, .5, 1], ['oben', 1.2, .4, 2]],
+  zeig: [[0, 'fussL', 'Füße sehr weit auseinander'], [1, 'ferseL', 'Ferse bleibt am Boden'], [1, 'knieR', 'Anderes Bein bleibt lang'], [2, 'huefte', 'Zur Mitte, dann andere Seite']],
+  falsch: { text: 'Die Ferse hebt ab.', h: { links: { fussL: ballen(.66, .12, -34, { d: 24, e: [.42, 0, .9] }), pos: [.36, .40, -.02] }, rechts: { fussR: ballen(.66, .12, -34, { d: 24, e: [.42, 0, .9] }), pos: [-.36, .40, -.02] } }, zeig: [[1, 'ferseL', 'Ferse unten lassen']] }
+};
+
+// ---------- Stütz: Unterarme liegen am Boden, Schultern genau über den Ellbogen, der Körper dreht sich um die Zehen ----------
+const UARM = bo(.19, .30, { d: -6, e: [.15, -1, -1] }), OBEN = ['alles', 'schulter', .304];
+const stuetz = (w, fuss, m) => Object.assign({ b: w, r: w, k: w - 4, a: [270, 0, 0, 0], hand: UARM, bein: [180 + w, 3, 180 + w, 3], fuss, anker: 'F', s: [0, 8], passe: [OBEN] }, m);
+const ZEHEN = ballen(.09, -1.30, -80, { e: [0, -1, .3] }), PMATTE = [0, -.55, .42, 1.05];
+B.plank = {
+  ger: [], sicht: [66, 10], mu: [['bauch', 1], ['schulter', .4], ['quad', .3], ['po', .3]], matte: PMATTE,
+  h: { knie: stuetz(10, ZEHEN, { b: 14, r: 12, bein: [198, 3, 168, 3] }), halt: stuetz(9, ZEHEN) },
+  ab: [['knie', 0, 1, 0], ['halt', 1.1, 3.2, 1], ['halt', .2, 1.2, 2], ['knie', 1, .4, 0]],
+  zeig: [[0, 'ellbogenL', 'Ellbogen unter die Schultern'], [1, 'huefte', 'Gerade wie ein Brett'], [2, 'bauch', 'Bauch und Po fest'], [2, 'kopf', 'Blick zum Boden']],
+  falsch: { text: 'Die Hüfte hängt durch.', h: { halt: { b: 24, r: 4, bein: [184, 3, 178, 3] } }, zeig: [[1, 'huefte', 'Hüfte hängt durch'], [2, 'huefte', 'Bauch und Po fest machen']], sicht: [84, 6] }
+};

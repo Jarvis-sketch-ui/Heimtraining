@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Probe: Start der App</title>
+<!-- Nur zum Anschauen, geschrieben von bau.py. ?t=1200 wann die App fertig ist (ms), ?last=900 so lange ist das Hauptprogramm am Anfang blockiert, ?hell heller Modus, ?nie weg() kommt nie. Tippen spielt alles noch einmal -->
+<style>
+/*START-CSS*/
+</style>
+<style>
+/* nachgemachte App */
+html,body{height:100%;margin:0}body{background:#000;color:#fff;font:16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+.app{position:absolute;inset:0;padding:calc(64px + env(safe-area-inset-top)) 18px 0;background:radial-gradient(120% 40% at 50% 0,#17143d,#0a0a18 55%,#000)}
+.app small{color:#8d8d99;font-size:15px}.app h1{font-size:33px;margin:2px 0 18px;letter-spacing:-.02em}
+.k{background:#121216;border:1px solid #1f1f26;border-radius:22px;padding:18px;margin-bottom:12px}.k p{margin:0;color:#9a9aa6}.k strong{font-size:27px}
+.z{display:grid;grid-template-columns:1fr 1fr;gap:12px}.s{display:flex;gap:11px;align-items:flex-end;height:112px;margin-top:12px}.s span{flex:1;border-radius:8px;background:linear-gradient(#7cc6ff 0 30%,#4f6df5 30% 78%,#6b4ef0 78%)}
+.l{position:absolute;left:16px;right:16px;bottom:26px;height:64px;border-radius:32px;background:rgba(44,44,54,.72);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-around;color:#a0a0ac;font-size:13px}.l :first-child{color:#a99bff}
+.hell .app{background:#f2f2f7;color:#000}.hell .k{background:#fff;border-color:#e4e4ea}.hell .l{background:rgba(255,255,255,.8);color:#666}
+</style>
+</head>
+<body>
+<!--START-HTML-->
+<script>
+/*START-JS*/
+</script>
+<div class="app"><small>Samstag</small><h1>Heute</h1>
+<div class="k"><p>Diese Woche</p><strong>4 Trainings</strong><div class="s"><span style="height:62%"></span><span style="height:74%"></span><span style="height:58%"></span><span style="height:80%"></span><span style="height:86%"></span><span style="height:96%"></span><span style="height:88%"></span></div></div>
+<div class="z"><div class="k"><p>Serie</p><strong>3 Tage</strong></div><div class="k"><p>Sätze</p><strong>14</strong></div></div>
+<div class="k"><p>Heutiges Training</p><strong>Liegestütze, Rudern</strong></div><div class="k"><p>Schlaf</p><strong>7 h 34 min</strong></div>
+<div class="l"><span>Heute</span><span>Plan</span><span>Essen</span><span>Coach</span><span>Fortschritt</span></div></div>
+<script>
+(() => { const q = new URLSearchParams(location.search); document.documentElement.classList.toggle('hell', q.has('hell'));
+  START.nach(() => { const a = performance.now(); while (performance.now() - a < +(q.get('last') || 0)); if (!q.has('nie')) setTimeout(() => START.weg(), Math.max(0, +(q.get('t') || 1200) - performance.now())); });
+  document.querySelector('.app').addEventListener('click', () => location.reload()); })();
+</script>
+</body>
+</html>

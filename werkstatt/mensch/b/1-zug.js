@@ -1,11 +1,12 @@
 // Ziehen an der Stange: Hängen, Klimmzüge, Muscle-up, Rudern
 // Gestreckte Arme passen bei jeder Armlänge: die Oberarme drehen sich, bis der Arm fast ganz lang ist, danach hängt der Schwerpunkt genau unter der Stange
 const zugLang = [['oberarme', 'arm', .997, 30], ['arme', 'lot', 0, 25]], zugStange = [['stange', { y: 2.45 }]];
+const zugSt = (x, a, y, m) => Object.assign(st(x, a, m), { p: [x, y, 0] }); // Stange in anderer Höhe
 // Klimmzug, ein Bauplan für alle Griffarten: x = halbe Griffbreite, e = wohin die Ellbogen zeigen, m = was sonst anders ist.
 // Der Kopf geht hinter der Stange vorbei: der Körper lehnt sich etwas zurück, die Beine gehen etwas vor, der Schwerpunkt bleibt unter der Stange
 const zugKlimm = (x, e, m = {}) => {
-  const g = Object.assign({ e }, m.um ? { um: 1 } : {}), an = m.aussen || 8, zu = m.zurueck || 0, lang = { hand: st(x, 90, g), passe: zugLang };
-  const o = (y, z, p) => Object.assign({ hand: st(x, 90, g), anker: 'S', ort: [0, y, z + zu], passe: [['alles', 'lot', 0, 25]], bein: [276, -1, 268, -1] }, p);
+  const g = Object.assign({ e }, m.um ? { um: 1 } : {}), an = m.aussen || 8, zu = m.zurueck || 0, Y = m.y || 2.45, dy = Y - 2.45, hand = zugSt(x, 90, Y, g), lang = { hand, passe: zugLang };
+  const o = (y, z, p) => Object.assign({ hand, anker: 'S', ort: [0, y + dy, z + zu], passe: [['alles', 'lot', 0, 25]], bein: [276, -1, 268, -1] }, p);
   return {
     hang: Object.assign({ b: 90, r: 90, k: 86, a: [93, an, 89, an], bein: [270, -1, 266, -1], s: [6, 2] }, lang),
     schulter: Object.assign({ b: 91, r: 95, k: 90, a: [93, an, 89, an], bein: [271, -1, 267, -1], s: [-10, -2] }, lang),
@@ -123,13 +124,13 @@ B.hoch = {
   }
 };
 // Rudern unter dem Tisch: der Tisch steht über den Beinen, die Hände greifen die Kante von außen, Brust unter der Kante
-const zugTisch = [['tisch', { y: .78, z: .375, l: .75 }]], zugKante = { typ: 'kante', p: [.27, .757, .016], a: 90, f: 'kante', e: [.75, -.7, .15] };
+const zugTisch = [['tisch', { y: .78, z: .375, l: .75 }]], zugKante = { typ: 'kante', p: [.27, .753, .016], a: 86, f: 'kante', e: [.75, -.7, .15] };
 const zugFerse = z => ({ typ: 'flach', p: [.09, -.017, z], a: -74, d: 6 });
 B.rudern = {
   ger: zugTisch, sicht: [113, 6], mu: [['lat', 1], ['trapez', .8], ['bizeps', .8]], weit: 2,
   h: {
     lang: { b: 174, r: 174, k: 170, a: [78, 6, 78, 6], bein: [354, 1, 354, 1], hand: zugKante, fuss: zugFerse(1.13), anker: 'F', s: [0, 8], passe: [['alles', 'arm', .995]] },
-    oben: { von: 'lang', b: 162, r: 162, k: 158, a: [290, 40, 86, 0], bein: [342, 1, 342, 1], s: [-8, -14], passe: [['alles', 'schulter', .54]] }
+    oben: { von: 'lang', b: 162, r: 162, k: 158, a: [290, 40, 86, 0], bein: [342, 1, 342, 1], s: [-8, -14], passe: [['alles', 'schulter', .58]] }
   },
   ab: [['lang', 0, .8, 0], ['lang', 0, .7, 1], ['oben', 1, .5, 2], ['lang', 1.7, .3, 2], ['oben', 1, .5, 2], ['lang', 1.7, .3, 2]],
   zeig: [[0, 'handL', 'Kante fest greifen'], [1, 'huefte', 'Gerade wie ein Brett'], [1, 'ferseL', 'Fersen am Boden'], [2, 'brust', 'Brust zur Kante']],
@@ -139,9 +140,69 @@ B.rudknie = {
   ger: zugTisch, sicht: [113, 6], mu: B.rudern.mu, weit: 2,
   h: {
     lang: { b: 200, r: 200, k: 164, a: [78, 6, 78, 6], bein: [20, 3, 270, 1], hand: zugKante, fuss: steht(.13, .69, 8), anker: 'F', s: [0, 8], passe: [['alles', 'arm', .995]] },
-    oben: { von: 'lang', b: 180, r: 180, k: 168, a: [290, 40, 86, 0], bein: [0, 3, 272, 1], s: [-8, -14], passe: [['alles', 'schulter', .54]] }
+    oben: { von: 'lang', b: 180, r: 180, k: 168, a: [290, 40, 86, 0], bein: [0, 3, 272, 1], s: [-8, -14], passe: [['alles', 'schulter', .55]] }
   },
   ab: B.rudern.ab,
   zeig: [[0, 'handL', 'Kante fest greifen'], [1, 'knieL', 'Knie gebeugt, Füße flach'], [1, 'huefte', 'Hüfte oben lassen'], [2, 'brust', 'Brust zur Kante']],
   falsch: { text: 'Die Hüfte hängt durch.', h: { lang: { b: 188, r: 190, k: 160, bein: [36, 3, 264, 1] }, oben: { b: 156, r: 166, bein: [38, 3, 264, 1] } }, zeig: [[1, 'huefte', 'Hüfte hängt durch'], [2, 'huefte', 'Po fest machen']] }
+};
+// Stuhl vor der Stange: auf dem Stuhl hochsteigen, frei ablassen. Die Stange hängt so tief wie im Türrahmen, damit das Kinn im Stehen darüber kommt
+const zugAuf = (x, z, a, m) => Object.assign({ typ: 'ballen', p: [x, .5, z], a, d: 4 }, m), zugOhne = (p, m) => Object.assign({}, p, { passe: null }, m);
+const zugN = zugKlimm(.29, [.8, -.6, .55], { y: 2.05, zurueck: -.018 }), zugWeg = { bein: [268, -1, 190, -1], fuss: 'p' };
+// Unten in die Hocke steigen: erst das Knie hoch, dann den Fuß von oben auf den Stuhl setzen
+const zugHock = p => Object.assign({ b: 78, r: 84, k: 84, a: [91, 8, 87, 8], hand: zugN.hang.hand, beinL: [20, 6, 240, 0], beinR: [20, 6, 240, 0], s: [-9, 0], passe: [zugLang[0]] }, p), zugDrauf = zugAuf(.09, .275, 0);
+B.neg = {
+  ger: [['stange', { y: 2.05 }], ['stuhl', { y: .5, z: .385, r: 1 }]], sicht: [58, 7], mu: zugMu, ruck: 3,
+  h: {
+    stand: zugOhne(zugN.oben, { bein: [298, 2, 258, 0], fuss: zugAuf(.09, .275, -37) }),
+    frei: zugOhne(zugN.oben, zugWeg), vorbei: zugOhne(zugN.vorbei, zugWeg), mitte: zugOhne(zugN.mitte, zugWeg), hang: Object.assign({}, zugN.hang, zugWeg),
+    halb1: zugHock({ b: 74, r: 83, beinL: [292, 1, 196, 0], beinR: [262, -1, 192, -1], fuss: 'l' }),
+    knie1: zugHock({ b: 73, r: 82, beinL: [350, 2, 204, 0], beinR: [266, -1, 196, -1], fuss: 'l' }),
+    hoch1: zugHock({ beinL: [34, 6, 244, 0], fussL: 'h', beinR: [270, -1, 200, -1], fussR: 'l' }),
+    fuss1: zugHock({ b: 77, r: 83, fussL: zugDrauf, beinR: [272, -1, 200, -1], fussR: 'l' }),
+    knie2: zugHock({ b: 76, r: 83, fussL: zugDrauf, beinR: [350, 2, 204, 0], fussR: 'l' }),
+    hoch2: zugHock({ b: 75, r: 82, fussL: zugDrauf, beinR: [34, 6, 244, 0], fussR: 'h' }),
+    fuss2: zugHock({ b: 75, r: 82, fuss: zugDrauf }),
+    steig: zugOhne(zugN.mitte, { bein: [300, 4, 250, 0], fuss: zugAuf(.09, .275, -10) }),
+    steig2: zugOhne(zugN.vorbei, { bein: [290, 3, 258, 0], fuss: zugAuf(.09, .275, -24) })
+  },
+  ab: [['stand', 0, 1, 0], ['frei', .8, .2, 1], ['vorbei', 1.1, 0, 1], ['mitte', 1.5, 0, 1], ['hang', 2.4, .4, 1], ['halb1', .4, 0, 2], ['knie1', .35, 0, 2], ['hoch1', .45, 0, 2], ['fuss1', .35, .05, 2], ['knie2', .5, 0, 2], ['hoch2', .4, 0, 2], ['fuss2', .35, .1, 2], ['steig', .8, 0, 2], ['steig2', .5, 0, 2], ['stand', .5, .2, 2]],
+  zeig: [[0, 'kinn', 'Kinn über die Stange'], [0, 'fussL', 'Fest auf dem Stuhl'], [1, 'schulterL', '5 Sekunden lang ablassen'], [2, 'knieL', 'Hochsteigen, nicht ziehen']],
+  falsch: { text: 'Du fällst die zweite Hälfte schnell nach unten.', h: {}, ab: [['stand', 0, .8, 0], ['frei', .8, .1, 1], ['vorbei', .9, 0, 1], ['mitte', 1, .1, 1], ['hang', .38, 1.1, 1, 'schnell'], ['halb1', .4, 0, 2], ['knie1', .35, 0, 2], ['hoch1', .45, 0, 2], ['fuss1', .35, .05, 2], ['knie2', .5, 0, 2], ['hoch2', .4, 0, 2], ['fuss2', .35, .1, 2], ['steig', .8, 0, 2], ['steig2', .5, 0, 2], ['stand', .5, .2, 2]], zeig: [[1, 'schulterL', 'Bis unten langsam bleiben']] }
+};
+const zugF = zugKlimm(.29, [.8, -.6, .55], { y: 2.03, zurueck: -.018 }), zugHilf = (p, a, m) => Object.assign({}, p, { beinL: [20, 5, 250, 0], fussL: zugAuf(.10, .34, a), beinR: [268, -1, 194, -1], fussR: 'p', passe: null }, m);
+B.fuss = {
+  ger: [['stange', { y: 2.03 }], ['stuhl', { y: .5, z: .38, r: 1 }]], sicht: [58, 7], mu: zugMu,
+  h: { hang: zugHilf(zugF.hang, 0, { passe: [zugLang[0]] }), schulter: zugHilf(zugF.schulter, 0, { passe: [zugLang[0]] }), mitte: zugHilf(zugF.mitte, -14), vorbei: zugHilf(zugF.vorbei, -34), oben: zugHilf(zugF.oben, -46) },
+  ab: zugAb,
+  zeig: [[0, 'fussL', 'Ein Fuß auf den Stuhl'], [1, 'schulterL', 'Arme und Rücken ziehen'], [1, 'fussL', 'Bein hilft nur wenig'], [2, 'ellbogenL', 'Bis die Arme lang sind']],
+  falsch: {
+    text: 'Das Bein macht die meiste Arbeit.',
+    h: { mitte: { beinR: [282, -1, 206, -1], b: 116, r: 108, ort: [0, 1.62, -.14], s: [8, 0], fussL: zugAuf(.10, .34, -10) }, vorbei: { beinR: [284, -1, 208, -1], b: 124, r: 114, ort: [0, 1.80, -.20], s: [8, 0], fussL: zugAuf(.10, .34, -20) }, oben: { beinR: [286, -1, 210, -1], b: 128, r: 116, ort: [0, 1.88, -.22], s: [8, 0], fussL: zugAuf(.10, .34, -28) } },
+    ab: [['hang', 0, .9, 0], ['mitte', .5, 0, 1], ['vorbei', .3, 0, 1], ['oben', .35, .9, 1], ['vorbei', .5, 0, 2], ['mitte', .6, 0, 2], ['hang', 1, .5, 2]],
+    zeig: [[1, 'knieL', 'Das Bein drückt zu viel'], [1, 'schulterL', 'Rücken und Arme tun nichts'], [2, 'knieL', 'Bein nur wenig helfen lassen']], sicht: [70, 6]
+  }
+};
+// Muscle-up, ein Bauplan für alle: Y = Höhe der Stange, die Schultern gehen in einem Bogen hinter der Stange hoch, dann darüber.
+// Die Hände drehen sich dabei mit: a = 90 hängt darunter, a = 0 liegt oben auf. (Die winzigen Unterschiede bei x sagen der Prüfung, dass sich die Hand mit Absicht dreht.)
+const zugUp = Y => {
+  const g = (i, a, e) => zugSt(.28 + i * .0004, a, Y, { e }), o = (i, a, e, y, z, p) => Object.assign({ hand: g(i, a, e), anker: 'S', ort: [0, Y + y, z] }, p);
+  return {
+    hang: { b: 90, r: 90, k: 86, a: [93, 8, 89, 8], bein: [270, -1, 266, -1], hand: g(0, 90, [.7, -.6, .5]), s: [4, 2], passe: zugLang },
+    zug: o(1, 84, [.65, -.8, .15], -.34, -.17, { b: 108, r: 110, k: 100, a: [330, 42, 82, 0], s: [-12, -4], bein: [294, -1, 286, -1] }),
+    brust: o(2, 62, [.5, -.9, -.4], -.05, -.225, { b: 108, r: 108, k: 98, a: [275, 34, 74, -6], s: [-12, -8], bein: [298, -1, 288, -1] }),
+    bauch: o(3, 34, [.4, -.5, -1], .14, -.20, { b: 102, r: 96, k: 88, a: [235, 30, 35, -8], s: [-8, -6], bein: [296, -1, 284, -1] }),
+    drueber: o(4, 4, [.35, .25, -1], .25, -.02, { b: 74, r: 60, k: 72, a: [186, 22, 330, -6], s: [0, -2], bein: [280, -1, 272, -1] }),
+    dip: o(5, -4, [.35, .3, -1], .27, .03, { b: 66, r: 52, k: 70, a: [182, 20, 312, -4], s: [0, 0], bein: [270, -1, 262, -1] }),
+    stuetz: { b: 70, r: 78, k: 84, a: [257, 7, 257, 5], bein: [274, -1, 270, -1], hand: g(6, -8, [.2, 0, -1]), s: [-10, 4], passe: [['oberarme', 'arm', .997, 30], ['arme', 'lot', -.015, 30]] }
+  };
+};
+B.mu = {
+  ger: [['stange', { y: 2.35 }]], sicht: [74, 4], mu: [['lat', 1], ['trizeps', .9], ['brust', .7], ['bauch', .5]], tempo: 7, ruck: 5, weit: 2.2,
+  h: Object.assign(zugUp(2.35), {
+    rueck: { b: 82, r: 92, k: 88, a: [93, 8, 89, 8], bein: [258, -1, 244, -1], hand: zugSt(.28, 90, 2.35, { e: [.7, -.6, .5] }), s: [2, 2], passe: [zugLang[0], ['alles', 'lot', -.04]] },
+    vor: { b: 102, r: 100, k: 92, a: [93, 8, 89, 8], bein: [294, -1, 288, -1], hand: zugSt(.28, 90, 2.35, { e: [.7, -.6, .5] }), s: [-6, 2], passe: [zugLang[0], ['alles', 'lot', .06]] }
+  }),
+  ab: [['hang', 0, .7, 0], ['rueck', .6, 0, 0], ['vor', .65, .04, 0], ['zug', .3, 0, 1], ['brust', .2, 0, 1], ['bauch', .16, 0, 1], ['drueber', .24, 0, 1], ['dip', .16, .06, 1], ['stuetz', .7, .8, 2], ['dip', 1.1, 0, 2], ['drueber', .4, 0, 2], ['bauch', .6, 0, 2], ['brust', .5, 0, 2], ['zug', .5, 0, 2], ['hang', 1, .4, 2]],
+  zeig: [[0, 'fussL', 'Leicht vorschwingen'], [1, 'handL', 'Stange Richtung Bauch'], [1, 'brust', 'Brust schnell darüber'], [2, 'ellbogenL', 'In den Stütz drücken']]
 };

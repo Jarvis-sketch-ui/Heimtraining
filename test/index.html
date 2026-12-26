@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-6rKfkk4bpjLeOuivkva3ph7VU1hH5UBNOHMVpsNXybU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-xji07TRHz/Ew3zREk2oivYUJXpvuQvNd0/bIwWCGUKE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1103,6 +1103,46 @@ h1{font-size:34px;letter-spacing:-.03em}h2{font-size:20px;font-weight:650}.big{f
 .set.next{animation:none;box-shadow:inset 0 0 0 1.5px var(--acc)!important}
 .wo-ring .fg{filter:none}.rec .prog i,.pb i,.prog i{background:var(--acc)!important;box-shadow:none!important}
 #wo{background:var(--base)}
+/* ---------- v34: Anmelden, Tour, Fragen, Start-Liste. Schlicht: eine Karte, ein Knopf, nichts Mittiges ---------- */
+.abtn{display:block;width:100%;min-height:54px;padding:12px 18px;border-radius:15px;background:var(--ink);color:var(--base);font-size:17px;font-weight:600;line-height:1.25}.abtn:active{transform:scale(.985);opacity:.85}.abtn:disabled{opacity:.45}.abtn.zwei{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rand)}
+:root{--rand:rgba(20,20,40,.16)}:root[data-mode="dark"]{--rand:rgba(255,255,255,.15)}
+.alnk{font-size:16px;font-weight:600;color:var(--ink);padding:11px 0;min-height:44px;text-align:left;text-decoration:underline;text-decoration-color:var(--rand);text-underline-offset:4px;text-decoration-thickness:1.5px}
+#auth{background:var(--base);-webkit-backdrop-filter:none;backdrop-filter:none;padding:calc(20px + var(--oben)) 20px calc(16px + env(safe-area-inset-bottom,0px))}
+.aseite{margin:auto;width:min(400px,100%);display:flex;flex-direction:column;gap:14px;animation:rise .5s var(--soft) both}
+.authbox{margin:0;width:100%;gap:12px;padding:26px 22px 20px;border-radius:26px;background:var(--karte);box-shadow:inset 0 0 0 .5px var(--rand),0 18px 50px rgba(0,0,0,.06);animation:none}
+.authbox h1{margin:0 0 6px;font-size:26px;line-height:1.15;letter-spacing:-.025em}.authbox p{font-size:16px;line-height:1.45;color:var(--ink-2)}.authbox p b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}.authbox p:not([class]){margin-bottom:8px}
+#auth .ainp{width:100%;height:54px;border-radius:15px;padding:0 16px;font-size:17px;font-weight:400;color:var(--ink);background:none;border:0;box-shadow:inset 0 0 0 1px var(--rand);outline:none;text-overflow:ellipsis}#auth .ainp::placeholder{color:var(--ink-2);opacity:1}#auth .ainp:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+#auth .ainp:-webkit-autofill{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:inset 0 0 0 1px var(--rand),inset 0 0 0 60px var(--karte)}
+.apass{position:relative}#auth .apass .ainp{padding-right:56px}.apass button{position:absolute;right:3px;top:3px;width:48px;height:48px;display:grid;place-items:center;color:var(--ink-2)}.apass svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.apass .strich{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .22s var(--soft)}.apass .an .strich{stroke-dashoffset:0}
+.apruef{list-style:none;margin:2px 0 8px;padding:0 2px;display:grid;gap:7px;font-size:16px;color:var(--ink-2)}.apruef li{display:flex;align-items:center;gap:10px;transition:color .2s}.apruef li.ok{color:var(--ink)}.apruef em{position:absolute;opacity:0;pointer-events:none}
+.apruef svg,.schr svg:not(.pf),.eliste svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.apruef svg path,.schr svg:not(.pf) path{stroke:var(--karte);stroke-width:2;stroke-dasharray:14;stroke-dashoffset:14}.apruef .ok circle,.schr .ok circle{fill:var(--good);stroke:var(--good);transition:fill .2s,stroke .2s}.apruef .ok path,.schr .ok path{stroke-dashoffset:0;transition:stroke-dashoffset .25s .06s var(--soft)}
+#auth .arecht{font-size:16px;margin-top:2px}#auth a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rand);text-underline-offset:3px}
+.awechsel{border-top:.5px solid var(--rand);margin-top:4px;padding-top:4px}.alnk.links{align-self:flex-start;margin:-4px 0 -6px}#auth .afehl{color:var(--bad);font-weight:600;margin:0}#auth .agut{color:var(--good);font-weight:600;margin:0}
+.azur{align-self:flex-start;min-height:44px;font-size:17px;font-weight:600;color:var(--ink)}.aseite>.ohnek{align-self:center}.afuss{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;font-size:16px}#auth .afuss a{color:var(--ink-2);text-decoration:none;padding:11px 0}
+#onb{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:calc(6px + var(--oben)) 0 calc(14px + env(safe-area-inset-bottom,0px));background:var(--base);-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
+.okopf{display:flex;justify-content:flex-end;padding:0 22px}.okopf .alnk,.ofuss .alnk{text-decoration:none;color:var(--ink-2)}.obahn{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline:none}.obahn::-webkit-scrollbar{display:none}
+.obahn section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:0 28px;max-height:100%;overflow-y:auto}.obahn h1{font-size:32px;line-height:1.1;margin:34px 0 10px;text-wrap:balance}.obahn p{font-size:18px;line-height:1.4;color:var(--ink-2);text-wrap:balance}
+.obild{height:min(300px,38vh);display:flex;align-items:center;justify-content:center}.odots{display:flex;gap:8px;padding:6px 28px 20px}.odots i{width:7px;height:7px;border-radius:50%;background:var(--ink-3);transition:background .25s,transform .25s}.odots i.an{background:var(--ink);transform:scale(1.25)}
+.ofuss{padding:0 22px;display:flex;flex-direction:column;gap:4px}.ofuss .alnk{align-self:center}.ofuss,.okopf,.odots{width:100%;max-width:520px;margin:0 auto}
+.ob1{width:100%;max-width:340px;display:grid;gap:10px}.ob1 div{display:flex;align-items:center;gap:14px;padding:17px 18px;border-radius:18px;background:var(--karte);box-shadow:inset 0 0 0 .5px var(--rand);font-size:17px}.ob1 b{width:28px;color:var(--ink-2);font-weight:600}.ob1 span{flex:1;font-weight:600}.ob1 em{font-style:normal;color:var(--acc);font-weight:600}
+.ob2 .kr{width:210px;height:210px}.ob2 .kr b{font-size:46px;font-weight:650;letter-spacing:-.03em}.ob2 .kr small{font-size:17px}.ob3{display:flex;align-items:flex-end;gap:12px;height:210px;width:min(300px,100%)}.ob3 i{flex:1;border-radius:9px;background:color-mix(in srgb,var(--acc) 34%,var(--karte));transform-origin:50% 100%}.ob3 i:last-child{background:var(--acc)}
+#onb section.an .ob1 div{animation:rise .5s var(--soft) both}#onb section.an .ob1 div:nth-child(2){animation-delay:.09s}#onb section.an .ob1 div:nth-child(3){animation-delay:.18s}#onb section.an .ob2 .f{animation:obr 1s var(--soft) both}@keyframes obr{from{stroke-dasharray:0 100}}#onb section.an .ob3 i{animation:obw .55s var(--soft) both}@keyframes obw{from{transform:scaleY(.12)}}#onb section.an .ob3 i:nth-child(n+3){animation-delay:.07s}#onb section.an .ob3 i:nth-child(n+5){animation-delay:.14s}#onb section.an .ob3 i:last-child{animation-delay:.22s}
+#einr,.evoll{background-image:none}.ebar{height:4px;display:flex;gap:6px;background:none;overflow:visible}.ebar i{flex:1;width:auto;background:var(--well)}.ebar i.an{background:var(--ink)}
+.eopt{border-radius:18px;min-height:62px;background:var(--karte);box-shadow:inset 0 0 0 .5px var(--rand)}.eopt[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) 16%,var(--karte));box-shadow:inset 0 0 0 1.5px var(--acc)}
+.ealt .field{flex-direction:row;align-items:center;justify-content:space-between;color:var(--ink);font-size:17px;padding:8px 8px 8px 18px;border-radius:18px;background:var(--karte);box-shadow:inset 0 0 0 .5px var(--rand)}.ealt input{width:92px!important;height:46px;text-align:center;font-size:20px;font-weight:600;border-radius:12px;background:var(--well);box-shadow:none}
+.efuss .btn.primary,#zust .btn.primary{border-radius:16px}
+.ebau{flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:24px 26px;text-align:left;color:var(--ink);width:100%}.ebau:active{transform:none}.eh{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.12}
+.ewoche{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.ewoche>span{display:flex;flex-direction:column;gap:12px;align-items:center}.ewoche>span>span{display:flex;flex-direction:column-reverse;gap:5px;width:100%;height:calc(var(--n)*23px);justify-content:flex-start}.ewoche i{height:18px;border-radius:6px;background:var(--acc);animation:efall .5s var(--spring) both}@keyframes efall{from{opacity:0;transform:translateY(-46px)}}.ewoche b{font-size:16px;font-weight:500;color:var(--ink-3)}.ewoche b.an{color:var(--ink);font-weight:600}
+.eliste{display:grid;gap:14px;font-size:17px}.eliste>span{display:grid;grid-template-columns:20px auto 1fr;gap:12px;align-items:center;animation:einz .45s var(--soft) both}@keyframes einz{from{opacity:0;transform:translateY(8px)}}.eliste em{font-style:normal;color:var(--ink-2)}.eliste b{text-align:right;font-weight:600}.eliste svg circle{fill:var(--good);stroke:var(--good)}.eliste svg path{stroke:var(--base);stroke-width:2}
+.schr h3{font-size:18px}.sbar{height:4px;border-radius:9px;background:var(--well);margin:12px 0 6px;overflow:hidden}.sbar i{display:block;height:100%;border-radius:9px;background:var(--acc);transition:width .6s var(--soft)}.schr>p,.schr>button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;text-align:left;font-size:17px;color:var(--ink)}.schr>p+*,.schr>button+*{border-top:.5px solid var(--sep)}.schr>p{color:var(--ink-2)}.schr>p span{text-decoration:line-through;text-decoration-color:var(--ink-3)}.schr>button span{flex:1}.schr .jetzt{font-weight:600}.schr .jetzt circle{stroke:var(--acc);stroke-width:2}.schr .pf{width:8px;height:13px;fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sich{position:fixed;z-index:19;left:50%;width:min(430px,calc(100vw - 24px));margin-left:max(-215px,calc(-50vw + 12px));bottom:calc(90px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;padding:12px 6px 12px 18px;border-radius:22px;background:#f4f4f7;color:#101014;box-shadow:0 14px 40px rgba(0,0,0,.35);animation:rise .5s var(--soft) both;font-size:16px;line-height:1.3}:root[data-mode="light"] #sich{background:#17171c;color:#f4f4f7}
+#sich span{flex:1;min-width:0}#sich b{display:block;font-weight:650}.sja{min-height:44px;padding:0 16px;border-radius:13px;font-weight:650;background:#101014;color:#fff}:root[data-mode="light"] .sja{background:#fff;color:#101014}.szu{width:40px;height:44px;display:grid;place-items:center}.szu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.7}
+.sich-an .wrap{padding-bottom:210px}body:is(.sheet-open,.wo-open,.zoom-open,.ul-open,.einr-open) #sich{opacity:0;pointer-events:none;transition:opacity .2s}
+#tipp,.tipp-alt{position:fixed;z-index:22}#tipp{padding:15px 18px 6px;border-radius:18px;background:#f4f4f7;color:#101014;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:tippRein .4s var(--spring) both;transform-origin:var(--p) 0}@keyframes tippRein{from{opacity:0;transform:scale(.8)}}:root[data-mode="light"] #tipp{background:#17171c;color:#f4f4f7}#tipp::before{content:"";position:absolute;left:var(--p);top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:3px;background:inherit;transform:rotate(45deg)}#tipp p{font-size:16px;line-height:1.35;font-weight:500}#tipp button{min-height:44px;font-weight:650;color:inherit}
+body:is(.sheet-open,.wo-open,.zoom-open,.ul-open,.einr-open) #tipp{display:none}
+.werst{justify-content:center;text-align:center;gap:14px}.whak{width:148px;height:148px;margin:0 auto 14px;fill:none;stroke:var(--acc);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.whak circle{stroke-dasharray:100;animation:whk .8s var(--soft) both}.whak path{stroke-width:9;stroke-dasharray:100;animation:whk .45s .55s var(--soft) both}@keyframes whk{from{stroke-dashoffset:100}}.werst h1{font-size:32px;text-wrap:balance}.werst .muted{font-size:18px}
+@media (prefers-reduced-motion:reduce){.aseite,#onb section.an *,.ewoche i,.eliste>span,#sich,#tipp,.whak *{animation:none!important}}
+.riesig #sich,.riesig .eliste>span{flex-wrap:wrap}.riesig .obild{display:none}.eng .eliste>span{grid-template-columns:20px 1fr}.eng .eliste b{grid-column:2;text-align:left}
 </style>
 </head>
 <body>
@@ -2240,6 +2280,7 @@ function vToday() {
   ${APPC.c.banner && window.HT_SITE ? `<article class="card glass banner"><p>${esc(APPC.c.banner)}</p></article>` : ''}
   ${planEmpty() && !calC() ? onboarding : ''}
   ${training}
+  ${schritteCard()}
   ${tourCard()}
   ${dl ? `<article class="card glass ins"><span class="st good">Leicht</span><div><b>Leichte Woche bis ${longDate(dl.b)}</b><span class="muted">Ein Satz weniger, alles etwas leichter.</span></div></article>` : ''}
   ${adjCard()}
@@ -4198,7 +4239,7 @@ function render() {
   if (enter && wrap) { wrap.classList.add('enter'); herein(); }
   document.querySelectorAll('.tabbar button').forEach(b => { b.hidden = bAus(b.dataset.t); if (b.dataset.t === (TAB_OF[ui.tab] || ui.tab)) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   placeLens(tabIx(ui.tab)); qmSync(); if (enter) window.Glas.seite();
-  secFx(enter); if (WELLE) WELLE.an(120);
+  secFx(enter); if (WELLE) WELLE.an(120); sichMal(); tippBald();
   // activity rings grow from where they were, with a little overshoot
   view.querySelectorAll('#ringsCard .f').forEach((c, k) => {
     const L = +c.getAttribute('stroke-dasharray'), f = Math.max(.003, +c.dataset.f), to = L * (1 - f), from = L * (1 - (ui.rp[k] || 0));
@@ -4817,6 +4858,7 @@ function drawWo() {
   if (W.kind === 'routine') return drawRoutine();
   wo.classList.toggle('resting', W.phase === 'rest');
   { const cc = W.q[Math.min(W.i, W.q.length - 1)], pc = exPal(cc.x); wo.style.setProperty('--c', pc[0]); wo.style.setProperty('--c2', pc[1]); }
+  if (W.phase === 'done' && W.log.length && cache().all.length === W.log.length) return woErst();
   if (W.phase === 'done') {
     const leer = !W.log.length, full = W.i >= W.q.length, weg = full && !leer ? Math.max(0, W.q.length - W.log.length) : 0, reps = W.log.filter(l => exBy(l.x).type !== 'time').reduce((a, l) => a + l.v, 0), secs = W.log.filter(l => exBy(l.x).type === 'time').reduce((a, l) => a + l.v, 0), m = Math.max(1, Math.round(W.dur / 60000));
     wo.innerHTML = `<div class="wo-mid"><p class="eyebrow">${full && !leer && !weg ? 'Training geschafft' : 'Training beendet'}</p><h1>${leer ? 'Kein Satz gemacht' : weg ? 'Gut gemacht' : full ? 'Stark!' : 'Bis hierhin gut'}</h1>
@@ -5357,43 +5399,42 @@ const authErr = e => AUTH_ERR[e && e.code] || 'Das hat nicht geklappt. Versuche 
 const gate = () => $('#auth');
 const lsDa = k => { try { return !!localStorage.getItem(LS0 + k); } catch (e) { return false; } };
 // Wer aus der App heraus zur Anmeldung kommt, geht zurück. Wer neu ist, darf ohne Konto anfangen. Wer hier schon ein Konto hatte, sieht keins von beiden
-const ohneKonto = m => lsDa(':guest') ? '<button class="btn small" style="align-self:center" data-a="fbGuest">Zurück zur App</button>' : !lsDa(':last') && m === (FB.start === 'login' ? '' : FB.start || 'login') ? '<button class="lnk ohnek" data-a="fbGuest">Erst mal ohne Konto</button>' : '';
+const ohneKonto = m => !lsDa(':guest') && !lsDa(':last') && m === (FB.start === 'login' ? '' : FB.start || 'login') ? '<button class="alnk ohnek" data-a="fbGuest">Erst mal ohne Konto</button>' : '';
+// Was ein neues Passwort wirklich erfüllen muss: genug Zeichen und nichts, was in jeder Liste mit geknackten Passwörtern ganz oben steht
+const LEICHT = /^(pass(wor[td])?|qwert[zy]?(uiop)?|asdf(gh)?(jkl)?|abc(def)?(gh)?|hallo|willkommen|iloveyou|ichliebedich|schatz|fu(ss|ß)ball|schalke(04)?|bayern|sommer|winter|sonne|admin|test|start|master|mantaro|heimtraining|training|fitness)+[\d!?.*_-]*$/i;
+const leicht = (p, m) => { const n = (m || '').split('@')[0].toLowerCase(), q = p.toLowerCase(); return /^(.{1,3}?)\1+$/.test(q) || '01234567890123456789'.includes(q) || '98765432109876543210'.includes(q) || LEICHT.test(p) || (n.length > 3 && q.replace(/[\d!?.*_-]+$/, '') === n) || q === (m || '').toLowerCase(); };
+const passt = (m, p) => [/^\S+@\S+\.\S{2,}$/.test(m), p.length >= 8 && !!p.trim(), p.length >= 8 && !!p.trim() && !leicht(p, m)];
+const HAKEN = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M6.3 10.3l2.6 2.5 4.9-5.4"/></svg>';
+function passMal() { const L = document.querySelectorAll('#auth .apruef li'); if (!L.length) return; passt(($('#fb-mail').value || '').trim(), $('#fb-pass').value || '').forEach((ok, i) => { const l = L[i]; if (l.classList.contains('ok') === ok) return; l.classList.toggle('ok', ok); l.querySelector('em').textContent = ok ? ', erfüllt' : ''; }); }
+function startWeg() { if (window.START) window.START.weg(); }
 function drawGate() {
   const g = gate(); if (!g) return;
-  const u = FB.user, m = FB.mode;
-  const logo = `<span class="logo" style="width:72px;height:72px;border-radius:18px;margin:0 auto"><img src="icons/icon-${iconCur()}-180.png" alt="" style="width:100%;height:100%;display:block"></span>`;
-  let body;
-  if (m === 'wait') body = `<div class="center">${logo}<p class="muted" style="margin-top:16px">Einen Moment …</p></div>`;
-  else if (m === 'neu' && FB.neu) body = `${logo}<h1 class="center" style="font-size:28px">Neues Konto?</h1>
-    <p class="muted center">Mit <b style="color:var(--ink);overflow-wrap:anywhere">${esc(FB.neu.email)}</b> gibt es noch kein Konto.</p>
-    <button class="btn primary block" data-a="gNeu" ${FB.busy || GG.geht ? 'disabled' : ''}>Neues Konto anlegen</button>
-    <button class="btn block" data-a="gSchon" ${FB.busy || GG.geht ? 'disabled' : ''}>${FB.busy || GG.geht ? 'Bitte warten …' : 'Ich habe schon ein Konto'}</button>
-    <p class="muted center">Hast du schon mit einer anderen E-Mail trainiert? Dann nimm „Ich habe schon ein Konto“, sonst fängst du bei null an.</p>
-    <p class="muted center">Mit „Neues Konto anlegen“ nimmst du die <a href="${rechtAdr('agb', 1)}" target="_blank" rel="noopener">AGB</a> an. Wie wir mit deinen Daten umgehen, steht in der <a href="${rechtAdr('priv', 1)}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>`;
-  else if (u && !u.emailVerified) body = `${logo}<h1 class="center" style="font-size:30px">Bestätige deine E-Mail</h1>
-    <p class="muted center">Wir haben einen Link an <b style="color:var(--ink)">${esc(u.email)}</b> geschickt. Tippe in der E-Mail auf den Link und komm dann hierher zurück. Schau auch im Spam-Ordner nach.</p>
-    <button class="btn primary block" data-a="fbCheck" ${FB.busy ? 'disabled' : ''}>Ich habe bestätigt</button>
-    <button class="btn block" data-a="fbResend" ${FB.busy ? 'disabled' : ''}>E-Mail erneut senden</button>
-    <button class="btn small" style="align-self:center" data-a="logout">Andere E-Mail verwenden</button>`;
-  else if (m === 'reset') body = `${logo}<h1 class="center" style="font-size:30px">Passwort vergessen</h1><p class="muted center">Gib deine E-Mail ein. Du bekommst einen Link, mit dem du ein neues Passwort festlegst.</p>
-    <label class="field">E-Mail<input maxlength="254" id="fb-mail" type="email" autocomplete="email" inputmode="email" value="${esc(FB.mail || '')}" placeholder="name@beispiel.de"></label>
-    <button class="btn primary block" data-a="fbReset" ${FB.busy ? 'disabled' : ''}>Link senden</button><button class="btn small" style="align-self:center" data-a="fbMode" data-m="login">Zurück zur Anmeldung</button>`;
-  else body = `${logo}<h1 class="center">Mantaro</h1><p class="muted center">${m === 'signup' ? 'Mit Konto sind deine Trainings auf allen Geräten da.' : ''}</p>
-    <div class="seg"><button data-a="fbMode" data-m="login" aria-pressed="${m === 'login'}">Anmelden</button><button data-a="fbMode" data-m="signup" aria-pressed="${m === 'signup'}">Registrieren</button></div>
-    <label class="field">E-Mail<input maxlength="254" id="fb-mail" type="email" autocomplete="email" inputmode="email" value="${esc(FB.mail || '')}" placeholder="name@beispiel.de"></label>
-    <label class="field">Passwort<input maxlength="4096" id="fb-pass" type="password" autocomplete="${m === 'signup' ? 'new-password' : 'current-password'}" placeholder="${m === 'signup' ? 'mindestens 8 Zeichen' : 'dein Passwort'}"></label>
-    ${m === 'signup' ? '<label class="field">Passwort wiederholen<input maxlength="4096" id="fb-pass2" type="password" autocomplete="new-password"></label>' : ''}
-    <button class="btn primary block" data-a="fbSubmit" ${FB.busy ? 'disabled' : ''}>${FB.busy ? 'Bitte warten …' : m === 'signup' ? 'Konto erstellen' : 'Anmelden'}</button>${gAn() ? `<div class="oder">oder</div>${gKnopf('gAnmelden')}` : ''}
-    ${m === 'login' ? '<button class="btn small" style="align-self:center" data-a="fbMode" data-m="reset">Passwort vergessen?</button>' : `<p class="muted center">Du bekommst danach eine E-Mail mit einem Bestätigungslink. Mit „Konto erstellen“ nimmst du die <a href="${rechtAdr('agb', 1)}" target="_blank" rel="noopener">AGB</a> an. Wie wir mit deinen Daten umgehen, steht in der <a href="${rechtAdr('priv', 1)}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>`}
-    ${ohneKonto(m)}`;
-  if (m !== 'wait') body += `<p class="muted center">${[['imp', 'Impressum'], ['priv', 'Datenschutz'], ['agb', 'AGB']].map(([k, t]) => `<a href="${rechtAdr(k, 1)}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}</p>`;
-  if (m === 'login' && GG.gc && !(u && !u.emailVerified)) body += `<p class="muted center">Danach wird Google verbunden (${esc(GG.gc.mail)}).</p>`;
-  const keep = ['fb-pass', 'fb-pass2'].map(id => [id, ($('#' + id) || {}).value || '']), modeWas = g.dataset.mode; g.dataset.mode = m;
-  g.innerHTML = `<div class="authbox card glass">${body}${FB.err ? `<p class="center" style="color:var(--bad);font-weight:600" role="alert">${esc(FB.err)}</p>` : ''}${FB.msg ? `<p class="center" style="color:var(--good);font-weight:600" role="status">${esc(FB.msg)}</p>` : ''}</div>`;
-  if (modeWas === m) keep.forEach(([id, v]) => { const el = $('#' + id); if (el && v) el.value = v; });
-  g.hidden = false;
+  const u = FB.user, m = FB.mode, aus = FB.busy || GG.geht ? 'disabled' : '', mail = `<input maxlength="254" id="fb-mail" class="ainp" type="email" autocomplete="${m === 'login' ? 'username' : 'email'}" inputmode="email" autocapitalize="none" spellcheck="false" value="${esc(FB.mail || '')}" placeholder="E-Mail" aria-label="E-Mail">`;
+  const rl = (k, t) => `<a href="${rechtAdr(k, 1)}" target="_blank" rel="noopener">${t}</a>`, haupt = (a, t) => `<button class="abtn" data-a="${a}" ${aus}>${FB.busy ? 'Bitte warten …' : t}</button>`;
+  let body = '', zur = '';
+  if (m === 'wait') body = '';
+  else if (m === 'neu' && FB.neu) body = `<h1>Neues Konto?</h1><p>Mit <b>${esc(FB.neu.email)}</b> gibt es noch kein Konto. Hast du schon mit einer anderen E-Mail trainiert, dann nimm „Ich habe schon ein Konto“, sonst fängst du bei null an.</p>
+    ${haupt('gNeu', 'Neues Konto anlegen')}<button class="abtn zwei" data-a="gSchon" ${aus}>Ich habe schon ein Konto</button>
+    <p class="arecht">Mit „Neues Konto anlegen“ nimmst du die ${rl('agb', 'AGB')} an. Wie wir mit deinen Daten umgehen, steht in der ${rl('priv', 'Datenschutzerklärung')}.</p>`;
+  else if (u && !u.emailVerified) body = `<h1>Bestätige deine E-Mail</h1><p>Tippe auf den Link, den wir an <b>${esc(u.email)}</b> geschickt haben. Schau auch im Spam-Ordner nach.</p>
+    ${haupt('fbCheck', 'Ich habe bestätigt')}<button class="abtn zwei" data-a="fbResend" ${aus}>E-Mail erneut senden</button><button class="alnk" data-a="logout">Andere E-Mail verwenden</button>`;
+  else if (m === 'reset') { zur = '<button class="azur" data-a="fbMode" data-m="login">‹ Zurück</button>'; body = `<h1>Passwort vergessen</h1><p>Du bekommst einen Link, mit dem du ein neues festlegst.</p>${mail}${haupt('fbReset', 'Link senden')}`; }
+  else {
+    const neu = m === 'signup'; if (lsDa(':guest')) zur = '<button class="azur" data-a="fbGuest">‹ Zurück zur App</button>';
+    body = `<h1>${neu ? 'Konto erstellen' : 'Anmelden'}</h1>${mail}
+    <div class="apass"><input maxlength="4096" id="fb-pass" class="ainp" type="password" autocomplete="${neu ? 'new-password' : 'current-password'}" autocapitalize="none" spellcheck="false" placeholder="Passwort" aria-label="Passwort"><button data-a="fbAuge" aria-label="Passwort zeigen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="strich" d="M4 4l16 16"/></svg></button></div>
+    ${neu ? `<ul class="apruef">${['Gültige E-Mail', 'Mindestens 8 Zeichen', 'Nicht leicht zu erraten'].map(t => `<li>${HAKEN}<span>${t}<em></em></span></li>`).join('')}</ul>` : ''}
+    ${haupt('fbSubmit', neu ? 'Konto erstellen' : 'Anmelden')}${gAn() ? `<div class="oder">oder</div>${gKnopf('gAnmelden')}` : ''}
+    ${neu ? `<p class="arecht">Mit „Konto erstellen“ nimmst du die ${rl('agb', 'AGB')} an. Wie wir mit deinen Daten umgehen, steht in der ${rl('priv', 'Datenschutzerklärung')}.</p>` : '<button class="alnk links" data-a="fbMode" data-m="reset">Passwort vergessen?</button>'}
+    <p class="awechsel">${neu ? 'Schon ein Konto?' : 'Noch kein Konto?'} <button class="alnk" data-a="fbMode" data-m="${neu ? 'login' : 'signup'}">${neu ? 'Anmelden' : 'Konto erstellen'}</button></p>`;
+  }
+  if (m === 'login' && GG.gc && !(u && !u.emailVerified)) body += `<p class="arecht">Danach wird Google verbunden (${esc(GG.gc.mail)}).</p>`;
+  const alt = $('#fb-pass'), keep = alt ? alt.value : '', offen = alt && alt.type === 'text', modeWas = g.dataset.mode; g.dataset.mode = m;
+  g.innerHTML = body ? `<div class="aseite">${zur}<div class="authbox">${body.replace(/(<button class="abtn")/, `${FB.err ? `<p class="afehl" role="alert">${esc(FB.err)}</p>` : ''}${FB.msg ? `<p class="agut" role="status">${esc(FB.msg)}</p>` : ''}$1`)}</div>${ohneKonto(m)}<p class="afuss">${[['imp', 'Impressum'], ['priv', 'Datenschutz'], ['agb', 'AGB']].map(([k, t]) => rl(k, t)).join('')}</p></div>` : '';
+  const el = $('#fb-pass'); if (el && keep && (modeWas === m || (/login|signup/.test(m) && /login|signup/.test(modeWas)))) { el.value = keep; if (offen) { el.type = 'text'; const b = $('#auth [data-a=fbAuge]'); b.classList.add('an'); b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Passwort verbergen'); } }
+  passMal(); g.hidden = false; if (m !== 'wait') startWeg();
 }
-function hideGate() { const g = gate(); if (g) { g.classList.add('out'); setTimeout(() => { g.hidden = true; g.classList.remove('out'); }, 450); } }
+function hideGate() { startWeg(); const g = gate(); if (g) { g.classList.add('out'); setTimeout(() => { g.hidden = true; g.classList.remove('out'); }, 450); } }
 function useAccount(uid) {
   // each account keeps its own copy on this device; the very first account takes over what was here before
   const key = LS0 + ':' + uid;
@@ -5560,15 +5601,16 @@ async function pubWeg(v, L) { await wegOk(FB.db.collection(v + 'pub').doc(FB.use
 Object.assign(A, {
   fbGuest() { GG.gc = null; try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; ui.enter = true; render(); hideGate(); setTimeout(appcLoad, 0); },
   fbLogin() { FB.wantLogin = true; FB.mode = 'login'; FB.err = FB.msg = ''; drawGate(); },
+  fbAuge(d, b) { const i = $('#fb-pass'), an = i.type === 'password'; i.type = an ? 'text' : 'password'; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); b.setAttribute('aria-label', an ? 'Passwort verbergen' : 'Passwort zeigen'); i.focus({ preventScroll: true }); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} },
   fbMode(d) { FB.mail = ($('#fb-mail') || {}).value || FB.mail; FB.mode = d.m; FB.err = FB.msg = ''; if (d.m === 'signup') GG.gc = null; drawGate(); },
   async fbSubmit() {
     if (FB.busy) return; // zweimal getippt
     const mail = ($('#fb-mail').value || '').trim(), pass = $('#fb-pass').value || ''; FB.mail = mail; FB.err = FB.msg = '';
     if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); }
-    if (FB.mode === 'signup' && pass !== ($('#fb-pass2').value || '')) { FB.err = 'Die Passwörter sind nicht gleich.'; return drawGate(); }
+    if (FB.mode === 'signup') { const o = passt(mail, pass); if (!o[0]) FB.err = AUTH_ERR['auth/invalid-email']; else if (!o[1]) FB.err = AUTH_ERR['auth/weak-password']; else if (!o[2]) FB.err = 'Dieses Passwort lässt sich leicht erraten. Nimm ein anderes.'; if (FB.err) return drawGate(); }
     FB.busy = true; drawGate();
     try {
-      if (FB.mode === 'signup' && (pass.length < 8 || !pass.trim())) throw { code: 'auth/weak-password' }; if (FB.mode === 'signup') { const r = await FB.auth.createUserWithEmailAndPassword(mail, pass); await r.user.sendEmailVerification(); FB.user = r.user; FB.msg = ''; }
+      if (FB.mode === 'signup') { const r = await FB.auth.createUserWithEmailAndPassword(mail, pass); await r.user.sendEmailVerification(); FB.user = r.user; FB.msg = ''; }
       else await FB.auth.signInWithEmailAndPassword(mail, pass);
     } catch (e) { FB.err = authErr(e) + (gAn() && FB.mode === 'login' && /credential|wrong-password|user-not-found/.test((e && e.code) || '') ? ' Oder meldest du dich sonst mit Google an? Dann tippe unten darauf.' : ''); }
     FB.busy = false; drawGate();
@@ -5612,7 +5654,8 @@ Object.assign(A, {
     } catch (e) { S0.busy = false; S0.err = authErr(e) + ' Dein Konto gibt es noch. Versuch es gleich noch einmal, dann geht es weiter.'; if (FB.user && !col) fbStartSync(uid); if (sh === S0) drawSheet(); else toast(S0.err); }
   }
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && gate() && !gate().hidden && ev.target.closest && ev.target.closest('#auth input')) { const b = $('#auth .btn.primary'); if (b) b.click(); } });
+document.addEventListener('input', ev => { if (ev.target.closest && ev.target.closest('#auth')) passMal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && gate() && !gate().hidden && ev.target.closest && ev.target.closest('#auth input')) { const b = $('#auth .abtn'); if (b) b.click(); } });
 
 const FOODS_TXT = `Apfel|52|0.3|12|0.2|150|1 Apfel
 Banane|93|1.1|20|0.2|120|1 Banane
@@ -7512,18 +7555,29 @@ Object.assign(A, {
 });
 
 /* ---------- intro on the very first start ---------- */
+// Kurze Tour beim allerersten Start: drei Bilder zum Wischen, jederzeit zu überspringen. Danach geht es ohne Konto los
 const ONB = [
-  ['Dein Training für zu Hause', 'Ein paar Fragen, dann steht dein Plan. Die App führt dich Satz für Satz durch jedes Training.', () => `<div class="onbahn">${[72, 54, 88].map((f, i) => `<span class="kr">${kreis(i, `stroke-dasharray="${f} 100"`)}</span>`).join('')}</div>`]
+  ['Dein Plan in einer Minute', 'Drei kurze Fragen, dann steht er.', () => `<div class="ob1">${[['Mo', 'Liegestütze', '3 × 8'], ['Mi', 'Kniebeugen', '3 × 15'], ['Fr', 'Plank', '3 × 30 s']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span><em class="num">${x[2]}</em></div>`).join('')}</div>`],
+  ['Satz für Satz geführt', 'Die App zeigt dir jede Übung und stoppt deine Pausen.', () => `<div class="ob2"><span class="kr">${kreis(0, 'stroke-dasharray="68 100"')}<span><b>0:42</b><small>Pause</small></span></span></div>`],
+  ['Jede Woche stärker', 'Der Coach steigert deinen Plan, sobald du bereit bist.', () => `<div class="ob3">${[34, 42, 40, 55, 63, 72, 88].map(h => `<i style="height:${h}%"></i>`).join('')}</div>`]
 ];
 const ONB_KEY = 'ht-onb';
 function onbShow() {
-  let el = $('#onb'); if (!el) { el = document.createElement('div'); el.id = 'onb'; document.body.appendChild(el); }
-  const s = ONB[0], konto = !!window.HT_SITE && !!window.firebase;
-  el.innerHTML = `<div class="onbcard glass anim">${s[2]()}<h2>${s[0]}</h2><p class="muted">${s[1]}</p><button class="btn primary block" data-a="onbEnd" data-m="signup">Los geht’s</button>${konto ? '<button class="btn block" data-a="onbEnd" data-m="login">Ich habe schon ein Konto</button>' : ''}</div>`;
-  el.hidden = false; countUp(el);
+  let el = $('#onb'); if (!el) { el = document.createElement('div'); el.id = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Kurze Tour'); document.body.appendChild(el); }
+  const konto = !!window.HT_SITE && !!window.firebase;
+  el.innerHTML = `<div class="okopf"><button class="alnk" data-a="onbEnd">Überspringen</button></div><div class="obahn" tabindex="0">${ONB.map((s, i) => `<section aria-label="Bild ${i + 1} von ${ONB.length}"><div class="obild">${s[2]()}</div><h1>${s[0]}</h1><p>${s[1]}</p></section>`).join('')}</div>
+    <div class="odots" aria-hidden="true">${ONB.map((_, i) => `<i${i ? '' : ' class="an"'}></i>`).join('')}</div><div class="ofuss"><button class="abtn" data-a="onbVor">Weiter</button>${konto ? '<button class="alnk" data-a="onbEnd" data-m="login">Ich habe schon ein Konto</button>' : ''}</div>`;
+  const b = el.querySelector('.obahn'), stelle = () => { const i = onbBei(); el.querySelectorAll('.odots i').forEach((x, k) => x.classList.toggle('an', k === i)); el.querySelectorAll('section').forEach((x, k) => x.classList.toggle('an', k === i)); el.querySelector('[data-a=onbVor]').textContent = i === ONB.length - 1 ? 'Los geht’s' : 'Weiter'; };
+  b.addEventListener('scroll', stelle, { passive: true }); el.hidden = false; stelle(); startWeg();
 }
+const onbBei = () => { const b = $('#onb .obahn'); return b ? Math.round(b.scrollLeft / (b.clientWidth || 1)) : 0; };
 Object.assign(A, {
-  onbEnd(d) { FB.start = d.m === 'login' ? 'login' : 'signup'; if (FB.mode !== 'wait' && !FB.user && gate() && !gate().hidden) A.fbMode({ m: FB.start }); try { localStorage.setItem(ONB_KEY, '1'); } catch (e) {} const el = $('#onb'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 380); } }
+  onbVor() { const b = $('#onb .obahn'), i = onbBei(); if (i >= ONB.length - 1) return A.onbEnd({}); b.scrollTo({ left: (i + 1) * b.clientWidth, behavior: REDUCE ? 'auto' : 'smooth' }); },
+  onbEnd(d) {
+    const el = $('#onb'), an = d.m === 'login'; try { localStorage.setItem(ONB_KEY, '1'); } catch (e) {} if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 380); }
+    if (an) { FB.start = 'login'; FB.wantLogin = true; if (FB.mode !== 'wait' && !FB.user) A.fbMode({ m: 'login' }); return; }
+    if (window.HT_SITE && window.firebase && !FB.user) A.fbGuest(); setTimeout(() => { zustMaybe(); if (!(S.cfg.set || {}).start) einVielleicht(); }, 400);
+  }
 });
 const FIRST_RUN = (() => { try { return !localStorage.getItem(ONB_KEY) && !Object.keys(localStorage).some(k => k.startsWith(LS0)); } catch (e) { return false; } })();
 function onbMaybe() { if (FIRST_RUN) onbShow(); else try { localStorage.setItem(ONB_KEY, '1'); } catch (e) {} }
@@ -8060,11 +8114,11 @@ const planMin = L => Math.max(5, Math.round(L.reduce((a, it) => a + it.sets * ((
 
 /* ---------- Einrichtung nach der ersten Anmeldung ---------- */
 const EIN = { i: 0, d: null, err: '' };
-const EIN_N = 7;
+const EIN_N = 3; // drei Fragen, danach kommt der Plan (Schritt 3)
 const einLeer = () => planEmpty() && !cache().all.length && !(S.cfg.set || {}).start && !S.cfg.weight.length;
 function einStart() {
   const w = S.cfg.weight[S.cfg.weight.length - 1]; EIN.i = 0; EIN.err = '';
-  EIN.d = { age: prof().age || '', h: prof().h || '', kg: w ? w.kg : '', sex: prof().sex || '', pu: null, goal: 'all', days: [0, 2, 4], dur: 30, eq: (S.cfg.eq || []).slice(), mix: 0, plan: null, ber: Object.fromEntries(BEREICHE.map(([k]) => [k, einLeer() && !('aus_' + k in S.cfg.set) ? k === 'coach' : !bAus(k)])) };
+  EIN.d = { age: prof().age || '', h: prof().h || '', kg: w ? w.kg : '', sex: prof().sex || '', pu: null, goal: '', days: [0, 2, 4], dur: 30, eq: (S.cfg.eq || []).slice(), mix: 0, plan: null, ber: Object.fromEntries(BEREICHE.map(([k]) => [k, einLeer() && !('aus_' + k in S.cfg.set) ? k === 'coach' : !bAus(k)])) };
   let el = $('#einr'); if (!el) { el = document.createElement('div'); el.id = 'einr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Einrichtung'); document.body.appendChild(el); }
   el.classList.remove('out'); document.body.classList.add('einr-open'); einMal(1);
 }
@@ -8073,23 +8127,29 @@ function einMal(vor) {
   const opt = (k, v, t, u) => `<button class="eopt" data-a="einSet" data-k="${k}" data-v="${v}" aria-pressed="${String(d[k]) === String(v)}"><b>${t}</b>${u ? `<span>${u}</span>` : ''}</button>`;
   const F = (k, l, ph, inf) => `<label class="field">${l}<input maxlength="6" id="ein-${k}" data-ein="${k}" type="text" inputmode="${inf}" value="${esc(d[k])}" placeholder="${ph}" autocomplete="off"></label>`;
   const S1 = [
-    () => `<h1>Kurz zu dir</h1><div class="ereihe">${F('age', 'Dein Alter', 'z. B. 16', 'numeric')}${ohneG(S.cfg) ? '' : F('h', 'Größe in cm', 'z. B. 175', 'numeric') + F('kg', 'Gewicht in kg', 'z. B. 65', 'decimal')}</div><div class="field">Geschlecht<div class="seg">${[['m', 'Männlich'], ['w', 'Weiblich'], ['', 'Keine Angabe']].map(([v, l]) => `<button data-a="einSet" data-k="sex" data-v="${v}" aria-pressed="${d.sex === v}">${l}</button>`).join('')}</div></div><p class="muted eklein">${ohneG(S.cfg) ? 'Nur das Alter ist nötig.' : 'Nur das Alter ist nötig.'}</p>`,
-    () => `<h1>Wie viele Liegestütze schaffst du?</h1><p class="muted">Am Stück. Schätzen reicht.</p><div class="eopts">${PULV.map(([v, t], j) => opt('pu', v, t, ['Wir fangen ganz leicht an.', 'Ein guter Start.', 'Du hast schon eine Grundlage.', 'Stark.', 'Sehr stark.'][j])).join('')}</div>`,
-    () => `<h1>Was willst du erreichen?</h1><div class="eopts">${opt('goal', 'all', 'Rundum fit werden', 'Von allem etwas')}${opt('goal', 'kraft', 'Stärker werden, Muskeln aufbauen', 'Schwerere Übungen, weniger Wiederholungen')}${opt('goal', 'ausdauer', 'Mehr Ausdauer', 'Mehr Wiederholungen und Bewegung')}</div>`,
-    () => `<h1>Wann trainierst du?</h1><p class="muted">Zwei bis vier Tage reichen.</p><div class="etage">${DAYS.map((n, j) => `<button data-a="einTag" data-d="${j}" aria-pressed="${d.days.includes(j)}" aria-label="${DAYS_L[j]}">${n}</button>`).join('')}</div><div class="field">Zeit pro Training<div class="seg">${[15, 30, 45].map(v => `<button data-a="einSet" data-k="dur" data-v="${v}" aria-pressed="${+d.dur === v}">${v} Min</button>`).join('')}</div></div>${d.days.length > 5 ? '<p class="muted eklein">Lass dir mindestens einen Tag Pause. Muskeln wachsen in der Erholung.</p>' : ''}`,
-    () => `<h1>Was hast du zu Hause?</h1><p class="muted">Du brauchst nichts davon.</p><div class="eopts zwei">${Object.keys(EQ).filter(k => k !== 'kein').map(k => `<button class="eopt" data-a="einGer" data-k="${k}" aria-pressed="${d.eq.includes(k)}"><b>${EQ[k]}</b></button>`).join('')}</div>`,
-    () => `<h1>Was willst du noch nutzen?</h1><p class="muted">Du kannst das später ändern.</p><div class="eopts">${BEREICHE.map(([k, n, u]) => `<button class="eopt" data-a="einBer" data-k="${k}" aria-pressed="${!!d.ber[k]}"><b>${n}</b><span>${u}</span></button>`).join('')}</div>`,
-    () => { const p = d.plan; return `<h1>Dein Plan</h1><div class="eplan">${Object.keys(p.days).sort().map(t => `<div class="card glass"><div class="row between"><b>${DAYS_L[t]}</b><span class="muted">${planMin(p.days[t])} Min</span></div><p class="muted eart">${esc(p.namen[t])}</p>${p.days[t].map(it => `<div class="row between euz"><span>${esc(it.name)}</span><span class="num">${it.sets} × ${fmt(it, it.target)}</span></div>`).join('')}</div>`).join('')}</div><button class="btn small" data-a="einMix">Andere Übungen vorschlagen</button>`; }
+    () => `<h1>Was willst du erreichen?</h1><div class="eopts">${opt('goal', 'all', 'Rundum fit werden')}${opt('goal', 'kraft', 'Stärker werden')}${opt('goal', 'ausdauer', 'Mehr Ausdauer')}</div>`,
+    () => `<h1>Wie fit bist du?</h1><div class="ealt">${F('age', 'Dein Alter', '', 'numeric')}</div><div class="field">Liegestütze am Stück</div><div class="eopts">${PULV.map(([v, t]) => opt('pu', v, t)).join('')}</div>`,
+    () => `<h1>Wann trainierst du?</h1><div class="etage">${DAYS.map((n, j) => `<button data-a="einTag" data-d="${j}" aria-pressed="${d.days.includes(j)}" aria-label="${DAYS_L[j]}">${n}</button>`).join('')}</div><div class="field">Zeit pro Training<div class="seg">${[15, 30, 45].map(v => `<button data-a="einSet" data-k="dur" data-v="${v}" aria-pressed="${+d.dur === v}">${v} Min</button>`).join('')}</div></div>${d.days.length > 5 ? '<p class="muted eklein">Lass dir mindestens einen Tag Pause. Muskeln wachsen in der Erholung.</p>' : ''}`,
+    () => { const p = d.plan; return `<h1>Dein Plan</h1><div class="field">Hast du etwas davon zu Hause?<div class="chips frg">${Object.keys(EQ).filter(k => k !== 'kein').map(k => `<button data-a="einGer" data-k="${k}" aria-pressed="${d.eq.includes(k)}">${EQ[k]}</button>`).join('')}</div></div><div class="eplan">${Object.keys(p.days).sort().map(t => `<div class="card glass"><div class="row between"><b>${DAYS_L[t]}</b><span class="muted">${planMin(p.days[t])} Min</span></div>${p.days[t].map(it => `<div class="row between euz"><span>${esc(it.name)}</span><span class="num">${it.sets} × ${fmt(it, it.target)}</span></div>`).join('')}</div>`).join('')}</div><button class="btn small" data-a="einMix">Andere Übungen vorschlagen</button>`; }
   ];
-  el.innerHTML = `<div class="ekopf">${i ? '<button class="ezur" data-a="einBack" aria-label="Zurück">‹</button>' : '<span class="ezur"></span>'}<div class="ebar" role="progressbar" aria-valuemin="1" aria-valuemax="${EIN_N}" aria-valuenow="${i + 1}" aria-label="Schritt ${i + 1} von ${EIN_N}"><i style="width:${(i + 1) / EIN_N * 100}%"></i></div><button class="eskip" data-a="einEnd">Später</button></div>
-    <div class="ebody ${vor ? 'neu' : ''}">${S1[i]()}</div><div class="efuss">${EIN.err ? `<p class="uerr" role="alert">${esc(EIN.err)}</p>` : ''}<button class="btn primary block" data-a="${i === EIN_N - 1 ? 'einOk' : 'einNext'}">${i === EIN_N - 1 ? 'Plan übernehmen' : 'Weiter'}</button></div>`;
+  const plan = i >= EIN_N;
+  el.innerHTML = `<div class="ekopf">${i ? '<button class="ezur" data-a="einBack" aria-label="Zurück">‹</button>' : '<span class="ezur"></span>'}${plan ? '<span class="grow"></span>' : `<div class="ebar" role="progressbar" aria-valuemin="1" aria-valuemax="${EIN_N}" aria-valuenow="${i + 1}" aria-label="Schritt ${i + 1} von ${EIN_N}">${Array.from({ length: EIN_N }, (_, k) => `<i${k <= i ? ' class="an"' : ''}></i>`).join('')}</div>`}<button class="eskip" data-a="einEnd">Später</button></div>
+    <div class="ebody ${vor ? 'neu' : ''}">${S1[Math.min(i, EIN_N)]()}</div><div class="efuss">${EIN.err ? `<p class="uerr" role="alert">${esc(EIN.err)}</p>` : ''}<button class="btn primary block" data-a="${plan ? 'einOk' : 'einNext'}">${plan ? 'Plan übernehmen' : 'Weiter'}</button></div>`;
   if (vor) el.querySelector('.ebody').scrollTop = 0;
+}
+// Der Coach baut den Plan aus den drei Antworten. Der Plan ist da schon gerechnet: Hier sieht man, woraus er entsteht. Tippen überspringt es
+function einBau() {
+  const el = $('#einr'), d = EIN.d, p = d.plan, T = Object.keys(p.days).map(Number).sort(), alle = [...new Set(T.flatMap(t => p.days[t].map(x => x.name)))], saetze = T.reduce((a, t) => a + p.days[t].reduce((q, x) => q + x.sets, 0), 0), ruhig = REDUCE;
+  const L = [['Ziel', { all: 'Rundum fit', kraft: 'Stärker werden', ausdauer: 'Mehr Ausdauer' }[d.goal] || ''], ['Start bei', d.pu != null && +d.pu ? PULV.find(x => x[0] === +d.pu)[1] + ' Liegestützen' : 'leichten Übungen'], ['Woche', T.map(t => DAYS[t]).join(', ') + ', je ' + d.dur + ' Min'], ['Ausgesucht', alle.length + ' Übungen, ' + saetze + ' Sätze']], N = L.length, S0 = ruhig ? 0 : 620;
+  let k = 0; const mx = Math.max(...T.map(t => p.days[t].length)), n = T.reduce((a, t) => a + p.days[t].length, 0);
+  el.innerHTML = `<button class="ebau" data-a="einFertig" aria-label="Zum Plan"><span class="eh" role="status">Dein Plan entsteht</span><span class="ewoche" style="--n:${mx}" aria-hidden="true">${DAYS.map((t, j) => `<span><span>${(p.days[j] || []).map(() => `<i style="animation-delay:${ruhig ? 0 : Math.round(300 + k++ / n * S0 * (N - .6))}ms"></i>`).join('')}</span><b${p.days[j] ? ' class="an"' : ''}>${t}</b></span>`).join('')}</span><span class="eliste">${L.map((x, j) => `<span style="animation-delay:${j * S0}ms">${HAKEN}<em>${x[0]}</em><b>${esc(x[1])}</b></span>`).join('')}</span></button>`;
+  clearTimeout(EIN.t); EIN.t = setTimeout(() => { if (EIN.d && EIN.i === EIN_N && $('#einr .ebau')) A.einFertig(); }, ruhig ? 1400 : S0 * N + 900);
 }
 // Nach der Einrichtung einmal ein Hinweis auf Plus: nur wo man wirklich ein Abo abschließen kann und nie für unter 16-Jährige. „Erst mal kostenlos“ steht gleich groß daneben
 const aboZeigen = () => !!window.HT_SITE && !natFrei() && prof().age >= 16 && ((tier() === 'free' && !S.cfg.set.aboV) || (IS_TEST && APPC.admin));
 const ABOV = [['coachFull', 'coach', 'Coach: wie fit du heute bist und wann du steigern kannst'], ['progs', '', 'Programme über acht Wochen'], ['gps', 'run', 'Läufe mit GPS und Karte aufzeichnen'], ['barcode', 'food', 'Barcode-Scanner fürs Essen'], ['friends', 'fr', 'So viele Freunde, wie du willst'], ['plans', '', 'Mehrere Trainingspläne'], ['sleep', 'coach', 'Auswertung deines Schlafs']];
 function einAbo() {
-  const el = $('#einr'), nat = NAT(), s = APPC.sub; if (!el || !EIN.d) return; const o = nat ? (ABON.l || []).filter(x => x.id === 'plus' && x.zeitraum === 'P1M').sort((a, b) => !!b.probe - !!a.probe)[0] : null; if (nat && !ABON.l && !ABON.err) abonLad().then(() => EIN.i === EIN_N && einAbo());
+  const el = $('#einr'), nat = NAT(), s = APPC.sub; if (!el || !EIN.d) return; const o = nat ? (ABON.l || []).filter(x => x.id === 'plus' && x.zeitraum === 'P1M').sort((a, b) => !!b.probe - !!a.probe)[0] : null; if (nat && !ABON.l && !ABON.err) abonLad().then(() => EIN.i === EIN_N + 1 && einAbo());
   const preis = nat ? (o ? esc(o.preis) : '') : eur(APPC.c.price.plus[0]), probe = nat ? (o && o.probe ? `${o.probe.replace(/\D/g, '')} ${/W/.test(o.probe) ? 'Wochen' : 'Tage'}` : '') : APPC.c.trial && !(s && s.trialUsed) ? APPC.c.trial + ' Tage' : '';
   const L = ABOV.filter(x => featTier(x[0]) === 'plus'), dazu = L.filter(x => x[1] && EIN.d.ber[x[1]]).concat(L.filter(x => !x[1])).slice(0, 4);
   el.innerHTML = `<div class="ebody neu eabo"><h1>Kostenlos oder mit Plus?</h1><p class="muted">Dein Plan ist fertig und bleibt kostenlos. Mit Plus bekommst du dazu:</p><ul class="tfeat">${dazu.map(x => `<li>${x[2]}</li>`).join('')}</ul>${preis ? `<p class="tprice"><b>${preis}</b><small> im Monat</small></p>` : ''}<p class="muted eklein">${probe ? `Die ersten ${probe} sind gratis. ` : ''}Das Abo verlängert sich jeden Monat, bis du kündigst. Das geht jederzeit.${prof().age < 18 ? ' Du bist unter 18: Frag vorher deine Eltern.' : ''}</p></div><div class="efuss"><button class="btn primary block" data-a="aboJa">Plus ansehen</button><button class="btn block" data-a="aboNein">Erst mal kostenlos</button></div>`;
@@ -8102,27 +8162,28 @@ function einProf() {
   S.cfg.prof = { age: Math.round(einZahl(d.age)), h, sex: d.sex === 'm' || d.sex === 'w' ? d.sex : '', hs: h ? (prof().hs || []).filter(x => x[0] !== t).concat([[t, h]]).slice(-12) : prof().hs || [] };
   if (kg) { S.cfg.weight = S.cfg.weight.filter(w => w.d !== t); S.cfg.weight.push({ d: t, kg }); }
 }
-function einZu() { const el = $('#einr'); document.body.classList.remove('einr-open'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 380); } EIN.d = null; }
+function einZu() { clearTimeout(EIN.t); const el = $('#einr'); document.body.classList.remove('einr-open'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 380); } EIN.d = null; }
 Object.assign(A, {
   einAuf() { closeSheet(); einStart(); },
-  einSet(d) { EIN.d[d.k] = d.v; EIN.err = ''; einMal(); if (d.k === 'pu') setTimeout(() => { if (EIN.i === 1) A.einNext(); }, 260); },
+  einSet(d) { const i = EIN.i; EIN.d[d.k] = d.v; EIN.err = ''; einMal(); if (d.k === 'goal' || (d.k === 'pu' && einZahl(EIN.d.age))) setTimeout(() => { if (EIN.d && EIN.i === i) A.einNext(); }, 280); else if (d.k === 'pu') { const a = $('#ein-age'); if (a) a.focus(); } },
   einTag(d) { const L = EIN.d.days, i = L.indexOf(+d.d); if (i >= 0) L.splice(i, 1); else L.push(+d.d); EIN.err = ''; einMal(); },
-  einGer(d) { const L = EIN.d.eq, i = L.indexOf(d.k); if (i >= 0) L.splice(i, 1); else L.push(d.k); einMal(); },
+  einGer(d) { const L = EIN.d.eq, i = L.indexOf(d.k), b = $('#einr .ebody'), y = b ? b.scrollTop : 0; if (i >= 0) L.splice(i, 1); else L.push(d.k); einPlan(); einMal(); const n = $('#einr .ebody'); if (n) n.scrollTop = y; },
   einBer(d) { EIN.d.ber[d.k] = !EIN.d.ber[d.k]; einMal(); },
   einMix() { EIN.d.mix++; einPlan(); einMal(1); },
-  einBack() { if (EIN.i) { EIN.i--; EIN.err = ''; einMal(1); } },
+  einBack() { clearTimeout(EIN.t); if (EIN.i) { EIN.i--; EIN.err = ''; einMal(1); } }, einFertig() { clearTimeout(EIN.t); if (EIN.d) einMal(1); },
   einNext() {
     const d = EIN.d, i = EIN.i; EIN.err = '';
-    if (i === 0) { const a = Math.round(einZahl(d.age)), h = Math.round(einZahl(d.h)), kg = einZahl(d.kg); if (!a) EIN.err = 'Bitte gib dein Alter ein.'; else if (a < 13) EIN.err = AB13; else if (a > 99) EIN.err = 'Bitte prüf dein Alter.'; else if (h && (h < 100 || h > 230)) EIN.err = 'Bitte prüf deine Größe. Sie wird in Zentimetern eingetragen.'; else if (kg && (kg < 20 || kg > 300)) EIN.err = 'Bitte prüf dein Gewicht. Es wird in Kilogramm eingetragen.'; }
-    if (i === 1 && d.pu == null) EIN.err = 'Wähl aus, was am besten passt.'; if (i === 3 && !d.days.length) EIN.err = 'Wähl mindestens einen Tag.';
-    if (EIN.err) return einMal(); if (i === 5) einPlan(); EIN.i++; einMal(1);
+    if (i === 0 && !d.goal) EIN.err = 'Tippe an, was am besten passt.';
+    if (i === 1) { const a = Math.round(einZahl(d.age)), h = Math.round(einZahl(d.h)), kg = einZahl(d.kg); if (!a) EIN.err = 'Bitte gib dein Alter ein.'; else if (a < 13) EIN.err = AB13; else if (a > 99) EIN.err = 'Bitte prüf dein Alter.'; else if (h && (h < 100 || h > 230)) EIN.err = 'Bitte prüf deine Größe. Sie wird in Zentimetern eingetragen.'; else if (kg && (kg < 20 || kg > 300)) EIN.err = 'Bitte prüf dein Gewicht. Es wird in Kilogramm eingetragen.'; }
+    if (i === 1 && !EIN.err && d.pu == null) EIN.err = 'Tippe an, was am besten passt.'; if (i === 2 && !d.days.length) EIN.err = 'Wähl mindestens einen Tag.';
+    if (EIN.err) return einMal(); EIN.i++; if (EIN.i === EIN_N) { einPlan(); return einBau(); } einMal(1);
   },
   einEnd() { if (EIN.i && !S.cfg.set.start) einProf(); S.cfg.set.start = S.cfg.set.start || Date.now(); einZu(); ui.enter = true; touchCfg(); },
   einOk() {
     const d = EIN.d; einProf(); S.cfg.eq = d.eq.slice(); S.cfg.set.stufe = pbStufe(+d.pu); S.cfg.set.start = S.cfg.set.start || Date.now();
     S.cfg.plan = planFromProp(d.plan); if (S.cfg.plans && S.cfg.plans.length) { const p = S.cfg.plans.find(x => x.id === S.cfg.activePlan); if (p) p.plan = S.cfg.plan; }
-    for (const [k] of BEREICHE) S.cfg.set['aus_' + k] = d.ber[k] ? 0 : 1; ui.tab = 'today'; ui.enter = true;
-    if (aboZeigen()) { S.cfg.set.aboV = Date.now(); touchCfg(); EIN.i = EIN_N; return einAbo(); }
+    for (const [k] of BEREICHE) S.cfg.set['aus_' + k] = d.ber[k] ? 0 : 1; ui.tab = 'today'; ui.enter = true; if (!cache().all.length) S.cfg.set.es = 1;
+    if (aboZeigen()) { S.cfg.set.aboV = Date.now(); touchCfg(); EIN.i = EIN_N + 1; return einAbo(); }
     einZu(); touchCfg(); confetti();
   },
   aboNein() { einZu(); ui.tab = 'today'; ui.enter = true; render(); confetti(); }, aboJa() { einZu(); ui.tab = 'abo'; ui.enter = true; render(); scr.scrollTop = 0; },
@@ -8135,6 +8196,44 @@ function einVielleicht() {
   if ($('#onb') || $('#einr') || $('#zust') || (window.HT_SITE && !window.HT_DEMO && !okDa()) || TOUR.an || !einLeer() || sh || window.HT_DEMO) return; if (window.HT_SITE && (FB.user ? syncState !== 'ok' : !(gate() && gate().hidden))) return;
   einStart();
 }
+/* ---------- Ankommen: Start-Liste, Leiste zum Sichern, ein Tipp je Seite, erster Erfolg ---------- */
+const kontoGeht = () => !!window.HT_SITE && !window.HT_DEMO && !!window.firebase, nurHier = () => kontoGeht() && !FB.user && lsDa(':guest');
+function schritte() {
+  const s = S.cfg.set, L = [['Plan erstellen', !planEmpty(), 'tab" data-t="plan'], ['Erstes Training machen', cache().all.length > 0, effItems(today()).length ? 'woStart' : 'tab" data-t="plan'], ['Aussuchen, was du noch nutzt', !!s.berOk, 'berAuf']];
+  if (kontoGeht()) L.push(['Trainings sichern', !!FB.user, 'sichJa']); return L;
+}
+function schritteCard() {
+  if (!S.cfg.set.es) return ''; const L = schritte(), n = L.filter(x => x[1]).length, jetzt = L.findIndex(x => !x[1]); if (jetzt < 0) return '';
+  return `<article class="card glass schr"><div class="row between"><h3>Erste Schritte</h3><span class="muted num">${n} von ${L.length}</span></div><div class="sbar" role="progressbar" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${n}" aria-label="Erste Schritte"><i style="width:${n / L.length * 100}%"></i></div>${L.map(([t, ok, a], i) => ok ? `<p class="ok">${HAKEN}<span>${t}</span></p>` : `<button data-a="${a}" class="${i === jetzt ? 'jetzt' : ''}">${HAKEN}<span>${t}</span><svg class="pf" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></button>`).join('')}</article>`;
+}
+// Wer ohne Konto trainiert, hat nach dem ersten Training etwas zu verlieren. Erst dann fragt die App, und „Später“ gilt für zwei Wochen
+function sichMal() {
+  let el = $('#sich'); const s = S.cfg.set || {}, an = nurHier() && okDa() && ui.tab === 'today' && cache().all.length > 0 && !W && !(s.sichZu > Date.now() - 12096e5) && !$('#einr') && !$('#onb');
+  document.body.classList.toggle('sich-an', an); if (!an) { if (el) el.remove(); return; } if (el) return;
+  el = document.createElement('div'); el.id = 'sich'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Trainings sichern'); el.innerHTML = '<span><b>Sichere deine Trainings</b>Mit Konto sind sie auf jedem Gerät da.</span><button class="sja" data-a="sichJa">Sichern</button><button class="szu" data-a="sichNein" aria-label="Später"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>'; document.body.append(el);
+}
+// Ein Tipp direkt am Knopf, beim ersten Besuch der Seite, nie zwei auf einmal
+const TIPPS = { today: ['.uebi .info', 'Hier siehst du, wie die Übung geht.'], plan: ['[data-a=pAuf]', 'Tippe einen Tag an, um ihn zu ändern.'], food: ['.mahl .fplus,.mahle .fplus', 'Hier trägst du ein, was du isst.'], stats: ['.chips button', 'Tippe eine Übung an, um ihren Verlauf zu sehen.'] };
+let tippT = 0;
+function tippWeg() { const e = $('#tipp'); if (e) { e.classList.add('out'); e.id = ''; setTimeout(() => e.remove(), 220); } }
+function tippBald() { clearTimeout(tippT); const s = S.cfg.set || {}; if (!s.es || !TIPPS[ui.tab] || String(s.tp || '').includes(ui.tab)) return tippWeg(); tippWeg(); tippT = setTimeout(tippMal, 1100); }
+function tippMal() {
+  const k = ui.tab, t = TIPPS[k], s = S.cfg.set || {}; if (!t || String(s.tp || '').includes(k) || sh || W || TOUR.an || LAUF.an || !okDa() && window.HT_SITE && !window.HT_DEMO || document.querySelector('#einr,#onb,#zust,#zoom:not([hidden])') || (gate() && !gate().hidden)) return;
+  const z = [...view.querySelectorAll(t[0])].find(e => { const r = e.getBoundingClientRect(); return r.width && r.top > 90 && r.bottom < innerHeight - 190; }); if (!z) return;
+  const r = z.getBoundingClientRect(), b = Math.min(280, innerWidth - 32), x = klemm(r.left + r.width / 2 - b / 2, 16, innerWidth - b - 16), e = document.createElement('div');
+  e.id = 'tipp'; e.setAttribute('role', 'status'); e.style.cssText = `left:${x}px;top:${r.bottom + 12}px;width:${b}px;--p:${klemm(r.left + r.width / 2 - x, 20, b - 20)}px`; e.innerHTML = `<p>${t[1]}</p><button data-a="tippOk">Verstanden</button>`; document.body.append(e);
+  s.tp = [s.tp, k].filter(Boolean).join(','); S.cfg.u = Date.now(); persist(); markDirty('cfg'); scr.addEventListener('scroll', tippWeg, { once: true, passive: true });
+}
+// Der erste Erfolg darf groß sein: Haken, Konfetti und was als Nächstes kommt
+function woErst() {
+  const n = W.log.length, m = Math.max(1, Math.round(W.dur / 60000)), t = today(); let i = 1; while (i < 8 && !effItems(addDays(t, i)).length) i++;
+  wo.innerHTML = `<div class="wo-mid werst"><svg class="whak" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" pathLength="100"/><path d="M37 62l16 16 31-35" pathLength="100"/></svg><h1>Dein erstes Training ist geschafft</h1><p class="muted">${zahl(n, 'Satz', 'Sätze')} in ${zahl(m, 'Minute', 'Minuten')}.${i < 8 ? ` Weiter geht es ${i === 1 ? 'morgen' : 'am ' + DAYS_L[wd(addDays(t, i))]}.` : ''}</p></div><div class="wo-bot"><button class="btn primary" data-a="woClose">Weiter</button></div>`;
+}
+Object.assign(SHX, { ber: () => `<h2>Was willst du noch nutzen?</h2><div class="eopts">${BEREICHE.map(([k, n, u]) => `<button class="eopt" data-a="berWahl" data-k="${k}" aria-pressed="${!bAus(k)}"><b>${n}</b><span>${u}</span></button>`).join('')}</div><button class="btn primary block" data-a="berFertig">Fertig</button>` });
+Object.assign(A, {
+  tippOk() { tippWeg(); }, sichJa() { FB.wantLogin = true; FB.mode = 'signup'; FB.err = FB.msg = ''; drawGate(); }, sichNein() { S.cfg.set.sichZu = Date.now(); touchCfg(); },
+  berAuf() { openSheet({ kind: 'ber' }); }, berWahl(d) { S.cfg.set['aus_' + d.k] = bAus(d.k) ? 0 : 1; touchCfg(); drawSheet(); }, berFertig() { S.cfg.set.berOk = 1; closeSheet(); touchCfg(); }
+});
 setInterval(() => { zustMaybe(); if (!(S.cfg.set || {}).start) einVielleicht(); }, 1200);
 
 /* ---------- Führung: dunkelt ab und zeigt nacheinander die wichtigen Stellen ---------- */
