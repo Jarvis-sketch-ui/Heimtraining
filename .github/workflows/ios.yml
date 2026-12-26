@@ -129,6 +129,7 @@ jobs:
           APP=ios-app/build/geraet/Build/Products/Release-iphoneos/App.app
           ls $APP; du -sh $APP; lipo -info $APP/App
           plutil -p $APP/Info.plist
-          test ! -e $APP/public/probe.js; ! grep -q HT_APPTEST=true $APP/public/index.html; ! strings $APP/App | grep -q HTProbe
+          # Nichts aus der Testfassung darf in der echten App stecken
+          if [ -e $APP/public/probe.js ] || grep -q HT_APPTEST=true $APP/public/index.html || [ $(strings $APP/App | grep -c HTProbe) != 0 ]; then echo 'Testteile in der echten App'; exit 1; fi; echo 'keine Testteile'
           find $APP -name PrivacyInfo.xcprivacy
           xcrun assetutil --info $APP/Assets.car | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted({(x.get('AssetType'),x.get('Name')) for x in d if x.get('Name')}))"
