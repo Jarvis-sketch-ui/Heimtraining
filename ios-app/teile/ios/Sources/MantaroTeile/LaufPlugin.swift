@@ -79,5 +79,5 @@ public class LaufPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// NaN gibt es in JSON nicht, dort heißt es null
-    static func alsJs(_ p: LaufPunkt) -> [Any] { p.werte.map { $0.isNaN ? NSNull() : $0 } }
+    static func alsJs(_ p: LaufPunkt) -> [Any] { p.werte.map { $0.isNaN ? NSNull() as Any : $0 } }
 }

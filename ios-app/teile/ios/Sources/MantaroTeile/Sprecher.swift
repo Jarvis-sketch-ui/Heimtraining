@@ -6,7 +6,7 @@ import AVFoundation
 final class Sprecher: NSObject, AVSpeechSynthesizerDelegate {
     static let da = Sprecher()
 
-    private let mund = AVSpeechSynthesizer()
+    nonisolated(unsafe) private let mund = AVSpeechSynthesizer()
     /// Ansagen, die noch nicht zu Ende sind
     private var offen: Set<ObjectIdentifier> = []
     /// Den Ton an- und abzuschalten kann dauern und darf die Oberfläche nicht aufhalten. Die beiden nächsten Werte gehören dieser Reihe.

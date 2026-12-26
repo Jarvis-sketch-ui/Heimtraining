@@ -14,7 +14,7 @@ env:
 jobs:
   pruefen:
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - name: Capacitor dorthin legen, wo Package.swift es sucht
@@ -38,4 +38,24 @@ jobs:
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,g['udid'],g['name']) for k,v in d.items() if 'iOS-27' in k for g in v if g['name'].startswith('iPhone')]; l.sort(); print(l[-1][1]); print(l[-1], file=sys.stderr)")
           xcodebuild test -scheme MantaroTeile -destination "id=$ID" -derivedDataPath "$RUNNER_TEMP/sim" > "$RUNNER_TEMP/sim.log" 2>&1 || F=1
           grep -E 'error:|warning:' "$RUNNER_TEMP/sim.log" | grep -v 'node_modules/@capacitor' | sort -u | cut -c1-400 | head -60 || true
-          grep -E "Executed|failed|\*\* " "$RUNNER_TEMP/sim.log" | tail -20; exit ${F:-0}
+          grep -E "Executed|failed|\*\* " "$RUNNER_TEMP/sim.log" | tail -20; echo "ID=$ID" >> $GITHUB_ENV; exit ${F:-0}
+      - name: Probe-App bauen
+        working-directory: ios-app/teile/probe
+        run: |
+          set -o pipefail
+          which xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen 2>&1 | tail -2
+          xcodegen generate -q
+          xcodebuild build-for-testing -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath "$RUNNER_TEMP/probe" > "$RUNNER_TEMP/probe.log" 2>&1 || F=1
+          grep -E 'error:|warning:' "$RUNNER_TEMP/probe.log" | grep -v 'node_modules/@capacitor' | sort -u | cut -c1-400 | head -40 || true
+          exit ${F:-0}
+      - name: Im Simulator ausprobieren (Abo, Lauf, Gerät, Apple Health)
+        working-directory: ios-app/teile/probe
+        run: |
+          set -o pipefail
+          xcrun simctl bootstatus "$ID" -b | tail -1
+          xcrun simctl install "$ID" "$RUNNER_TEMP/probe/Build/Products/Debug-iphonesimulator/Probe.app"
+          xcrun simctl privacy "$ID" grant location app.mantaro.probe
+          xcrun simctl location "$ID" start --speed=3 --interval=1 48.7758,9.1829 48.8158,9.1829
+          xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO > "$RUNNER_TEMP/proben.log" 2>&1 || F=1
+          grep -E "PROBE|Test Case.*(passed|failed)|error:|Executed|\*\* " "$RUNNER_TEMP/proben.log" | cut -c1-1500 | head -150
+          exit ${F:-0}

@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probe</title>
+<style>body{font:18px system-ui;padding:70px 16px}button{display:block;width:100%;padding:12px;margin:8px 0;font:inherit}</style>
+<button onclick="lauf()">Lauf an</button><button onclick="mehr()">Lauf fragen</button><button onclick="rest()">Rest holen</button>
+<button onclick="darf()">Health erlauben</button><button onclick="muster()">Muster erlauben</button><button onclick="health()">Health rechnen</button>
+<p id="aus">bereit</p>
+<script>
+const N = (t, m, o) => Capacitor.nativePromise(t, m, o || {}), zeig = s => { document.getElementById('aus').textContent = s; };
+const mit = f => async () => { zeig('warte'); try { zeig(await f()); } catch (e) { zeig('Fehler ' + (e.code || '') + ' ' + e.message); } };
+const lauf = mit(async () => { await N('Lauf', 'bereit'); await N('Lauf', 'start', { auto: true, ton: false, ziel: '' }); return 'gestartet'; });
+const mehr = mit(async () => { const s = await N('Lauf', 'stand'); return 'laeuft ' + s.laeuft + ' n=' + s.n; });
+const rest = mit(async () => { const r = await N('Lauf', 'rest'); return 'da ' + r.da + ' p=' + (r.p || []).length; });
+const darf = mit(async () => { const a = await N('Gesundheit', 'stand'), b = await N('Gesundheit', 'erlauben', { schreiben: true }); return 'vorher ' + a.lesen + '/' + a.schreiben + ' nachher ' + b.lesen + '/' + b.schreiben; });
+const muster = mit(async () => { await N('Muster', 'frag'); await N('Muster', 'leg'); return 'gelegt'; });
+const health = mit(async () => {
+  const t = Date.now() - 5 * 36e5, L = v => [{ art: 'kraft', id: 'a', n: 'Training', t, s: 1800, kc: 150, v }, { art: 'lauf', id: 'b', n: 'Lauf', t: t + 36e5, s: 1500, km: 5, kc: 300, v }, { art: 'kg', id: 'c', t, kg: 70, v }], o = {};
+  o.n1 = (await N('Gesundheit', 'schreiben', { eintraege: L(1), weg: [] })).n; o.z1 = await N('Muster', 'zaehl');
+  await N('Gesundheit', 'schreiben', { eintraege: L(2).map(x => x.art === 'lauf' ? { ...x, km: 6 } : x), weg: [] }); o.z2 = await N('Muster', 'zaehl');
+  o.l = await N('Gesundheit', 'lesen', { tage: 3 });
+  await N('Gesundheit', 'schreiben', { eintraege: [], weg: ['a', 'b', 'c'] }); o.z3 = await N('Muster', 'zaehl');
+  return JSON.stringify(o);
+});
+</script></html>
