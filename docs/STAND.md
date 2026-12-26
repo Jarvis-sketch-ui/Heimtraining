@@ -21,7 +21,7 @@ App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt
 ## Fertig in Version 34
 
 - **Name und Logo:** Mantaro, vier Symbole zur Wahl. Speicher, Firebase und Adressen heißen technisch weiter Heimtraining.
-- **Aussehen:** schwarz und weiß mit wählbarer Akzentfarbe, 12 Hintergründe, Glas nur an Leisten oder überall.
+- **Aussehen:** schwarz und weiß mit wählbarer Akzentfarbe, 12 Hintergründe, Glas nur an Leisten oder überall. Schrift Geist, Diagramme in festen Farben, geprüft in Schriftgrößen von 100 bis 200 Prozent.
 - **Start:** Logo-Animation, drei Bilder, drei Fragen, der Coach baut sichtbar den Plan, danach einmal der Abo-Vorschlag. Ohne Konto möglich.
 - **Ruhiger:** „Heute“ mit drei Kreisen und dem Training, Rest klappt auf, Bereiche lassen sich ausblenden, kleiner Text ist weg.
 - **3D-Person** (`figur/`): macht Übungen vor, drehbar, mit Schritten und Fehlern.

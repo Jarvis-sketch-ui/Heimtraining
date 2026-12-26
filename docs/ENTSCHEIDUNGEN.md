@@ -41,3 +41,5 @@
 - Der Code soll aus dem öffentlichen GitHub heraus. Der Weg steht in `docs/UMZUG.md`, begonnen wird erst nach seinem Ja (26.12.2026).
 - Aus seinen beiden Design-Listen fallen Punkt 8 und 14 der ersten Liste weg, weil nicht klar war, was gemeint ist (26.12.2026).
 - Nach Version 34 will er erst alles Neue als Liste mit Bildern sehen und danach über den Weg in den App Store reden (26.12.2026).
+- Knöpfe und Texte bleiben schwarz und weiß, Diagramme und Anzeigen sind in Farbe. Eine andere Schrift, jetzt Geist (26.12.2026).
+- Alles muss mit jeder Schriftgröße funktionieren, nirgends darf etwas überlappen (26.12.2026). Prüfung: `werkstatt/tests/neu33/schriftgroessen.py`.

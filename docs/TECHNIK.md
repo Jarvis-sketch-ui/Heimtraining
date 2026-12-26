@@ -176,3 +176,9 @@
 - 8312: Lauf: Anschluss an den Dienst, der im Hintergrund aufzeichnet
 - 8326: Abo in der App: solange Bezahlen aus ist, sind alle Funktionen frei
 - 8345: Start der App
+
+## Schrift, Diagrammfarben, große Schrift
+
+- **Schrift:** Geist (OFL 1.1) liegt in `werkstatt/schrift/`. `bauen.py` setzt sie zwischen `/*SCHRIFT*/` und `/*ENDE-SCHRIFT*/` in `index.html` ein. Rechtsseiten und Master-App nutzen die Schrift des Systems.
+- **Diagrammfarben:** `--f1` bis `--f6`, hell und dunkel getrennt gewählt und auf Farbenblindheit geprüft. Fest pro Thema: Sätze f1, Wiederholungen f2, Woche und Eiweiß f3, Kohlenhydrate f4, Fett f5, Wasser, Schlaf und Gewicht f6. Violett nie direkt neben Blau.
+- **Große Schrift:** `platz()` setzt `--tk` (bremst Text in Kreisen und festen Feldern) und die Klassen `eng` und `riesig`. Neues immer mit `python3 neu33/schriftgroessen.py 390:1.4 390:2 320:1.3` prüfen. Mit `+` am Ende (`390:2+`) nur die Seiten mit allen Abschnitten aufgeklappt.

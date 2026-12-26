@@ -4,6 +4,7 @@ on:
   push:
     branches: [werkstatt]
     paths: ['ios-app/teile/**', '.github/workflows/ios-teile.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
