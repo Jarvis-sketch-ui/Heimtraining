@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-iAAvEoWUW8EGnF+30kfj3dxpqBv6HiL8Co6nWADdiXM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-WNa0Jdn6tg29Q140e5DgilTOUHz3Jpu1lBW9Zic7GY0=' 'sha256-i8yxh445GdLycXTK8nGYADrm+01XBUz/FuEzBMdLouE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -245,10 +245,9 @@ button.ex-name{text-align:left;color:inherit}
 /* rest timer */
 
 /* sheets push the page back like iOS */
-.sheet-wrap{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.28);animation:fade .3s ease}
+.sheet-wrap{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgb(0 0 0/calc(.28*var(--auf,1)))}
 .sheet-wrap[hidden]{display:none}
-.sheet-wrap.closing{pointer-events:none;opacity:0;transition:opacity .25s ease}
-.sheet-wrap.closing .sheet{transform:translateY(80px);transition:transform .25s ease-in}
+.sheet-wrap.closing{pointer-events:none}.sheet-wrap.closing.fang .sheet{pointer-events:auto}
 @keyframes fade{from{opacity:0}}
 .sheet{overscroll-behavior:contain;width:min(540px,100%);max-height:88%;overflow-y:auto;border-radius:30px 30px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));background:var(--sheet);box-shadow:0 -10px 50px rgba(0,0,0,.3),inset 0 .5px 0 var(--edge);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);display:flex;flex-direction:column;gap:16px;animation:up .6s var(--soft)}
 .sheet::before{content:"";align-self:center;width:38px;height:5px;border-radius:9px;background:var(--ink-3);flex:none}
@@ -342,7 +341,7 @@ button.ex-name{text-align:left;color:inherit}
   background:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--c,var(--acc)) 24%,transparent),transparent 70%),var(--base);box-shadow:0 -10px 50px rgba(0,0,0,.4)}
 #wo.on{display:flex;animation:up .65s var(--soft)}
 #wo.resting{background:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--good) 22%,transparent),transparent 70%),var(--base)}
-#wo::before{content:"";align-self:center;width:38px;height:5px;border-radius:9px;background:var(--ink-3);flex:none}
+#wo::before{display:none;content:"";align-self:center;width:38px;height:5px;border-radius:9px;background:var(--ink-3);flex:none}
 #wo > *{width:100%;max-width:560px;align-self:center}
 .wo-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
 .wo-top .label{white-space:nowrap;margin:0}
@@ -426,7 +425,6 @@ body.sheet-open .navbar,body.wo-open .navbar{opacity:0}
 /* Die ganze Seite gleitet herein, das Glas der Karten liegt mit darin. Die einfache Kurve kann auch das iPhone ohne Rechenpausen abspielen */
 #page.herein{animation:viewin .26s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:50% 45vh}
 @keyframes viewin{from{opacity:0;transform:translateY(8px)}}
-.sheet{animation:up .8s var(--spring)}
 .card.held{transform:scale(.972)!important;transition:transform .2s cubic-bezier(.3,.7,.4,1)}
 .card.tap{cursor:pointer}
 .tapc{position:absolute!important;top:16px;right:16px;width:8px;height:13px;stroke:var(--ink-3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -3723,7 +3721,7 @@ const ZV = {
 };
 let ZF = null;
 function zoomOpen(el, html) {
-  const z = $('#zoom'), zin = $('#zin'); ZF = el;
+  const z = $('#zoom'), zin = $('#zin'); ZB.sofort(); z.getAnimations().forEach(a => a.cancel()); ZF = el;
   const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, sat = Math.max(0, parseFloat(getComputedStyle(view).paddingTop) - 6), top = sat + 34, w = Math.min(W, 640), left = (W - w) / 2, rad = getComputedStyle(el).borderRadius || '26px';
   zin.innerHTML = `<button class="zgrab" data-a="zoomClose" aria-label="Schließen"><i></i></button><button class="zx" data-a="zoomClose" aria-label="Schließen"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button>${html}`;
   zin.scrollTop = 0; z.classList.add('on'); z.classList.remove('open'); document.body.classList.add('zoom-open');
@@ -3737,24 +3735,15 @@ function zoomSwap(html) {
     if (!REDUCE && zin.animate) zin.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: SPR.d, easing: ez(SPR) }); };
   if (!REDUCE && zin.animate) zin.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-16px)' }], { duration: 130, easing: 'ease-in' }).onfinish = put; else put();
 }
+const zoomWeg = () => { const z = $('#zoom'); z.classList.remove('on'); z.style.transform = z.style.translate = ''; z.getAnimations().forEach(a => a.cancel()); $('#zin').innerHTML = ''; };
 function zoomClose() {
-  const z = $('#zoom'); if (!z.classList.contains('on')) return;
-  z.classList.remove('open'); document.body.classList.remove('zoom-open');
-  const fin = () => { z.classList.remove('on'); z.style.transform = ''; $('#zin').innerHTML = ''; };
+  const z = $('#zoom'); if (!z.classList.contains('on') || !document.body.classList.contains('zoom-open')) return;
   const c = z.getBoundingClientRect(), from = ZF && ZF.isConnected ? ZF.getBoundingClientRect() : null;
-  if (REDUCE || !z.animate) return fin();
-  if (from && from.bottom > 0 && from.top < innerHeight) z.animate([{ left: c.left + 'px', top: c.top + 'px', width: c.width + 'px', height: c.height + 'px', borderRadius: '34px 34px 0 0', opacity: 1, transform: z.style.transform || 'none' }, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', borderRadius: getComputedStyle(ZF).borderRadius, opacity: .1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.32,.72,0,1)' }).onfinish = fin;
-  else z.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(60px)' }], { duration: 260, easing: 'ease-in' }).onfinish = fin;
+  z.classList.remove('open'); document.body.classList.remove('zoom-open');
+  if (REDUCE || !z.animate) return zoomWeg();
+  if (!from || from.bottom <= 0 || from.top >= innerHeight) return ZB.zu();
+  ZB.sofort(); z.animate([{ left: c.left + 'px', top: c.top + 'px', width: c.width + 'px', height: c.height + 'px', borderRadius: '34px 34px 0 0', opacity: 1 }, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', borderRadius: getComputedStyle(ZF).borderRadius, opacity: .1 }], { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' }).onfinish = () => { if (!document.body.classList.contains('zoom-open')) zoomWeg(); };
 }
-/* drag the detail card down to close it */
-(() => { let y0 = null, last = 0, t0 = 0;
-  document.addEventListener('pointerdown', e => { const z = $('#zoom'); if (!z.classList.contains('on') || !e.target.closest('#zoom')) return; if (!e.target.closest('.zgrab') && $('#zin').scrollTop > 0) return; if (e.target.closest('.bcat, .btn, .zx, .ladder')) return; y0 = e.clientY; last = 0; t0 = performance.now(); });
-  document.addEventListener('pointermove', e => { if (y0 == null) return; const dy = e.clientY - y0; if (dy > 6) { last = dy; $('#zoom').style.transform = `translateY(${dy}px)`; } });
-  const up = () => { if (y0 == null) return; y0 = null; const z = $('#zoom'), v = last / Math.max(1, performance.now() - t0);
-    if (last > 110 || (last > 30 && v > .7)) { ZF = null; zoomClose(); }
-    else if (last > 6) { const f = last; z.style.transform = ''; z.animate && z.animate([{ transform: `translateY(${f}px)` }, { transform: 'none' }], { duration: SPRB.d, easing: ez(SPRB) }); } last = 0; };
-  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
-})();
 
 /* ---------- 4: monthly max test ---------- */
 /* unter 18 kein Maximalversuch, sondern ein sauberer Satz mit Reserve */
@@ -4444,8 +4433,6 @@ function dehnStart(id, e) { const x0 = e.clientX, y0 = e.clientY; return { move(
 function leisteStart(e) { const x0 = e.clientX, y0 = e.clientY, r = $('#nav').getBoundingClientRect(); return { move(ev) { const x = ev.clientX, ue = x < r.left + 40 ? x - r.left - 40 : x > r.right - 40 ? x - r.right + 40 : 0; window.Glas.zug('#nav', gummi(ue, 9), gummi(ev.clientY - y0, 7)); }, end() { window.Glas.zug('#nav', 0, 0); } }; }
 /* Schnellmenü: Auswahl durch Ziehen */
 function qmStart(s, e) { const lab = [...s.querySelectorAll('label')], x0 = e.clientX; let weit = false; return { move(ev) { if (Math.abs(ev.clientX - x0) > 6) weit = true; if (weit) window.Glas.segZug(s, ev.clientX); }, end(ok, ev) { if (!weit) return; stumm = performance.now() + 350; let n = 0, d = 1e9; lab.forEach((l, i) => { const r = l.getBoundingClientRect(), k = Math.abs(r.left + r.width / 2 - ev.clientX); if (k < d) { d = k; n = i; } }); const i = lab[n].querySelector('input'); if (ok && !i.checked) i.click(); else window.Glas.segZug(s, null); } }; }
-/* Fenster nach unten wegziehen */
-function fensterStart(el, e) { const y0 = e.clientY; let dy = 0; return { move(ev) { dy = ev.clientY - y0; if (Math.abs(dy) > 4) frei = true; el.style.transition = 'none'; el.style.translate = `0 ${dy > 0 ? dy : gummi(dy, 30)}px`; }, end() { el.style.transition = 'translate .45s var(--spring)'; const zu = dy > 110; if (Math.abs(dy) > 6) stumm = performance.now() + 350; if (zu) closeSheet(); if (!zu || sh) el.style.translate = ''; else setTimeout(() => { el.style.translate = el.style.transition = ''; }, 230); } }; }
 
 document.addEventListener('pointerdown', e => {
   stumm = 0; const t = e.target; if (e.button || !t.closest || (zieher && !e.isPrimary)) return; if (zieher) loslassen(e, false);
@@ -4454,7 +4441,6 @@ document.addEventListener('pointerdown', e => {
   else if (t.closest('#nav')) { el = $('#nav'); if (!REDUCE) z = leisteStart(e); }
   else if (el = t.closest('#qm .glas-segment')) z = qmStart(el, e);
   else if ((el = t.closest('div.seg')) && t.closest('button')) { z = segStart(el, e); fang = z && el; }
-  else if ((el = t.closest('#sheet')) && !t.closest('button,input,textarea,a') && el.scrollTop < 2 && e.clientY < el.getBoundingClientRect().top + 60) z = fensterStart(el, e);
   else if (!REDUCE && !t.closest('input,textarea,select,.chart,.zgrab,[data-glas]')) {
     el = t.closest('.btn,.icon,.set,.chips button,.stepper button,.circle,.mini button') || t.closest('.card,.tile'); if (!el || el.disabled) return;
     if (el.closest('#zoom') && el.matches('.card')) return;
@@ -4780,9 +4766,41 @@ function tickRest() {
 }
 
 /* ---------- sheets ---------- */
-let closeT;
-function openSheet(state) { const w = $('#sheetwrap'); clearTimeout(closeT); w.classList.remove('closing'); if (sh && sh.swI) clearInterval(sh.swI); sh = state; drawSheet(); w.hidden = false; const el = $('#sheet'), t = el.querySelector('h2'); el.scrollTop = 0; el.setAttribute('aria-label', t ? t.textContent : 'Fenster'); if (!el.contains(document.activeElement)) el.focus({ preventScroll: true }); document.body.classList.add('sheet-open'); }
-function closeSheet() { try { scanStop(); } catch (e) {} if (sh && sh.kind === 'gesfrage') gesNein(); const w = $('#sheetwrap'); if (sh && sh.swI) clearInterval(sh.swI); sh = null; document.body.classList.remove('sheet-open'); if (w.hidden) return; w.classList.add('closing'); clearTimeout(closeT); closeT = setTimeout(() => { w.hidden = true; w.classList.remove('closing'); }, 210); }
+/* Fenster von unten, wie bei Apple: Eine Feder bewegt sie, und der Finger darf sie jederzeit greifen, auch mitten im Auf- oder Zugehen.
+   Losgelassen zählt der Schwung. liste: was darin scrollt, darf: darf man es wegziehen, los: Schließen beginnt, wieder: doch wieder offen, ende: ganz weg */
+function blatt(o) {
+  let y = 0, v = 0, ziel = 0, H = 1, raf = 0, t0 = 0, hand = null; const el = o.el, F = 420, D = 2 * Math.sqrt(F);
+  const mal = () => { el.style.translate = y ? `0 ${y.toFixed(1)}px` : ''; if (o.mal) o.mal(Math.max(0, Math.min(1, 1 - y / H))); };
+  const mass = () => { H = Math.max(80, innerHeight - (el.getBoundingClientRect().top - y) + 8); };
+  const fertig = () => { cancelAnimationFrame(raf); raf = 0; v = 0; if (ziel) { y = 0; ziel = 0; o.ende(); el.style.translate = ''; } else { y = 0; mal(); } };
+  const tick = t => { let dt = Math.min(.05, (t - t0) / 1000); t0 = t; for (; dt > 0; dt -= .004) { const h = Math.min(.004, dt); v += (-F * (y - ziel) - D * v) * h; y += v * h; } if (ziel ? y > H - 2 : Math.abs(y) < .4 && Math.abs(v) < 8) return fertig(); mal(); raf = requestAnimationFrame(tick); };
+  const lauf = () => { if (REDUCE) return fertig(); if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(tick); } };
+  const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+  const API = { auf(neu) { ziel = 0; if (neu) { v = 0; mass(); y = REDUCE ? 0 : H; mal(); } lauf(); }, zu() { mass(); ziel = H; lauf(); }, sofort() { halt(); y = v = ziel = 0; hand = null; el.style.translate = ''; } };
+  // Griff
+  const rollt = t => { for (let q = t; q && q !== el.parentNode; q = q.parentElement) if (q.scrollTop > 0) return true; return false; };
+  const an = (t, x, py, id) => { hand = null; if (o.liegt && !o.liegt()) return; const eng = t.closest('input,textarea,select,.seg,.chart,canvas,[data-halt],.kart') && !raf;
+    hand = { x, y: py, id, y0: y, da: !!raf || Math.abs(y) > 1, eng, t, w: [[performance.now(), py]] }; if (hand.da) { halt(); v = 0; } };
+  const zug = (x, py, e) => { if (!hand) return; if (!hand.da) { const dx = x - hand.x, dy = py - hand.y; if (!dx && !dy) return; if (hand.eng || dy <= 0 || Math.abs(dx) > dy || rollt(hand.t)) { hand = null; return; } hand.da = true; mass(); if (zieher) loslassen(null, false); }
+    if (e.cancelable) e.preventDefault(); if (Math.abs(py - hand.y) > 4) hand.weit = true; const n = hand.y0 + py - hand.y, zäh = n < 0 || !o.darf(); y = zäh ? gummi(n, n < 0 ? 26 : 40) : n; mal(); hand.w.push([performance.now(), py]); if (hand.w.length > 6) hand.w.shift(); };
+  const aus = () => { const q = hand; hand = null; if (!q || !q.da) return; const a = q.w[0], b = q.w[q.w.length - 1], dt = b[0] - a[0], alt = performance.now() - b[0] > 80; v = alt || dt < 8 ? 0 : (b[1] - a[1]) / dt * 1000; if (q.weit) stumm = performance.now() + 350;
+    const zu = o.darf() && (y + v * .22 > H * .45) && v > -60; if (zu) { ziel = H; if (o.offen()) o.los(); else lauf(); } else { ziel = 0; if (!o.offen()) o.wieder(); } lauf(); };
+  el.addEventListener('touchstart', e => { if (e.touches.length > 1) return; const p = e.touches[0]; an(e.target, p.clientX, p.clientY, p.identifier); }, { passive: true });
+  el.addEventListener('touchmove', e => { if (hand) { const p = [...e.touches].find(q => q.identifier === hand.id); if (p) zug(p.clientX, p.clientY, e); } }, { passive: false });
+  el.addEventListener('touchend', aus); el.addEventListener('touchcancel', aus);
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button && !e.target.closest('button,a,input,textarea,select,label')) an(e.target, e.clientX, e.clientY, 'm'); });
+  document.addEventListener('pointermove', e => { if (hand && hand.id === 'm') zug(e.clientX, e.clientY, e); }); document.addEventListener('pointerup', () => { if (hand && hand.id === 'm') aus(); });
+  return API;
+}
+const ZB = blatt({ el: $('#zoom'), offen: () => document.body.classList.contains('zoom-open'), darf: () => true, liegt: () => $('#zoom').classList.contains('on'),
+  los: () => { ZF = null; zoomClose(); }, wieder: () => { document.body.classList.add('zoom-open'); $('#zoom').classList.add('open'); }, ende: zoomWeg });
+let shAlt = null; // was im Fenster stand, solange es noch zugeht: So lässt es sich wieder auffangen
+const SHB = blatt({ el: $('#sheet'), offen: () => !!sh, darf: () => !((sh || shAlt || {}).kind === 'laufrett'), mal: a => $('#sheetwrap').style.setProperty('--auf', a.toFixed(3)),
+  los: () => closeSheet(true), wieder: () => { if (!shAlt) return; sh = shAlt; shAlt = null; $('#sheetwrap').classList.remove('closing', 'fang'); document.body.classList.add('sheet-open'); },
+  ende: () => { shAlt = null; const w = $('#sheetwrap'); w.hidden = true; w.classList.remove('closing', 'fang'); } });
+function openSheet(state) { const w = $('#sheetwrap'), neu = w.hidden, zu = w.classList.contains('closing'); shAlt = null; w.classList.remove('closing', 'fang'); if (sh && sh.swI) clearInterval(sh.swI); sh = state; drawSheet(); w.hidden = false; const el = $('#sheet'), t = el.querySelector('h2'); el.scrollTop = 0; if (neu || zu) SHB.auf(neu); el.setAttribute('aria-label', t ? t.textContent : 'Fenster'); if (!el.contains(document.activeElement)) el.focus({ preventScroll: true }); document.body.classList.add('sheet-open'); }
+// hand: mit dem Finger oder über den Rand geschlossen. Nur dann darf man es im Zugehen wieder fangen, nach „Speichern“ nicht
+function closeSheet(hand) { try { scanStop(); } catch (e) {} if (sh && sh.kind === 'gesfrage') gesNein(); const w = $('#sheetwrap'), geht = hand === true && sh && !sh.swI && !/^(scan|gesfrage|laufrett)$/.test(sh.kind); if (sh && sh.swI) clearInterval(sh.swI); shAlt = geht ? sh : null; sh = null; document.body.classList.remove('sheet-open'); if (w.hidden) return; w.classList.add('closing'); w.classList.toggle('fang', geht); if (w.contains(document.activeElement)) document.activeElement.blur(); SHB.zu(); }
 const bump = el => { if (el && el.animate) el.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' }); };
 /* Grenzen für einen Satz: liefert eine Meldung oder nichts */
 const satzMax = time => time ? 7200 : 999;
@@ -5325,7 +5343,7 @@ function doppelt(ev, a) {
   TIPP.t = ev.timeStamp; TIPP.x = ev.clientX; TIPP.y = ev.clientY; if (!zu) TIPP.a = a; return zu;
 }
 document.addEventListener('click', ev => {
-  if (ev.target.id === 'sheetwrap') return sh && sh.kind === 'laufrett' ? 0 : closeSheet();
+  if (ev.target.id === 'sheetwrap') return sh && sh.kind === 'laufrett' ? 0 : closeSheet(true);
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
   if (!sh && el.closest('#sheetwrap')) return;
   if (doppelt(ev, el.dataset.a)) return;
