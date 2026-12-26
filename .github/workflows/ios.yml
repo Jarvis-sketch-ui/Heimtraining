@@ -61,6 +61,14 @@ jobs:
           xcrun simctl launch --stdout=$PWD/bilder/probe.log --stderr=$PWD/bilder/probe.err --terminate-running-process $ID $KENNUNG -HTProbe seite
           sleep 15; foto 2-seite-dunkel
           xcrun simctl ui $ID appearance light; sleep 4; foto 3-seite-hell
+          # 3. Wechsel vom Startbild zur Seite: muss unsichtbar sein
+          xcrun simctl launch --stdout=$PWD/bilder/wechsel.log --stderr=/dev/null --terminate-running-process $ID $KENNUNG -HTProbe start
+          for i in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18; do foto s-$i; done
+          sleep 5; foto 4-nach-dem-start
+          python3 ios-app/probe/startbild.py bilder/s-*.png; mkdir -p bilder/wechsel; mv bilder/s-*.png bilder/wechsel/; cp bilder/wechsel/s-01.png bilder/5-startbild.png
+          # 4. Leiste mitten in der Bewegung umkehren
+          xcrun simctl launch --stdout=$PWD/bilder/umkehr.log --stderr=/dev/null --terminate-running-process $ID $KENNUNG -HTProbe umkehr
+          sleep 19; echo '--- Umkehr'; grep 'PROBE umkehr' bilder/umkehr.log | cut -c1-6000
           echo '--- Start'; grep -v '^$' bilder/start.log | cut -c1-300 | tail -30
           echo '--- Probe'; grep -v '^$' bilder/probe.log | cut -c1-400 | grep -E 'PROBE|error|warn|⚡️  \[' | tail -60
           echo '--- Abstürze'; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i '^App' ; true
