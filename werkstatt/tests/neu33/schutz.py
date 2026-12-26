@@ -25,9 +25,7 @@ def spuren(g): return g.ev("()=>Object.keys(localStorage).filter(k=>k.startsWith
 def reste(g): return sorted({k for k,v in spuren(g) if SPUR.search(v) or ':rt:' in k})
 def staende(g): g.ev("()=>{const L=__t.LS(),s=JSON.stringify([{d:__t.today(),n:1,data:__t.backup()}]);localStorage.setItem(L+':snap',s);localStorage.setItem(L+':pre',JSON.stringify({d:__t.today(),t:Date.now(),data:__t.backup()}))}")
 def anmelden(g,u): g.ev("u=>firebase.auth().signInWithEmailAndPassword(u+'@b.de','x')",u); return g.bis("()=>__t.FB.user&&__t.LS()!=='heimtraining-v1'")
-def einwilligen(g,a=True):
-    if not g.bis("()=>document.querySelector('#zust [data-a=zuOk]')",6000): return False
-    g.pg.wait_for_timeout(150); [g.ev("k=>{const b=document.querySelector(`#zust [data-a=zuTog][data-k=${k}]`);if(b)b.click()}",k) for k in (('a','b') if a else ('b',))]; g.pg.wait_for_timeout(120); g.ev("()=>document.querySelector('#zust [data-a=zuOk]').click()"); return True
+def einwilligen(g,a=True): return g.ja(a)
 
 def t_leer(b,W):
     W.lege('u1','cfg',cfg()); A=neu(b,W,'A'); A.bereit(); A.ev(VOLL,['l1','q1']); A.ruhe(); bis(lambda:W.lies('u1','l1','routes')); B=neu(b,W,'B'); B.bereit(); bis(lambda:len(B.cfg()['runs'])==1)
