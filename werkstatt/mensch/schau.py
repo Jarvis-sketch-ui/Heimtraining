@@ -3,10 +3,14 @@
 import base64, io, os, sys, threading, http.server, functools, json
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 class Still(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def end_headers(self): self.send_header('Cache-Control', 'no-store'); super().end_headers()
+    def do_GET(self): # HT_TEIL=1-zug nimmt nur diese Datei aus b/, immer frisch gelesen
+        if self.path.split('?')[0] != '/figur/bewegung.js': return super().do_GET()
+        import fuegen; t = fuegen.text(os.environ.get('HT_TEIL')).encode(); self.send_response(200); self.send_header('Content-Type', 'text/javascript'); self.send_header('Content-Length', str(len(t))); self.end_headers(); self.wfile.write(t)
 def bogen(ziel, liste, spalten=4, seite='/werkstatt/mensch/buehne.html', **alle):
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Still, directory=WEB)); threading.Thread(target=srv.serve_forever, daemon=True).start(); B = []; info = []
     with sync_playwright() as p:

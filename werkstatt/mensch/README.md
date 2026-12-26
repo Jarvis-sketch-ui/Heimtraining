@@ -9,6 +9,7 @@ python3 werkstatt/mensch/fuegen.py                       # zusammenfügen, nach 
 python3 werkstatt/mensch/schau.py pruefen klimm lieg     # rechnet alles durch, dauert eine Sekunde, Ziel: ok
 cd werkstatt/mensch && python3 schau.py klimm /pfad/x.png seite=90 n=8 [falsch] [koerper=w]   # Filmstreifen ansehen
 ```
+`HT_TEIL=1-zug python3 …schau.py …` nimmt nur diese Datei aus `b/` (frisch gelesen, ohne `fuegen.py`), so stören sich mehrere nicht.
 Einzelne Haltung aus mehreren Richtungen (`dreh` 0 = von vorn, 90 = von ihrer linken Seite, 180 = von hinten):
 `import schau; schau.bogen('x.png', [(None, dict(k='kr', h_='frei', dreh=80)), (None, dict(k='kr', h_='frei', dreh=20, koerper='w'))], 2, w=400, h=380, ohneMu=1)`
 
