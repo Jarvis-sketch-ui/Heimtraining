@@ -1,0 +1,1 @@
+{ "appId": "app.mantaro.probe", "appName": "Probe", "webDir": "public", "packageClassList": ["AboPlugin", "GeraetPlugin", "GesundheitPlugin", "LaufPlugin"] }

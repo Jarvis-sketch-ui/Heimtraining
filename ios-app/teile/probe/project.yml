@@ -1,0 +1,50 @@
+# Kleine App nur zum Prüfen der eingebauten Teile im Simulator. Sie kommt nie in den App Store.
+# xcodegen macht daraus auf dem Mac von GitHub ein Xcode-Projekt, siehe .github/workflows/ios-teile.yml
+name: Probe
+options:
+  bundleIdPrefix: app.mantaro
+  deploymentTarget: { iOS: '16.0' }
+settings:
+  base: { SWIFT_VERSION: '5.0', CODE_SIGN_IDENTITY: '-', TARGETED_DEVICE_FAMILY: '1' }
+packages:
+  MantaroTeile: { path: .. }
+targets:
+  Probe:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: [public]
+      - { path: App/public, type: folder }
+    info:
+      path: erzeugt/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIBackgroundModes: [location, audio]
+        NSLocationWhenInUseUsageDescription: Zum Prüfen der Läufe
+        NSLocationTemporaryUsageDescriptionDictionary: { Lauf: Zum Prüfen der Läufe }
+        NSHealthShareUsageDescription: Zum Prüfen von Apple Health
+        NSHealthUpdateUsageDescription: Zum Prüfen von Apple Health
+    entitlements:
+      path: erzeugt/Probe.entitlements
+      properties: { com.apple.developer.healthkit: true }
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: app.mantaro.probe }
+    dependencies:
+      - package: MantaroTeile
+  ProbeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    settings: { base: { GENERATE_INFOPLIST_FILE: true } }
+    dependencies: [{ target: Probe }]
+  ProbeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings: { base: { GENERATE_INFOPLIST_FILE: true } }
+    dependencies: [{ target: Probe }]
+schemes:
+  Probe:
+    build: { targets: { Probe: all } }
+    test: { targets: [ProbeTests, ProbeUITests] }

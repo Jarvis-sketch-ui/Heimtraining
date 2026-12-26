@@ -1,0 +1,67 @@
+import XCTest
+
+/// Was nur von außen geht: App in den Hintergrund, App beenden, Fenster von Apple antippen
+final class ProbeUITests: XCTestCase {
+    private let app = XCUIApplication()
+
+    override func setUp() { continueAfterFailure = false; app.launch(); XCTAssertTrue(app.webViews.buttons["Lauf an"].waitForExistence(timeout: 30)) }
+
+    /// Tippt einen Knopf der Seite und wartet auf eine Ausgabe, die so beginnt
+    @discardableResult private func tipp(_ knopf: String, bis anfang: String, _ s: Double = 20) -> String {
+        app.webViews.buttons[knopf].tap()
+        let t = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", anfang)).firstMatch
+        let da = t.waitForExistence(timeout: s)
+        if !da { print("PROBE Bild", app.debugDescription.prefix(6000)) }
+        XCTAssertTrue(da, "\(knopf): keine Antwort \(anfang)")
+        print("PROBE", knopf, "->", t.label)
+        return t.label
+    }
+
+    private func zahl(_ s: String) -> Int { Int(s.components(separatedBy: "=").last ?? "") ?? -1 }
+
+    func test1LaufImHintergrundUndNachAbbruch() {
+        tipp("Lauf an", bis: "gestartet")
+        sleep(5)
+        let vor = zahl(tipp("Lauf fragen", bis: "laeuft true"))
+        XCUIDevice.shared.press(.home)
+        sleep(25)
+        app.activate()
+        let nach = zahl(tipp("Lauf fragen", bis: "laeuft true"))
+        print("PROBE Hintergrund: vorher \(vor), nach 25 Sekunden \(nach)")
+        XCTAssertGreaterThan(nach, vor + 12)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.webViews.buttons["Rest holen"].waitForExistence(timeout: 30))
+        XCTAssertGreaterThanOrEqual(zahl(tipp("Rest holen", bis: "da true")), nach)
+    }
+
+    func test2Health() {
+        app.webViews.buttons["Health erlauben"].tap()
+        erlaube()
+        tipp2("vorher 0/0 nachher")
+        app.webViews.buttons["Muster erlauben"].tap()
+        erlaube()
+        tipp2("gelegt")
+        tipp("Health rechnen", bis: "{", 60)
+    }
+
+    private func tipp2(_ anfang: String) {
+        let t = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", anfang)).firstMatch
+        let da = t.waitForExistence(timeout: 20)
+        if !da { print("PROBE Bild", app.debugDescription.prefix(6000)) }
+        XCTAssertTrue(da, "Antwort fehlt: \(anfang)")
+        print("PROBE Antwort", t.label)
+    }
+
+    /// Das Fenster von Apple Health: alles einschalten und erlauben. Die Namen wechseln mit der iOS-Version.
+    private func erlaube() {
+        let alle = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Turn On All", "Alle aktivieren"])).firstMatch
+        if !alle.waitForExistence(timeout: 20) { print("PROBE Bild", app.debugDescription.prefix(8000)); return XCTFail("Das Fenster von Apple Health kam nicht") }
+        alle.tap()
+        for _ in 0..<3 {
+            let weiter = app.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "Erlauben", "Next", "Weiter", "Continue", "Done"])).firstMatch
+            guard weiter.waitForExistence(timeout: 4), weiter.isHittable else { break }
+            weiter.tap()
+        }
+    }
+}

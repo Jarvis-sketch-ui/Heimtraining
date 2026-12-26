@@ -1,0 +1,117 @@
+{
+  "identifier": "4D414E54",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "de",
+    "_storefront": "DEU",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21000001",
+      "localizations": [],
+      "name": "Mantaro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "5.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6700000003",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Pro",
+              "displayName": "Pro",
+              "locale": "de"
+            }
+          ],
+          "productID": "pro_monat",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "pro_monat",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "49.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6700000004",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Pro",
+              "displayName": "Pro",
+              "locale": "de"
+            }
+          ],
+          "productID": "pro_jahr",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "pro_jahr",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "2.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6700000001",
+          "introductoryOffer": {
+            "internalID": "6700000101",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Plus",
+              "displayName": "Plus",
+              "locale": "de"
+            }
+          ],
+          "productID": "plus_monat",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "plus_monat",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "24.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6700000002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Plus",
+              "displayName": "Plus",
+              "locale": "de"
+            }
+          ],
+          "productID": "plus_jahr",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "plus_jahr",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}
