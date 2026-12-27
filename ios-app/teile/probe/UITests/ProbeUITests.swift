@@ -68,11 +68,12 @@ final class ProbeUITests: XCTestCase {
         // Seit iOS 27 ist der Knopf zum Bestätigen nicht immer als Knopf gemeldet und kann erst am Ende der Liste stehen
         let wahl = NSPredicate(format: "label IN %@ OR identifier CONTAINS %@ OR identifier CONTAINS %@", ["Allow", "Erlauben", "Next", "Weiter", "Continue", "Done", "Share"], "AuthSheet.Allow", "AuthSheet.Next")
         let blatt = app.descendants(matching: .any).matching(identifier: "Health Access").firstMatch
-        for n in 0..<8 where blatt.exists {
+        for n in 0..<5 where blatt.exists {
             let weiter = app.descendants(matching: .any).matching(wahl)
             _ = weiter.firstMatch.waitForExistence(timeout: 6)
             if let k = weiter.allElementsBoundByIndex.last(where: { $0.isHittable }) { print("PROBE Health tippt", k.label, k.identifier); k.tap(); sleep(2); continue }
-            print("PROBE Health sucht", n, app.descendants(matching: .any).allElementsBoundByIndex.suffix(40).map { $0.identifier + "=" + $0.label }.filter { $0 != "=" && !$0.contains("SwitchCell") })
+            let alles = app.debugDescription.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { ($0.contains("label:") || $0.contains("identifier:")) && !$0.contains("SwitchCell") }
+            for z in alles.dropFirst(14) { print("PROBE Health sucht", n, z) }
             app.swipeUp()
         }
     }

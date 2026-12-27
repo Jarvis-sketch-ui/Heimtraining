@@ -60,8 +60,10 @@ jobs:
           xcrun simctl install "$ID" "$RUNNER_TEMP/probe/Build/Products/Debug-iphonesimulator/Probe.app"
           xcrun simctl privacy "$ID" grant location app.mantaro.probe
           xcrun simctl location "$ID" start --speed=3 --interval=1 48.7758,9.1829 48.8158,9.1829
-          # Jeder Test hat höchstens 5 Minuten, alles zusammen gut 20, und was scheitert, läuft einmal neu. Die wichtigen Zeilen erscheinen sofort, auch wenn etwas hängt
-          probe() { perl -e 'alarm shift; exec @ARGV' 1300 xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$1" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO -collect-test-diagnostics never -test-timeouts-enabled YES -retry-tests-on-failure -test-iterations 2 -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 "${@:2}" 2>&1 | tee -a "$RUNNER_TEMP/proben.log" | grep --line-buffered -E "PROBE|Test Case|error:|To Native.*Abo|\*\* " | cut -c1-600 || F=1; }
+          # Jeder Test hat höchstens 5 Minuten, alles zusammen gut 20. Die wichtigen Zeilen erscheinen sofort, auch wenn etwas hängt
+          probe() { perl -e 'alarm shift; exec @ARGV' 1300 xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$1" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO -collect-test-diagnostics never -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 "${@:2}" 2>&1 | tee -a "$RUNNER_TEMP/proben.log" | grep --line-buffered -E "PROBE|Test Case|error:|To Native.*Abo|\*\* " | cut -c1-600 || F=1; }
+          # Der allererste Kauf in einem frischen Simulator bleibt oft hängen, danach geht es. Darum einmal vorab, ohne Wertung
+          echo 'PROBE Aufwärmen, zählt nicht'; probe "$ID" -only-testing:ProbeTests/ProbeTests/testAboPreiseUndKauf; F=; rm -f "$RUNNER_TEMP/proben.log"; echo 'PROBE Jetzt zählt es'
           probe "$ID"
           if grep -q "test2Health.*failed" "$RUNNER_TEMP/proben.log"; then
             echo '--- Apple Health im System'
