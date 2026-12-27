@@ -10,7 +10,15 @@
     const d = window.HT_PROBE_DATEN; d.cfg.ok = { v: 9, t: Date.now() };
     localStorage.setItem('heimtraining-v1', JSON.stringify(d)); localStorage.setItem('heimtraining-v1:guest', '1'); localStorage.setItem('ht-onb', '1'); localStorage.setItem('heimtraining-seen', '999');
   } catch (e) { sag('speicher', String(e)); }
+  // Mitschreiben, was von Apples Leiste ankommt und auf welcher Seite die App danach steht. Der Tipptest liest die Zeile mit
+  const zeile = []; let letzte = '';
+  for (const n of ['tipp', 'wahl']) { const L = HTNativ.leiste, alt = L[n].bind(L); L[n] = f => alt(k => { zeile.push(n + ' ' + k); sag(n, k); try { f(k); } catch (e) { zeile.push('Fehler ' + e.message); sag('fehler', String(e.stack || e)); } }); }
   addEventListener('load', async () => {
+    if (window.HT_PROBE === 'seite') {
+      const z = document.createElement('p'); z.style.cssText = 'position:fixed;left:8px;top:2px;z-index:99999;font:9px sans-serif;color:#888;pointer-events:none;max-width:120px'; document.body.append(z);
+      setInterval(() => { const t = 'Seite ' + ui.tab; if (t !== letzte) { letzte = t; z.textContent = t; } z.dataset.l = zeile.join(', '); const g = zeile.slice(-2).join(', '); if (z.nextSibling && z.nextSibling.textContent !== g) z.nextSibling.textContent = g; }, 300);
+      const y = z.cloneNode(); y.style.top = '14px'; z.after(y);
+    }
     const L = HTNativ.leiste, root = document.documentElement;
     // Leiste und Zahnrad steuert die App selbst (natLeiste). Nur für die Symbole ein eigenes Menü, das die App dann nicht überschreiben darf
     if (window.HT_PROBE === 'symbol') {

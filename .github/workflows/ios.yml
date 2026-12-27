@@ -77,7 +77,7 @@ jobs:
         working-directory: ios-app/ios/App
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project App.xcodeproj -scheme App -destination "id=$ID" -derivedDataPath ../../build/sim -resultBundlePath ../../build/tippen.xcresult 2>&1 | grep -E "Test Case|error:|Executed|SUCCEEDED|FAILED" | cut -c1-400
+          xcodebuild test-without-building -project App.xcodeproj -scheme App -destination "id=$ID" -derivedDataPath ../../build/sim -resultBundlePath ../../build/tippen.xcresult 2>&1 | grep -E "PROBE|Test Case|error:|Executed|SUCCEEDED|FAILED" | cut -c1-400
       - name: Bilder zeigen
         if: always()
         run: |

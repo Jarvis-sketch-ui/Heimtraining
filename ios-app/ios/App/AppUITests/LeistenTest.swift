@@ -63,11 +63,34 @@ final class LeistenTest: XCTestCase {
         sleep(2)
         app.buttons["zahnrad"].tap(); sleep(2)
         bild("menue-nach-fenster")
-        let alle = app.buttons["Alle Einstellungen"].firstMatch
-        XCTAssertTrue(alle.isHittable, "Das Menü ist nach dem Fenster nicht offen")
-        alle.tap(); sleep(3)
+        waehl("Alle Einstellungen")
         bild("einstellungen")
-        XCTAssertTrue(app.webViews.staticTexts["Einstellungen"].firstMatch.exists, "Die Einstellungen gehen nicht auf")
+        XCTAssertTrue(app.webViews.staticTexts["Seite more"].waitForExistence(timeout: 3), "Die Einstellungen gehen nach einem Fenster nicht auf")
+    }
+
+    /// Der Punkt aus Apples Menü, nicht ein gleichnamiger Knopf der Seite
+    private func waehl(_ name: String) {
+        let alle = app.buttons.matching(identifier: name).allElementsBoundByIndex
+        for (i, k) in alle.enumerated() { print("PROBE Punkt", name, i, k.frame, k.isHittable) }
+        guard let k = alle.last(where: { $0.isHittable }) else { return XCTFail("\(name) ist im Menü nicht zu sehen") }
+        k.tap(); sleep(3)
+        let web = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Seite ' OR label CONTAINS 'wahl '"))
+        print("PROBE danach", name, web.allElementsBoundByIndex.map(\.label))
+    }
+
+    /// Alle Punkte im Menü führen dorthin, wo sie hinsollen, auch ohne dass vorher ein Fenster offen war
+    func test5Menue() {
+        start("seite")
+        app.buttons["zahnrad"].tap(); sleep(2)
+        waehl("Abo")
+        bild("menue-abo")
+        XCTAssertTrue(app.webViews.staticTexts["Seite abo"].waitForExistence(timeout: 3), "Das Abo geht nicht auf")
+        app.buttons["zahnrad"].tap(); sleep(2)
+        waehl("Alle Einstellungen")
+        bild("menue-einstellungen")
+        XCTAssertTrue(app.webViews.staticTexts["Seite more"].waitForExistence(timeout: 3), "Die Einstellungen gehen nicht auf")
+        app.tabBars.buttons["Heute"].tap(); sleep(2)
+        XCTAssertTrue(app.webViews.staticTexts["Seite today"].waitForExistence(timeout: 3), "Zurück auf Heute geht nicht")
     }
 
     /// Neben der schwebenden Leiste muss sich die Seite bedienen lassen, und die Leiste darf nicht durchlassen
