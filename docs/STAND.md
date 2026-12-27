@@ -32,6 +32,7 @@ App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt
 - **Rechtstexte** auch für iPhone, Apple Health und App Store.
 - **19-Punkte-Liste** aus dem Video: `werkstatt/tests/neu33/liste19.py`.
 - **iPhone-App** (`ios-app/`): baut auf GitHubs Mac, Apples Leiste und Menü sind verdrahtet. Anleitung `docs/IPHONE.md`, Store-Texte `docs/APPSTORE.md`.
+- **Im iPhone-Simulator geprüft (27.12.):** Leiste, Menü, App-Symbol, Lauf im Hintergrund und nach einem Abbruch, Abo-Preise, Kauf mit Test-Laden, Zustimmung der Eltern, Apple Health lesen und eintragen. Der erste Kauf in einem frischen Simulator hängt oft, darum läuft im Test einer zum Aufwärmen vorweg. Ab iOS 27 ersetzt eine neue Health-Abfrage die alte, deshalb fragt `Health.frage` erteilte Rechte wieder mit an.
 
 ## Fertig in Version 33
 
