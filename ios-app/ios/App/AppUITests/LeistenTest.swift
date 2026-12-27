@@ -50,6 +50,9 @@ final class LeistenTest: XCTestCase {
         bild("hell")
         XCTAssertTrue(app.tabBars.buttons["Heute"].exists, "Die Leiste ist nach dem Umstellen weg")
         // Ein Fenster der App versteckt die Leiste, nach dem Schließen kommt sie wieder
+        // Am Ruhetag gibt es „Anpassen“ erst, wenn das Training vorgeholt ist
+        let vorholen = app.webViews.buttons["Heute schon machen"].firstMatch
+        if vorholen.exists { vorholen.tap(); sleep(2) }
         let anpassen = app.webViews.buttons["Anpassen"].firstMatch
         for _ in 0..<4 where !anpassen.isHittable { app.swipeUp(); sleep(1) }
         anpassen.tap()
