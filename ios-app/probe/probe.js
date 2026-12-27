@@ -16,7 +16,7 @@
   addEventListener('load', async () => {
     if (window.HT_PROBE === 'seite') {
       const z = document.createElement('p'); z.style.cssText = 'position:fixed;left:8px;top:2px;z-index:99999;font:9px sans-serif;color:#888;pointer-events:none;max-width:120px'; document.body.append(z);
-      setInterval(() => { const t = 'Seite ' + ui.tab; if (t !== letzte) { letzte = t; z.textContent = t; } z.dataset.l = zeile.join(', '); const g = zeile.slice(-2).join(', '); if (z.nextSibling && z.nextSibling.textContent !== g) z.nextSibling.textContent = g; }, 300);
+      setInterval(() => { const h = document.querySelector('#view h1'), t = 'Seite ' + (h ? h.textContent.trim() : ''); if (t !== letzte) { letzte = t; z.textContent = t; } z.dataset.l = zeile.join(', '); const g = zeile.slice(-2).join(', '); if (z.nextSibling && z.nextSibling.textContent !== g) z.nextSibling.textContent = g; }, 300);
       const y = z.cloneNode(); y.style.top = '14px'; z.after(y);
     }
     const L = HTNativ.leiste, root = document.documentElement;

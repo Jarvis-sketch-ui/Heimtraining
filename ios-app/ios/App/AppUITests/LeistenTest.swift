@@ -65,7 +65,7 @@ final class LeistenTest: XCTestCase {
         bild("menue-nach-fenster")
         waehl("Alle Einstellungen")
         bild("einstellungen")
-        XCTAssertTrue(app.webViews.staticTexts["Seite more"].waitForExistence(timeout: 3), "Die Einstellungen gehen nach einem Fenster nicht auf")
+        XCTAssertTrue(app.webViews.staticTexts["Seite Einstellungen"].waitForExistence(timeout: 3), "Die Einstellungen gehen nach einem Fenster nicht auf")
     }
 
     /// Der Punkt aus Apples Menü, nicht ein gleichnamiger Knopf der Seite
@@ -84,13 +84,13 @@ final class LeistenTest: XCTestCase {
         app.buttons["zahnrad"].tap(); sleep(2)
         waehl("Abo")
         bild("menue-abo")
-        XCTAssertTrue(app.webViews.staticTexts["Seite abo"].waitForExistence(timeout: 3), "Das Abo geht nicht auf")
+        XCTAssertTrue(app.webViews.staticTexts["Seite Alles frei"].waitForExistence(timeout: 3), "Das Abo geht nicht auf")
         app.buttons["zahnrad"].tap(); sleep(2)
         waehl("Alle Einstellungen")
         bild("menue-einstellungen")
-        XCTAssertTrue(app.webViews.staticTexts["Seite more"].waitForExistence(timeout: 3), "Die Einstellungen gehen nicht auf")
+        XCTAssertTrue(app.webViews.staticTexts["Seite Einstellungen"].waitForExistence(timeout: 3), "Die Einstellungen gehen nicht auf")
         app.tabBars.buttons["Heute"].tap(); sleep(2)
-        XCTAssertTrue(app.webViews.staticTexts["Seite today"].waitForExistence(timeout: 3), "Zurück auf Heute geht nicht")
+        XCTAssertTrue(app.webViews.staticTexts["Seite Heute"].waitForExistence(timeout: 3), "Zurück auf Heute geht nicht")
     }
 
     /// Neben der schwebenden Leiste muss sich die Seite bedienen lassen, und die Leiste darf nicht durchlassen
