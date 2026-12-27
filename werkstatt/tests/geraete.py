@@ -130,7 +130,7 @@ class Geraet:
     def ja(s,a=True):
         # Zustimmungsfenster ausfüllen und bestätigen, falls es kommt
         if not s.bis("()=>document.querySelector('#zust [data-a=zuOk]')",6000): return False
-        s.pg.wait_for_timeout(150); [s.ev("k=>{const b=document.querySelector(`#zust [data-a=zuTog][data-k=${k}]`);if(b)b.click()}",k) for k in (('a','b') if a else ('b',))]; s.pg.wait_for_timeout(120); s.ev("()=>document.querySelector('#zust [data-a=zuOk]').click()"); s.ev("()=>{const b=document.querySelector('#zust [data-a=zuOhneDo]');if(b)b.click()}"); return True
+        s.pg.wait_for_timeout(150); [s.ev("k=>{const b=document.querySelector(`#zust [data-a=zuTog][data-k=${k}]`);if(b)b.click()}",k) for k in (('a','b') if a else ('b',))]; s.pg.wait_for_timeout(120); s.ev("()=>document.querySelector('#zust [data-a=zuOk]').click()"); s.ev("()=>{const b=document.querySelector('#zust [data-a=zuOhneDo]');if(b)b.click()}"); s.ev("()=>{const b=!__t.FB.user&&document.querySelector('#einr:not(.out) [data-a=einEnd]');if(b)b.click()}"); return True # seit 36 steht die Einrichtung sofort da: „Später“
     def bereit(s): s.los(); return s.bis("()=>__t.sync()==='ok'")
     def weg(s):
         if s.offen: s.F+=s.ev('window.__fehler||[]'); s.pg.goto(SITE+'v.txt') if s.an else s.pg.goto('about:blank')

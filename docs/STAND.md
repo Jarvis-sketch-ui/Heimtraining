@@ -1,10 +1,10 @@
-# Stand vom 26. Dezember 2026
+# Stand vom 27. Dezember 2026
 
 | Wo | Version |
 |---|---|
 | Echte Website | 33, seit dem 25. Dezember |
-| Testseite `/test/` | 33, seit dem 25. Dezember |
-| Zweig `werkstatt` | 34, fertig gebaut, noch nicht hochgeladen. Auf GitHub gesichert (Entwurf Nr. 1, nie zusammenführen) |
+| Testseite `/test/` | 35, seit dem 27. Dezember |
+| Zweig `werkstatt` | 36, für Nutzer „Version 1.0“, noch nicht hochgeladen. Auf GitHub gesichert (Entwurf Nr. 1, nie zusammenführen) |
 
 ## Der große Auftrag
 
@@ -12,11 +12,19 @@ App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt
 
 ## Wichtig zuerst
 
-**Version 34 wartet auf das Ja des Nutzers**, erst für die Testseite, dann für die echte Website. Er will vorher eine kurze Liste alles Neuen mit Bildern. Achtung: `veroeffentlichen.sh test` lädt auch `recht/`, `fb/`, `zxing/` und `figur/` hoch, die Rechtstexte der echten Website ändern sich also schon dabei. Darum bald danach auch `echt`.
+**Version 36 wartet auf das Ja des Nutzers** für die Testseite, danach mit eigener Frage für die echte Website. Er will vorher eine kurze Liste alles Neuen mit Bildern. Achtung: `veroeffentlichen.sh test` lädt auch `recht/`, `fb/`, `zxing/` und `figur/` hoch, die Rechtstexte der echten Website ändern sich also schon dabei. Darum bald danach auch `echt`.
 
 **Fehler, der online noch da ist (Version 33):** Wer ein Konto anlegt, die E-Mail nicht bestätigt und die App neu öffnet, bleibt bei „Einen Moment“ hängen. Version 34 behebt es.
 
 **Offene Entscheidungen des Nutzers:** siehe `docs/RECHT-LISTE.md` (Impressum, Mindestalter, Werte der Uhr, Markenregister).
+
+## Fertig in Version 36 (sichtbar als 1.0)
+
+- Erster Start: 3 Folien (Training, Essen, zusammen), Einwilligung ohne Verzögerung, 4 Fragen mit „Was hast du zu Hause?“ vor dem Plan
+- Apple Health: Frage beim Einrichten (iPhone-App), Werte kommen von selbst beim Öffnen und alle 10 Minuten. Die Testseite spielt es mit Beispielwerten nach (`HPROBE`), die echte Website behält Kurzbefehl und Export
+- Sichtbare Version zählt ab dem App Store 1.0, 1.1, 2.0 (`VER`), `APP_VER` bleibt die ganze Zahl für Updates
+- „Das ist neu“ verkauft: Nutzen statt Technik, höchstens fünf Punkte, Rest als „Kleine Fehler behoben“
+- Einstellungen und Listen als ruhige Zeilen mit Pfeil, Varianten nur mit Prozent in Grün und Rot, Haken und Brummen nach jedem Satz, flaches Wasserglas, weiche Ecken wie bei Apple, Person mit mehr Punkten
 
 ## Fertig in Version 34
 
@@ -55,7 +63,7 @@ App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt
 1. [x] Version 33 auf der Testseite.
 2. [x] Version 33 auf der echten Website, nach dem Ja des Nutzers am 25. Dezember.
 3. [x] Neue Regeln in Firebase eingetragen (laut Nutzer am 25. Dezember, von außen nicht prüfbar. Erkennbar an „Diese Leute sehen dich“ bei Freunde). Die Datei mit Admin-Adresse hat er im Chat bekommen, Vorlage: `werkstatt/regeln/firestore.rules.vorlage`.
-4. [ ] Version 34 zeigen, nach dem Ja Testseite, nach dem nächsten Ja echte Website.
+4. [ ] Version 36 zeigen, nach dem Ja Testseite, nach dem nächsten Ja echte Website.
 5. [ ] Impressum in der Master-App ausfüllen.
 6. [ ] iPhone-App per Kabel aufs iPhone oder über TestFlight (`docs/IPHONE.md`).
 7. [ ] Apple-Mitgliedschaft (99 US-Dollar im Jahr), dann `docs/APPSTORE.md` von oben nach unten.
