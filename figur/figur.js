@@ -354,7 +354,7 @@ void main(){ vec3 q=oL.xyz/oL.w*.5+.5; float s=1.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.
       if (!KL) KL = Buehne(document.createElement('canvas'), D, { koerper: art, schatten: 512, behalten: true }); clearTimeout(KLT); KLT = setTimeout(() => { KL && KL.ende(); KL = null; }, 4000);
       const cv = KL.gl.canvas; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } KL.kleid(o.farben || {}); KL.geraete(U.ger || []); KL.muskel(U.mu || []);
       const A = ablauf(KL.S, U), e = loese(KL.S, A.bei(wichtig(A, U))), si = U.sicht || [60, 8], z = ausschnitt(umriss(KL.S, e), Object.assign({}, U, { rand: .07 }), si[0], si[1], w, h); KL.knochen(e);
-      KL.male({ von: add(z.nach, mal(z.v, z.ab)), nach: z.nach, fov: z.f, matte: U.matte, mu: 0, r: U.weit || 1.7 }, w, h); return cv.toDataURL('image/webp', .86);
+      KL.male({ von: add(z.nach, mal(z.v, z.ab)), nach: z.nach, fov: z.f, matte: U.matte, mu: 1, r: U.weit || 1.7 }, w, h); return cv.toDataURL('image/webp', .86);
     });
   }
   let AKTIV = null;

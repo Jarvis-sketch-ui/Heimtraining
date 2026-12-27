@@ -8,7 +8,7 @@ with sync_playwright() as p:
     for mode in ["dark","light"]:
         pg=b.new_page(viewport={"width":390,"height":844}); pg.goto("http://localhost:8767/prev.html"); pg.evaluate("localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')"); pg.reload(); pg.wait_for_timeout(3000)
         pg.evaluate(f"(()=>{{const s=JSON.parse(localStorage.getItem('heimtraining-v1'));s.cfg.set.theme='{mode}';localStorage.setItem('heimtraining-v1',JSON.stringify(s))}})()"); pg.reload(); pg.wait_for_timeout(4000)
-        n=0; bad={}
+        print("Start",pg.evaluate("document.querySelector(\"#start\")?.outerHTML.slice(0,80)")); pg.wait_for_function("()=>{const e=document.querySelector('#start');return !e||e.hidden||getComputedStyle(e).display==='none'||getComputedStyle(e).visibility==='hidden'}",timeout=30000); n=0; bad={}
         for tab in ('heute','koerper','analyse','fragen','uhr'):
             pg.evaluate("t=>{const c=s=>{const e=document.querySelector(s);e&&e.click()};c('#nav [data-t=coach]');if(t==='uhr'){c('[data-a=ctab][data-k=koerper]');c('[data-a=uhrAuf]');c('[data-k=uein]')}else{c('[data-a=ctab][data-k='+t+']');for(const k of ['rgmus','rgherz','hwr','vhv','wirM','coq','stg'])c('[data-k='+k+']');if(t==='fragen')c('[data-a=coFrage]');const u=document.querySelector('.stg [data-a=pTog]:not([data-k=stg])');u&&u.click()}}",tab); pg.wait_for_timeout(2600)
             for y in range(0,3000,600):

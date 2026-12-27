@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-zTNhggOHzEG6cxrQnZofPtPvUM745vRxC5/Ab/jWzyY=' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-J4iVKaa45//wsG6vPBp4WN/wKkHrd6UpV+Qaz6xOLlg=' 'sha256-GGrapR6/gqhu38fJf08w7v9u13M+5l5qELNO6i5zv78='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-zTNhggOHzEG6cxrQnZofPtPvUM745vRxC5/Ab/jWzyY=' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-J4iVKaa45//wsG6vPBp4WN/wKkHrd6UpV+Qaz6xOLlg=' 'sha256-rpnmjGemduiUsLWegA7fVUlmMPE8fhDLYtlkOMkbU8M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1049,7 +1049,7 @@ button.fbar:first-child{border-top:0}
 .ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.45}
 .uerr{color:var(--ink)!important;background:color-mix(in srgb,var(--bad) 24%,transparent);border-radius:14px;padding:10px 13px;font-size:16px;margin-top:12px}.uok{color:var(--ink)!important;background:color-mix(in srgb,var(--good) 24%,transparent);border-radius:14px;padding:10px 13px;font-size:16px;margin-top:12px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-:root[data-mode="dark"] :is(.btn.danger,.frsp){color:#ffbcc8}:root[data-mode="light"] :is(.btn.danger,.frsp){color:#b8103c}
+:root[data-mode="dark"] :is(.btn.danger,.frsp){color:#ffbcc8}:root[data-mode="light"] :is(.btn.danger,.frsp){color:#ab0f36}
 @media (max-width:360px){.seg.c5 button{font-size:16px}.vrow{grid-template-columns:84px 1fr 70px;gap:8px}button.fbar{grid-template-columns:132px 1fr 30px}}
 /* ---- wenig Platz: schmaler Bildschirm oder große Schrift. platz() setzt .eng und .riesig, --tk bremst Schrift in festen Kreisen ---- */
 .sdot .dot::before{content:"";position:absolute;inset:-19px}
@@ -1146,7 +1146,7 @@ h1{font-size:34px;letter-spacing:-.03em}h2{font-size:20px;font-weight:650}.big{f
 .kopfk{display:flex;flex-direction:column;gap:20px;padding:20px 18px 18px}.kopfk .kr3{padding:0;border-radius:18px}.kopfk h2{margin:0}.kopfk .btn{margin:0}
 .grps[hidden]{display:none}.grpz{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;font-weight:600;font-size:16px;text-align:left;color:var(--ink)}.grpz .chev{color:var(--ink-2);font-weight:400}
 .abok{display:flex;flex-direction:column;gap:14px;padding:20px 18px 8px}.abok h3{font-size:22px;font-weight:650;letter-spacing:-.02em}.abok .tprice{margin:0;line-height:1.1}.abok .tfeat{margin:0;gap:9px}.abok .btn.block{margin:0}.abok .aboi{min-height:48px;margin:-4px 0 0;padding:0;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:16px;color:var(--ink-2);width:100%;text-align:left}.abok .alle{padding-bottom:14px}
-.bogen{display:grid;grid-template-columns:minmax(0,164px) minmax(0,1fr);gap:22px;align-items:center;border-radius:18px}.kopfk .bogen{padding:0}
+.bogen{display:grid;grid-template-columns:minmax(0,164px) minmax(min-content,1fr);gap:22px;align-items:center;border-radius:18px}.kopfk .bogen{padding:0}.bogen *{hyphens:none!important;-webkit-hyphens:none!important;overflow-wrap:normal}
 .bogen>svg{width:100%;height:auto;display:block;transform:rotate(135deg);overflow:visible}.bogen circle{fill:none;stroke-width:8.4;stroke-linecap:round}.bogen .b1{stroke:var(--b1);background:var(--b1)}.bogen .b2{stroke:var(--b2);background:var(--b2)}.bogen .b3{stroke:var(--b3);background:var(--b3)}.bogen .t{opacity:.24}.bogen .f[data-f="0"]{opacity:0}
 .bwerte{display:flex;flex-direction:column;gap:13px;min-width:0}.bwerte span{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;white-space:nowrap}.bwerte b{font:650 calc(25px*var(--tk,1))/1.05 var(--round);letter-spacing:-.03em}.bwerte small{font-size:calc(16px*var(--tk,1));color:var(--ink-2)}.bwerte p{margin:2px 0 0;display:flex;align-items:center;gap:7px;font-size:calc(16px*var(--tk,1));line-height:1.2;font-weight:500}.bwerte i{width:9px;height:9px;border-radius:50%;flex:none}.bwerte .kurz{display:none}
 @media(max-width:430px){.bwerte .lang{display:none}.bwerte .kurz{display:inline}}@media(max-width:350px){.bogen{gap:16px}}.riesig .bogen{grid-template-columns:minmax(0,1fr)}.riesig .bogen>svg{max-width:190px;margin:auto}
@@ -1168,7 +1168,7 @@ html:root[data-mode] #view .aslot .card.abok.tier-pro{padding-top:22px;box-shado
 #view .chips{gap:8px;padding:0 16px}.pseg{margin:0}
 /* Bühne: der Hauptbereich jeder Seite geht von Rand zu Rand, dahinter weiches Licht und groß das Zeichen der Seite */
 .mitb>*{position:relative;z-index:1}#view .mitb>.buehne{position:relative;z-index:0;isolation:isolate;overflow:visible;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;padding:8px 8px 32px;margin-bottom:8px}
-.buehne>:not(.hlicht){position:relative}.buehne{--ink-2:#4c4c55}:root[data-mode="dark"] .buehne{--ink-2:#c2c2cc}.hlicht{position:absolute;z-index:-1;left:calc(50% - 50vw);right:calc(50% - 50vw);top:-640px;bottom:0;overflow:hidden;border-radius:0 0 32px 32px;pointer-events:none;
+.buehne>:not(.hlicht){position:relative}.card:has(>.hbild),.hlicht{overflow:clip!important}.buehne,.card:has(>.hbild){--ink-2:#4c4c55}:root[data-mode="dark"] :is(.buehne,.card:has(>.hbild)){--ink-2:#c2c2cc}.hlicht{position:absolute;z-index:-1;left:calc(50% - 50vw);right:calc(50% - 50vw);top:-640px;bottom:0;overflow:hidden;border-radius:0 0 32px 32px;pointer-events:none;
  background:radial-gradient(100% 320px at 50% 100%,color-mix(in srgb,var(--acc) 15%,transparent),transparent),linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.62));box-shadow:0 .5px 0 rgba(20,20,50,.1),0 24px 48px -24px color-mix(in srgb,var(--acc) 34%,transparent)}
 :root[data-mode="dark"] .hlicht{background:radial-gradient(100% 320px at 50% 100%,color-mix(in srgb,var(--acc) 20%,transparent),transparent),linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.055));box-shadow:0 .5px 0 rgba(255,255,255,.14),0 24px 56px -24px color-mix(in srgb,var(--acc) 42%,transparent)}
 .hlicht>.hbild{position:absolute;right:-24px;bottom:16px;height:264px;width:auto;max-width:none;filter:blur(14px);opacity:.32;fill:var(--acc);pointer-events:none;overflow:visible}.hlicht>.hbild.mitte{right:50%;translate:50% 0;bottom:56px;width:min(116vw,560px);height:auto}.hlicht>.hbild.oben{height:200px;bottom:auto;top:560px}:root[data-mode="light"] .hlicht>.hbild{opacity:.2}
@@ -1184,7 +1184,7 @@ html:root[data-mode] #view .aslot .card.abok.tier-pro{padding-top:22px;box-shado
 .ebild{position:relative;display:block;height:176px}.ebild>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;animation:bildrein .4s var(--soft) both}.ebild .weg{opacity:0;transition:opacity .25s}.ebild img{height:144px;width:144px;object-fit:contain}.ebild b{font-size:16px;font-weight:500;color:var(--ink-2);text-align:center}@keyframes bildrein{from{opacity:0;transform:scale(.94)}}
 .elauf{display:block;height:4px;border-radius:4px;background:var(--well);overflow:hidden}.elauf i{display:block;height:100%;border-radius:4px;background:var(--ink);transform-origin:0 50%;animation:elauf linear both}@keyframes elauf{from{transform:scaleX(0)}}
 @media(max-height:740px){.ebau{gap:20px}.ebild{height:132px}.ebild img{width:100px;height:100px}}@media(max-height:560px){.ebild{display:none}}
-.tkarte .ebar i{flex:none;background:#fff}
+.tkarte .ebar i{flex:none;background:#fff}.tkarte .btn.primary{background:#fff!important;color:#0a0a0b!important}
 .chkrow i{box-shadow:inset 0 0 0 1.5px var(--ink-3)}
 /* Bewegung: ruhig, kurz, alles aus einer Richtung */
 @media(prefers-reduced-motion:no-preference){
@@ -5757,11 +5757,12 @@ function drawGate() {
   const alt = $('#fb-pass'), keep = alt ? alt.value : '', offen = alt && alt.type === 'text', modeWas = g.dataset.mode; g.dataset.mode = m;
   g.innerHTML = body ? `<div class="aseite">${zur}<div class="authbox">${body.replace(/(<button class="abtn")/, `${FB.err ? `<p class="afehl" role="alert">${esc(FB.err)}</p>` : ''}${FB.msg ? `<p class="agut" role="status">${esc(FB.msg)}</p>` : ''}$1`)}</div>${ohneKonto(m)}<p class="afuss">${[['imp', 'Impressum'], ['priv', 'Datenschutz'], ['agb', 'AGB']].map(([k, t]) => rl(k, t)).join('')}</p></div>` : '';
   const el = $('#fb-pass'); if (el && keep && (modeWas === m || (/login|signup/.test(m) && /login|signup/.test(modeWas)))) { el.value = keep; if (offen) { el.type = 'text'; const b = $('#auth [data-a=fbAuge]'); b.classList.add('an'); b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Passwort verbergen'); } }
-  passMal(); g.hidden = false; hinten(true); if (m !== 'wait') startWeg();
+  passMal(); if (g.classList.contains('out') && !FB.user && m !== 'wait') { clearTimeout(gateT); g.classList.remove('out'); } g.hidden = false; hinten(true); if (m !== 'wait') startWeg();
 }
 // Solange die Anmeldung davor liegt, kommen Tastatur und Vorlesehilfe nicht an die App dahinter
 function hinten(zu) { ['#scr', '#gear', '#nav', '#qm'].forEach(x => { const e = $(x); if (e && (x !== '#qm' || zu)) e.inert = zu; }); }
-function hideGate() { startWeg(); hinten(false); const g = gate(); if (g) { g.classList.add('out'); setTimeout(() => { g.hidden = true; g.classList.remove('out'); hinten(false); }, 450); } }
+let gateT = 0;
+function hideGate() { startWeg(); hinten(false); const g = gate(); if (g) { g.classList.add('out'); clearTimeout(gateT); gateT = setTimeout(() => { g.hidden = true; g.classList.remove('out'); hinten(false); }, 450); } }
 function useAccount(uid) {
   // each account keeps its own copy on this device; the very first account takes over what was here before
   const key = LS0 + ':' + uid;

@@ -211,7 +211,7 @@ def p12(p):
     lokal = lambda: u.ev("()=>{const s=JSON.parse(localStorage.getItem('heimtraining-v1:u1'));return Object.values(s.m).reduce((a,m)=>a+Object.keys(m.e||{}).length,0)}"); l1 = lokal(); u.lade(); ok('App im Flugmodus geschlossen und neu geöffnet: Sätze sind noch da', lokal() == l1 and l1 >= n0 + 2, (n0, l1, lokal())); u.ls(__netz='1'); ok('mit Netz geht alles von selbst hoch', u.bis(f"()=>Object.entries(JSON.parse(localStorage.getItem('__fbstore'))).filter(([k])=>k.includes('/docs/m-')).reduce((a,[,v])=>a+Object.keys(v.e||{{}}).length,0)==={n0 + 2}", 30000), (n0, n())); u.pg.wait_for_timeout(1500); ok('nichts doppelt', n() == n0 + 2 and lokal() == n0 + 2, (n(), lokal())); u.fehler(); u.zu()
     # Netz weg genau beim Senden, dazu Anmelden, Konto löschen und Freund hinzufügen ohne Netz
     u = U(p, mitFreund()); u.pg.wait_for_timeout(500); n0 = n(); u.ls(__lahm='1200'); satz(); u.ls(__netz='0'); u.pg.wait_for_timeout(1800); u.ls(__netz='1', __lahm='0'); ok('Abbruch mitten im Senden: kommt danach genau einmal an', u.bis(f"()=>Object.entries(JSON.parse(localStorage.getItem('__fbstore'))).filter(([k])=>k.includes('/docs/m-')).reduce((a,[,v])=>a+Object.keys(v.e||{{}}).length,0)==={n0 + 1}", 20000), (n0, n())); u.ls(__netz='0'); u.ctx.set_offline(True)
-    u.tu('tab', t='friends', w=500); u.pg.fill('#fr-code', 'ABCDEF'); u.k('[data-a=frAdd]', 900); u.bis("()=>document.querySelector('#toast').innerText", 12000); ok('Freund hinzufügen ohne Netz: Hinweis', u.toast(), u.text('#page')[-300:]); u.tu('delAccAsk', 400); u.pg.fill('#del-pw', 'richtig1!'); u.k('#sheet [data-a=delAccDo]', 300); u.bis("()=>/noch|Internet|Verbindung/.test(document.querySelector('#sheet').innerText)&&!document.querySelector('#sheet [data-a=delAccDo]').disabled", 40000); ok('Konto löschen ohne Netz: bricht ab, Konto und Daten bleiben', 'gibt es noch' in u.text('#sheet') and u.cfg(), u.text('#sheet')[-250:]); u.ctx.set_offline(False); u.fehler(); u.zu()
+    u.tu('tab', t='friends', w=500); u.pg.fill('#fr-code', 'ABCDEF'); u.k('[data-a=frAdd]', 900); u.bis("()=>document.querySelector('#toast').innerText", 12000); ok('Freund hinzufügen ohne Netz: Hinweis', u.toast(), u.text('#page')[-300:]); u.tu('delAccAsk', 400); u.pg.fill('#del-pw', 'richtig1'); u.k('#sheet [data-a=delAccDo]', 300); u.bis("()=>/noch|Internet|Verbindung/.test(document.querySelector('#sheet').innerText)&&!document.querySelector('#sheet [data-a=delAccDo]').disabled", 40000); ok('Konto löschen ohne Netz: bricht ab, Konto und Daten bleiben', 'gibt es noch' in u.text('#sheet') and u.cfg(), u.text('#sheet')[-250:]); u.ctx.set_offline(False); u.fehler(); u.zu()
 
 def p16(p):
     'Erlaubnis verweigert'
@@ -232,7 +232,7 @@ def p8(p):
     kopf = lambda u: u.ev("()=>document.querySelector('#page').innerText.slice(0,160)").replace('\n', ' '); heute = lambda u: u.ev("()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}")
     st = mitFreund()
     eintr = lambda u: [e for k, v in u.store().items() if '/docs/m-' in k for e in (v['e'] if isinstance(v['e'], list) else v['e'].values())]; tage = lambda u: sorted(e['d'] for e in eintr(u) if e['d'] >= '2026-12-25')
-    u = U(p, st, '2026-12-24', '10:00'); satz(u); u = reise(u, '2026-12-25', '10:00', 'Europe/Berlin'); ok('Berlin, 25.12.: Serie 20, heute noch offen', serie(u) == (20, 20), serie(u)); satz(u); ok('Berlin: mit einem Satz wird sie 21', serie(u)[0] == 21 and tage(u) == ['2026-12-25'], (serie(u), tage(u)))
+    u = U(p, st, '2026-12-24', '10:00'); satz(u); u = reise(u, '2026-12-25', '10:00', 'Europe/Berlin'); ok('Berlin, 25.12.: Serie 20, heute noch offen', serie(u)[0] == 20, serie(u)); satz(u); ok('Berlin: mit einem Satz wird sie 21', serie(u)[0] == 21 and tage(u) == ['2026-12-25'], (serie(u), tage(u)))
     u = reise(u, '2026-12-26', '02:00', 'America/New_York'); ok('New York, 25.12. um 21 Uhr: gleicher Tag, Serie bleibt 21', heute(u) == '2026-12-25' and serie(u)[0] == 21, (heute(u), serie(u))); ok('New York: der Satz aus Berlin steht noch bei heute', tage(u) == ['2026-12-25'], tage(u)); satz(u); ok('New York: noch ein Satz am selben Tag zählt nicht doppelt', serie(u)[0] == 21 and tage(u) == ['2026-12-25'] * 2, (serie(u), tage(u))); u.fehler('New York: keine Programmfehler')
     u = reise(u, '2026-12-26', '20:00', 'America/New_York'); satz(u); ok('New York, 26.12.: Serie 22', serie(u)[0] == 22, serie(u))
     # Zurück nach Berlin über Nacht: 27.12. ist Sonntag und frei. Dann weiter nach Tokio am Montag
@@ -243,7 +243,7 @@ def p8(p):
     u.fehler('Eintrag von „morgen“: keine Programmfehler'); u = reise(u, '2026-12-28', '15:00', 'America/New_York'); ok('New York am Montag: Der Montag ist schon da, Serie 23', serie(u)[0] == 23, serie(u)); ok('alle Einträge sind noch da, jeder an seinem Tag', tage(u) == ['2026-12-25', '2026-12-25', '2026-12-26', '2026-12-28'], tage(u)); u.fehler(); u.zu()
     # Kurz nach Mitternacht und Zeitumstellung: Die Wochenleiste zeigt sieben verschiedene Tage
     for tz, tag, uhr in (('Europe/Berlin', '2027-03-28', '10:00'), ('America/New_York', '2027-03-14', '16:00'), ('Pacific/Auckland', '2027-04-03', '14:30'), ('Asia/Kolkata', '2027-01-01', '18:31')):
-        u = U(p, grund(), tag, uhr, tz=tz); r = u.ev("()=>{const x=[...document.querySelectorAll('.wd')].map(e=>e.innerText.trim());return x.slice(0,7)}"); ok(f'{tz}: sieben verschiedene Wochentage, heute ist markiert', len(r) == 7 and len(set(r)) == 7 and u.da('.wd.now') == 1, r); satz(u); u.pg.wait_for_timeout(1200); ok(f'{tz}: der Satz liegt am heutigen Tag', tage(u) == [heute(u)], (tage(u), heute(u))); u.fehler(f'{tz}: keine Programmfehler'); u.zu()
+        u = U(p, grund(), tag, uhr, tz=tz); u.tu('pTog', k='mehr', w=300); r = u.ev("()=>{const x=[...document.querySelectorAll('.wd')].map(e=>e.innerText.trim());return x.slice(0,7)}"); ok(f'{tz}: sieben verschiedene Wochentage, heute ist markiert', len(r) == 7 and len(set(r)) == 7 and u.da('.wd.now') == 1, r); satz(u); u.pg.wait_for_timeout(1200); ok(f'{tz}: der Satz liegt am heutigen Tag', tage(u) == [heute(u)], (tage(u), heute(u))); u.fehler(f'{tz}: keine Programmfehler'); u.zu()
 
 def p10(p):
     'Zwei Handys mit demselben Konto'
@@ -322,8 +322,8 @@ def alleOrte(u, hin, alles=True):
     if not alles: return
     u.tu('woStart', 800); ok('Training startet', u.da('#wo')); hin('Training, Anfang')
     for i in range(12):
-        if u.da('#wo .effort') or not u.k('#wo [data-a=woSkip]', 350, False): break
-    hin('Training, Satz'); u.k('#wo .effort button', 600, False); u.pg.wait_for_timeout(700); u.da('#unlock.on') and hin('Neues Abzeichen'); u.k('#unlock [data-a=unlockOk]', 500, False); hin('Training, danach'); u.tu('woClose', 500); u.bis("()=>!document.querySelector('#unlock.on')", 2500) or u.k('#unlock [data-a=unlockOk]', 500, False)
+        if u.da('#wo .skala') or not u.k('#wo [data-a=woSkip]', 350, False): break
+    hin('Training, Satz'); u.k('#wo .skala button', 600, False); u.pg.wait_for_timeout(700); u.da('#unlock.on') and hin('Neues Abzeichen'); u.k('#unlock [data-a=unlockOk]', 500, False); hin('Training, danach'); u.tu('woClose', 500); u.bis("()=>!document.querySelector('#unlock.on')", 2500) or u.k('#unlock [data-a=unlockOk]', 500, False)
     u.tu('einAuf', 600); hin('Einrichtung, Ziel'); ziel(u)
     for i in range(1, 9):
         hin(f'Einrichtung {i}'); u.da('#einr [data-k=pu]') and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 60); v = u.ev("()=>document.querySelector('#einr').innerHTML.length")

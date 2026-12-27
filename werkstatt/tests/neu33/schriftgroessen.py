@@ -25,7 +25,7 @@ def offen(p, w, s):
     for t in SEITEN:
         seite(u, t); n = 0
         for i in range(25):
-            z = u.ev("()=>{const b=[...document.querySelectorAll('#page [aria-expanded=false]')].find(b=>!window.__auf?.has(b.dataset.k+b.dataset.id+b.textContent));if(!b)return 0;(window.__auf=window.__auf||new Set()).add(b.dataset.k+b.dataset.id+b.textContent);b.click();return 1}")
+            z = u.ev("()=>{const b=[...document.querySelectorAll('#page [aria-expanded=false]:not(#gear *)')].find(b=>!window.__ausg?.has(b.dataset.k+b.dataset.id+b.textContent));if(!b)return 0;(window.__ausg=window.__ausg||new Set()).add(b.dataset.k+b.dataset.id+b.textContent);b.click();return 1}")
             if not z: break
             n += 1; u.pg.wait_for_timeout(60)
         u.pg.wait_for_timeout(1000); r = u.ev(L.MASS); u.pg.set_viewport_size({'width': w, 'height': 4200}); u.pg.wait_for_timeout(250); L.BILD and u.pg.screenshot(path=f'sim/offen-{t.replace("/", "_")}-{w}-{s:g}.png'); u.pg.set_viewport_size({'width': w, 'height': 700 if w < 350 else 844}); r and F.update({f'{t} ({n} auf)': r[:6]})

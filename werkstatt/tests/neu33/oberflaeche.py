@@ -35,7 +35,7 @@ with sync_playwright() as p:
         ok(n + 'kein Text ist abgeschnitten', not L, L[:8]); tu(u, 'logFree', 700); r = u.ev("()=>{const s=document.querySelector('#sheet').getBoundingClientRect(),b=[...document.querySelectorAll('#sheet .stepper button')].map(e=>e.getBoundingClientRect());return {c:document.querySelector('#sheet .chips').offsetHeight,b:b.every(x=>x.left>=s.left+8&&x.right<=s.right-8)}}")
         ok(n + 'Übung wählen ist sichtbar, Plus und Minus sind ganz im Fenster', r['c'] >= 44 and r['b'], r); L = u.ev(RAUS); ok(n + 'Satz eintragen passt', not L, L); tu(u, 'close'); u.heute('2026-12-24'); tu(u, 'woStart', 800)
         for _ in range(12):
-            if u.da('#wo .effort'): break
+            if u.da('#wo .skala'): break
             u.k('#wo [data-a=woSkip]', 250, False)
         r = u.ev("()=>{const q=s=>document.querySelector('#wo '+s).getBoundingClientRect(),b=q('.wo-bot'),t=q('.wo-bar'),h=q('h1'),p=q('[data-a=woStep][data-d=\"1\"]'),m=q('[data-a=woStep][data-d=\"-1\"]');return {name:h.top>=t.bottom,plus:p.bottom<=b.top&&p.right<=innerWidth,reihe:Math.abs(p.top-m.top)<2,knopf:b.bottom<=innerHeight}}")
         ok(n + 'Training: Name frei, Plus und Minus nebeneinander und sichtbar', all(r.values()), r); tu(u, 'woClose'); tu(u, 'delAccAsk'); u.pg.fill('#del-pw', 'richtig1'); u.k('#sheet [data-a=delAccDo]', 900)
