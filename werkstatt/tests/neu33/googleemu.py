@@ -35,6 +35,8 @@ for f in ('app', 'auth', 'firestore'):
 def um(t): # nur Projekt und Ziel umbiegen, sonst dieselbe Seite. Die Bibliothek prüft der Browser weiter mit ihrer Prüfsumme
     for a, b in (("projectId: 'heimtraining-d3218'", f"projectId: '{PR}'"), ): assert t.count(a) == 1; t = t.replace(a, b)
     k = f".useEmulator('http://127.0.0.1:{AP}', {{ disableWarnings: true }})"
+    z = 'FB.auth = ap.auth(); FB.db = ap.firestore();'
+    if z in t: return t.replace(z, f"FB.auth = ap.auth(); FB.auth{k}; FB.db = ap.firestore(); FB.db.useEmulator('127.0.0.1', {FP});")
     if 'FB.auth = firebase.auth(); FB.db = firebase.firestore();' in t: return t.replace('FB.auth = firebase.auth(); FB.db = firebase.firestore();', f"FB.auth = firebase.auth(); FB.auth{k}; FB.db = firebase.firestore(); FB.db.useEmulator('127.0.0.1', {FP});")
     a = 'const auth = firebase.auth(), db = firebase.firestore();'; assert t.count(a) == 1; return t.replace(a, a + f" auth{k}; db.useEmulator('127.0.0.1', {FP});")
 with sync_playwright() as p:
