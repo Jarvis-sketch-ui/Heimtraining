@@ -26,6 +26,11 @@ final class ProbeTests: XCTestCase {
         return try XCTUnwrap(r as? [String: Any])
     }
 
+    private func liste(_ m: String, _ feld: String) async throws -> [[String: Any]] {
+        let r = try await ruf("Abo", m)
+        return try XCTUnwrap(r[feld] as? [[String: Any]], "\(r)")
+    }
+
     private func bis(_ sekunden: Double, _ f: () async throws -> Bool) async throws -> Bool {
         let ende = Date().addingTimeInterval(sekunden)
         while Date() < ende { if try await f() { return true }; try await Task.sleep(nanoseconds: 300_000_000) }
@@ -43,7 +48,7 @@ final class ProbeTests: XCTestCase {
     func testAboPreiseUndKauf() async throws {
         let s = try laden()
         defer { s.clearTransactions() }
-        let l = try XCTUnwrap(try await ruf("Abo", "produkte")["l"] as? [[String: Any]])
+        let l = try await liste("produkte", "l")
         XCTAssertEqual(l.map { $0["token"] as? String }, ["plus_monat", "plus_jahr", "pro_monat", "pro_jahr"])
         XCTAssertEqual(l.map { $0["zeitraum"] as? String }, ["P1M", "P1Y", "P1M", "P1Y"])
         XCTAssertEqual(l.map { $0["probe"] as? String }, ["P7D", "", "", ""])
@@ -70,18 +75,18 @@ final class ProbeTests: XCTestCase {
         XCTAssertEqual(inhalt["productId"] as? String, "plus_monat")
 
         // Erst wenn der Server den Kauf hat, wird er abgehakt
-        let vorher = try XCTUnwrap(try await ruf("Abo", "kaeufe")["kaeufe"] as? [[String: Any]])
+        let vorher = try await liste("kaeufe", "kaeufe")
         XCTAssertEqual(vorher.count, 1)
         XCTAssertEqual(vorher.first?["bestaetigt"] as? Bool, false)
         let n = try await ruf("Abo", "fertig", ["nr": [try XCTUnwrap(k["nr"] as? String)]])
         XCTAssertEqual(n["n"] as? Int, 1)
-        let nachher = try XCTUnwrap(try await ruf("Abo", "kaeufe")["kaeufe"] as? [[String: Any]])
+        let nachher = try await liste("kaeufe", "kaeufe")
         XCTAssertEqual(nachher.first?["bestaetigt"] as? Bool, true)
 
         let nochmal = try await ruf("Abo", "kaufen", ["id": "plus", "token": "plus_monat", "konto": "u1"])
         XCTAssertEqual(nochmal["code"] as? String, "schon")
         // Wer die Probezeit hatte, bekommt sie nicht noch einmal angezeigt
-        let danach = try XCTUnwrap(try await ruf("Abo", "produkte")["l"] as? [[String: Any]])
+        let danach = try await liste("produkte", "l")
         XCTAssertEqual(danach.first?["probe"] as? String, "")
     }
 
@@ -97,7 +102,7 @@ final class ProbeTests: XCTestCase {
         try s.approveAskToBuyTransaction(identifier: t.identifier)
         let kam = try await bis(15) { (try await self.js("return window.kam") as? Int ?? 0) > 0 }
         XCTAssertTrue(kam, "Ereignis neu fehlt")
-        let l = try XCTUnwrap(try await ruf("Abo", "kaeufe")["kaeufe"] as? [[String: Any]])
+        let l = try await liste("kaeufe", "kaeufe")
         XCTAssertEqual(l.first?["ids"] as? [String], ["pro"])
     }
 
