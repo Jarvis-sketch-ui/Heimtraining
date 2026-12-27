@@ -68,10 +68,14 @@ final class ProbeUITests: XCTestCase {
         // Seit iOS 27 ist der Knopf zum Bestätigen nicht immer als Knopf gemeldet und kann erst am Ende der Liste stehen
         let wahl = NSPredicate(format: "label IN %@ OR identifier CONTAINS %@ OR identifier CONTAINS %@", ["Allow", "Erlauben", "Next", "Weiter", "Continue", "Done", "Share"], "AuthSheet.Allow", "AuthSheet.Next")
         let blatt = app.descendants(matching: .any).matching(identifier: "Health Access").firstMatch
-        for n in 0..<5 where blatt.exists {
+        var menge = false
+        for n in 0..<8 where blatt.exists {
+            // Zweite Seite seit iOS 27: Wie viele alte Daten? Vorher bleibt „Erlauben“ grau.
+            let alt = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "All Recorded Data", "Alle aufgezeichneten Daten")).firstMatch
+            if !menge, alt.exists { print("PROBE Health Menge", alt.label); alt.tap(); menge = true; sleep(1) }
             let weiter = app.descendants(matching: .any).matching(wahl)
             _ = weiter.firstMatch.waitForExistence(timeout: 6)
-            if let k = weiter.allElementsBoundByIndex.last(where: { $0.isHittable }) { print("PROBE Health tippt", k.label, k.identifier); k.tap(); sleep(2); continue }
+            if let k = weiter.allElementsBoundByIndex.last(where: { $0.isHittable && $0.isEnabled }) { print("PROBE Health tippt", k.label, k.identifier); k.tap(); sleep(2); continue }
             let alles = app.debugDescription.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { ($0.contains("label:") || $0.contains("identifier:")) && !$0.contains("SwitchCell") }
             for z in alles.dropFirst(14) { print("PROBE Health sucht", n, z) }
             app.swipeUp()
