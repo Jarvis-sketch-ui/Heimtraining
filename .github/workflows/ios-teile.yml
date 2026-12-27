@@ -39,7 +39,7 @@ jobs:
           set -o pipefail
           # Ein übliches Modell. Das zuletzt gelistete ist manchmal ein Sondermodell mit eigenem iOS
           geraet() { xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=sorted((k,g['udid']) for k,v in d.items() if k.endswith('$1') for g in v if g['name']=='iPhone 18 Pro'); print(l[-1][1] if l else '')"; }
-          ID=$(geraet iOS-27-2); [ -n "$ID" ] || { xcrun simctl list devices available; exit 1; }; echo "ALT=$(geraet iOS-27-0)" >> $GITHUB_ENV
+          ID=$(geraet iOS-27-2); [ -n "$ID" ] || { xcrun simctl list devices available; exit 1; }
           xcodebuild test -scheme MantaroTeile -destination "id=$ID" -derivedDataPath "$RUNNER_TEMP/sim" > "$RUNNER_TEMP/sim.log" 2>&1 || F=1
           grep -E 'error:|warning:' "$RUNNER_TEMP/sim.log" | grep -v 'node_modules/@capacitor' | sort -u | cut -c1-400 | head -60 || true
           grep -E "Executed|failed|\*\* " "$RUNNER_TEMP/sim.log" | tail -20; echo "ID=$ID" >> $GITHUB_ENV; exit ${F:-0}
@@ -60,12 +60,12 @@ jobs:
           xcrun simctl install "$ID" "$RUNNER_TEMP/probe/Build/Products/Debug-iphonesimulator/Probe.app"
           xcrun simctl privacy "$ID" grant location app.mantaro.probe
           xcrun simctl location "$ID" start --speed=3 --interval=1 48.7758,9.1829 48.8158,9.1829
-          probe() { xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$1" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO "${@:2}" >> "$RUNNER_TEMP/proben.log" 2>&1 || F=1; }
+          probe() { xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$1" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO -collect-test-diagnostics never "${@:2}" >> "$RUNNER_TEMP/proben.log" 2>&1 || F=1; }
           probe "$ID"
-          # Der Test-Laden liefert im Simulator von iOS 27 manchmal keine Abos (auch bei anderen: github.com/flutter/flutter/issues/194285). Dann noch einmal unter iOS 27.0
-          if grep -q "testAbo.*failed" "$RUNNER_TEMP/proben.log" && [ -n "$ALT" ]; then
-            echo "PROBE Abo noch einmal unter iOS 27.0" >> "$RUNNER_TEMP/proben.log"; xcrun simctl shutdown "$ID"; xcrun simctl bootstatus "$ALT" -b | tail -1
-            probe "$ALT" -only-testing:ProbeTests/ProbeTests/testAboPreiseUndKauf -only-testing:ProbeTests/ProbeTests/testAboElternFragen
+          if grep -q "test2Health.*failed" "$RUNNER_TEMP/proben.log"; then
+            echo '--- Apple Health im System'
+            xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate 'process == "healthd" OR subsystem BEGINSWITH "com.apple.HealthKit" OR (process == "Probe" AND eventMessage CONTAINS[c] "health")' 2>/dev/null | grep -iE "mantaro|probe|authoriz|error|fault|denied|entitle|migrat|protected" | cut -c1-420 | tail -70 || true
+            echo '--- Ende Apple Health'
           fi
           grep -E "PROBE|Test Case.*(passed|failed)|error:|Executed|\*\* " "$RUNNER_TEMP/proben.log" | cut -c1-1500 | head -150
           if [ -n "$F" ]; then echo '--- Abstürze'; for f in $(ls -t ~/Library/Logs/DiagnosticReports/Probe* 2>/dev/null | head -2); do grep -m8 -E '"(type|signal|termination|reason|asi|message)"|"symbol"' "$f" | cut -c1-600; done; echo '--- Ende des Protokolls'; tail -40 "$RUNNER_TEMP/proben.log" | cut -c1-400; fi

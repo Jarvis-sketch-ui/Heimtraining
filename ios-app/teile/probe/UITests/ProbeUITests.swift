@@ -63,7 +63,7 @@ final class ProbeUITests: XCTestCase {
     /// Das Fenster von Apple Health: alles einschalten und erlauben. Die Namen wechseln mit der iOS-Version.
     private func erlaube() {
         let alle = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Turn On All", "Alle aktivieren"])).firstMatch
-        if !alle.waitForExistence(timeout: 20) { lage(); return XCTFail("Das Fenster von Apple Health kam nicht") }
+        if !alle.waitForExistence(timeout: 20) { lage(); let b = XCUIApplication(bundleIdentifier: "com.apple.springboard"); print("PROBE Lage System", b.alerts.allElementsBoundByIndex.map { $0.label }); return XCTFail("Das Fenster von Apple Health kam nicht") }
         alle.tap()
         for _ in 0..<3 {
             let weiter = app.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "Erlauben", "Next", "Weiter", "Continue", "Done"])).firstMatch

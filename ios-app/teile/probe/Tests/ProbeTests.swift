@@ -6,9 +6,14 @@ import XCTest
 /// Ruft die Teile so auf, wie die Webseite es tut: über die Brücke von Capacitor, in einer echten App im Simulator.
 @MainActor
 final class ProbeTests: XCTestCase {
+    /// Einer für alle Tests, und zwar bevor die Seite startet (siehe ProbeSzene)
+    private static let testladen = Result { try SKTestSession(configurationFileNamed: "Probe") }
+
     private func seite() async throws -> WKWebView {
+        _ = try Self.testladen.get()
         func such(_ v: UIView) -> WKWebView? { v as? WKWebView ?? v.subviews.lazy.compactMap(such).first }
         for _ in 0..<100 {
+            NotificationCenter.default.post(name: Notification.Name("ProbeLos"), object: nil)
             if let v = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.windows }).joined().lazy.compactMap(such).first,
                (try? await v.evaluateJavaScript("typeof N")) as? String == "function" { return v }
             try await Task.sleep(nanoseconds: 200_000_000)
@@ -41,7 +46,7 @@ final class ProbeTests: XCTestCase {
     // MARK: Abo
 
     private func laden() async throws -> SKTestSession {
-        let s = try SKTestSession(configurationFileNamed: "Probe")
+        let s = try Self.testladen.get()
         s.resetToDefaultState(); s.disableDialogs = true; s.clearTransactions()
         // Der Test-Laden braucht im Simulator manchmal einen Moment, bis er die Abos kennt
         var n = 0

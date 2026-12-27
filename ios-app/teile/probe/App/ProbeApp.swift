@@ -18,8 +18,14 @@ final class ProbeSzene: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
         let fenster = UIWindow(windowScene: scene)
-        fenster.rootViewController = ProbeAnsicht()
         window = fenster
+        // In den Tests muss der Test-Laden stehen, bevor die Teile den App Store ansprechen, sonst kommen keine Abos. Der Test sagt Bescheid.
+        if NSClassFromString("XCTestCase") != nil {
+            fenster.rootViewController = UIViewController()
+            NotificationCenter.default.addObserver(forName: Notification.Name("ProbeLos"), object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { if !(fenster.rootViewController is ProbeAnsicht) { fenster.rootViewController = ProbeAnsicht() } }
+            }
+        } else { fenster.rootViewController = ProbeAnsicht() }
         fenster.makeKeyAndVisible()
     }
 }
