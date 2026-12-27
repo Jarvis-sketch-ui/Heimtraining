@@ -13,6 +13,7 @@ const darf = mit(async () => { const a = await N('Gesundheit', 'stand'); zeig('g
 const muster = mit(async () => { await N('Muster', 'frag'); await N('Muster', 'leg'); return 'gelegt'; });
 const health = mit(async () => {
   const t = Date.now() - 5 * 36e5, L = v => [{ art: 'kraft', id: 'a', n: 'Training', t, s: 1800, kc: 150, v }, { art: 'lauf', id: 'b', n: 'Lauf', t: t + 36e5, s: 1500, km: 5, kc: 300, v }, { art: 'kg', id: 'c', t, kg: 70, v }], o = {};
+  const st = await N('Gesundheit', 'stand'); o.recht = st.lesen + '/' + st.schreiben;
   o.n1 = (await N('Gesundheit', 'schreiben', { eintraege: L(1), weg: [] })).n; o.z1 = await N('Muster', 'zaehl');
   await N('Gesundheit', 'schreiben', { eintraege: L(2).map(x => x.art === 'lauf' ? { ...x, km: 6 } : x), weg: [] }); o.z2 = await N('Muster', 'zaehl');
   o.l = await N('Gesundheit', 'lesen', { tage: 3 });

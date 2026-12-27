@@ -49,7 +49,15 @@ final class ProbeUITests: XCTestCase {
         app.webViews.buttons["Muster erlauben"].tap()
         erlaube()
         tipp2("gelegt")
-        tipp("Health rechnen", bis: "{", 60)
+        let e = tipp("Health rechnen", bis: "{", 60)
+        // Zwei Trainings, ein Gewicht, 450 Kilokalorien. Danach 6 statt 5 Kilometer ohne doppelten Eintrag, am Ende alles wieder weg
+        let o = (try? JSONSerialization.jsonObject(with: Data(e.utf8))) as? [String: Any] ?? [:]
+        func z(_ t: String, _ k: String) -> Double { ((o[t] as? [String: Any])?[k] as? NSNumber)?.doubleValue ?? -1 }
+        XCTAssertEqual(o["recht"] as? String, "12/4")
+        XCTAssertEqual(o["n1"] as? Int, 6)
+        XCTAssertEqual([z("z1", "w"), z("z1", "kg"), z("z1", "km"), z("z1", "kc")], [2, 1, 5, 450])
+        XCTAssertEqual([z("z2", "w"), z("z2", "kg"), z("z2", "km"), z("z2", "kc")], [2, 1, 6, 450])
+        XCTAssertEqual([z("z3", "w"), z("z3", "kg")], [0, 0])
     }
 
     private func tipp2(_ anfang: String) {

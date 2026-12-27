@@ -45,7 +45,7 @@ final class MusterPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func frag(_ call: CAPPluginCall) {
         Task {
-            do { try await store.requestAuthorization(toShare: [schlaf, hrv, ruhe, schritte], read: [HKQuantityType(.activeEnergyBurned)]); call.resolve() } catch { call.reject(error.localizedDescription) }
+            do { try await store.requestAuthorization(toShare: [schlaf, hrv, ruhe, schritte], read: []); call.resolve() } catch { call.reject(error.localizedDescription) }
         }
     }
 
