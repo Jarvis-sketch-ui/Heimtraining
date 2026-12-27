@@ -65,10 +65,15 @@ final class ProbeUITests: XCTestCase {
         let alle = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label IN %@", "UIA.Health.AuthSheet.AllCategoryButton", ["Turn On All", "Alle aktivieren"])).firstMatch
         if !alle.waitForExistence(timeout: 60) { lage(); let b = XCUIApplication(bundleIdentifier: "com.apple.springboard"); print("PROBE Lage System", b.alerts.allElementsBoundByIndex.map { $0.label }); return XCTFail("Das Fenster von Apple Health kam nicht") }
         alle.tap()
-        for _ in 0..<3 {
-            let weiter = app.buttons.matching(NSPredicate(format: "label IN %@ OR identifier CONTAINS %@ OR identifier CONTAINS %@", ["Allow", "Erlauben", "Next", "Weiter", "Continue", "Done", "Share"], "AuthSheet.Allow", "AuthSheet.Next")).firstMatch
-            guard weiter.waitForExistence(timeout: 4), weiter.isHittable else { print("PROBE Health-Knöpfe", app.buttons.allElementsBoundByIndex.map { $0.identifier + "=" + $0.label }); break }
-            print("PROBE Health tippt", weiter.label); weiter.tap()
+        // Seit iOS 27 ist der Knopf zum Bestätigen nicht immer als Knopf gemeldet und kann erst am Ende der Liste stehen
+        let wahl = NSPredicate(format: "label IN %@ OR identifier CONTAINS %@ OR identifier CONTAINS %@", ["Allow", "Erlauben", "Next", "Weiter", "Continue", "Done", "Share"], "AuthSheet.Allow", "AuthSheet.Next")
+        let blatt = app.descendants(matching: .any).matching(identifier: "Health Access").firstMatch
+        for n in 0..<8 where blatt.exists {
+            let weiter = app.descendants(matching: .any).matching(wahl)
+            _ = weiter.firstMatch.waitForExistence(timeout: 6)
+            if let k = weiter.allElementsBoundByIndex.last(where: { $0.isHittable }) { print("PROBE Health tippt", k.label, k.identifier); k.tap(); sleep(2); continue }
+            print("PROBE Health sucht", n, app.descendants(matching: .any).allElementsBoundByIndex.suffix(40).map { $0.identifier + "=" + $0.label }.filter { $0 != "=" && !$0.contains("SwitchCell") })
+            app.swipeUp()
         }
     }
 }

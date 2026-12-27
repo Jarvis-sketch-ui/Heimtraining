@@ -9,6 +9,9 @@ final class ProbeTests: XCTestCase {
     /// Einer für alle Tests, und zwar bevor die Seite startet (siehe ProbeSzene)
     private static let testladen = Result { try SKTestSession(configurationFileNamed: "Probe") }
 
+    /// Der erste Kauf in einem frischen Simulator bleibt manchmal hängen. Dann lieber früh abbrechen und wiederholen
+    override func setUp() async throws { executionTimeAllowance = 120 }
+
     private func seite() async throws -> WKWebView {
         _ = try Self.testladen.get()
         func such(_ v: UIView) -> WKWebView? { v as? WKWebView ?? v.subviews.lazy.compactMap(such).first }
