@@ -32,6 +32,25 @@ final class Health {
 
     private func darf(_ t: HKSampleType) -> Bool { store.authorizationStatus(for: t) == .sharingAuthorized }
 
+    // MARK: Neue Werte melden
+
+    private let schloss = NSLock()
+    private var wartet = false
+
+    /// Erst nach der Frage aufrufen, vorher bricht Apple die Beobachtung ab. Mehrfach aufrufen schadet nicht.
+    func beobachte(_ neu: @escaping () -> Void) {
+        schloss.lock()
+        defer { schloss.unlock() }
+        guard !wartet else { return }
+        wartet = true
+        for t in [Self.schlaf, Self.hrv, Self.ruhepuls, Self.gewicht, Self.training] as [HKSampleType] {
+            store.execute(HKObserverQuery(sampleType: t, predicate: nil) { _, fertig, fehler in
+                if fehler == nil { neu() }
+                fertig()
+            })
+        }
+    }
+
     // MARK: Lesen
 
     /// Nach einer Art wurde nie gefragt: Dann kommen die übrigen Werte trotzdem

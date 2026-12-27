@@ -17,7 +17,11 @@ public class GesundheitPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func stand(_ call: CAPPluginCall) {
         guard HKHealthStore.isHealthDataAvailable() else { return call.resolve(["da": false, "laden": false, "lesen": 0, "schreiben": 0]) }
         Task {
-            do { call.resolve(["da": true].merging(try await health.stand()) { $1 }) } catch { call.reject("Apple Health antwortet nicht.", nil, error) }
+            do {
+                let s = try await health.stand()
+                if s["lesen"] as? Int == Health.lesenArten.count { beobachte() }
+                call.resolve(["da": true].merging(s) { $1 })
+            } catch { call.reject("Apple Health antwortet nicht.", nil, error) }
         }
     }
 
@@ -31,11 +35,15 @@ public class GesundheitPlugin: CAPPlugin, CAPBridgedPlugin {
                 do {
                     try await health.frage(schreiben: schreiben)
                     call.resolve(try await health.stand())
+                    beobachte()
                 } catch { call.reject("Apple Health antwortet nicht.", nil, error) }
                 fragt = false
             }
         }
     }
+
+    /// Solange die App läuft, meldet Apple Health neue Werte. Die App holt sie dann selbst ab, höchstens einmal in der Minute.
+    private func beobachte() { health.beobachte { [weak self] in DispatchQueue.main.async { self?.notifyListeners("neu", data: [:]) } } }
 
     /// Fehlen die Texte in der Info.plist, würde iOS die App beim Fragen beenden
     private func bereit(_ call: CAPPluginCall) -> Bool {

@@ -34,7 +34,10 @@ for f in ('arbeiter2.js','koerper.js','koerper.onnx','kopf-1.onnx','liste2.json'
 p=W+'ki/arbeiter2.js'; k=open(p,encoding='utf-8').read(); a="const url = new URL(name, self.location.href).href;"; assert k.count(a)==1
 open(p,'w',encoding='utf-8').write(k.replace(a,f"const url = /^modell-/.test(name) ? '{WEB}ki/' + name : new URL(name, self.location.href).href;"))
 V=re.search(r'APP_VER = (\d+)',s).group(1); g=sum(os.path.getsize(os.path.join(d,f)) for d,_,F in os.walk(W) for f in F)
-print('www fertig, Version',V,'Test' if TEST else 'echt',round(g/1e6,1),'MB')
+# Im App Store steht VER (1.0, 1.1 …), Apples laufende Nummer ist APP_VER. So steigt sie mit jeder Fassung
+N=re.search(r"VER = '(\d+\.\d+)'",s).group(1); p=A+'ios/App/App.xcodeproj/project.pbxproj'; k=open(p,encoding='utf-8').read()
+k,n=re.subn(r'MARKETING_VERSION = [\d.]+;',f'MARKETING_VERSION = {N};',k); k,m=re.subn(r'CURRENT_PROJECT_VERSION = \d+;',f'CURRENT_PROJECT_VERSION = {V};',k); assert n>1 and m>1; open(p,'w',encoding='utf-8').write(k)
+print('www fertig, Version',N,'intern',V,'Test' if TEST else 'echt',round(g/1e6,1),'MB')
 
 if 'sync' in sys.argv:
     r=subprocess.run(['node',A+'node_modules/@capacitor/cli/bin/capacitor','sync','ios'],cwd=A,env=dict(os.environ,PATH=A+'node_modules/.bin:'+os.environ['PATH'])); sys.exit(r.returncode)

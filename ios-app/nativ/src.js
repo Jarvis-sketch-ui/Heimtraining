@@ -102,6 +102,8 @@ const leiste = {
   tipp(fn) { aufTipp = fn; }, wahl(fn) { aufWahl = fn; }
 };
 
+Gesundheit.addListener('neu', () => { if (app && app.gesundheit) app.gesundheit(); }); // Apple Health hat neue Werte
+
 window.HTNativ = {
   art: 'ios', lauf, meldung, leiste, start,
   verbinde(a) { app = a; while (offen.length) app.wunsch(offen.shift()); },

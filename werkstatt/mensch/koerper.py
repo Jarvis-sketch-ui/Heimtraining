@@ -149,6 +149,13 @@ def glatt(N, n, lam=.5, wo=None, saum=True):
     w = (lam if wo is None else lam * wo[:, None])
     for _ in range(n): N.M = N.M + w * (A @ N.M - N.M); N.W = N.W + w * (A @ N.W - N.W)
     return N
+def weich(N, runden=14):
+    """Gewichte an Schulter, Ellbogen, Hüfte, Knie und Rumpf auslaufen lassen: So biegt sich der Körper rund, statt zu knicken. Hände, Füße und Kopf bleiben fest"""
+    A = nachbarn(N); fest = [i for i, k in enumerate(KN) if k[:-1] in ('hand', 'fuss', 'zehen') or k[:-2] in FI or k in ('kopf', 'hals2')]; w = (1 - np.clip(N.B[:, fest].sum(1) * 2.5, 0, 1))[:, None] * .6; B = N.B
+    for _ in range(runden): B = B + w * (A @ B - B)
+    # Der Bund sitzt auf dem Becken: Oberhalb der Leiste zieht der Oberschenkel nicht mehr an der Haut
+    bn = [i for i, k in enumerate(KN) if k[:-1] in ('bein1', 'bein2')]; t = stufe(.165, .245, N.M[:, 1]) * (np.abs(N.M[:, 0]) < .3); ab = B[:, bn] * t[:, None]; B[:, bn] -= ab; B[:, 0] += ab.sum(1)
+    N.B = B / B.sum(1, keepdims=True); return N
 def loop(N):
     """einmal fein unterteilen (Loop), Kanten am Rand bleiben am Rand"""
     k = {}; T = N.T; n = len(N.M); gegen = {}
@@ -213,7 +220,7 @@ def baue():
     ganz = aus([f for f, g in zip(F, G) if g == 'helper-tights'], M, W, m_['hose'])
     armloch = lambda P: np.abs(P[:, 0]) - (.152 + .13 * stufe(.605, .52, P[:, 1])) # > 0 = außerhalb der Träger
 
-    koe_ = loop(aus([f for f, g in zip(F, G) if g == 'body'], M, W, 0)); nK = dict(M=normalen(koe_.M, koe_.T), W=normalen(koe_.W, koe_.T))
+    koe_ = weich(loop(aus([f for f, g in zip(F, G) if g == 'body'], M, W, 0))); nK = dict(M=normalen(koe_.M, koe_.T), W=normalen(koe_.W, koe_.T))
     def anlegen(N, w, ab): # Träger und Bund liegen auf der Haut auf, statt darüber zu schweben
         for X in 'MW': P, Q = getattr(N, X), getattr(koe_, X); _, i = cKDTree(Q).query(P); n = nK[X][i]; setattr(N, X, P - n * (w * (((P - Q[i]) * n).sum(1) - ab))[:, None])
         return N
@@ -230,10 +237,10 @@ def baue():
     s = schneide(ganz.kopie(), ganz.M[:, 1] - BUND); s = schneide(s, np.where(aB(s) > .4, 1., -1.)); s = schneide(s, np.where(bein_(s) > .4, tB(s.M) - HOSE, -1.)); s = loop(s)
     oben = stufe(BUND - .04, BUND - .005, s.M[:, 1]); s = raus(s, .0042 * (1 - .7 * oben)); s = glatt(s, 8, .5, wo=1 - .8 * oben); s = raus(s, .0016 * (1 - .4 * oben)); s = anlegen(s, oben, .003); s.mat[:] = m_['hose']; s, f = teile(s, s.M[:, 1] - (BUND - .028)); s.mat[seite(s, f)] = m_['streif']; hose = wiehaut(s)
 
-    # Haut: alles, was zu sehen sein kann. Unter der Hose fehlt sie, am Rand liegt sie etwas tiefer. Unter dem Top bleibt sie, bei der Frau etwas tiefer
-    k = aus([f for f, g in zip(F, G) if g == 'body'], M, W, m_['haut']); y = k.M[:, 1]; frei = aB(k) < .5; b1 = bein_(k) > .5; t = np.where(b1, tB(k.M), -1)
-    zu = frei & (y < BUND - .022) & (t < HOSE - .05); tief = frei * stufe(BUND - .001, BUND - .02, y) * (1 - stufe(HOSE - .07, HOSE - .015, t))
-    unterTop = frei * (y < .73) * stufe(UNTEN + .004, UNTEN + .02, y) * stufe(-.004, -.018, kragen(k.M)) * stufe(-.003, -.016, armloch(k.M)); nM, nW = normalen(k.M, k.T), normalen(k.W, k.T); k.M = k.M - nM * (.006 * tief)[:, None]; k.W = k.W - nW * (.006 * np.maximum(tief, unterTop))[:, None]
+    # Haut fein unterteilt, damit der Umriss rund ist. Alles, was zu sehen sein kann. Unter der Hose fehlt sie, am Rand liegt sie etwas tiefer. Unter dem Top bleibt sie, bei der Frau etwas tiefer
+    k = koe_.kopie(); k.mat[:] = m_['haut']; y = k.M[:, 1]; frei = aB(k) < .5; b1 = bein_(k) > .5; t = np.where(b1, tB(k.M), -1)
+    zu = frei & (y < BUND - .06) & (t < HOSE - .09); tief = frei * stufe(BUND - .004, BUND - .03, y) * (1 - stufe(HOSE - .07, HOSE - .015, t))
+    unterTop = frei * (y < .73) * stufe(UNTEN + .004, UNTEN + .02, y) * stufe(-.004, -.018, kragen(k.M)) * stufe(-.003, -.016, armloch(k.M)); nM, nW = normalen(k.M, k.T), normalen(k.W, k.T); k.M = k.M - nM * (.006 * tief)[:, None]; k.W = k.W - nW * np.maximum(.006 * tief, .0075 * unterTop)[:, None]
     MUSK = dict(m=muskeln(M, KM), w=muskeln(W, KW)); k = k.wahl(~zu[k.T].all(1)); haar, auge, braue = kopf(M, W); return M, W, KM, KW, dict(shirt=top, hose=hose, haut=k, haar=haar, auge=auge, braue=braue), MUSK
 
 # ---------- Muskeln: jeder Kopf ist eine Spindel dicht unter der Haut, [Ansatz, Ende, halbe Breite] ----------
@@ -370,7 +377,7 @@ def schatten(N, P, strahlen=96, weit=.32):
     return np.nan_to_num(frei / np.maximum(ge, 1e-9), nan=1.)
 
 def schreibe(M, W, KM, KW, T, MUSK, EM, EW):
-    ST = {'haut': .0008, 'shirt': .0016, 'hose': .0018, 'haar': .0022}; L = []
+    ST = {'haut': .00068, 'shirt': .0010, 'hose': .0005, 'haar': .0014}; L = []
     for n, N in T.items():
         v = len(N.M); N = vereinfache(N, ST[n]) if n in ST else N; print(f'  {n}: {v} -> {len(N.M)} Punkte, {len(N.T)} Dreiecke'); L.append(N)
     N = dazu(*L); ao = np.minimum(schatten(N, N.M), 1)
@@ -379,7 +386,7 @@ def schreibe(M, W, KM, KW, T, MUSK, EM, EW):
         d = np.zeros(N0)
         for i, x in zeilen(q): d[i] = np.linalg.norm(x)
         lip = np.maximum(lip, np.clip(d / d.max() * 1.6, 0, 1))
-    nah, ix = cKDTree(M[:13380]).query(N.M); lp = np.where(nah < 1e-5, lip[ix], 0)
+    nah, ix = cKDTree(M[:13380]).query(N.M, k=4); gw = 1 / (nah + .0004) ** 2; lp = np.where((nah[:, 0] < .004) & (N.mat[np.unique(N.T.ravel(), return_index=True)[1] // 3] == 0), (lip[ix] * gw).sum(1) / gw.sum(1), 0)
     # Farbgrenzen: Punkte an der Naht verdoppeln, damit die Kante scharf bleibt
     K = {}; ids = []; TT = np.zeros_like(N.T)
     for i, (t, m) in enumerate(zip(N.T, N.mat)):
@@ -393,7 +400,8 @@ def schreibe(M, W, KM, KW, T, MUSK, EM, EW):
     for a in TT.ravel():
         if neu[a] < 0: neu[a] = len(folge); folge.append(a)
     TT = neu[TT]; folge = np.array(folge); v, m = v[folge], m[folge]
-    B = N.B[v]; o = np.argsort(-B, 1)[:, :4]; w = np.take_along_axis(B, o, 1); w /= w.sum(1, keepdims=True); q = np.floor(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); o[q == 0] = 0
+    B = N.B[v]; o = np.argsort(-B, 1)[:, :4]; w = np.take_along_axis(B, o, 1); w = np.maximum(w - np.sort(B, 1)[:, -5][:, None], 1e-6); w /= w.sum(1, keepdims=True); # das fünfte Gewicht abziehen statt abschneiden: Nachbarn bleiben so ohne Stufe
+    q = np.floor(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); o[q == 0] = 0
     boxen = []; blob = []
     for P in (N.M[v], N.W[v]): a, b = P.min(0), P.max(0); boxen.append([a.round(6).tolist(), ((b - a) / 65535).tolist()]); blob.append(np.round((P - a) / (b - a) * 65535).astype('<u2'))
     farbe = np.stack([np.round(ao[v] * 255), np.round(lp[v] * 255), np.round(np.clip(N.c[v, 0] * 128, 0, 255)), m], 1).astype('u1')
