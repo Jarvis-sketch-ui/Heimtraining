@@ -1,4 +1,4 @@
-// Kauf-Dienst für Heimtraining. Läuft als Cloudflare Worker.
+// Kauf-Dienst für Mantaro. Läuft als Cloudflare Worker.
 // Prüft Käufe aus der Android-App bei Google Play und trägt das Abo in subs/{uid} ein. Die App kann sich selbst nichts freischalten.
 //
 //   POST /          Kauf prüfen, angemeldet:  { kaeufe: [{ ids, token }] }  ->  { ok: true } oder ein Fehler mit { text }
@@ -23,7 +23,7 @@ const T = {
   schnell: 'Das waren viele Versuche. Warte eine Minute und versuch es noch einmal.',
   tag: 'Das waren heute sehr viele Versuche. Versuch es morgen noch einmal.',
   stoerung: 'Google antwortet gerade nicht. Dein Kauf ist nicht verloren, versuch es in ein paar Minuten noch einmal.',
-  fremd: 'Dieser Kauf gehört zu einem anderen Heimtraining-Konto. Melde dich mit dem Konto an, mit dem du gekauft hast.',
+  fremd: 'Dieser Kauf gehört zu einem anderen Mantaro-Konto. Melde dich mit dem Konto an, mit dem du gekauft hast.',
   unbekannt: 'Google kennt diesen Kauf nicht. Schau in Google Play unter „Abos“ nach.',
   wartet: 'Die Zahlung ist noch nicht durch. Sobald Google sie bestätigt, wird dein Abo freigeschaltet.',
   abgebrochen: 'Die Zahlung wurde abgebrochen. Du hast kein Abo.',
@@ -188,7 +188,7 @@ async function eintragen(env, E, uid, P, selbst) {
     for (const h of Object.keys(K.k)) { const e = K.k[h]; if (tot(e.status)) delete e.token; if (tot(e.status) && e.ende < t - 60 * TAG && !P.some(p => p.hash === h)) { delete K.k[h]; W.push({ delete: DB + '/' + v + 'kaeufe/' + h }); } }
     const S = rechne(uid, K, M[sp(uid)] || null, E, t); if (S) W.push(setzen(sp(uid), S.set, S.nur));
     if (Object.keys(K.k).length) W.push(setzen(kp(uid), K)); else if (da) W.push({ delete: DB + '/' + kp(uid) });
-    for (const [u, H] of Object.entries(andere)) { // der alte Kauf lief über ein anderes Heimtraining-Konto derselben Person
+    for (const [u, H] of Object.entries(andere)) { // der alte Kauf lief über ein anderes Mantaro-Konto derselben Person
       const N = await lesen([kp(u), sp(u)]), k = N[kp(u)]; if (!k) continue; for (const h of H) if (k.k[h]) { k.k[h] = { ...k.k[h], status: 'ERSETZT', ende: Math.min(k.k[h].ende, t), renew: false, offen: false, gelesen: t }; delete k.k[h].token; }
       const z = N[sp(u)] && rechne(u, k, N[sp(u)], E, t); if (z) W.push(setzen(sp(u), z.set, z.nur)); W.push(setzen(kp(u), k));
     }
@@ -288,7 +288,7 @@ export default {
         if (typeof token === 'string' && TOKEN.test(token)) await meldung(env, token); if (id) await zaehler(env).merke(id); return new Response(null, { status: 204 });
       }
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
-      if (req.method === 'GET') return gib(200, { dienst: 'heimtraining-kauf', text: 'Der Kauf-Dienst von Heimtraining läuft. Trag diese Adresse in der Admin-App unter „Bezahlen in der Android-App“ ein.' });
+      if (req.method === 'GET') return gib(200, { dienst: 'heimtraining-kauf', text: 'Der Kauf-Dienst von Mantaro läuft. Trag diese Adresse in der Admin-App unter „Bezahlen in der Android-App“ ein.' });
       if (req.method !== 'POST' || !['', '/test', '/pruefen'].includes(weg)) return gib(404, { fehler: 'adresse', text: T.format }); if (!ok) return gib(403, { fehler: 'seite', text: T.format });
       const p = await wer(req, env); if (!p) throw new Fehler(401, 'anmelden'); if (p.email_verified !== true) throw new Fehler(403, 'mail');
       if (!/^[\w-]{1,128}$/.test(p.sub)) throw new Fehler(401, 'anmelden');

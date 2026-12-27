@@ -1,4 +1,4 @@
-// KI-Coach für Heimtraining. Läuft als Cloudflare Worker.
+// KI-Coach für Mantaro. Läuft als Cloudflare Worker.
 // Prüft die Anmeldung, zählt Fragen, fragt das Sprachmodell und gibt die Antwort Stück für Stück zurück.
 // Fragen, Werte und Antworten werden weder gespeichert noch protokolliert. Gezählt wird nur, wie oft jemand am Tag gefragt hat.
 import { DurableObject } from 'cloudflare:workers';
@@ -9,7 +9,7 @@ const MODELLE = ['@cf/google/gemma-4-26b-a4b-it', '@cf/mistralai/mistral-small-3
 const PRO_TAG = 30, PRO_MINUTE = 5, ALLE_TAG = 220; // zusammen bleibt das im kostenlosen Kontingent
 const MAX = { frage: 600, werte: 9000, alt: 6, altText: 900, antwort: 700 };
 
-const SYSTEM = `Du bist der Coach in der App "Heimtraining" (Training zu Hause mit dem eigenen Körpergewicht).
+const SYSTEM = `Du bist der Coach in der App "Mantaro" (Training zu Hause mit dem eigenen Körpergewicht).
 So antwortest du:
 - Auf Deutsch, per Du, freundlich und direkt. Meist 40 bis 130 Wörter, bei einfachen Fragen ein bis zwei Sätze.
 - Reiner Text. Keine Sternchen, keine Überschriften, keine Emojis. Aufzählungen nur mit "- " am Zeilenanfang.
@@ -105,7 +105,7 @@ export default {
     const nein = (status, fehler) => new Response(JSON.stringify({ fehler }), { status, headers: { ...H, 'content-type': 'application/json; charset=utf-8' } });
     const text = (body, h) => new Response(body, { headers: { ...H, 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff', ...h } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
-    if (req.method === 'GET') return text('Der KI-Coach von Heimtraining läuft. Trag diese Adresse in der App unter Coach, Fragen ein.');
+    if (req.method === 'GET') return text('Der KI-Coach von Mantaro läuft. Trag diese Adresse in der App unter Coach, Fragen ein.');
     if (req.method !== 'POST') return nein(405, 'methode'); if (!ok) return nein(403, 'seite'); if (+req.headers.get('content-length') > 60000) return nein(413, 'lang');
     let uid = null; try { uid = await wer(req, env); } catch { return nein(503, 'pruefung'); } if (!uid) return nein(401, 'anmelden');
     let d; try { d = await req.json(); } catch { return nein(400, 'format'); }

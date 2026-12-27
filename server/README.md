@@ -1,4 +1,4 @@
-# Heimtraining Server
+# Mantaro Server
 
 Zwei Aufgaben, beide als Firebase Cloud Functions:
 

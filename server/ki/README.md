@@ -1,8 +1,8 @@
-# KI-Coach für Heimtraining
+# KI-Coach für Mantaro
 
 Kleiner Dienst auf Cloudflare Workers. Er beantwortet freie Fragen an den Coach.
 
-- Nur angemeldete, bestätigte Heimtraining-Konten dürfen fragen (Firebase-Anmeldung wird geprüft).
+- Nur angemeldete, bestätigte Mantaro-Konten dürfen fragen (Firebase-Anmeldung wird geprüft).
 - Grenzen: 30 Fragen pro Person und Tag, 5 pro Minute, 220 am Tag für alle zusammen. Das passt in das kostenlose Tageskontingent.
 - Fragen und Antworten werden nicht gespeichert und nicht protokolliert.
 - Erlaubt sind nur die Website und die Android-App (Herkunft `https://localhost`). Ist der KI-Coach in der Admin-App für Android an (`config/app.droid.ki`) und Bezahlen dort aus (`droid.kauf`), brauchen Android-Nutzer kein Pro. Sonst gilt das Abo wie auf der Website.

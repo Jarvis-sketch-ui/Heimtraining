@@ -61,7 +61,7 @@ Der Dienst braucht einen eigenen Zugang zu Google, ein „Dienstkonto“.
 
 1. Play Console, **Nutzer und Berechtigungen**, **Neue Nutzer einladen**.
 2. Füge die E-Mail-Adresse aus Schritt 2 ein.
-3. Wähle bei **App-Berechtigungen** nur Heimtraining und dort nur diese zwei:
+3. Wähle bei **App-Berechtigungen** nur Mantaro und dort nur diese zwei:
    - Finanzdaten, Bestellungen und Antworten auf Kündigungsumfragen ansehen
    - Bestellungen und Abos verwalten
 4. Einladung senden. Es kann bis zu einen Tag oder länger dauern, bis Google die Rechte freigibt.
