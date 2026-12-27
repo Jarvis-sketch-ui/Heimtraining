@@ -9,7 +9,7 @@ const mit = f => async () => { zeig('warte'); try { zeig(await f()); } catch (e)
 const lauf = mit(async () => { await N('Lauf', 'bereit'); await N('Lauf', 'start', { auto: true, ton: false, ziel: '' }); return 'gestartet'; });
 const mehr = mit(async () => { const s = await N('Lauf', 'stand'); return 'laeuft ' + s.laeuft + ' n=' + s.n; });
 const rest = mit(async () => { const r = await N('Lauf', 'rest'); return 'da ' + r.da + ' p=' + (r.p || []).length; });
-const darf = mit(async () => { const a = await N('Gesundheit', 'stand'), b = await N('Gesundheit', 'erlauben', { schreiben: true }); return 'vorher ' + a.lesen + '/' + a.schreiben + ' nachher ' + b.lesen + '/' + b.schreiben; });
+const darf = mit(async () => { const a = await N('Gesundheit', 'stand'); zeig('gefragt ' + JSON.stringify(a)); const b = await N('Gesundheit', 'erlauben', { schreiben: true }); return 'vorher ' + a.lesen + '/' + a.schreiben + ' nachher ' + b.lesen + '/' + b.schreiben; });
 const muster = mit(async () => { await N('Muster', 'frag'); await N('Muster', 'leg'); return 'gelegt'; });
 const health = mit(async () => {
   const t = Date.now() - 5 * 36e5, L = v => [{ art: 'kraft', id: 'a', n: 'Training', t, s: 1800, kc: 150, v }, { art: 'lauf', id: 'b', n: 'Lauf', t: t + 36e5, s: 1500, km: 5, kc: 300, v }, { art: 'kg', id: 'c', t, kg: 70, v }], o = {};
