@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-PgvUTN2mLBbqaf1ma4UNJyZztZEySs6bZziV8EerhSA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-Ci7WWdrVyaHot3TvOCDtC8Pr2BkyeIKovRCyvdq8hN4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2659,7 +2659,7 @@ function vMore() {
   <h2>Deine Daten</h2><article class="card glass"><div class="list">
     ${gc ? falt('e_ges', '<h2>Gesundheitsdaten</h2>' + gc.replace('<p class="label">Gesundheitsdaten</p>', ''), ohneG(S.cfg) ? 'Aus' : 'Erlaubt', 'herz') : ''}
     ${falt('e_sich', '<h2>Sicherung</h2>' + backupCard(), S.cfg.bk ? dm(S.cfg.bk) : 'Noch keine', 'sicher')}
-    ${window.HT_NEBEN ? z('zurueck', 'vonVorn', 'Testseite von vorn beginnen') : ''}${window.HT_DEMO ? z('zurueck', 'demoAsk', 'Beispieldaten neu laden') : ''}${planEmpty() ? z('liste', 'sample', 'Beispielplan laden') : ''}
+    ${window.HT_NEBEN && !window.HT_DEMO ? z('zurueck', 'vonVorn', 'Testseite von vorn beginnen') : ''}${window.HT_ART ? z('person', 'bspTog', window.HT_DEMO ? 'Beispiel-Konto verlassen' : 'Beispiel-Konto mit Pro ansehen') : ''}${window.HT_DEMO ? z('zurueck', 'demoAsk', 'Beispieldaten neu laden') : ''}${planEmpty() ? z('liste', 'sample', 'Beispielplan laden') : ''}
     ${rot('wipeAsk', 'Alle Daten löschen')}${web && FB.user ? rot('delAccAsk', 'Konto und Daten löschen') : ''}</div></article>
   <h2>Über Mantaro</h2><article class="card glass"><div class="list">
     ${z('neu', 'newsOpen', 'Neuigkeiten', 'Version ' + VER)}
@@ -5825,6 +5825,7 @@ function fbStartSync(uid) {
   const c0 = col; FB.unsub = col.onSnapshot({ includeMetadataChanges: true }, snap => onSnap({ metadata: snap.metadata, docs: snap.docs.map(d => ({ id: d.id, exists: d.exists, data: () => d.data(), metadata: d.metadata })) }), () => { clearTimeout(loadT); setSync('error'); setTimeout(() => { if (col === c0 && FB.user) fbStartSync(uid); }, 60000); });
 }
 function fbInit() {
+  if (window.HT_DEMO && window.HT_BSP) return window.HT_BSP(); // Beispiel-Konto der Testseite: ohne Netz und ohne echtes Konto
   if (!window.firebase || !firebase.initializeApp) { let last = null; try { last = localStorage.getItem(LS0 + ':last'); } catch (e) {} if (last) { LS = LS0 + ':' + last; S = loadLocal(LS); C = null; render(); } setSync('local'); if (gAntw) { gAntw = null; toast('Keine Internetverbindung. Versuch es mit Google gleich noch einmal.'); } return; }
   const nb = window.HT_NEBEN; let ap = firebase; try { const a = firebase.initializeApp(FB_CFG, ...(nb ? [nb] : [])); if (nb && a) ap = a; } catch (e) {} // die Testseite hat ihre eigene Anmeldung
   FB.auth = ap.auth(); FB.db = ap.firestore(); FB.auth.languageCode = 'de';
@@ -6550,7 +6551,7 @@ async function subWrite(data) {
 Object.assign(A, {
   aboOpen() { closeSheet(); if (NAT()) abonLad(); ui.tab = 'abo'; ui.enter = true; render(); scr.scrollTop = 0; },
   aboZu(d) { const b = $('#apos'), k = b && b.children[+d.v]; if (k) b.scrollTo({ left: k.offsetLeft + k.offsetWidth / 2 - b.clientWidth / 2, behavior: REDUCE ? 'auto' : 'smooth' }); },
-  aboYr(d) { ui.yr = d.v === '1'; render(); }, async vonVorn() { if (!window.HT_NEBEN || !confirm('Testseite von vorn beginnen? Einträge ohne Konto sind hier dann weg. Deine echte Website bleibt, wie sie ist.')) return; try { if (FB.auth && FB.user) await FB.auth.signOut(); } catch (e) {} localStorage.clear(); location.reload(); },
+  aboYr(d) { ui.yr = d.v === '1'; render(); }, bspTog() { if (window.HT_ART) window.HT_ART(!window.HT_DEMO); }, async vonVorn() { if (!window.HT_NEBEN || !confirm('Testseite von vorn beginnen? Einträge ohne Konto sind hier dann weg. Deine echte Website bleibt, wie sie ist.')) return; try { if (FB.auth && FB.user) await FB.auth.signOut(); } catch (e) {} localStorage.clear(); location.reload(); },
   async promoCheck() {
     const code = (($('#promo-in') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''); ui.promoTxt = code; if (!code) return toast('Bitte einen Code eingeben.');
     if (!FB.db) return toast('Rabattcodes gehen nur auf der Website.');
@@ -7851,7 +7852,7 @@ function demoFill() {
     S.cfg.food[d] = L; S.cfg.water[d] = i === 0 ? 1250 : Math.round(R(1500, 2600) / 250) * 250; }
   S.cfg.supp = [{ id: 'dw', k: 'whey', name: 'ESN Designer Whey', dose: 30, u: 'g', freq: 'train', times: 1, n: 3, p: .77, kc: 3.8, on: 1 }, { id: 'dk', k: 'kreatin', name: 'ESN Ultrapure Creatine', dose: 3, u: 'g', freq: 'daily', times: 1, n: 3, on: 1 }, { id: 'dm', k: 'mag', name: 'Magnesium', dose: 300, u: 'mg', freq: 'daily', times: 1, n: 3, on: 1 }];
   S.cfg.suppLog = {}; for (let i = 1; i < 30; i++) { const d = addDays(t, -i), L = {}; if (Math.random() < .88) L.dk = { c: 1, t: 0 }; if (Math.random() < .6) L.dm = { c: 1, t: 0 }; if (trainDay(d) && Math.random() < .8) L.dw = { c: 1, t: 0 }; S.cfg.suppLog[d] = L; }
-  S.cfg.nut = { goal: 'aufbauen' }; S.cfg.demo = APP_VER + today(); S.cfg.u = Date.now();
+  S.cfg.nut = { goal: 'aufbauen' }; S.cfg.demo = APP_VER + today(); if (window.HT_BSP_NACH) window.HT_BSP_NACH(); S.cfg.u = Date.now();
   C = null; fPrune(); for (const m of months) { S.m[m].u = Date.now(); markDirty('m-' + m); } persist(); markDirty('cfg'); markDirty('hk'); try { checkBadges(true); } catch (e) {} render();
 }
 Object.assign(A, { demoAsk() { openSheet({ kind: 'confirm', title: 'Beispieldaten laden?', msg: 'Plan, Profil, Essen, Supplements und Tagescheck werden durch Beispiele ersetzt. 8 Wochen Training kommen dazu.', yes: 'demoDo', yesLabel: 'Beispieldaten laden' }); }, demoDo() { closeSheet(); demoFill(); toast('Beispieldaten geladen.'); } });

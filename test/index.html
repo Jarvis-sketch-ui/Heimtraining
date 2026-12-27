@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-zTNhggOHzEG6cxrQnZofPtPvUM745vRxC5/Ab/jWzyY=' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-PgvUTN2mLBbqaf1ma4UNJyZztZEySs6bZziV8EerhSA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nrtVDogua4FymF9NZQMXNPY58z5c7Qhb9U2zJGabcko=' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-lU8Hv3gKLihY1By5pPDfZbt9rUlEItYj90aH581HGjM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,12 +16,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" id="ati">
 <script>(function(){if(!/\.github\.io$/.test(location.hostname))return;try{
-var L=window.localStorage,V='mantaro-test:',alle=function(){return Object.keys(L).filter(function(k){return k.indexOf(V)===0}).map(function(k){return k.slice(V.length)})};
+var L=window.localStorage,ART='mantaro-test-art',q=/^\?(beispiel|neu)\b/.exec(location.search);if(q){q[1]==='neu'?L.removeItem(ART):L.setItem(ART,q[1]);history.replaceState(null,'',location.pathname)}
+var B=L.getItem(ART)==='beispiel',V=B?'mantaro-beispiel:':'mantaro-test:',alle=function(){return Object.keys(L).filter(function(k){return k.indexOf(V)===0}).map(function(k){return k.slice(V.length)})};
 var F={getItem:function(k){return L.getItem(V+k)},setItem:function(k,v){L.setItem(V+k,v)},removeItem:function(k){L.removeItem(V+k)},key:function(i){var a=alle();return i<a.length?a[i]:null},clear:function(){alle().forEach(function(k){L.removeItem(V+k)})}};
 var P=new Proxy({},{get:function(t,k){if(typeof k!=='string')return undefined;if(k==='length')return alle().length;if(F[k])return F[k];var v=L.getItem(V+k);return v===null?undefined:v},
 set:function(t,k,v){L.setItem(V+k,v);return true},has:function(t,k){return k in F||L.getItem(V+String(k))!==null},deleteProperty:function(t,k){L.removeItem(V+k);return true},ownKeys:alle,
 getOwnPropertyDescriptor:function(t,k){var v=L.getItem(V+String(k));return v===null?undefined:{value:v,writable:true,enumerable:true,configurable:true}}});
-Object.defineProperty(window,'localStorage',{configurable:true,value:P});if(window.localStorage===P)window.HT_NEBEN='mantaro-test';
+Object.defineProperty(window,'localStorage',{configurable:true,value:P});if(window.localStorage===P){window.HT_NEBEN=B?'mantaro-beispiel':'mantaro-test';window.HT_ART=function(b){b?L.setItem(ART,'beispiel'):L.removeItem(ART);location.reload()};if(B){window.HT_DEMO=true;P.setItem('ht-onb','1')}}
 }catch(e){}})();</script>
 <script>try{var hi=localStorage.getItem('ht-icon'),ic=/^(meer|sonne|mensch)$/.test(hi)?hi:'manta';if(/^https?:$/.test(location.protocol)){document.getElementById('ati').href='icons/icon-'+ic+'-180.png';addEventListener('DOMContentLoaded',function(){var f=document.getElementById('fav');if(f&&window.HT_SITE){f.type='image/png';f.href='icons/icon-'+ic+'-192.png'}})}}catch(e){}</script>
 <script src="../fb/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9"></script>
@@ -2668,7 +2669,7 @@ function vMore() {
   <h2>Deine Daten</h2><article class="card glass"><div class="list">
     ${gc ? falt('e_ges', '<h2>Gesundheitsdaten</h2>' + gc.replace('<p class="label">Gesundheitsdaten</p>', ''), ohneG(S.cfg) ? 'Aus' : 'Erlaubt', 'herz') : ''}
     ${falt('e_sich', '<h2>Sicherung</h2>' + backupCard(), S.cfg.bk ? dm(S.cfg.bk) : 'Noch keine', 'sicher')}
-    ${window.HT_NEBEN ? z('zurueck', 'vonVorn', 'Testseite von vorn beginnen') : ''}${window.HT_DEMO ? z('zurueck', 'demoAsk', 'Beispieldaten neu laden') : ''}${planEmpty() ? z('liste', 'sample', 'Beispielplan laden') : ''}
+    ${window.HT_NEBEN && !window.HT_DEMO ? z('zurueck', 'vonVorn', 'Testseite von vorn beginnen') : ''}${window.HT_ART ? z('person', 'bspTog', window.HT_DEMO ? 'Beispiel-Konto verlassen' : 'Beispiel-Konto mit Pro ansehen') : ''}${window.HT_DEMO ? z('zurueck', 'demoAsk', 'Beispieldaten neu laden') : ''}${planEmpty() ? z('liste', 'sample', 'Beispielplan laden') : ''}
     ${rot('wipeAsk', 'Alle Daten löschen')}${web && FB.user ? rot('delAccAsk', 'Konto und Daten löschen') : ''}</div></article>
   <h2>Über Mantaro</h2><article class="card glass"><div class="list">
     ${z('neu', 'newsOpen', 'Neuigkeiten', 'Version ' + VER)}
@@ -5833,7 +5834,25 @@ function fbStartSync(uid) {
   loadT = setTimeout(() => { if (syncState === 'init') setSync('offline'); }, 10000);
   const c0 = col; FB.unsub = col.onSnapshot({ includeMetadataChanges: true }, snap => onSnap({ metadata: snap.metadata, docs: snap.docs.map(d => ({ id: d.id, exists: d.exists, data: () => d.data(), metadata: d.metadata })) }), () => { clearTimeout(loadT); setSync('error'); setTimeout(() => { if (col === c0 && FB.user) fbStartSync(uid); }, 60000); });
 }
+window.HT_BSP=function(){
+var D={},ID='beispiel',nein=function(){return Promise.reject({code:'permission-denied'})},snap=function(p){var d=D[p];return{id:p.split('/').pop(),exists:!!d,data:function(){return d},metadata:{fromCache:false}}};
+function doc(p){return{id:p.split('/').pop(),collection:function(n){return col(p+'/'+n)},get:function(){return /config\/admin$/.test(p)?nein():Promise.resolve(snap(p))},set:function(v,o){D[p]=o&&o.merge?Object.assign({},D[p],v):v;return Promise.resolve()},update:function(v){D[p]=Object.assign({},D[p],v);return Promise.resolve()},delete:function(){delete D[p];return Promise.resolve()},onSnapshot:function(){var f=[].slice.call(arguments).filter(function(x){return typeof x==='function'})[0];setTimeout(function(){f(snap(p))},0);return function(){}}}}
+function col(p){var L=function(){return Object.keys(D).filter(function(k){return k.indexOf(p+'/')===0&&k.slice(p.length+1).indexOf('/')<0}).map(snap)},q=function(){var l=L();return{docs:l,size:l.length,empty:!l.length,metadata:{fromCache:false},forEach:function(f){l.forEach(f)}}},c={doc:function(n){return doc(p+'/'+(n||Math.random().toString(36).slice(2)))},add:function(v){var d=c.doc();return d.set(v).then(function(){return d})},get:function(){return Promise.resolve(q())},onSnapshot:function(){var f=[].slice.call(arguments).filter(function(x){return typeof x==='function'})[0];setTimeout(function(){f(q())},0);return function(){}}};c.limit=c.where=c.orderBy=function(){return c};return c}
+var db={collection:col,batch:function(){var L=[],b={set:function(r,v,o){L.push(function(){return r.set(v,o)});return b},update:function(r,v){L.push(function(){return r.update(v)});return b},delete:function(r){L.push(function(){return r.delete()});return b},commit:function(){return Promise.all(L.map(function(f){return f()}))}};return b},runTransaction:function(f){return f({get:function(r){return r.get()},set:function(r,v,o){r.set(v,o)},update:function(r,v){r.update(v)},delete:function(r){r.delete()}})}};
+var raus=function(){window.HT_ART(0);return Promise.resolve()};
+FB.db=db;FB.auth={languageCode:'de',signOut:raus,currentUser:null,onAuthStateChanged:function(){return function(){}}};
+FB.user={uid:ID,email:'alex@example.com',emailVerified:true,providerData:[],metadata:{creationTime:new Date(Date.now()-6e9).toUTCString()},reload:function(){return Promise.resolve()},getIdToken:nein,delete:raus,reauthenticateWithCredential:nein};
+var mo=monOf(today()),wo=wd(today())+1,sub={tier:'pro',until:Date.now()+2e10,renew:true,laden:'apple'},pub=function(id,name,code,lvl,rank,ri,ta,serie,lp){var t=Math.min(ta,wo),p=t*190;D['test_pub/'+id]={name:name,code:code,wk:mo,lwk:addDays(mo,-7),pts:p,lpts:lp,sets:t*9,days:t,lvl:lvl,rank:rank,ri:ri,streak:serie,u:Date.now()};D['test_fcodes/'+code]={uid:id};FR.pubs[id]=frRein(D['test_pub/'+id]);return{uid:id,name:name,code:code}};
+D['test_subs/'+ID]=APPC.sub=sub;APPC.loaded=true;
+var F=[pub('bsplena','Lena','LENA23',14,'Silber II',5,4,12,910),pub('bspmarco','Marco','MARC45',9,'Bronze III',2,2,3,430),pub('bsptom','Tom','TQMM67',6,'Bronze II',1,1,0,210)];
+F.forEach(function(f,i){D['test_zugang/'+ID+'/von/'+f.uid]={code:'ALEX23',at:Date.now()-864e5*(i+3),name:f.name}});D['test_fcodes/ALEX23']={uid:ID};
+window.HT_BSP.blick=function(){return{pro:tier()==='pro',da:!!FB.user,demo:!!S.cfg.demo,n:cache().all.length,fr:(S.cfg.fr||[]).length}}; // für neu33/beispiel.py
+window.HT_BSP_NACH=function(){var c=S.cfg;c.ok={v:OKV,t:Date.now()-6e9};c.soc={on:1,name:'Alex',code:'ALEX23'};c.fr=F;Object.assign(c.set,{start:Date.now()-6e9,tour:1,aboV:1,tp:Object.keys(TIPPS).join(',')});delete c.set.es;c.bk=addDays(today(),-6);natL.set('hcp',{l:1,s:1});natL.set('hc',{an:1,t:Date.now(),seit:Date.now()-6e9,w:1,wk:'',wer:LS});hcStand()};
+try{localStorage.setItem(NEWS_KEY,String(APP_VER))}catch(e){}
+gesehen=true;hideGate();setSync('ok');
+};
 function fbInit() {
+  if (window.HT_DEMO && window.HT_BSP) return window.HT_BSP(); // Beispiel-Konto der Testseite: ohne Netz und ohne echtes Konto
   if (!window.firebase || !firebase.initializeApp) { let last = null; try { last = localStorage.getItem(LS0 + ':last'); } catch (e) {} if (last) { LS = LS0 + ':' + last; S = loadLocal(LS); C = null; render(); } setSync('local'); if (gAntw) { gAntw = null; toast('Keine Internetverbindung. Versuch es mit Google gleich noch einmal.'); } return; }
   const nb = window.HT_NEBEN; let ap = firebase; try { const a = firebase.initializeApp(FB_CFG, ...(nb ? [nb] : [])); if (nb && a) ap = a; } catch (e) {} // die Testseite hat ihre eigene Anmeldung
   FB.auth = ap.auth(); FB.db = ap.firestore(); FB.auth.languageCode = 'de';
@@ -6559,7 +6578,7 @@ async function subWrite(data) {
 Object.assign(A, {
   aboOpen() { closeSheet(); if (NAT()) abonLad(); ui.tab = 'abo'; ui.enter = true; render(); scr.scrollTop = 0; },
   aboZu(d) { const b = $('#apos'), k = b && b.children[+d.v]; if (k) b.scrollTo({ left: k.offsetLeft + k.offsetWidth / 2 - b.clientWidth / 2, behavior: REDUCE ? 'auto' : 'smooth' }); },
-  aboYr(d) { ui.yr = d.v === '1'; render(); }, async vonVorn() { if (!window.HT_NEBEN || !confirm('Testseite von vorn beginnen? Einträge ohne Konto sind hier dann weg. Deine echte Website bleibt, wie sie ist.')) return; try { if (FB.auth && FB.user) await FB.auth.signOut(); } catch (e) {} localStorage.clear(); location.reload(); },
+  aboYr(d) { ui.yr = d.v === '1'; render(); }, bspTog() { if (window.HT_ART) window.HT_ART(!window.HT_DEMO); }, async vonVorn() { if (!window.HT_NEBEN || !confirm('Testseite von vorn beginnen? Einträge ohne Konto sind hier dann weg. Deine echte Website bleibt, wie sie ist.')) return; try { if (FB.auth && FB.user) await FB.auth.signOut(); } catch (e) {} localStorage.clear(); location.reload(); },
   async promoCheck() {
     const code = (($('#promo-in') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''); ui.promoTxt = code; if (!code) return toast('Bitte einen Code eingeben.');
     if (!FB.db) return toast('Rabattcodes gehen nur auf der Website.');
@@ -7860,7 +7879,7 @@ function demoFill() {
     S.cfg.food[d] = L; S.cfg.water[d] = i === 0 ? 1250 : Math.round(R(1500, 2600) / 250) * 250; }
   S.cfg.supp = [{ id: 'dw', k: 'whey', name: 'ESN Designer Whey', dose: 30, u: 'g', freq: 'train', times: 1, n: 3, p: .77, kc: 3.8, on: 1 }, { id: 'dk', k: 'kreatin', name: 'ESN Ultrapure Creatine', dose: 3, u: 'g', freq: 'daily', times: 1, n: 3, on: 1 }, { id: 'dm', k: 'mag', name: 'Magnesium', dose: 300, u: 'mg', freq: 'daily', times: 1, n: 3, on: 1 }];
   S.cfg.suppLog = {}; for (let i = 1; i < 30; i++) { const d = addDays(t, -i), L = {}; if (Math.random() < .88) L.dk = { c: 1, t: 0 }; if (Math.random() < .6) L.dm = { c: 1, t: 0 }; if (trainDay(d) && Math.random() < .8) L.dw = { c: 1, t: 0 }; S.cfg.suppLog[d] = L; }
-  S.cfg.nut = { goal: 'aufbauen' }; S.cfg.demo = APP_VER + today(); S.cfg.u = Date.now();
+  S.cfg.nut = { goal: 'aufbauen' }; S.cfg.demo = APP_VER + today(); if (window.HT_BSP_NACH) window.HT_BSP_NACH(); S.cfg.u = Date.now();
   C = null; fPrune(); for (const m of months) { S.m[m].u = Date.now(); markDirty('m-' + m); } persist(); markDirty('cfg'); markDirty('hk'); try { checkBadges(true); } catch (e) {} render();
 }
 Object.assign(A, { demoAsk() { openSheet({ kind: 'confirm', title: 'Beispieldaten laden?', msg: 'Plan, Profil, Essen, Supplements und Tagescheck werden durch Beispiele ersetzt. 8 Wochen Training kommen dazu.', yes: 'demoDo', yesLabel: 'Beispieldaten laden' }); }, demoDo() { closeSheet(); demoFill(); toast('Beispieldaten geladen.'); } });

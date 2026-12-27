@@ -12,7 +12,7 @@ App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt
 
 ## Wichtig zuerst
 
-**Version 36 liegt auf der Testseite.** Die echte Website braucht ein eigenes Ja. Er will vorher eine kurze Liste alles Neuen mit Bildern. Achtung: `veroeffentlichen.sh test` lädt auch `recht/`, `fb/`, `zxing/` und `figur/` hoch, die Rechtstexte der echten Website ändern sich also schon dabei. Darum bald danach auch `echt`.
+**Version 36 liegt auf der Testseite.** Beispiel-Konto mit Pro und Daten: `/test/?beispiel`, zurück mit `/test/?neu` oder in den Einstellungen (`werkstatt/beispiel.js`, Test `neu33/beispiel.py`). Die echte Website braucht ein eigenes Ja. Er will vorher eine kurze Liste alles Neuen mit Bildern. Achtung: `veroeffentlichen.sh test` lädt auch `recht/`, `fb/`, `zxing/` und `figur/` hoch, die Rechtstexte der echten Website ändern sich also schon dabei. Darum bald danach auch `echt`.
 
 **Fehler, der online noch da ist (Version 33):** Wer ein Konto anlegt, die E-Mail nicht bestätigt und die App neu öffnet, bleibt bei „Einen Moment“ hängen. Version 34 behebt es.
 
