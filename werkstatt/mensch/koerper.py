@@ -3,7 +3,7 @@
 # Quelle: das Paket "anny" 0.6.2 von PyPI, darin anny/data/mpfb2. Nicht im Repo, weil 47 MB groß.
 # Aufruf: python3 koerper.py <Ordner mpfb2> [Ziel]   (braucht numpy, scipy, trimesh, embreex)
 # Beide Körper (m, w) teilen sich Dreiecke und Gewichte, nur die Orte der Punkte sind verschieden.
-# Haut unter der Kleidung kommt gar nicht erst in die Datei.
+# Der Mann trägt eine kurze Sporthose, die Frau dazu ein Sport-Top. Haut unter der Hose kommt gar nicht erst in die Datei.
 import json, gzip, sys, os, struct, zlib
 import numpy as np
 from scipy.spatial import ConvexHull, cKDTree
@@ -193,9 +193,12 @@ MAT = ['haut', 'shirt', 'bund', 'hose', 'streif', 'schuh', 'sohle', 'socke', 'ha
 m_ = {n: i for i, n in enumerate(MAT)}
 
 def baue():
-    MUND = [('mouth/mouth-angles-up', .45)]; M = gestalt('male', .76, .46, .56, .8, MUND); W = gestalt('female', .72, .46, .62, .8, MUND)
+    MUND = [('mouth/mouth-angles-up', .45)]; lr = lambda n, w: [(n.replace('#', x), w) for x in 'lr']
+    M = gestalt('male', .97, .40, .56, .8, MUND + [('torso/torso-muscle-pectoral-incr', .35), ('torso/torso-muscle-dorsi-incr', .35), ('torso/torso-vshape-incr', .25), ('stomach/stomach-tone-incr', .6)] + lr('arms/#-upperarm-shoulder-muscle-incr', .3))
+    W = gestalt('female', .86, .42, .62, .8, MUND + [('stomach/stomach-tone-incr', .5)])
     # beide stehen auf demselben Boden und mit der Hüfte über der Mitte
-    for V in (M, W): V[:, 0] -= 0
+    # Barfuß fehlt die Sohle, für die alle Haltungen eingestellt sind: dafür ist der Unterschenkel 1,4 cm länger
+    for V in (M, W): J0 = gelenke(V)[0]; kn_, fu_ = J0[KN.index('wade1L')][1], J0[KN.index('fussL')][1]; V[:, 1] -= .014 * stufe(kn_ - .04, fu_ + .10, V[:, 1])
     KM, _ = gelenke(M); KW, _ = gelenke(W); j = lambda n, J=KM: J[KN.index(n)]
     arm = GW[:, [KN.index(n + S) for S in 'LR' for n in ('oberarm1', 'oberarm2', 'unterarm1', 'unterarm2', 'hand')] + [i for i, n in enumerate(KN) if n[:-2] in FI]].sum(1)
     bein = GW[:, [KN.index(n + S) for S in 'LR' for n in ('bein1', 'bein2', 'wade1', 'wade2', 'fuss', 'zehen')]].sum(1)
@@ -204,79 +207,70 @@ def baue():
     def tB(P): # 0 = Hüfte, 1 = Knie
         S, E = j('bein1L'), j('wade1L'); Q = P * [1, 1, 1]; Q[:, 0] = np.abs(Q[:, 0]); return (Q - S) @ (E - S) / ((E - S) @ (E - S))
     ARMK = [KN.index(n + S) for S in 'LR' for n in ('oberarm1', 'oberarm2', 'unterarm1', 'unterarm2', 'hand')] + [i for i, n in enumerate(KN) if n[:-2] in FI]; aB = lambda N: N.B[:, ARMK].sum(1)
-    def kragen(P): # > 0 = im Halsausschnitt, in Metern: runde Öffnung um den Hals, vorn tiefer als hinten
-        a = .086 - np.hypot(P[:, 0], (P[:, 2] - .004) * .85); b = (P[:, 1] - .7) + .40 * (P[:, 2] - .01); h = np.clip(.5 + .5 * (b - a) / .03, 0, 1); return a * h + b * (1 - h) - .03 * h * (1 - h)
-    AERMEL, HOSE = .60, .66
-    ganz = aus([f for f, g in zip(F, G) if g == 'helper-tights'], M, W, m_['shirt'])
+    def kragen(P): # > 0 = im Ausschnitt vom Sport-Top, in Metern: runde Öffnung um den Hals, vorn tiefer als hinten
+        a = .108 - np.hypot(P[:, 0], (P[:, 2] - .004) * .85); b = (P[:, 1] - .655) + .40 * (P[:, 2] - .01); h = np.clip(.5 + .5 * (b - a) / .03, 0, 1); return a * h + b * (1 - h) - .03 * h * (1 - h)
+    BUND, HOSE, UNTEN = .262, .36, .405 # Bund der Hose, Länge der Hosenbeine (0 Hüfte, 1 Knie), untere Kante vom Top
+    ganz = aus([f for f, g in zip(F, G) if g == 'helper-tights'], M, W, m_['hose'])
+    armloch = lambda P: np.abs(P[:, 0]) - (.152 + .13 * stufe(.605, .52, P[:, 1])) # > 0 = außerhalb der Träger
 
-    # Saum vom Shirt und Bund der Hose gehen beim Beugen gleich mit, sonst stoßen sie durcheinander. Hinten folgt der Stoff dem Bein mehr als vorn
-    def hueft(N, t):
-        bk = [i for i, n in enumerate(KN) if n.startswith('bein')]; f = 1 - t * (1 - (.34 + .34 * stufe(.03, -.05, N.M[:, 2]))); w = N.B[:, bk].sum(1) * (1 - f); N.B[:, bk] *= f[:, None]; N.B[:, 0] += w
-    # Shirt
-    def fA(N, t): return np.where(aB(N) > .5, tA(N.M) - t, -1.)
-    s = schneide(ganz.kopie(), fA(ganz, AERMEL)); s = schneide(s, .128 - s.M[:, 1]); s = schneide(s, kragen(s.M))
-    s = loop(s); a0M, a0W = s.M.copy(), s.W.copy(); nM, nW = normalen(a0M, s.T), normalen(a0W, s.T); t = np.where(aB(s) > .5, tA(s.M), 0.)
-    d = .0065 + .008 * stufe(.45, .16, s.M[:, 1]) + .005 * stufe(.2, AERMEL, t); hals = stufe(-.07, 0, kragen(s.M)); d = d * (1 - .45 * hals)
-    s = raus(s, d + .004 * (1 - hals)); s = glatt(s, 14, .5, wo=1 - .7 * hals)
-    for X, a0, n in (('M', a0M, nM), ('W', a0W, nW)): P = getattr(s, X); h = ((P - a0) * n).sum(1); setattr(s, X, P + n * np.maximum(0, d * .8 - h)[:, None])
-    fallen(s, 'M', aB(s), .10, .62); fallen(s, 'W', aB(s), -.02, .43)
-    s = glatt(s, 6, .5, wo=1 - .7 * hals); s.mat[:] = m_['shirt']
-    # Bündchen am Hals und an den Ärmeln in anderem Ton
-    s, f = teile(s, kragen(s.M) + .016); s.mat[seite(s, f)] = m_['bund']
-    s, f = teile(s, fA(s, AERMEL - .055)); s.mat[seite(s, f)] = m_['bund']
-    hueft(s, np.ones(len(s.M)))
-    shirt = s
+    koe_ = loop(aus([f for f, g in zip(F, G) if g == 'body'], M, W, 0)); nK = dict(M=normalen(koe_.M, koe_.T), W=normalen(koe_.W, koe_.T))
+    def anlegen(N, w, ab): # Träger und Bund liegen auf der Haut auf, statt darüber zu schweben
+        for X in 'MW': P, Q = getattr(N, X), getattr(koe_, X); _, i = cKDTree(Q).query(P); n = nK[X][i]; setattr(N, X, P - n * (w * (((P - Q[i]) * n).sum(1) - ab))[:, None])
+        return N
 
-    # Hose
-    s = schneide(ganz.kopie(), ganz.M[:, 1] - .172); s = schneide(s, np.where(bein_(s) > .4, tB(s.M) - HOSE, -1.)); s = loop(s); t = np.where(bein_(s) > .3, np.clip(tB(s.M), 0, 1), 0)
-    d = .0055 + .019 * stufe(.05, HOSE, t) - .007 * stufe(.10, .135, s.M[:, 1]); s = raus(s, d); s = glatt(s, 10, .5)
-    for X in 'MW':
-        P = getattr(s, X); L = s.B[:, [KN.index(n + 'L') for n in ('bein1', 'bein2')]].sum(1) - s.B[:, [KN.index(n + 'R') for n in ('bein1', 'bein2')]].sum(1); u = t > .12
-        P[:, 0] = np.where(u & (L > .05), np.maximum(P[:, 0], .004), np.where(u & (L < -.05), np.minimum(P[:, 0], -.004), P[:, 0]))
-    s.mat[:] = m_['hose']; s, f = teile(s, np.where(bein_(s) > .3, tB(s.M) - (HOSE - .05), -1.)); s.mat[seite(s, f)] = m_['streif']
-    hueft(s, stufe(.07, .13, s.M[:, 1])); hose = s
+    def wiehaut(N): # Stoff bewegt sich genau wie die Haut darunter, sonst schaut sie beim Beugen durch
+        d, i = cKDTree(koe_.M).query(N.M, k=6); w = 1 / (d + .002) ** 2; w /= w.sum(1)[:, None]; N.B = (koe_.B[i] * w[:, :, None]).sum(1); return N
 
-    # Socken und Schuhe
-    yk = j('fussL')[1]; boden = M[:, 1][pkt('body')].min(); fussN = schneide(ganz.kopie(), ganz.M[:, 1] - (yk + .075))
-    so = schneide(fussN.kopie(), (yk - .03) - fussN.M[:, 1]); so = schneide(so, (yk - .02) - so.M[:, 1] - .0); so = raus(so, .0022); so.mat[:] = m_['socke']; so = loop(so)
-    f = fussN.M; s = schneide(fussN, f[:, 1] - (yk + .012) + .22 * (f[:, 2] - j('fussL')[2])); s = loop(s); zeh = stufe(.09, .15, s.M[:, 2]); s = glatt(s, 26, .5, wo=zeh * .9 + .1); s = raus(s, .0055 + .002 * zeh); s = glatt(s, 3, .5)
-    oben = schneide(s, (boden + .010) - s.M[:, 1]); oben.mat[:] = m_['schuh']
-    teileS = []
-    for v in (1, -1):
-        u = s.M[:, 0] * v > 0; Pm, Pw, Bq = s.M[u], s.W[u], s.B[u]; n = 44; ringe = {}
-        for X, P in (('M', Pm), ('W', Pw)):
-            q = P[P[:, 1] < P[:, 1].min() + .034][:, [0, 2]]; h = q[ConvexHull(q).vertices]; mi = h.mean(0); w = np.linspace(0, 2 * np.pi, n, endpoint=False); r = []
-            for a in w: # Strahl von der Mitte bis zum Rand der Hülle
-                di = np.array([np.sin(a), np.cos(a)]); b = 9
-                for i in range(len(h)):
-                    p, e = h[i] - mi, h[(i + 1) % len(h)] - h[i]; de = di[0] * -e[1] + di[1] * e[0]
-                    if abs(de) < 1e-12: continue
-                    tt = (p[0] * -e[1] + p[1] * e[0]) / de; ss = (di[0] * p[1] - di[1] * p[0]) / de
-                    if tt > 0 and -1e-9 <= ss <= 1 + 1e-9: b = min(b, tt)
-                r.append(b)
-            r = np.array(r)
-            for _ in range(2): r = (np.roll(r, 1) + r * 2 + np.roll(r, -1)) / 4
-            ringe[X] = (mi, w, r, P[:, 1].min())
-        P = {'M': [], 'W': []}; hoehe = [(.026, -.002), (.0225, .0035), (.004, .0045), (-.004, .003), (-.0075, -.003)]
-        for X in 'MW':
-            mi, w, r, y0 = ringe[X]
-            for hh, dr in hoehe:
-                heb = .012 * stufe(.07, .13, np.cos(w) * r) if hh < .01 else 0 # vorn leicht hochgezogen
-                P[X].append(np.stack([mi[0] + np.sin(w) * (r + dr), np.full(n, y0 + hh) + heb, mi[1] + np.cos(w) * (r + dr)], 1))
-            P[X].append(np.array([[mi[0], y0 - .0075, mi[1]]])); P[X] = np.concatenate(P[X])
-        T = []; R = len(hoehe)
-        for i in range(R - 1):
-            for k in range(n): a, b = i * n + k, i * n + (k + 1) % n; T += [[a, a + n, b], [b, a + n, b + n]]
-        for k in range(n): T.append([(R - 1) * n + k, R * n, (R - 1) * n + (k + 1) % n])
-        _, nah = cKDTree(Pm).query(P['M']); teileS.append(Netz(P['M'], P['W'], Bq[nah], T, m_['sohle']))
-    schuhe = dazu(oben, *teileS)
+    # Sport-Top: nur bei der Frau zu sehen (figur.js lässt beim Mann die Teile „shirt“ und „bund“ weg)
+    s = ganz.kopie(); s = schneide(s, np.where(aB(s) > .55, 1., armloch(s.M))); s = schneide(s, UNTEN - s.M[:, 1]); s = schneide(s, kragen(s.M)); s = loop(s)
+    s = raus(s, .0035); fallen(s, 'W', aB(s), .30, .50, .75); s = glatt(s, 8, .5, wo=1 - .85 * stufe(.50, .58, s.M[:, 1])); s = raus(s, .0012); s = anlegen(s, stufe(.50, .57, s.M[:, 1]), .006); s.mat[:] = m_['shirt']
+    s, f = teile(s, (UNTEN + .022) - s.M[:, 1]); s.mat[seite(s, f)] = m_['bund']; top = wiehaut(s)
 
-    # Haut: alles, was zu sehen sein kann
-    k = aus([f for f, g in zip(F, G) if g == 'body'], M, W, m_['haut'])
-    fk = kragen(k.M); arm1 = aB(k) > .5; b1 = bein_(k) > .5
-    zu = (fk < -.085) & (k.M[:, 1] < .74) & ~(arm1 & (tA(k.M) > AERMEL - .30)) & ~(b1 & (tB(k.M) > HOSE - .24)); zu |= k.M[:, 1] < yk + .035
-    tief = stufe(-.004, -.022, fk) * (k.M[:, 1] < .76) * (~b1) * (1 - stufe(AERMEL - .02, AERMEL + .02, np.where(arm1, tA(k.M), 0))) + stufe(HOSE - .02, HOSE - .10, tB(k.M)) * b1; tief = np.clip(tief, 0, 1)
-    k = raus(k, -.007 * tief); k = k.wahl(~zu[k.T].all(1)); haar, auge, braue = kopf(M, W); return M, W, KM, KW, dict(shirt=shirt, hose=hose, socke=so, schuhe=schuhe, haut=k, haar=haar, auge=auge, braue=braue)
+    # Kurze, eng anliegende Sporthose
+    s = schneide(ganz.kopie(), ganz.M[:, 1] - BUND); s = schneide(s, np.where(aB(s) > .4, 1., -1.)); s = schneide(s, np.where(bein_(s) > .4, tB(s.M) - HOSE, -1.)); s = loop(s)
+    oben = stufe(BUND - .04, BUND - .005, s.M[:, 1]); s = raus(s, .0042 * (1 - .7 * oben)); s = glatt(s, 8, .5, wo=1 - .8 * oben); s = raus(s, .0016 * (1 - .4 * oben)); s = anlegen(s, oben, .003); s.mat[:] = m_['hose']; s, f = teile(s, s.M[:, 1] - (BUND - .028)); s.mat[seite(s, f)] = m_['streif']; hose = wiehaut(s)
+
+    # Haut: alles, was zu sehen sein kann. Unter der Hose fehlt sie, am Rand liegt sie etwas tiefer. Unter dem Top bleibt sie, bei der Frau etwas tiefer
+    k = aus([f for f, g in zip(F, G) if g == 'body'], M, W, m_['haut']); y = k.M[:, 1]; frei = aB(k) < .5; b1 = bein_(k) > .5; t = np.where(b1, tB(k.M), -1)
+    zu = frei & (y < BUND - .022) & (t < HOSE - .05); tief = frei * stufe(BUND - .001, BUND - .02, y) * (1 - stufe(HOSE - .07, HOSE - .015, t))
+    unterTop = frei * (y < .73) * stufe(UNTEN + .004, UNTEN + .02, y) * stufe(-.004, -.018, kragen(k.M)) * stufe(-.003, -.016, armloch(k.M)); nM, nW = normalen(k.M, k.T), normalen(k.W, k.T); k.M = k.M - nM * (.006 * tief)[:, None]; k.W = k.W - nW * (.006 * np.maximum(tief, unterTop))[:, None]
+    MUSK = dict(m=muskeln(M, KM), w=muskeln(W, KW)); k = k.wahl(~zu[k.T].all(1)); haar, auge, braue = kopf(M, W); return M, W, KM, KW, dict(shirt=top, hose=hose, haut=k, haar=haar, auge=auge, braue=braue), MUSK
+
+# ---------- Muskeln: jeder Kopf ist eine Spindel dicht unter der Haut, [Ansatz, Ende, halbe Breite] ----------
+# Orte: A Oberarm, U Unterarm, O Oberschenkel, K Unterschenkel: (Stück der Länge, Winkel um den Knochen: 0 vorn, 90 außen, 180 hinten, 270 innen)
+# V, H Rumpf vorn und hinten: (Höhe 0 Hüfte bis 1 Schulter, Abstand von der Mitte in Schulterbreiten). R Rumpf rundum: (Höhe, Winkel von vorn)
+MUSKEL = dict(
+    brust=[[('V', .99, .36), ('A', .30, 28), .030], [('V', .91, .10), ('A', .31, 18), .031], [('V', .83, .08), ('A', .32, 8), .031], [('V', .75, .09), ('A', .33, 358), .031], [('V', .69, .16), ('A', .33, 350), .027]],
+    schulter=[[('V', 1.06, .70), ('A', .50, 52), .031], [('A', -.12, 90), ('A', .54, 88), .033], [('H', 1.04, .74), ('A', .50, 124), .031]],
+    bizeps=[[('A', .30, 18), ('A', .98, 12), .024], [('A', .30, 338), ('A', .98, 350), .024]],
+    trizeps=[[('A', .16, 205), ('A', .84, 196), .029], [('A', .24, 140), ('A', .86, 150), .026], [('A', .52, 240), ('A', .96, 225), .020]],
+    unterarm=[[('A', .84, 60), ('U', .62, 40), .021], [('U', .02, 95), ('U', .74, 88), .020], [('U', .02, 140), ('U', .74, 135), .020], [('U', .02, 190), ('U', .74, 185), .020], [('U', .02, 245), ('U', .72, 250), .021], [('U', .02, 300), ('U', .70, 310), .021], [('U', .06, 350), ('U', .60, 0), .019]],
+    lat=[[('H', .62, .10), ('A', .20, 222), .036], [('H', .50, .12), ('A', .20, 226), .036], [('H', .38, .14), ('A', .21, 232), .036], [('H', .27, .22), ('A', .21, 238), .034], [('R', .34, 118), ('A', .22, 244), .032]],
+    trapez=[[('H', 1.36, .10), ('H', 1.10, .72), .028], [('H', 1.16, .06), ('H', 1.06, .70), .026], [('H', 1.00, .05), ('H', 1.02, .62), .026], [('H', .86, .05), ('H', .98, .52), .025], [('H', .66, .05), ('H', .95, .42), .023]],
+    bauch=[[('V', .625, .035), ('V', .60, .32), .027], [('V', .515, .035), ('V', .505, .32), .026], [('V', .405, .035), ('V', .40, .31), .026], [('V', .37, .13), ('V', .05, .09), .032]],
+    seite=[[('R', .62, 74), ('R', .40, 42), .024], [('R', .52, 86), ('R', .28, 46), .026], [('R', .42, 98), ('R', .17, 52), .026], [('R', .32, 108), ('R', .10, 62), .025], [('R', .74, 62), ('R', .68, 38), .014], [('R', .67, 68), ('R', .61, 44), .014]],
+    ruecken=[[('H', .02, .13), ('H', .62, .13), .028]],
+    po=[[('H', .16, .14), ('O', .16, 112), .038], [('H', .06, .10), ('O', .20, 122), .040], [('H', -.05, .12), ('O', .22, 140), .038], [('R', .16, 108), ('O', .06, 92), .036]],
+    quad=[[('O', .10, 8), ('O', .90, 2), .034], [('O', .16, 55), ('O', .92, 38), .036], [('O', .48, 325), ('O', 1.0, 322), .031]],
+    beinhinten=[[('O', .16, 158), ('O', 1.0, 140), .034], [('O', .16, 200), ('O', 1.0, 216), .034]],
+    wade=[[('K', -.02, 208), ('K', .46, 200), .032], [('K', -.02, 152), ('K', .42, 158), .030], [('K', .30, 118), ('K', .78, 140), .018], [('K', .34, 244), ('K', .78, 224), .018]],
+    rest=[[('O', .10, 300), ('O', .62, 292), .030], [('O', .20, 262), ('O', .90, 262), .026], [('O', .08, 95), ('O', .60, 92), .026], [('K', .04, 30), ('K', .72, 20), .018], [('K', .04, 62), ('K', .70, 62), .016]])
+BREIT = dict(quad=1.6, trapez=1.5, bauch=1.2, seite=1.2, unterarm=1.25, rest=1.15)
+def muskeln(V, J):
+    import trimesh
+    g = lambda n: J[KN.index(n)]; N = aus([f for f, g_ in zip(F, G) if g_ == 'body'], V, V, 0); tm = trimesh.Trimesh(N.M, N.T, process=False); so, el, ha, hu, kn, fu = (g(n + 'L') for n in ('oberarm1', 'unterarm1', 'hand', 'bein1', 'wade1', 'fuss')); T = so[1] - hu[1]; sb = so[0]
+    def treffer(o, d, tief, weit=.16):
+        l = np.linalg.norm(d); d = d / l; tr, ray, loc = tm.ray.intersects_id(np.array([o + d * weit * 1.0]), np.array([-d]), multiple_hits=True, return_locations=True)
+        w = [(o + d * weit - x) @ d for x in loc]; ok = [x for x, a in zip(loc, w) if a >= 0]; x = min(ok, key=lambda x: np.linalg.norm(x - o - d * weit)) if ok else o + d * .04; return x - d * tief
+    def glied(a, b, t, w, tief):
+        x = (b - a) / np.linalg.norm(b - a); v = np.array([0, 0, 1.]); v = v - x * (v @ x); v /= np.linalg.norm(v); q = np.cross(x, v); q = q if q[0] + q[1] * .2 > 0 else -q; w = np.radians(w); return treffer(a + (b - a) * t, v * np.cos(w) + q * np.sin(w), tief, .11)
+    def ort_(o, tief):
+        k, a, b = o
+        if k in 'AUOK': return glied(*dict(A=(so, el), U=(el, ha), O=(hu, kn), K=(kn, fu))[k], a, b, tief)
+        y = hu[1] + T * a
+        if k == 'R': w = np.radians(b); return treffer(np.array([0, y, 0.]), np.array([np.sin(w), 0, np.cos(w)]), tief, .30)
+        return treffer(np.array([sb * b, y, 0.]), np.array([0, 0, 1. if k == 'V' else -1.]), tief, .30)
+    m = sb / .219; return {n: [[*ort_(a, r * .35), *ort_(b, r * .35), r * m * BREIT.get(n, 1.3)] for a, b, r in L] for n, L in MUSKEL.items()}
 HL = np.array([[0, .60], [25, .62], [40, .55], [50, .42], [58, .25], [63, .0], [67, -.15], [72, -.15], [76, .08], [90, .13], [100, .10], [106, -.15], [114, -.42], [130, -.55], [150, -.62], [180, -.64]])
 def kopf(M, W):
     from scipy.interpolate import PchipInterpolator; import trimesh
@@ -375,8 +369,8 @@ def schatten(N, P, strahlen=96, weit=.32):
         a = np.full(len(P), 9.); a[ray] = np.linalg.norm(loc - o[ray], axis=1); frei += c * np.clip(a / weit, 0, 1) ** .5; ge += c
     return np.nan_to_num(frei / np.maximum(ge, 1e-9), nan=1.)
 
-def schreibe(M, W, KM, KW, T, EM, EW):
-    ST = {'haut': .0011, 'shirt': .0026, 'hose': .0026, 'socke': .0022, 'schuhe': .0016, 'haar': .0022}; L = []
+def schreibe(M, W, KM, KW, T, MUSK, EM, EW):
+    ST = {'haut': .0008, 'shirt': .0016, 'hose': .0018, 'haar': .0022}; L = []
     for n, N in T.items():
         v = len(N.M); N = vereinfache(N, ST[n]) if n in ST else N; print(f'  {n}: {v} -> {len(N.M)} Punkte, {len(N.T)} Dreiecke'); L.append(N)
     N = dazu(*L); ao = np.minimum(schatten(N, N.M), 1)
@@ -403,7 +397,7 @@ def schreibe(M, W, KM, KW, T, EM, EW):
     boxen = []; blob = []
     for P in (N.M[v], N.W[v]): a, b = P.min(0), P.max(0); boxen.append([a.round(6).tolist(), ((b - a) / 65535).tolist()]); blob.append(np.round((P - a) / (b - a) * 65535).astype('<u2'))
     farbe = np.stack([np.round(ao[v] * 255), np.round(lp[v] * 255), np.round(np.clip(N.c[v, 0] * 128, 0, 255)), m], 1).astype('u1')
-    kopf_ = dict(n=n, t=len(TT), box=dict(m=boxen[0], w=boxen[1]), knochen=KN, eltern=ELT, material=MAT, gelenk=dict(m=KM.round(5).tolist(), w=KW.round(5).tolist()), ende=dict(m={k: x.round(5).tolist() for k, x in EM.items()}, w={k: x.round(5).tolist() for k, x in EW.items()}))
+    kopf_ = dict(n=n, t=len(TT), box=dict(m=boxen[0], w=boxen[1]), knochen=KN, eltern=ELT, material=MAT, muskel={a: {n: [[round(float(x), 4) for x in q] for q in L] for n, L in X.items()} for a, X in MUSK.items()}, gelenk=dict(m=KM.round(5).tolist(), w=KW.round(5).tolist()), ende=dict(m={k: x.round(5).tolist() for k, x in EM.items()}, w={k: x.round(5).tolist() for k, x in EW.items()}))
     # Punkte zerlegt in Unterschiede zum Vorgänger, Spalte für Spalte: lässt sich viel kleiner packen
     def spalten(A): A = A.astype(int); d = np.diff(A, axis=0, prepend=0).T.ravel(); return d
     def zz(d): d = ((d + 32768) & 0xffff) - 32768; return ((d << 1) ^ (d >> 31)) & 0xffff # Unterschied auf 16 Bit falten
@@ -413,4 +407,4 @@ def schreibe(M, W, KM, KW, T, EM, EW):
     os.makedirs(os.path.dirname(ZIEL), exist_ok=True); open(ZIEL, 'wb').write(z); print(f'{ZIEL}: {n} Punkte, {len(TT)} Dreiecke, {len(alles) // 1024} KB, gepackt {len(z) // 1024} KB')
 
 if __name__ == '__main__':
-    M, W, KM, KW, T = baue(); schreibe(M, W, KM, KW, T, gelenke(M)[1], gelenke(W)[1])
+    M, W, KM, KW, T, MUSK = baue(); schreibe(M, W, KM, KW, T, MUSK, gelenke(M)[1], gelenke(W)[1])
