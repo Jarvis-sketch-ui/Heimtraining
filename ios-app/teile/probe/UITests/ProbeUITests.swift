@@ -43,12 +43,16 @@ final class ProbeUITests: XCTestCase {
     }
 
     func test2Health() {
-        app.webViews.buttons["Health erlauben"].tap()
-        erlaube()
-        tipp2("vorher 0/0 nachher")
         app.webViews.buttons["Muster erlauben"].tap()
         erlaube()
         tipp2("gelegt")
+        // Wie in der echten App: erst nur lesen, später auch eintragen, danach noch einmal neu verbinden
+        app.webViews.buttons["Health erlauben"].tap()
+        erlaube()
+        tipp2("vorher 0/0 nachher 12/0")
+        app.webViews.buttons["Health eintragen"].tap()
+        erlaube()
+        tipp2("eintragen 12/4 danach 12/4")
         let e = tipp("Health rechnen", bis: "{", 60)
         // Zwei Trainings, ein Gewicht, 450 Kilokalorien. Danach 6 statt 5 Kilometer ohne doppelten Eintrag, am Ende alles wieder weg
         let o = (try? JSONSerialization.jsonObject(with: Data(e.utf8))) as? [String: Any] ?? [:]

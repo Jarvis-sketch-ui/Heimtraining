@@ -27,7 +27,8 @@ final class Health {
         return ["lesen": n, "schreiben": Self.schreibenArten.filter(darf).count]
     }
 
-    func frage(schreiben: Bool) async throws { try await store.requestAuthorization(toShare: schreiben ? Set(Self.schreibenArten) : [], read: Set(Self.lesenArten)) }
+    /// Ab iOS 27 ersetzt eine neue Abfrage die alte. Was schon eingetragen werden darf, muss darum wieder mit hinein, sonst ist das Recht weg.
+    func frage(schreiben: Bool) async throws { try await store.requestAuthorization(toShare: Set(schreiben ? Self.schreibenArten : Self.schreibenArten.filter(darf)), read: Set(Self.lesenArten)) }
 
     private func darf(_ t: HKSampleType) -> Bool { store.authorizationStatus(for: t) == .sharingAuthorized }
 
