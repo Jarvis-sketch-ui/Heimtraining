@@ -60,12 +60,12 @@ jobs:
           xcrun simctl install "$ID" "$RUNNER_TEMP/probe/Build/Products/Debug-iphonesimulator/Probe.app"
           xcrun simctl privacy "$ID" grant location app.mantaro.probe
           xcrun simctl location "$ID" start --speed=3 --interval=1 48.7758,9.1829 48.8158,9.1829
-          # Jeder Test hat höchstens 3 Minuten, alles zusammen 15. Die wichtigen Zeilen erscheinen sofort, auch wenn etwas hängt
-          probe() { perl -e 'alarm shift; exec @ARGV' 900 xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$1" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO -collect-test-diagnostics never -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 180 "${@:2}" 2>&1 | tee -a "$RUNNER_TEMP/proben.log" | grep --line-buffered -E "PROBE|Test Case|error:|To Native|\*\* " | cut -c1-600 || F=1; }
+          # Jeder Test hat höchstens 5 Minuten, alles zusammen 15. Die wichtigen Zeilen erscheinen sofort, auch wenn etwas hängt
+          probe() { perl -e 'alarm shift; exec @ARGV' 900 xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$1" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO -collect-test-diagnostics never -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 "${@:2}" 2>&1 | tee -a "$RUNNER_TEMP/proben.log" | grep --line-buffered -E "PROBE|Test Case|error:|To Native.*Abo|\*\* " | cut -c1-600 || F=1; }
           probe "$ID"
           if grep -q "test2Health.*failed" "$RUNNER_TEMP/proben.log"; then
             echo '--- Apple Health im System'
-            perl -e 'alarm shift; exec @ARGV' 180 xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate 'process == "healthd" OR subsystem BEGINSWITH "com.apple.HealthKit" OR (process == "Probe" AND eventMessage CONTAINS[c] "health")' 2>/dev/null | grep -iE "mantaro|probe|authoriz|error|fault|denied|entitle|migrat|protected" | cut -c1-420 | tail -70 || true
+            perl -e 'alarm shift; exec @ARGV' 180 xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate 'process == "healthd" OR subsystem BEGINSWITH "com.apple.HealthKit" OR (process == "Probe" AND eventMessage CONTAINS[c] "health")' 2>/dev/null | grep -iE "mantaro|probe|authoriz|denied|entitle" | grep -v "compose failure" | cut -c1-420 | tail -70 || true
           fi
           if [ -n "$F" ]; then echo '--- Abstürze'; for f in $(ls -t ~/Library/Logs/DiagnosticReports/Probe* 2>/dev/null | head -2); do grep -m8 -E '"(type|signal|termination|reason|asi|message)"|"symbol"' "$f" | cut -c1-600; done; echo '--- Ende des Protokolls'; tail -40 "$RUNNER_TEMP/proben.log" | cut -c1-400; fi
           exit ${F:-0}

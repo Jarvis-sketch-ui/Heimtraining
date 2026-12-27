@@ -100,12 +100,18 @@ final class ProbeTests: XCTestCase {
         XCTAssertEqual(danach.first?["probe"] as? String, "")
     }
 
-    func testAboElternFragen() async throws {
+    /// Heißt mit Z, damit er nach dem normalen Kauf läuft
+    func testAboZElternFragen() async throws {
         let s = try await laden()
         defer { s.askToBuyEnabled = false; s.clearTransactions() }
         s.askToBuyEnabled = true
         _ = try await js("window.kam = 0; Capacitor.addListener('Abo', 'neu', () => { window.kam++; }); return 1")
-        let r = try await ruf("Abo", "kaufen", ["id": "pro", "token": "pro_monat", "konto": "u1"])
+        // Nicht darauf warten, sonst hängt der ganze Test, wenn Apple hier ein Fenster zeigt
+        _ = try await js("window.kauf = ''; N('Abo', 'kaufen', { id: 'pro', token: 'pro_monat', konto: 'u1' }).then(r => { window.kauf = JSON.stringify(r); }, e => { window.kauf = 'Fehler ' + e.message; }); return 1")
+        let fertig = try await bis(40) { (try await self.js("return window.kauf") as? String ?? "") != "" }
+        let antwort = try await js("return window.kauf") as? String ?? ""
+        print("PROBE Eltern", fertig, antwort.prefix(300), "| Käufe:", s.allTransactions().map { "\($0.productIdentifier) wartet=\($0.pendingAskToBuyConfirmation)" }, "| Fenster:", UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.map { String(describing: type(of: $0.rootViewController?.presentedViewController)) } })
+        let r = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(antwort.utf8)) as? [String: Any], "Der Kauf antwortet nicht: \(antwort)")
         let k = try XCTUnwrap((r["kaeufe"] as? [[String: Any]])?.first, "\(r)")
         XCTAssertEqual(k["offen"] as? Bool, true)
         let t = try XCTUnwrap(s.allTransactions().first { $0.pendingAskToBuyConfirmation })

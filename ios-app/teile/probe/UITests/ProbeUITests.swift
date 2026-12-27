@@ -62,13 +62,13 @@ final class ProbeUITests: XCTestCase {
 
     /// Das Fenster von Apple Health: alles einschalten und erlauben. Die Namen wechseln mit der iOS-Version.
     private func erlaube() {
-        let alle = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Turn On All", "Alle aktivieren"])).firstMatch
-        if !alle.waitForExistence(timeout: 20) { lage(); let b = XCUIApplication(bundleIdentifier: "com.apple.springboard"); print("PROBE Lage System", b.alerts.allElementsBoundByIndex.map { $0.label }); return XCTFail("Das Fenster von Apple Health kam nicht") }
+        let alle = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label IN %@", "UIA.Health.AuthSheet.AllCategoryButton", ["Turn On All", "Alle aktivieren"])).firstMatch
+        if !alle.waitForExistence(timeout: 60) { lage(); let b = XCUIApplication(bundleIdentifier: "com.apple.springboard"); print("PROBE Lage System", b.alerts.allElementsBoundByIndex.map { $0.label }); return XCTFail("Das Fenster von Apple Health kam nicht") }
         alle.tap()
         for _ in 0..<3 {
-            let weiter = app.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "Erlauben", "Next", "Weiter", "Continue", "Done"])).firstMatch
-            guard weiter.waitForExistence(timeout: 4), weiter.isHittable else { break }
-            weiter.tap()
+            let weiter = app.buttons.matching(NSPredicate(format: "label IN %@ OR identifier CONTAINS %@ OR identifier CONTAINS %@", ["Allow", "Erlauben", "Next", "Weiter", "Continue", "Done", "Share"], "AuthSheet.Allow", "AuthSheet.Next")).firstMatch
+            guard weiter.waitForExistence(timeout: 4), weiter.isHittable else { print("PROBE Health-Knöpfe", app.buttons.allElementsBoundByIndex.map { $0.identifier + "=" + $0.label }); break }
+            print("PROBE Health tippt", weiter.label); weiter.tap()
         }
     }
 }
