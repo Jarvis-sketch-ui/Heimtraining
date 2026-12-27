@@ -70,12 +70,20 @@
       let dicke = 0, h = g('hand' + s), hi = ix['hand' + s]; for (let i = 0; i < K.n; i++) if (D.kn[i * 4] === hi && D.gw[i * 4] > 150) { const p = [P[i * 3], P[i * 3 + 1] - boden, P[i * 3 + 2]], d = sub(p, h); if (dot(d, a) > .02) dicke = Math.max(dicke, dot(d, n)); }
       S.s[s] = { v, oa: len(o), ua: len(u), os: len(t), us: len(w), o0: norm(o), u0: norm(u), ha: norm(kreuz(o, u)), t0: norm(t), w0: norm(w), a, q, n, dicke, handL: len(sub(g('mittel1' + s), h)), daum: (() => { const d = sub(g('daumen3' + s), g('daumen1' + s)), si = Math.sign(dot(kreuz(a, q), n)); return si * Math.atan2(dot(d, n), dot(d, q)) / RAD; })(), ballen: sub(g('zehen' + s), g('fuss' + s)) };
     }
+    // wie weit der Rumpf vorn über die Wirbelsäule hinaussteht, je Abschnitt (für die Prüfung: Schenkel nicht im Bauch)
+    const SP = ['becken', 'bauch1', 'bauch2', 'brust1', 'brust2', 'brust3', 'hals1'].map(k => ix[k]); S.sp = SP; S.vorn = SP.slice(1).map((e, i) => { const a = J[SP[i]], b = J[e]; let m = 0; for (let v = 0; v < K.n; v++) { const y = P[v * 3 + 1] - boden, t = (y - a[1]) / ((b[1] - a[1]) || 1); if (D.kn[v * 4] > 5 || Math.abs(P[v * 3]) > .09 || t < 0 || t > 1) continue; m = Math.max(m, P[v * 3 + 2] - mix(a[2], b[2], t)); } return m; });
     S.hoch = EE.scheitel[1]; S.mass = S.hoch / 1.82; return S;
   }
 
   /* ---------- Haltung: aus Winkeln und festen Griffen werden Knochen ---------- */
   const FINGER = { flach: [0, 0, 0], locker: [16, 34, 46], stange: [52, 128, 178], faust: [70, 160, 225], breit: [6, 12, 14], kante: [38, 92, 120] };
   const HAND0 = { typ: 'frei' };
+  // Wie tief steckt der Oberschenkel (Hüfte h, Knie k) im Rumpf, in Metern. Das obere Drittel zählt nicht, dort gehört er dazu
+  function schenkelTief(S, P, R, h, k) {
+    let m = -1; const sp = S.sp, vo = S.vorn, n = vo.length; for (let j = 0; j < 9; j++) { const t = .36 + .64 * j / 8, p = mixV(h, k, t), r = mix(.080, .054, t) * S.mass; for (let i = 1; i < n; i++) { const a = P[sp[i]], b = P[sp[i + 1]], q = sub(p, a), l = sub(b, a), y = dot(q, l) / dot(l, l); if ((y < 0 && i > 1) || (y > 1 && i < n - 1) || y < -.5 || y > 1.3) continue; const x = Math.abs(dot(q, qv(R[sp[i]], X))) / (.17 * S.mass), d = dot(q, qv(R[sp[i]], Z)); if (x >= 1 || d < -.12) continue; const v = mix(vo[i], vo[Math.min(n - 1, i + 1)], klemm(y, 0, 1) * .5) * mix(1, .5, stufe(1, 1.3, y)); m = Math.max(m, (v + r) * Math.sqrt(1 - x * x) - d); } } return m;
+  }
+  const imBauch = (S, e) => { const o = {}; for (const s of ['L', 'R']) o[s] = schenkelTief(S, e.P, e.R, e.P[S.ix['bein1' + s]], e.P[S.ix['wade1' + s]]); return o; };
+  const WEICH = .03; // so viel dürfen sich Bauch und Schenkel eindrücken
   /* Eine Haltung: { b: Becken, r: Brust, k: Kopf (Winkel von der Seite), sn: Neigung zur Seite, dr: Drehung der Brust,
      aL/aR: [Oberarm, außen, Unterarm, außen], bL/bR: [Oberschenkel, außen, Unterschenkel, außen], fL/fR: Fuß (Winkel), hL/hR: Griff, sL/sR: [Schulter hoch, Schulter vor], pos: Ort der Hüfte, g: Drehung der ganzen Person } */
   function loese(S, h) {
@@ -113,6 +121,11 @@
         const kn0 = add(Hu, mal(t, m.os)), an0 = add(kn0, mal(w, m.us)), wf = fz.w == null ? 1 : fz.w; if (wf < 1) zf = mixV(an0, zf, wf); let d = sub(zf, Hu), l = len(d); const mx = (m.os + m.us) * .9995; aus.kontakt['fuss' + s] = Math.max(0, l - mx); if (l > mx) l = mx; const n = norm(d), c = klemm((m.os * m.os + l * l - m.us * m.us) / (2 * m.os * l), -1, 1); let pol = fz.e ? W([fz.e[0] * v, fz.e[1], fz.e[2]]) : senkrecht(sub(kn0, Hu), n); pol = senkrecht(pol, n); if (len(pol) < .015) pol = senkrecht(qv(qb, Z), n); pol = norm(pol);
         const kn = add(Hu, add(mal(n, c * m.os), mal(pol, Math.sqrt(1 - c * c) * m.os))), an = add(Hu, mal(n, l)); t = norm(sub(kn, Hu)); w = norm(sub(an, kn));
       }
+      // Der Oberschenkel bleibt vor dem Bauch: Ein freies Bein öffnet sich in der Hüfte, bei festem Fuß geht das Knie etwas nach außen
+      { const tf = u => schenkelTief(S, P, R, Hu, add(Hu, mal(u, m.os))), wf = zf ? (fz.w == null ? 1 : fz.w) : 0; if (tf(t) > WEICH) {
+        const such = (dreh, G) => { let a = 0, b = 2; while (b < G && tf(dreh(b)) > WEICH) { a = b; b += 2; } for (let i = 0; i < 6; i++) { const c = (a + b) / 2; if (tf(dreh(c)) > WEICH) a = c; else b = c; } return b; }, quer = qv(qb, X), ob = qv(qb, Y);
+        if (wf < 1) { const wo = dot(qv(qa(quer, 5), t), ob) < dot(t, ob) ? 1 : -1, d = u => norm(qv(qa(quer, u * wo), t)); const g = such(d, 60) * (1 - wf), ger = 1 - stufe(.25, .6, len(kreuz(t, w))); t = d(g); w = norm(qv(qa(quer, g * ger * wo), w)); }
+        if (wf > 0 && tf(t) > WEICH) { const an = add(add(Hu, mal(t, m.os)), mal(w, m.us)), n = norm(sub(an, Hu)), wo = (dot(qv(qa(n, 5), t), quer) - dot(t, quer)) * v > 0 ? 1 : -1, d = u => norm(qv(qa(n, u * wo), t)); t = d(such(d, 16) * wf); w = norm(sub(an, add(Hu, mal(t, m.os)))); } } }
       // Ein freier Fuß taucht nie in den Boden: Er wird so weit gehoben, dass Zehen und Ferse darüber bleiben, das Knie beugt sich mit
       const los = zf ? 1 - (fz.w == null ? 1 : fz.w) : 1;
       if (los > 0 && !h.tief) {
@@ -228,13 +241,13 @@ precision highp float; precision highp sampler2DShadow; in vec3 oN, oP, oR, oV; 
 float ha(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float ra(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(ha(i),ha(i+vec2(1.,0.)),f.x),mix(ha(i+vec2(0.,1.)),ha(i+vec2(1.,1.)),f.x),f.y); }
 float schatten(vec3 n){ vec3 q=oL.xyz/oL.w*.5+.5; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.||q.z>1.) return 1.; float s=0.; float z=q.z-.0012; float a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)*6.283; mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a)); for(int i=0;i<8;i++){ float r=sqrt((float(i)+.5)/8.)*.0032, w=float(i)*2.399; s+=texture(S,vec3(q.xy+R*vec2(cos(w),sin(w))*r,z)); } return s/8.; }
 void main(){ vec3 n=normalize(oN), v=normalize(au-oP); if(!gl_FrontFacing) n=-n; vec4 m=F[oM]; vec3 g=m.rgb; float ro=m.a, ao=oF.x; float haut=oM==0?1.:0., haar=oM==8?1.:0., stoff=(oM>=1&&oM<=4)||oM==7?1.:0.;
- if(oM==0){ g=mix(g,g*vec3(.86,.50,.48),oF.y*.62); g*=mix(.86,1.06,oF.z); } if(oM==8){ float st=sin(oR.x*900.+sin(oR.y*70.)*3.)*.5+.5; g*=mix(.7,1.35,oF.z*.55+st*.35); }
+ if(oM==0){ float fl=ra(oR.xy*vec2(38.,30.)+oR.z*26.)*.6+ra(oR.yx*92.+oR.z*70.)*.4; g*=mix(vec3(.955,.925,.915),vec3(1.035,1.04,1.04),fl); g=mix(g,g*vec3(.86,.50,.48),oF.y*.62); g*=mix(.86,1.06,oF.z); } if(oM==8){ float st=sin(oR.x*900.+sin(oR.y*70.)*3.)*.5+.5; g*=mix(.7,1.35,oF.z*.55+st*.35); }
  if(!gl_FrontFacing) g*=.45;
  // Muskeln: jeder Kopf ist eine Spindel unter der Haut. Alle zusammen formen das Relief, die arbeitenden sind rot mit Fasern
- float mus=0., hoch=0., fas=0., seh=0.; if(oM<=4){ vec3 q=vec3(abs(oR.x),oR.yz), nr=normalize(vec3(oR.x<0.?-oV.x:oV.x,oV.yz)), gr=vec3(0.); float su=exp(-9.), an=0., best=9.;
-  for(int i=0;i<mn;i++){ vec3 a=mu[i].xyz, ab=mb[i].xyz-a, ap=q-a; float t=clamp(dot(ap,ab)/dot(ab,ab),0.,1.); vec3 o=ap-ab*t; float br=mu[i].w*pow(sin(3.1416*(t*.9+.05)),.42), l=length(o), d=l/br; if(d>1.6) continue;
-   float w=exp(-9.*d), h=max(0.,1.-d*d); su+=w; hoch+=w*h; if(d<1.) gr-=w*2.*o/br*smoothstep(0.,.14,min(t,1.-t)); an+=w*mb[i].w; if(d<best){ best=d; float x=dot(o,normalize(cross(ab,nr)))/br; fas=ra(vec2(x*7.+sin(t*9.)*.25,t*3.+float(i)*7.))*.62+ra(vec2(x*19.,t*5.+float(i)*3.))*.38; seh=1.-smoothstep(.0,.16,min(t,1.-t)); } }
-  hoch/=su; gr/=su; mus=an/su; if(oM==0){ if(oR.x<0.) gr.x=-gr.x; vec4 k=normalize(oQ); gr=gr+2.*cross(k.xyz,cross(k.xyz,gr)+k.w*gr); gr-=n*dot(gr,n); n=normalize(n-gr*rel); mus=smoothstep(.10,.42,mus)*mix(.62,1.,smoothstep(.2,.9,mus)); g*=mix(.80,1.05,smoothstep(0.,.55,hoch)); } else mus=smoothstep(.1,.8,mus)*.55; } mus*=muA;
+ float mus=0., hoch=0., fas=0., seh=0.; if(oM<=4){ vec3 q=vec3(abs(oR.x),oR.yz), nr=normalize(vec3(oR.x<0.?-oV.x:oV.x,oV.yz)), gr=vec3(0.); float hk=oM==0?5.5:2.4, su=exp(-hk), an=0., best=9.;
+  for(int i=0;i<mn;i++){ vec3 a=mu[i].xyz, ab=mb[i].xyz-a, ap=q-a; float t=clamp(dot(ap,ab)/dot(ab,ab),0.,1.); vec3 o=ap-ab*t; float br=mu[i].w*pow(sin(3.1416*(t*.9+.05)),.42), l=length(o), d=l/br; if(d>(oM==0?1.6:3.)) continue;
+   float w=exp(-hk*d), h=max(0.,1.-d*d*.8); h*=h; su+=w; hoch+=w*h; if(d<1.118) gr-=w*3.2*(1.-d*d*.8)*o/br*smoothstep(0.,.3,min(t,1.-t)); an+=w*mb[i].w; if(d<best){ best=d; float x=dot(o,normalize(cross(ab,nr)))/br; fas=ra(vec2(x*7.+sin(t*9.)*.25,t*3.+float(i)*7.))*.62+ra(vec2(x*19.,t*5.+float(i)*3.))*.38; seh=1.-smoothstep(.0,.16,min(t,1.-t)); } }
+  hoch/=su; gr/=su; mus=an/su; if(oM==0){ gr.x*=smoothstep(.0,.012,q.x); if(oR.x<0.) gr.x=-gr.x; vec4 k=normalize(oQ); gr=gr+2.*cross(k.xyz,cross(k.xyz,gr)+k.w*gr); gr-=n*dot(gr,n); n=normalize(n-gr*rel); mus=smoothstep(.12,.58,mus)*mix(.6,1.,smoothstep(.3,.9,mus)); g*=mix(.90,1.03,smoothstep(0.,.6,hoch)); } else mus=smoothstep(.15,.9,mus)*.42; } mus*=muA;
  float sh=schatten(n), nl=dot(n,li), nv=max(dot(n,v),.001); vec3 dif=haut>.5?smoothstep(vec3(-.30,-.14,-.10),vec3(1.05,1.02,1.),vec3(nl))*mix(vec3(.55,.32,.28),vec3(1.),sh)*vec3(1.,.985,.97):vec3(max(nl*.88+.12*nl*nl,0.)*sh);
  if(haut<.5) dif=max(dif,vec3(0.)); else dif*=smoothstep(-.35,.12,nl)*mix(.0,1.,max(sh,.12)); vec3 h=normalize(li+v); float nh=max(dot(n,h),0.), a2=ro*ro; a2*=a2; float dn=nh*nh*(a2-1.)+1.; float sp=a2/(3.1416*dn*dn)*.25/max(.1,mix(nv,1.,ro)); float fr=.035+.965*pow(1.-max(dot(h,v),0.),5.); float glanz=min(sp*fr,2.5)*max(nl,0.)*sh; if(stoff>.5) glanz*=.35;
  vec3 li2=normalize(vec3(-li.x*.9,.25,-li.z*.7)); float ge=max(dot(n,li2),0.)*.28; float rand=pow(1.-nv,3.2)*max(0.,.55+.45*n.y);
@@ -337,6 +350,7 @@ void main(){ vec3 q=oL.xyz/oL.w*.5+.5; float s=1.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.
       if (vor) for (const s of ['L', 'R']) for (const [a, b] of [['h', 'hand'], ['f', 'fuss']]) { const p = h[a + s], q = vor.h[a + s]; if (p && q && halt(p) > .98 && halt(q) > .98 && p.p && len(sub(p.p, q.p)) < 1e-5 && (a === 'h' || p.typ === 'flach') && len(sub(g(e, b + s), g(vor.e, b + s))) > .006) sag(z + b + s + ' rutscht', 'rutsch' + b + s); }
       // Körperteile ineinander: Kapseln
       const K = []; for (const s of ['L', 'R']) K.push(['Oberarm' + s, g(e, 'oberarm1' + s), g(e, 'unterarm1' + s), .042], ['Unterarm' + s, g(e, 'unterarm1' + s), g(e, 'hand' + s), .033], ['Oberschenkel' + s, g(e, 'bein1' + s), g(e, 'wade1' + s), .062], ['Unterschenkel' + s, g(e, 'wade1' + s), g(e, 'fuss' + s), .045]); K.push(['Bauch', g(e, 'becken'), g(e, 'brust1'), .10], ['Kopf', g(e, 'kopf'), add(g(e, 'kopf'), qv(e.R[S.ix.kopf], [0, .10, .01])), .085]); for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) { const p = K[a], q = K[b], na = p[0].slice(0, -1), nb = q[0].slice(0, -1); if ((p[0].slice(-1) === q[0].slice(-1) && ((na === 'Oberarm' && nb === 'Unterarm') || (na === 'Oberschenkel' && nb === 'Unterschenkel'))) || (na === 'Oberschenkel' && (nb === 'Oberschenkel' || q[0] === 'Bauch'))) continue; const d = strecken(p[1], p[2], q[1], q[2]), so = (p[3] + q[3]) * S.mass * (U.eng || .72); if (d < so) sag(z + p[0] + ' steckt in ' + q[0] + ' (' + ((so - d) * 100).toFixed(1) + ' cm)', 'in' + p[0] + q[0]); }
+      const tb = imBauch(S, e); for (const s of ['L', 'R']) if (tb[s] > .052) sag(z + 'Oberschenkel' + s + ' steckt im Bauch (' + (tb[s] * 100).toFixed(1) + ' cm)', 'bauch' + s);
       if (vor) vV = vor.v; vor = { e, h };
     }
     if (A.rund) { const a = loese(S, A.bei(0)), b = loese(S, A.bei(A.dauer)); if (len(sub(g(a, 'kopf'), g(b, 'kopf'))) > .02) F.push({ t: 'Anfang und Ende passen nicht zusammen', n: 1 }); } else F.push({ t: 'Hinweis: läuft nicht rund, am Ende wird überblendet', n: 0 }); return F.map(f => f.t + (f.n > 1 ? ' (' + f.n + ' Bilder)' : ''));

@@ -782,9 +782,9 @@ B.lean = {
   zeig: [[0, 'fingerL', 'Finger leicht nach außen'], [1, 'schulterL', 'Schultern vor die Hände'], [1, 'ellbogenL', 'Arme gestreckt'], [2, 'ruecken', 'Oberer Rücken rund']],
   falsch: { text: 'Die Hüfte hängt.', h: { vor: { b: 34, r: 6, bein: [193, 3, 185, 3], s: [6, -10] } }, zeig: [[1, 'huefte', 'Bauch und Po fest'], [2, 'huefte', 'Hüfte höher']] }
 };
-const P0 = { hock: { b: 40, r: 26, k: 34, a: [262, 8, 284, 4], bein: [4, 2, 236, 2], hand: PH, fuss: ballen(.08, -.40, -46, { d: 8 }), anker: 'H', passe: [['rumpf', 'huefte', .36]] } };
+const P0 = { hock: { b: 40, r: 20, k: 30, a: [262, 8, 284, 4], bein: [350, 2, 236, 2], hand: PH, fuss: ballen(.07, -.50, -46, { d: 6 }), anker: 'H', passe: [['rumpf', 'huefte', .44]] } };
 const pl = (b, r, k, a, bein, m) => Object.assign({ b, r, k, a: [a, 5, a, 4], bein, hand: PH, fuss: 'p', anker: 'H', s: [-4, 22], passe: [['oberarme', 'arm', .997, 40], ['arme', 'lot', 0, 40]] }, m);
-const PT = pl(8, -12, 12, 250, [352, 1, 204, 0]), PLEHN = pl(12, -8, 14, 258, [346, 1, 214, 1], { fuss: ballen(.08, -.40, -84, { d: 8 }), passe: [['oberarme', 'arm', .997, 40], ['arme', 'lot', -.09, 40]] });
+const PT = pl(34, -10, 12, 250, [322, 1, 184, 0]), PLEHN = pl(36, -6, 14, 258, [320, 1, 214, 1], { fuss: ballen(.07, -.50, -84, { d: 6 }), passe: [['oberarme', 'arm', .997, 40], ['arme', 'lot', -.09, 40]] });
 const PM = pl(-8, -8, 10, 243, [248, 6, 132, 2]);
 const pa = (k, w) => [['hock', 0, .7, 0], ['lehn', 1.1, .3, 0], ['klein', .8, w || .3, 0], ...k, ['klein', .8, 0, 2], ['lehn', .8, .1, 2], ['hock', 1, .4, 2]];
 B.plt = {
@@ -796,7 +796,7 @@ B.plt = {
 };
 B.pla = {
   ger: [], eng: .55, sicht: [74, 6], mu: [['schulter', 1], ['bauch', 1], ['brust', .5]],
-  h: Object.assign({ lehn: PLEHN, klein: PT, offen: pl(2, 0, 10, 243, [286, 2, 178, 1]) }, P0),
+  h: Object.assign({ lehn: PLEHN, klein: PT, offen: pl(4, 0, 10, 243, [284, 2, 180, 1]) }, P0),
   ab: pa([['offen', 1, 1.2, 1], ['offen', 0, 2, 2]], .5),
   zeig: [[0, 'knieL', 'Knie weg von der Brust'], [1, 'unten', 'Unterer Rücken gerade'], [2, 'schulterL', 'Weiter vorlehnen'], [2, 'ellbogenL', 'Arme gestreckt']],
   falsch: { text: 'Die Hüfte sinkt, der Rücken bleibt rund.', h: { offen: { b: 32, r: 9, k: 21, bein: [314, 2, 172, 1] } }, zeig: [[1, 'po', 'Hüfte höher'], [2, 'schulterL', 'Schultern weiter vor']] }
