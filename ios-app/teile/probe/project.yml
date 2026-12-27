@@ -20,6 +20,11 @@ targets:
       path: erzeugt/Info.plist
       properties:
         UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - { UISceneConfigurationName: Standard, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).ProbeSzene }
         UIBackgroundModes: [location, audio]
         NSLocationWhenInUseUsageDescription: Zum Prüfen der Läufe
         NSLocationTemporaryUsageDescriptionDictionary: { Lauf: Zum Prüfen der Läufe }

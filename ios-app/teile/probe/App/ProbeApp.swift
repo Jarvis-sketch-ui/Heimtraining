@@ -5,14 +5,22 @@ import UIKit
 
 @main
 final class ProbeApp: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-
     func application(_ application: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         MantaroTeile.gestartet()
-        window = UIWindow(frame: UIScreen.main.bounds)
-        window?.rootViewController = ProbeAnsicht()
-        window?.makeKeyAndVisible()
         return true
+    }
+}
+
+/// Ab iOS 27 startet eine App nur noch mit einer Szene, das Fenster im AppDelegate reicht nicht mehr
+final class ProbeSzene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let fenster = UIWindow(windowScene: scene)
+        fenster.rootViewController = ProbeAnsicht()
+        window = fenster
+        fenster.makeKeyAndVisible()
     }
 }
 
