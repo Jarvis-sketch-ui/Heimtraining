@@ -64,7 +64,7 @@ with sync_playwright() as p:
     b=[x['w'] for x in cfg()['food']['2026-12-25'] if x['n']=='Testbier']; ok('Bier zählt auch beim zweiten Mal nicht',b==[0,0],b)
     n.k('[data-a=fDay][data-v="-1"]',300); n.tab('today'); (n.da('#page [data-a=fAdd]') or n.k('#page [data-a=pTog][data-k=mehr]',300)); n.k('#page [data-a=fAdd]',300)
     n.pg.fill('#fq','Banane'); w(250); n.k('#sheet [data-a=fGib]',300); zu(); F=cfg()['food']; ok('nach dem Vortag zählt wieder heute',any(x['n']=='Banane' for x in F['2026-12-25']) and not F.get('2026-12-24'),{k:[x['n'] for x in v] for k,v in F.items()})
-    n.tab('food'); t=n.text('#page'); ok('3× pro Woche: 3 von 3 gezählt','4 von 10 Einnahmen' in t,re.findall(r'\d+ von \d+ Einn\w+',t))
+    n.tab('food'); n.ev('()=>__auf()'); w(300); t=n.text('#page'); ok('3× pro Woche: 3 von 3 gezählt','4 von 10 Einnahmen' in t,re.findall(r'\d+ von \d+ Einn\w+',t))
     n.k('#page [data-a=tab][data-t=supp]',400); n.k('[data-a=suppEdit][data-id=w1]',300); n.k('[data-a=suppDel]',300); n.k('.back',300); n.k('[data-a=fDay][data-v="-1"]',300); t=n.text('#page'); ok('Whey gelöscht: gestern bleiben 24 g Eiweiß','24 / 75 g' in t,t[:300]); n.k('[data-a=fDay][data-v="1"]',300)
     n.k('#page [data-a=tab][data-t=supp]',400)
     def neu(k,dose,mal=1):

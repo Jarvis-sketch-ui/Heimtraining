@@ -16,8 +16,11 @@ vec3 gGrund(){return uDark>.5?vec3(5,5,6)/255.:vec3(245,245,246)/255.;}
 const GRUENDE = {
   // Nacht: fast schwarz, oben ein zarter Schein in Indigo, ganz leicht in der Farbe des Bereichs
   nacht: `vec3 nacht(vec2 q){vec2 u=vec2(q.x/uW,q.y/uVh);
- float a=gS(length((u-vec2(.42+.04*sin(uT*.05),-.12))/vec2(1.2,.50)));vec3 k=mix(vec3(.62,.62,.65),uC[0],.22);
- return uDark>.5?gGrund()+k*a*.105:gGrund()-(1.-k)*a*.10;}`,
+ float t=uT*.05,h=uVh/uW;
+ // drei weiche Lichter: Akzentfarbe oben links, ihre beiden Nachbarn rechts und unten. Die Karten darüber sind durchscheinend
+ float a=gS(length((u-vec2(.16+.05*sin(t),.10))/vec2(.95,.44))),b=gS(length((u-vec2(1.02+.04*cos(t*.8),.46+.03*sin(t*.7)))/vec2(.80,.40))),c=gS(length((u-vec2(.05,.92+.03*cos(t*.6)))/vec2(.90,.36)));
+ if(uDark>.5)return gGrund()+uC[0]*a*.27+uC[1]*b*.20+uC[2]*c*.17;
+ return gGrund()-(1.-uC[0])*a*.20-(1.-uC[1])*b*.17-(1.-uC[2])*c*.15;}`,
   // Tiefsee: Lichtstrahlen fallen von oben durch dunkles Wasser
   tiefsee: `vec3 tiefsee(vec2 q){vec2 u=vec2(q.x/uW,q.y/uVh);float t=exp(-max(u.y+.05,0.)*2.7),a=(q.x-uW*.60)/(q.y+uVh*.52);
  float s=.5+.5*gR(vec2(a*8.+4.3+uT*.010,uT*.013)),f=.5+.5*gR(vec2(a*19.-uT*.014,9.+uT*.011));s=smoothstep(.26,.92,s*.70+f*.30)*(.50+.50*f);

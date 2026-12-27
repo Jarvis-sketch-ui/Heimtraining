@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-W/HhBXxMarHBBE3djJwofC9nkgq1lUlky1YBmj5/l90=' 'sha256-ncH4QIhhwfdTiunjovDDZ90i7VP12Xwzzf+VlA0FAE4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-J4iVKaa45//wsG6vPBp4WN/wKkHrd6UpV+Qaz6xOLlg=' 'sha256-SyctB9Pd2tlHyMQ1HB6a21QnP6J0DDVQ8/9PovWWBZQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -677,7 +677,7 @@ body{--glass:color-mix(in srgb,var(--s1) var(--tone),var(--card))}
 [data-glas] :focus-visible{border-radius:999px}
 #nav{position:fixed;left:50%;width:min(430px,calc(100vw - 24px));margin-left:max(-215px,calc(-50vw + 12px));bottom:calc(14px + env(safe-area-inset-bottom,0px));height:66px;border-radius:33px}
 #nav.glas-tabs>*{font-size:12px!important;letter-spacing:-.02em;height:56px}
-#gear{position:fixed;right:max(14px,calc(50vw - 410px));top:calc(10px + var(--oben));width:48px;height:48px}
+#gear{position:absolute;z-index:3;right:max(14px,calc(50vw - 410px));top:calc(10px + var(--oben));width:48px;height:48px;border-radius:50%;background:var(--well);box-shadow:inset 0 0 0 .5px var(--rand)}
 #gear button{width:100%;height:100%;display:grid;place-items:center}
 #gear svg{stroke-width:1.7}
 #qm{position:fixed;z-index:7;right:max(14px,calc(50vw - 410px));top:calc(10px + var(--oben));width:min(330px,calc(100vw - 28px));padding:16px 20px 20px}
@@ -748,7 +748,7 @@ body.zoom-open #scr,body.ul-open #scr{filter:brightness(.72) saturate(1.05)}
 .card,.tile,.btn,.set{touch-action:pan-y}
 .chips button{touch-action:pan-x pan-y}
 .seg{touch-action:pan-y;position:relative}
-#gear,#rest{touch-action:none;cursor:pointer}
+#rest{touch-action:none}#gear,#rest{cursor:pointer}
 #qm .glas-segment{touch-action:none}
 .card.held{transform:none!important}
 .gelee{will-change:translate,scale;transition:background .2s,color .2s!important;z-index:2}
@@ -972,7 +972,7 @@ h2{letter-spacing:-.022em}
 :root{--fig1:var(--acc);--fig3:#2b3550;--fg-b:#28304a}:root[data-mode="dark"]{--fig1:var(--acc);--fig3:#4b5a84;--fg-b:#dfe5fa}
 .figur.gross{width:min(270px,82%);margin:2px auto 6px}
 /* iPhone-App: Apples Leiste und Zahnrad statt unserer */
-.apple #nav,.apple #gear,.apple #qm,.apple .navbar{display:none!important}.apple #view{padding-bottom:calc(var(--leiste-unten,83px) + 24px)}.apple #rest,.apple #sich{bottom:calc(var(--leiste-unten,83px) + 12px)}
+.apple #nav,.apple .navbar{display:none!important}.apple #view{padding-bottom:calc(var(--leiste-unten,83px) + 24px)}.apple #rest,.apple #sich{bottom:calc(var(--leiste-unten,83px) + 12px)}
 /* Die Person, die vormacht */
 .fig3{display:flex;flex-direction:column;gap:10px}.fgb{position:relative;height:min(92vw,44vh,380px);min-height:230px;border-radius:22px;background:var(--well);overflow:hidden;touch-action:pan-y;cursor:grab}
 .fgc{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}.fig3.da .fgc{opacity:1}.fgo{position:absolute;inset:0;pointer-events:none}
@@ -1119,6 +1119,69 @@ h1{font-size:34px;letter-spacing:-.03em}h2{font-size:20px;font-weight:650}.big{f
 .set.next{animation:none;box-shadow:inset 0 0 0 1.5px var(--acc)!important}
 .wo-ring .fg{filter:none}.rec .prog i,.pb i,.prog i{background:var(--acc)!important;box-shadow:none!important}
 #wo{background:var(--base)}
+/* ---------- v35: Milchglas. Durchscheinende Karten über weichem Farblicht, hinter der Hauptkarte unscharf das Zeichen der Seite ---------- */
+:root{--milch:linear-gradient(165deg,rgba(255,255,255,.78),rgba(255,255,255,.52))}:root[data-mode="dark"]{--milch:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.045))}
+:root[data-milch] #view .card.glass:not(.glass .glass),:root[data-milch] .card.glass{background:var(--milch)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),0 6px 22px rgba(20,20,40,.05)!important}
+:root[data-milch][data-mode="dark"] #view .card.glass:not(.glass .glass),:root[data-milch][data-mode="dark"] .card.glass{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.13),inset 0 1px .5px rgba(255,255,255,.09)!important}
+:root[data-milch][data-muster] #view .card.glass:not(.glass .glass){-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.glass>.hbild{position:absolute;z-index:0;right:-3%;top:min(50%,130px);height:min(118%,230px);width:auto;max-width:72%;margin:0;translate:0 -50%;filter:blur(9px);opacity:.42;fill:var(--acc);stroke:none;pointer-events:none;overflow:visible}.hbild g{fill:none;stroke:var(--acc);stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.glass>.hbild.mitte{right:50%;translate:50% -50%;width:min(94%,430px);height:auto;max-width:none}.glass>.hbild.oben{top:-26px;right:-12px;height:170px;translate:none}:root[data-mode="light"] .glass>.hbild{opacity:.26}
+.mlogo{position:absolute;left:4px;top:3px;height:50px;width:42px;fill:var(--ink)}
+.efuss .row .btn+.btn{margin-top:0}
+#gear svg{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+#view .card.glass>h2,#view .kopfk h2,#view .hkern h2{padding:0}.hkern{display:flex;flex-direction:column;align-items:flex-start;gap:12px}.hkern .btn.block{align-self:stretch}.hkern h2+.muted{margin:-8px 0 0}
+.abok .st{align-self:flex-start}.wrap>.btn.back{justify-self:start;align-self:flex-start;width:auto}
+:root[data-milch] .btn.laufg{background:var(--milch)!important}
+.kopfk{display:flex;flex-direction:column;gap:20px;padding:20px 18px 18px}.kopfk .kr3{padding:0;border-radius:18px}.kopfk h2{margin:0}.kopfk .btn{margin:0}
+.grps[hidden]{display:none}.grpz{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;font-weight:600;font-size:16px;text-align:left;color:var(--ink)}.grpz .chev{color:var(--ink-2);font-weight:400}
+.abok{display:flex;flex-direction:column;gap:14px;padding:20px 18px 8px}.abok h3{font-size:22px;font-weight:650;letter-spacing:-.02em}.abok .tprice{margin:0;line-height:1.1}.abok .tfeat{margin:0;gap:9px}.abok .btn.block{margin:0}.abok .aboi{min-height:48px;margin:-4px 0 0;padding:0;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:16px;color:var(--ink-2);width:100%;text-align:left}.abok .alle{padding-bottom:14px}
+.bogen{display:grid;grid-template-columns:minmax(0,164px) minmax(0,1fr);gap:22px;align-items:center;border-radius:18px}.kopfk .bogen{padding:0}
+.bogen>svg{width:100%;height:auto;display:block;transform:rotate(135deg);overflow:visible}.bogen circle{fill:none;stroke-width:8.4;stroke-linecap:round}.bogen .b1{stroke:var(--b1);background:var(--b1)}.bogen .b2{stroke:var(--b2);background:var(--b2)}.bogen .b3{stroke:var(--b3);background:var(--b3)}.bogen .t{opacity:.24}.bogen .f[data-f="0"]{opacity:0}
+.bwerte{display:flex;flex-direction:column;gap:13px;min-width:0}.bwerte span{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;white-space:nowrap}.bwerte b{font:650 calc(25px*var(--tk,1))/1.05 var(--round);letter-spacing:-.03em}.bwerte small{font-size:calc(16px*var(--tk,1));color:var(--ink-2)}.bwerte p{margin:2px 0 0;display:flex;align-items:center;gap:7px;font-size:calc(16px*var(--tk,1));line-height:1.2;font-weight:500}.bwerte i{width:9px;height:9px;border-radius:50%;flex:none}.bwerte .kurz{display:none}
+@media(max-width:430px){.bwerte .lang{display:none}.bwerte .kurz{display:inline}}@media(max-width:350px){.bogen{gap:16px}}.riesig .bogen{grid-template-columns:minmax(0,1fr)}.riesig .bogen>svg{max-width:190px;margin:auto}
+/* Das verschiebbare Feld jeder Auswahlleiste ist eine Glaslinse wie unten in der Hauptleiste: heller Rand, oben Licht, an den Seiten ein Hauch Farbe */
+:root{--linse:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.62) 48%,rgba(255,255,255,.84));--linsenrand:inset 0 0 0 .5px rgba(255,255,255,.9),inset 1.2px 1.2px 1px -.6px #fff,inset 3px 0 5px -3px rgba(60,190,255,.42),inset -3px 0 5px -3px rgba(190,90,255,.4),inset 0 -5px 9px -6px rgba(20,20,50,.16),0 0 0 .5px rgba(20,20,40,.09),0 4px 12px rgba(20,20,40,.13)}
+:root[data-mode="dark"]{--linse:linear-gradient(180deg,rgba(255,255,255,.27),rgba(255,255,255,.12) 46%,rgba(255,255,255,.2));--linsenrand:inset 0 0 0 .5px rgba(255,255,255,.26),inset 1px 1px .8px -.4px rgba(255,255,255,.85),inset -1px -1px .8px -.4px rgba(255,255,255,.6),inset 4px 0 6px -4px rgba(110,215,255,.7),inset -4px 0 6px -4px rgba(205,140,255,.7),inset 0 0 10px rgba(255,255,255,.07),0 4px 14px rgba(0,0,0,.34)}
+html .seg:not(.etage) button[aria-pressed="true"],html .seg.glass:not(.etage) button[aria-pressed="true"],html .linse{background:var(--linse);box-shadow:var(--linsenrand)}
+html .linse.gross{box-shadow:var(--linsenrand),0 10px 26px rgba(0,0,0,.3)}
+#view .seg:not(.glass):not(.etage){box-shadow:inset 0 0 0 .5px var(--rand),inset 0 1px 3px rgba(0,0,0,.14)}
+html:root[data-mode] #view .aslot .card.abok.tier-pro{padding-top:22px;box-shadow:inset 0 0 0 1.5px var(--acc),0 10px 34px color-mix(in srgb,var(--acc) 22%,transparent)!important}.abok .emp{align-self:flex-start;padding:5px 11px;border-radius:99px;background:var(--fl);color:var(--auf);font-size:16px;font-weight:650;line-height:1.2}.abok .kopfz{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.protip{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+/* ---------- v35: Raster und Schriftstufen. Abstände in 8er-Schritten (halbe Stufe 4), Schrift 16 20 24 32 40 56 ---------- */
+#view{padding-left:16px;padding-right:16px}.wrap{gap:16px}.widgets,.tiles,.two{gap:16px}
+.card{border-radius:24px;padding:16px}.card.tile,.widgets .card{padding:16px}.top{padding:64px 8px 0}.top>.row{right:56px;top:2px}.mlogo{left:8px;top:2px}
+#view h1{font-size:calc(40px*var(--tk,1));line-height:1.2}#view h2{font-size:calc(20px*var(--tk,1));line-height:1.2}#view h3{font-size:calc(20px*var(--tk,1));line-height:1.2}#view .big{font-size:calc(32px*var(--tk,1));line-height:1.25}
+#view .card p,#view .muted{line-height:1.5}#view .label{line-height:1.5;margin-bottom:0}
+.btn{min-height:48px}.btn.block,.btn.go{min-height:56px}.btn.small{min-height:48px;padding:0 16px}.btn.laufg{min-height:64px}.mehr{min-height:48px}
+#view .falt{margin:-8px 0!important}#view .falt button{min-height:64px;padding:0 8px}#view .falt+.falt{margin-top:-16px!important}#view .falt+:not(.falt){margin-top:0}
+#view .chips{gap:8px;padding:0 16px}.pseg{margin:0}
+/* Bühne: der Hauptbereich jeder Seite geht von Rand zu Rand, dahinter weiches Licht und groß das Zeichen der Seite */
+.mitb>*{position:relative;z-index:1}#view .mitb>.buehne{position:relative;z-index:0;isolation:isolate;overflow:visible;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;padding:8px 8px 32px;margin-bottom:8px}
+.buehne>:not(.hlicht){position:relative}.buehne{--ink-2:#4c4c55}:root[data-mode="dark"] .buehne{--ink-2:#c2c2cc}.hlicht{position:absolute;z-index:-1;left:calc(50% - 50vw);right:calc(50% - 50vw);top:-640px;bottom:0;overflow:hidden;border-radius:0 0 32px 32px;pointer-events:none;
+ background:radial-gradient(100% 320px at 50% 100%,color-mix(in srgb,var(--acc) 15%,transparent),transparent),linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.62));box-shadow:0 .5px 0 rgba(20,20,50,.1),0 24px 48px -24px color-mix(in srgb,var(--acc) 34%,transparent)}
+:root[data-mode="dark"] .hlicht{background:radial-gradient(100% 320px at 50% 100%,color-mix(in srgb,var(--acc) 20%,transparent),transparent),linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.055));box-shadow:0 .5px 0 rgba(255,255,255,.14),0 24px 56px -24px color-mix(in srgb,var(--acc) 42%,transparent)}
+.hlicht>.hbild{position:absolute;right:-24px;bottom:16px;height:264px;width:auto;max-width:none;filter:blur(14px);opacity:.32;fill:var(--acc);pointer-events:none;overflow:visible}.hlicht>.hbild.mitte{right:50%;translate:50% 0;bottom:56px;width:min(116vw,560px);height:auto}.hlicht>.hbild.oben{height:200px;bottom:auto;top:560px}:root[data-mode="light"] .hlicht>.hbild{opacity:.2}
+#view .buehne h2{padding:0;font-size:calc(24px*var(--tk,1));line-height:1.333}#view .buehne.haupt .big{font-size:calc(56px*var(--tk,1));line-height:1.143}
+.kopfk{gap:24px}.hkern{gap:16px}.bogen{gap:24px}.bwerte{gap:16px}.bwerte b{font-size:calc(24px*var(--tk,1));line-height:1.333}.bwerte p{line-height:1.5;gap:8px;margin:0}.bwerte i{width:8px;height:8px}
+.abok{gap:16px;padding:24px 16px 8px}#view .abok h3{font-size:calc(24px*var(--tk,1));line-height:1.333}.abok .tfeat{gap:8px}#view .tprice b{font-size:calc(40px*var(--tk,1));line-height:1.2}
+@media(min-width:700px){.hlicht{left:-28px;right:-28px}}
+.apos{display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:-8px -16px;--sw:min(312px,79vw);padding:16px calc(50% - var(--sw)/2) 24px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.apos::-webkit-scrollbar{display:none}.apos,.apos *{touch-action:pan-x pan-y!important}
+.aslot{flex:0 0 var(--sw);scroll-snap-align:center;scroll-snap-stop:always;transform-origin:50% 50%;will-change:transform,opacity;display:flex}.aslot>.card{width:100%;margin:0;padding:24px 20px 8px}.aslot .aboi{margin-top:auto}
+.adots{display:flex;justify-content:center;margin:-16px 0 -8px}.adots button{width:44px;height:44px;display:grid;place-items:center}.adots i{width:8px;height:8px;border-radius:8px;background:var(--ink-3);transition:width .35s var(--soft),background .35s}.adots [aria-current=true] i{width:24px;background:var(--ink)}
+@media(min-width:1000px){.apos{justify-content:center;padding-left:16px;padding-right:16px}}
+.euz{align-items:center}.euz .fig3s,.euz .figur{width:72px;height:72px;flex:none;border-radius:14px;overflow:hidden}.euz .ohne{background:var(--well)}.euz .grow{min-width:0;overflow-wrap:break-word;hyphens:auto}.euz .num{display:block;color:var(--ink-2);font-weight:500;margin-top:2px}
+.ebild{position:relative;display:block;height:176px}.ebild>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;animation:bildrein .4s var(--soft) both}.ebild .weg{opacity:0;transition:opacity .25s}.ebild img{height:144px;width:144px;object-fit:contain}.ebild b{font-size:16px;font-weight:500;color:var(--ink-2);text-align:center}@keyframes bildrein{from{opacity:0;transform:scale(.94)}}
+.elauf{display:block;height:4px;border-radius:4px;background:var(--well);overflow:hidden}.elauf i{display:block;height:100%;border-radius:4px;background:var(--ink);transform-origin:0 50%;animation:elauf linear both}@keyframes elauf{from{transform:scaleX(0)}}
+@media(max-height:740px){.ebau{gap:20px}.ebild{height:132px}.ebild img{width:100px;height:100px}}@media(max-height:560px){.ebild{display:none}}
+.tkarte .ebar i{flex:none;background:#fff}
+.chkrow i{box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+/* Bewegung: ruhig, kurz, alles aus einer Richtung */
+@media(prefers-reduced-motion:no-preference){
+.enter>:not(.seg):not(.top):not(.apos){animation:kommt .55s var(--soft) backwards}.enter>:nth-child(3){animation-delay:.05s}.enter>:nth-child(4){animation-delay:.1s}.enter>:nth-child(5){animation-delay:.15s}.enter>:nth-child(6){animation-delay:.2s}.enter>:nth-child(n+7){animation-delay:.25s}
+.enter>.buehne{animation-name:hell!important}.enter>.buehne>:not(.hlicht){animation:kommt .6s .06s var(--soft) backwards}.enter .hlicht>.hbild{animation:schaerfe 1.5s var(--soft) backwards}
+.enter .mlogo{animation:logoein .7s var(--soft) backwards}.falt .chev{transition:rotate .3s var(--soft)}.falt button:active .chev{rotate:90deg}
+.btn:active{filter:brightness(1.08)}}
+@keyframes kommt{from{opacity:0;transform:translateY(20px)}}@keyframes hell{from{opacity:0}}@keyframes schaerfe{from{opacity:0;scale:.82;filter:blur(40px)}}@keyframes logoein{from{opacity:0;transform:translateY(-8px) scale(.9)}}
 /* ---------- v34: Anmelden, Tour, Fragen, Start-Liste. Schlicht: eine Karte, ein Knopf, nichts Mittiges ---------- */
 .abtn{display:block;width:100%;min-height:54px;padding:12px 18px;border-radius:15px;background:var(--ink);color:var(--base);font-size:17px;font-weight:600;line-height:1.25}.abtn:active{transform:scale(.985);opacity:.85}.abtn:disabled{opacity:.45}.abtn.zwei{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rand)}
 :root{--rand:rgba(20,20,40,.16)}:root[data-mode="dark"]{--rand:rgba(255,255,255,.15)}
@@ -1274,9 +1337,8 @@ body:is(.sheet-open,.wo-open,.zoom-open,.ul-open,.einr-open) #tipp{display:none}
 })();
 </script>
 <!--ENDE-START-->
-<div id="rand" aria-hidden="true"></div><canvas id="grund" aria-hidden="true"></canvas><div id="scr"><div id="page" data-glas-seite><canvas id="aurora" aria-hidden="true"></canvas><main id="view"></main></div></div>
+<div id="rand" aria-hidden="true"></div><canvas id="grund" aria-hidden="true"></canvas><div id="scr"><div id="page" data-glas-seite><canvas id="aurora" aria-hidden="true"></canvas><main id="view"></main><div id="gear"><button aria-label="Schnellmenü"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div></div>
 <div class="navbar" aria-hidden="true"></div>
-<div data-glas id="gear"><button aria-label="Schnellmenü"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 <div data-glas="panel" data-glas-von="#gear" id="qm" role="dialog" aria-label="Schnellmenü">
   <header><b>Schnellmenü</b><button data-glas-zu aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
   <p class="ql">Darstellung</p>
@@ -1292,7 +1354,7 @@ body:is(.sheet-open,.wo-open,.zoom-open,.ul-open,.einr-open) #tipp{display:none}
   <button data-t="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg>Heute</button>
   <button data-t="plan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="4"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>Plan</button>
   <button data-t="food"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V13H17"/></svg>Essen</button>
-  <button data-t="coach"><svg viewBox="0 0 24 24"><path d="M9 8.2h11.5v4.3h-6.1A5.9 5.9 0 1 1 9 8.2z"/><circle cx="8.8" cy="14" r="1.7"/><path d="M13.2 8.2V5"/></svg>Coach</button>
+  <button data-t="coach"><svg viewBox="0 0 24 24"><path d="M10.2 4.2l1.9 5.4 5.4 1.9-5.4 1.9-1.9 5.4-1.9-5.4-5.4-1.9 5.4-1.9z"/><path d="M18.3 14.6l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg>Coach</button>
   <button data-t="stats"><svg viewBox="0 0 24 24"><path d="M6 20v-7M12 20V5M18 20v-10"/></svg>Fortschritt</button>
 </nav>
 <div id="sheetwrap" class="sheet-wrap" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -1449,7 +1511,7 @@ function kachel(n){
   // Alles wird im Verhältnis zur Seite gemessen, so stimmt es auch, während sie noch hereingleitet
   const pr=page.getBoundingClientRect(),z=page.offsetWidth/(pr.width||1),W=VW,von=pr.top+n*KH/z,bis=von+KH/z,oy=0,g=kg;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,kc.width,kc.height);
   const sz=SZ&&SZ.da();if(!sz){const bg=getComputedStyle(document.body).backgroundColor;g.fillStyle=klar(bg)?'#fff':bg;g.fillRect(0,0,kc.width,kc.height)}g.setTransform(KD*z,0,0,KD*z,-pr.left*z*KD,-von*z*KD);
-  const walk=e=>{if(e.hasAttribute('data-glas')||/^(STYLE|SCRIPT|TEMPLATE|NOSCRIPT)$/.test(e.tagName)||(sz&&e.id==='aurora'))return;const b=e.getBoundingClientRect();if(b.height>0&&(b.bottom<von-60||b.top>bis+60))return;
+  const walk=e=>{if(e.hasAttribute('data-glas')||e.classList.contains('hbild')||/^(STYLE|SCRIPT|TEMPLATE|NOSCRIPT)$/.test(e.tagName)||(sz&&e.id==='aurora'))return;const b=e.getBoundingClientRect();if(b.height>0&&(b.bottom<von-60||b.top>bis+60))return;
     const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||s.position==='fixed'||+s.opacity===0)return;
     const x=b.left,y=b.top-oy,R=Math.min(parseFloat(s.borderTopLeftRadius)*(/%/.test(s.borderTopLeftRadius)?b.width/100:1)||0,b.width/2,b.height/2);
     const drin=y<bis&&y+b.height>von;if(!drin&&!e.children.length)return;
@@ -2336,17 +2398,16 @@ function forecast(ex) {
 
 /* ---------- views ---------- */
 const view = $('#view'), scr = $('#scr');
-// Seite oben über den Rand gezogen: das Zahnrad wandert mit wie alles andere
-let ueberzug = 0; scr.addEventListener('scroll', () => { const y = Math.max(0, -scr.scrollTop); if (y === ueberzug || !window.Glas) return; ueberzug = y; window.Glas.zug('#gear', 0, y, true); }, { passive: true });
 const syncLabels = { init:['busy','Verbinde'], ok:['ok','Synchron'], saving:['busy','Speichert'], local:['','Lokal'], offline:['err','Nicht erreichbar'], error:['err','Sync-Fehler'] };
 let syncState = 'init';
 // Ein Kreis: f = Füllstand von 0 bis 1. Drei gleich große nebeneinander, bewusst nicht ineinander wie Apples Ringe (die darf keine andere App nachbauen)
 const kreis = (i, je) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" pathLength="100" class="t"/><circle cx="50" cy="50" r="44" pathLength="100" class="f b${i + 1}" ${je}/></svg>`;
 const syncChip = () => { const [c, l] = syncLabels[syncState]; return c !== 'err' ? '' : `<button class="chip glass sdot" data-a="tab" data-t="more" aria-label="${l}" title="${l}"><i class="dot ${c}"></i></button>`; };
-const head = (title, eyebrow) => `<header class="top" id="top"><div style="min-width:0">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h1>${title}</h1></div><div class="row" style="gap:8px;flex-wrap:nowrap">${syncChip()}${rankBtn()}</div></header>`;
+const MLOGO = '<path d="M50 9.6L50.3 9.6L50.6 9.6L50.9 9.6L51.2 9.6L51.4 9.6L51.7 9.5L52 9.5L52.2 9.5L52.5 9.4L52.8 9.4L53 9.3L53.2 9.3L53.5 9.2L53.7 9.1L53.9 9L54.1 8.9L54.3 8.9L54.5 8.8L54.7 8.7L54.9 8.5L55.1 8.4L55.3 8.3L55.4 8.2L55.6 8L55.7 7.9L55.9 7.7L56 7.6L56.1 7.4L56.2 7.2L56.4 7L56.4 6.8L56.5 6.6L56.5 6.5L56.6 6.3L56.6 6.1L56.7 5.9L56.7 5.7L56.7 5.5L56.7 5.3L56.8 5.1L56.8 4.9L56.8 4.7L56.8 4.5L56.8 4.3L56.9 4.1L56.9 3.9L56.9 3.7L57 3.5L57 3.3L57.1 3.1L57.1 2.9L57.2 2.7L57.3 2.5L57.4 2.4L57.5 2.2L57.6 2L57.8 1.8L57.9 1.6L58.1 1.4L58.3 1.2L58.5 1L58.7 0.9L58.9 0.7L59.1 0.6L59.3 0.5L59.5 0.4L59.7 0.3L59.9 0.2L60.1 0.1L60.3 0.1L60.5 0.1L60.7 0L60.9 0L61.1 0L61.3 0L61.5 0L61.6 0L61.8 0.1L62 0.1L62.1 0.2L62.3 0.3L62.5 0.4L62.6 0.5L62.7 0.6L62.8 0.7L62.9 0.8L63.1 0.9L63.1 1.1L63.2 1.3L63.3 1.4L63.4 1.7L63.4 2L63.5 2.3L63.5 2.5L63.6 2.8L63.6 3.1L63.6 3.4L63.7 3.6L63.7 3.9L63.8 4.1L63.8 4.4L63.9 4.6L63.9 4.9L64 5.1L64 5.4L64.1 5.6L64.2 5.8L64.2 6.1L64.3 6.3L64.4 6.5L64.6 6.7L64.7 6.9L64.8 7.1L65 7.2L65.1 7.4L65.3 7.6L65.5 7.7L65.7 7.9L65.9 8L66.2 8.1L67.3 7.9L68.5 7.8L69.7 7.7L70.9 7.5L72.1 7.4L73.3 7.3L74.5 7.2L75.7 7.1L76.9 7.1L78.1 7L79.3 7L80.5 7L81.7 6.9L82.9 7L84.1 7L85.2 7.1L86.4 7.1L87.5 7.2L88.7 7.4L89.8 7.5L90.9 7.7L92 7.9L93.1 8.2L94.1 8.5L95.1 8.8L96.1 9.2L97.1 9.6L98.1 10.1L99 10.5L99.9 11.1L99.9 11.1L99.9 11.2L100 11.2L100 11.2L100 11.3L100 11.3L100 11.4L100 11.4L100 11.5L100 11.5L100 11.6L99.9 11.6L99.9 11.7L99.9 11.7L99.8 11.8L99.8 11.9L99.8 11.9L99.7 12L99.7 12L99.6 12.1L99.5 12.1L99.5 12.2L99.4 12.2L99.3 12.3L99.3 12.3L99.2 12.4L99.1 12.4L99 12.5L98.9 12.5L98.8 12.6L98 13L97.1 13.5L96.2 14L95.3 14.4L94.4 14.9L93.5 15.5L92.7 16L91.8 16.5L90.9 17L90 17.6L89.2 18.1L88.3 18.7L87.5 19.2L86.6 19.8L85.8 20.4L84.9 21L84.1 21.6L83.2 22.2L82.4 22.7L81.6 23.3L80.8 23.9L80 24.5L79.2 25.2L78.4 25.8L77.6 26.4L76.8 27L76 27.6L75.3 28.2L74.5 28.8L73.8 29.4L73.1 30L72.5 30.5L71.8 31.1L71.1 31.6L70.5 32.2L69.8 32.7L69.2 33.2L68.5 33.8L67.9 34.3L67.3 34.8L66.7 35.4L66.1 35.9L65.4 36.4L64.8 36.9L64.2 37.5L63.6 38L63.1 38.5L62.5 39L61.9 39.5L61.4 40.1L60.8 40.6L60.3 41.1L59.7 41.6L59.2 42.2L58.7 42.7L58.2 43.2L57.7 43.8L57.2 44.3L56.7 44.9L56.2 45.4L56 45.7L55.8 46L55.6 46.3L55.4 46.6L55.2 46.8L55 47.1L54.8 47.4L54.6 47.6L54.4 47.9L54.3 48.2L54.1 48.5L53.9 48.7L53.8 49L53.7 49.2L53.5 49.5L53.4 49.8L53.3 50.1L53.2 50.3L53.1 50.6L53 50.9L52.9 51.1L52.9 51.4L52.8 51.7L52.7 51.9L52.7 52.2L52.6 52.5L52.6 52.8L52.6 53.1L52.5 53.4L52.5 53.7L52.5 54L52.5 54.3L52.6 54.7L52.6 55L52.6 55.4L52.6 55.7L52.7 56.1L52.7 56.4L52.8 56.8L52.8 57.2L52.9 57.5L53 57.9L53.1 58.3L53.1 58.6L53.2 59L53.3 59.4L53.4 59.8L53.6 60.2L53.7 60.6L53.8 61L53.9 61.4L54.1 61.8L54.2 62.2L54.4 62.6L54.5 62.9L54.7 63.4L54.9 63.8L55 64.2L55.2 64.6L55.4 65L55.4 65L55.4 65.1L55.4 65.1L55.5 65.2L55.5 65.2L55.5 65.2L55.5 65.3L55.5 65.3L55.5 65.3L55.5 65.4L55.5 65.4L55.5 65.4L55.5 65.5L55.5 65.5L55.5 65.5L55.5 65.5L55.5 65.5L55.4 65.5L55.4 65.6L55.4 65.6L55.4 65.6L55.4 65.6L55.4 65.6L55.4 65.6L55.4 65.6L55.4 65.6L55.4 65.6L55.3 65.6L55.3 65.6L55.3 65.6L55.3 65.6L55.3 65.6L55.3 65.6L55.3 65.6L55.3 65.6L55.2 65.6L55.2 65.6L55.2 65.6L55.2 65.6L55.2 65.6L55.1 65.6L55.1 65.6L55.1 65.5L55.1 65.5L55 65.5L55 65.5L55 65.5L54.9 65.5L54.9 65.4L54.9 65.4L54.8 65.4L54.8 65.3L54.8 65.3L54.7 65.3L54.7 65.2L54.7 65.2L54.6 65.2L54.6 65.1L54.6 65.1L54.5 65L54.5 65L54.2 64.6L54 64.2L53.7 63.8L53.5 63.4L53.3 62.9L53 62.6L52.8 62.2L52.6 61.8L52.4 61.4L52.2 61L52 60.6L51.8 60.2L51.6 59.8L51.4 59.4L51.2 59L51 58.6L50.8 58.3L50.7 57.9L50.5 57.5L50.3 57.2L50.2 56.8L50 56.4L49.8 56.1L49.7 55.7L49.5 55.4L49.4 55L49.3 54.7L49.1 54.3L49 54L48.8 53.7L48.7 53.4L48.6 53.1L48.4 52.8L48.3 52.5L48.2 52.2L48 51.9L47.9 51.7L47.8 51.4L47.6 51.1L47.5 50.9L47.3 50.6L47.2 50.3L47 50.1L46.8 49.8L46.7 49.5L46.5 49.2L46.3 49L46.2 48.7L46 48.5L45.8 48.2L45.6 47.9L45.4 47.6L45.2 47.4L45 47.1L44.8 46.8L44.6 46.6L44.4 46.3L44.2 46L44 45.7L43.8 45.4L43.3 44.9L42.8 44.3L42.3 43.8L41.8 43.2L41.3 42.7L40.8 42.2L40.3 41.6L39.7 41.1L39.2 40.6L38.6 40.1L38.1 39.5L37.5 39L36.9 38.5L36.4 38L35.8 37.5L35.2 36.9L34.6 36.4L33.9 35.9L33.3 35.4L32.7 34.8L32.1 34.3L31.5 33.8L30.8 33.2L30.2 32.7L29.5 32.2L28.9 31.6L28.2 31.1L27.5 30.5L26.9 30L26.2 29.4L25.5 28.8L24.7 28.2L24 27.6L23.2 27L22.4 26.4L21.6 25.8L20.8 25.2L20 24.5L19.2 23.9L18.4 23.3L17.6 22.7L16.8 22.2L15.9 21.6L15.1 21L14.2 20.4L13.4 19.8L12.5 19.2L11.7 18.7L10.8 18.1L10 17.6L9.1 17L8.2 16.5L7.3 16L6.5 15.5L5.6 14.9L4.7 14.4L3.8 14L2.9 13.5L2 13L1.2 12.6L1.1 12.5L1 12.5L0.9 12.4L0.8 12.4L0.7 12.3L0.7 12.3L0.6 12.2L0.5 12.2L0.5 12.1L0.4 12.1L0.3 12L0.3 12L0.2 11.9L0.2 11.9L0.2 11.8L0.1 11.7L0.1 11.7L0.1 11.6L0 11.6L0 11.5L0 11.5L0 11.4L0 11.4L0 11.3L0 11.3L0 11.2L0 11.2L0.1 11.2L0.1 11.1L0.1 11.1L1 10.5L1.9 10.1L2.9 9.6L3.9 9.2L4.9 8.8L5.9 8.5L6.9 8.2L8 7.9L9.1 7.7L10.2 7.5L11.3 7.4L12.5 7.2L13.6 7.1L14.8 7.1L15.9 7L17.1 7L18.3 6.9L19.5 7L20.7 7L21.9 7L23.1 7.1L24.3 7.1L25.5 7.2L26.7 7.3L27.9 7.4L29.1 7.5L30.3 7.7L31.5 7.8L32.7 7.9L33.8 8.1L34.1 8L34.3 7.9L34.5 7.7L34.7 7.6L34.9 7.4L35 7.2L35.2 7.1L35.3 6.9L35.4 6.7L35.6 6.5L35.7 6.3L35.8 6.1L35.8 5.8L35.9 5.6L36 5.4L36 5.1L36.1 4.9L36.1 4.6L36.2 4.4L36.2 4.1L36.3 3.9L36.3 3.6L36.4 3.4L36.4 3.1L36.4 2.8L36.5 2.5L36.5 2.3L36.6 2L36.6 1.7L36.7 1.4L36.8 1.3L36.9 1.1L36.9 0.9L37.1 0.8L37.2 0.7L37.3 0.6L37.4 0.5L37.5 0.4L37.7 0.3L37.9 0.2L38 0.1L38.2 0.1L38.4 0L38.5 0L38.7 0L38.9 0L39.1 0L39.3 0L39.5 0.1L39.7 0.1L39.9 0.1L40.1 0.2L40.3 0.3L40.5 0.4L40.7 0.5L40.9 0.6L41.1 0.7L41.3 0.9L41.5 1L41.7 1.2L41.9 1.4L42.1 1.6L42.2 1.8L42.4 2L42.5 2.2L42.6 2.4L42.7 2.5L42.8 2.7L42.9 2.9L42.9 3.1L43 3.3L43 3.5L43.1 3.7L43.1 3.9L43.1 4.1L43.2 4.3L43.2 4.5L43.2 4.7L43.2 4.9L43.2 5.1L43.3 5.3L43.3 5.5L43.3 5.7L43.3 5.9L43.4 6.1L43.4 6.3L43.5 6.5L43.5 6.6L43.6 6.8L43.6 7L43.8 7.2L43.9 7.4L44 7.6L44.1 7.7L44.3 7.9L44.4 8L44.6 8.2L44.7 8.3L44.9 8.4L45.1 8.5L45.3 8.7L45.5 8.8L45.7 8.9L45.9 8.9L46.1 9L46.3 9.1L46.5 9.2L46.8 9.3L47 9.3L47.2 9.4L47.5 9.4L47.8 9.5L48 9.5L48.3 9.5L48.6 9.6L48.8 9.6L49.1 9.6L49.4 9.6L49.7 9.6L50 9.6Z"/>', MLOGOV = '0 0 100 65.6';
+const head = (title, eyebrow) => `<header class="top" id="top"><svg class="mlogo" viewBox="${MLOGOV}" aria-hidden="true">${MLOGO}</svg><div style="min-width:0">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h1>${title}</h1></div><div class="row" style="gap:8px;flex-wrap:nowrap">${syncChip()}${rankBtn()}</div></header>`;
 // Lavendel ist seit Version 34 der Standard. „blue“ war vorher bei allen voreingestellt und zählt deshalb nur, wenn es danach gewählt wurde (akz)
 const akz = () => { const s = S.cfg.set, a = s.akz === 'black' ? 'weiss' : s.akz || (s.accent === 'blue' ? '' : s.accent === 'black' ? 'weiss' : s.accent); return ACCENTS[a] ? a : 'lila'; };
-const kGlas = () => !!S.cfg.set.kg; // Karten aus Glas statt ruhig und deckend
+const kArt = () => { const s = S.cfg.set; return ['ruhig', 'milch', 'glas'].includes(s.kt) ? s.kt : s.kg ? 'glas' : 'milch'; }, kGlas = () => kArt() === 'glas'; // Karten: deckend, durchscheinend (Standard) oder gerechnetes Glas
 const TITLES = { today: 'Heute', plan: 'Plan', coach: 'Coach', stats: 'Statistik', more: 'Einstellungen' };
 /* one colour pair per exercise, like the rings in Apple Fitness */
 const PAL = [['var(--acc)', 'var(--acc-2)']]; // eine Akzentfarbe für alles, die Übungen haben keine eigenen Farben mehr
@@ -2390,7 +2451,8 @@ function vToday() {
     { l: 'Sätze', c: 'var(--b1)', n: done, of: planned || '–', f: planned ? done / planned : (day.length ? 1 : 0) },
     r2time ? { l: 'Sekunden', c: 'var(--b2)', n: secs, of: pSecs, f: secs / pSecs } : { l: '<span class="lang">Wiederholungen</span><span class="kurz" aria-hidden="true">Wdh.</span>', c: 'var(--b2)', n: reps, of: pReps || '–', f: pReps ? reps / pReps : (reps ? 1 : 0) },
     { l: 'Woche', c: 'var(--b3)', n: wkPlan ? wkDone : wkPlus, of: wkPlan || '–', f: wkPlan ? wkDone / wkPlan : wkPlus ? 1 : 0 }];
-  const ringsCard = `<div class="card glass kr3 tap" id="ringsCard" data-a="zoom" data-k="rings" role="button" tabindex="0" aria-label="Details zu heute">${R3.map((r, k) => `<div><span class="kr">${kreis(k, `data-ring="${k}" stroke-dasharray="100" stroke-dashoffset="${(100 * (1 - (ui.rp[k] || 0))).toFixed(2)}" data-f="${Math.min(1, r.f)}"`)}<span><b>${r.n}</b>${r.of === '–' ? '' : `<small>von ${r.of}</small>`}</span></span><p>${r.l}</p></div>`).join('')}</div>`;
+  // Drei Bögen ineinander, unten offen: geschlossene Ringe ineinander sind Apples Zeichen und im App Store nicht erlaubt
+  const ringsCard = `<div class="bogen tap" id="ringsCard" data-a="zoom" data-k="rings" role="button" tabindex="0" aria-label="Details zu heute"><svg viewBox="0 0 100 100" aria-hidden="true">${R3.map((r, k) => { const c = `cx="50" cy="50" r="${45 - k * 12}" pathLength="100"`; return `<circle ${c} class="t b${k + 1}" stroke-dasharray="75 100"/><circle ${c} class="f b${k + 1}" data-ring="${k}" stroke-dasharray="75 100" stroke-dashoffset="${(75 * (1 - (ui.rp[k] || 0))).toFixed(2)}" data-f="${Math.min(1, r.f)}"/>`; }).join('')}</svg><div class="bwerte">${R3.map((r, k) => `<div><span><b>${r.n}</b>${r.of === '–' ? '' : `<small>von ${r.of}</small>`}</span><p><i class="b${k + 1}"></i>${r.l}</p></div>`).join('')}</div></div>`;
   const last14 = Array.from({ length: 14 }, (_, i) => (cache().byDay[addDays(t, i - 13)] || []).length), mx = Math.max(1, ...last14);
   const spark = `<svg class="spark" viewBox="0 0 130 28" preserveAspectRatio="none" aria-hidden="true"><path stroke="var(--ring3)" d="${smooth(last14.map((v, i) => [2 + i * 9.7, 25 - v / mx * 22]))}"/></svg>`;
   const wk7 = last14.slice(7).reduce((a, v) => a + v, 0);
@@ -2398,45 +2460,43 @@ function vToday() {
   const onboarding = `<article class="card glass"><h3>Dein Plan ist noch leer</h3><p class="muted" style="margin:6px 0 14px">Drei kurze Fragen, dann steht er.</p><div class="row"><button class="btn primary" data-a="einAuf">Plan erstellen</button><button class="btn" data-a="tab" data-t="plan">Selbst anlegen</button></div></article>`;
   const min = L => { const R = L.map(it => ({ ...it, sets: it.sets - Math.min(it.sets, satz(it).length), type: exBy(it.x).type })), sk = R.filter(i => i.cal), nm = R.filter(i => !i.cal); return (nm.length ? planMin(nm) : 0) + (sk.length ? calMin(sk) : 0); }, krank = chkOf(t).k && planned > done, hat = cache().all.length || (S.cfg.runs || []).length;
   const klein = (a, k, l) => `<button class="btn small" data-a="${a}"${k ? ` data-k="${k}"` : ''}>${l}</button>`;
-  const training = items.length ? `<article class="card glass tag"><h2>${krank ? 'Heute ist Pause' : planned > done ? `${done ? 'Noch ' : ''}${zahl(offen.length, 'Übung', 'Übungen')}, etwa ${min(offen)} Minuten` : 'Für heute geschafft'}</h2>${krank ? '<p class="muted">Du bist krank. Deine Serie bleibt stehen. Fang erst wieder an, wenn du 1 bis 2 Tage ohne Beschwerden bist.</p>' : planned > done ? `<button class="btn primary block go" data-a="woStart">${done ? 'Training fortsetzen' : 'Training starten'}</button>` : `<p class="muted">${zahl(done, 'Satz', 'Sätze')} in ${zahl(items.length, 'Übung', 'Übungen')}. Stark.</p>`}<div class="uebl">${cards}</div></article><div class="row hilfz">${klein('rtStart', 'warm', 'Aufwärmen')}${klein('rtStart', 'stretch', 'Dehnen')}${klein('adjOpen', '', 'Anpassen')}${moveBtn()}</div>` : `${ruheCard()}<div class="row hilfz">${klein('rtStart', 'stretch', 'Dehnen')}</div>`;
+  const kopfT = items.length ? `<h2>${krank ? 'Heute ist Pause' : planned > done ? `${done ? 'Noch ' : ''}${zahl(offen.length, 'Übung', 'Übungen')}, etwa ${min(offen)} Minuten` : 'Für heute geschafft'}</h2>${krank ? '<p class="muted">Du bist krank. Deine Serie bleibt stehen. Fang erst wieder an, wenn du 1 bis 2 Tage ohne Beschwerden bist.</p>' : planned > done ? `<button class="btn primary block go" data-a="woStart">${done ? 'Training fortsetzen' : 'Training starten'}</button>` : `<p class="muted">${zahl(done, 'Satz', 'Sätze')} in ${zahl(items.length, 'Übung', 'Übungen')}. Stark.</p>`}` : ruheCard();
+  const ringe = !(planEmpty() && !hat), haupt = ringe || kopfT ? `<article class="card glass haupt kopfk">${ringe ? ringsCard : ''}${kopfT ? `<div class="hkern">${kopfT}</div>` : ''}</article>` : '';
+  const hilfz = `<div class="row hilfz">${items.length ? klein('rtStart', 'warm', 'Aufwärmen') : ''}${klein('rtStart', 'stretch', 'Dehnen')}${items.length ? klein('adjOpen', '', 'Anpassen') + moveBtn() : ''}</div>`;
+  // Von allen Hinweisen steht nur der wichtigste da, die anderen kommen mit „Mehr anzeigen“
+  const tipps = [adjCard(), schritteCard(), tourCard(), dl ? `<article class="card glass ins"><span class="st good">Leicht</span><div><b>Leichte Woche bis ${longDate(dl.b)}</b><span class="muted">Ein Satz weniger, alles etwas leichter.</span></div></article>` : '', chkCard(), calToday(), progToday(),
+    (w === 6 && day.length) || (w === 0 && cache().all.some(e => e.d >= addDays(t, -7) && e.d < t)) ? `<button class="card glass teaser" data-a="review"><span class="glyph">★</span><span class="grow"><b>Dein Wochenrückblick</b></span><span class="muted">›</span></button>` : ''].filter(x => x && x.trim());
+  const woche = hat ? `<section class="widgets"><div class="card glass w-week tap" data-a="zoom" data-k="week" role="button" tabindex="0" aria-label="Details zur Woche"><div class="row between" style="padding-right:18px"><p class="label" style="margin:0">Diese Woche</p><p class="muted num">${wkPlan ? `${wkDone} von ${wkPlan} ${wkPlan === 1 ? 'Training' : 'Trainings'}${wkPlus ? ', ' + wkPlus + ' extra' : ''}` : wkPlus === 1 ? '1 Training' : wkPlus + ' Trainings'}</p></div><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><div class="week">${wk}</div></div></section>` : '';
   return `<div class="wrap">${head('Heute')}${syncHinw()}
-  ${planEmpty() && !hat ? '' : ringsCard}
   ${APPC.c.banner && window.HT_SITE ? `<article class="card glass banner"><p>${esc(APPC.c.banner)}</p></article>` : ''}
   ${planEmpty() && !calC() ? onboarding : ''}
-  ${training}
-  ${schritteCard()}
-  ${tourCard()}
-  ${dl ? `<article class="card glass ins"><span class="st good">Leicht</span><div><b>Leichte Woche bis ${longDate(dl.b)}</b><span class="muted">Ein Satz weniger, alles etwas leichter.</span></div></article>` : ''}
-  ${adjCard()}
-  ${progToday()}${calToday()}
-  ${chkCard()}
-  ${(w === 6 && day.length) || (w === 0 && cache().all.some(e => e.d >= addDays(t, -7) && e.d < t)) ? `<button class="card glass teaser" data-a="review"><span class="glyph">★</span><span class="grow"><b>Dein Wochenrückblick</b></span><span class="muted">›</span></button>` : ''}
-  ${hat ? `<section class="widgets"><div class="card glass w-week tap" data-a="zoom" data-k="week" role="button" tabindex="0" aria-label="Details zur Woche"><div class="row between" style="padding-right:18px"><p class="label" style="margin:0">Diese Woche</p><p class="muted num">${wkPlan ? `${wkDone} von ${wkPlan} ${wkPlan === 1 ? 'Training' : 'Trainings'}${wkPlus ? ', ' + wkPlus + ' extra' : ''}` : wkPlus === 1 ? '1 Training' : wkPlus + ' Trainings'}</p></div><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><div class="week">${wk}</div></div></section>` : ''}
-  ${runToday()}${free.length || planEmpty() ? freeCard : ''}${bAus('run') ? '' : runBtns()}${suppCard()}
-  ${ui.pOpen.mehr ? `<section class="widgets"><div class="card glass tap" data-a="zoom" data-k="streak" role="button" tabindex="0" aria-label="Details zur Serie"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label" style="display:flex;gap:6px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--f2)" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg>Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div></div><div class="card glass tap" data-a="zoom" data-k="sets7" role="button" tabindex="0" aria-label="Details zu den Sätzen"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label">Sätze, 7 Tage</p><div class="big">${wk7}</div>${spark}</div></section>${free.length || planEmpty() ? '' : freeCard}${bAus('food') ? '' : foodCard()}${goalCard()}${bAus('coach') ? '' : coachTeaser()}${moveCard()}${bAus('fr') ? '' : friendsTeaser()}` : ''}<button class="mehr" data-a="pTog" data-k="mehr" aria-expanded="${!!ui.pOpen.mehr}">${ui.pOpen.mehr ? 'Weniger anzeigen' : 'Mehr anzeigen'}</button></div>`;
+  ${haupt}
+  ${items.length ? `<article class="card glass"><div class="uebl">${cards}</div></article>` : ''}
+  ${tipps[0] || ''}
+  ${runToday()}${free.length || planEmpty() ? freeCard : ''}${suppCard()}${bAus('run') ? '' : runBtn1}
+  ${ui.pOpen.mehr ? `${hilfz}${tipps.slice(1).join('')}${woche}<section class="widgets"><div class="card glass tap" data-a="zoom" data-k="streak" role="button" tabindex="0" aria-label="Details zur Serie"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label" style="display:flex;gap:6px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--f2)" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg>Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div></div><div class="card glass tap" data-a="zoom" data-k="sets7" role="button" tabindex="0" aria-label="Details zu den Sätzen"><svg class="tapc" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg><p class="label">Sätze, 7 Tage</p><div class="big">${wk7}</div>${spark}</div></section>${free.length || planEmpty() ? '' : freeCard}${bAus('run') ? '' : '<button class="btn block" data-a="runNew">Lauf eintragen</button>'}${bAus('food') ? '' : foodCard()}${goalCard()}${bAus('coach') ? '' : coachTeaser()}${moveCard()}${bAus('fr') ? '' : friendsTeaser()}` : ''}<button class="mehr" data-a="pTog" data-k="mehr" aria-expanded="${!!ui.pOpen.mehr}">${ui.pOpen.mehr ? 'Weniger anzeigen' : 'Mehr anzeigen'}</button></div>`;
 }
 
 // Ruhetag: was kommt als Nächstes, und auf Wunsch schon heute
 function ruheCard() {
   const t = today(); if (planEmpty() && !calC()) return ''; let i = 1; while (i < 8 && !effItems(addDays(t, i)).length) i++; if (i > 7) return '';
   const d = addDays(t, i), L = effItems(d), hat = (cache().byDay[t] || []).length || runBy()[t], eigen = L.length && !movedFrom(d);
-  return `<article class="card glass ruhe"><b>${hat ? 'Für heute geschafft' : 'Heute ist Ruhetag'}</b><p class="muted" style="margin:4px 0 ${hat || !eigen ? 0 : 12}px">Nächstes Training: ${i === 1 ? 'morgen' : DAYS_L[wd(d)]}</p>${hat || !eigen ? '' : `<button class="btn small" data-a="moveDo" data-f="${d}" data-to="${t}">Heute schon machen</button>`}</article>`;
+  return `<h2>${hat ? 'Für heute geschafft' : 'Heute ist Ruhetag'}</h2><p class="muted">Nächstes Training: ${i === 1 ? 'morgen' : DAYS_L[wd(d)]}</p>${hat || !eigen ? '' : `<button class="btn small" data-a="moveDo" data-f="${d}" data-to="${t}">Heute schon machen</button>`}`;
 }
 function vPlan() {
   const d = ui.planDay, sd = planTag(d), skill = calTag(sd), solo = calSolo(sd), cs = skill ? calItems(sd) : [], items = solo ? [] : S.cfg.plan[d] || [];
   const seg = DAYS.map((n, i) => `<button data-a="planDay" data-d="${i}" aria-pressed="${i === d}">${n}${planItems(i).length ? '<u></u>' : ''}</button>`).join('');
   const skillK = skill ? `<article class="card glass rec"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><p class="label" style="margin:0">${items.length ? 'Dazu: Skill-Training' : 'Skill-Training'}</p><h3>${calC().goals.map(s => SK[s][0]).join(', ')}</h3></div>${cs.length ? `<span class="muted" style="flex:none">etwa ${calMin(cs)} Min</span>` : ''}</div>${cs.length ? `<div class="list">${cs.map(calZeile).join('')}</div>` : '<p>Wegen deiner Schmerzen fallen gerade alle Übungen weg. Gönn dir Pause.</p>'}${solo ? '' : ''}<button class="btn block" data-a="tab" data-t="cal">Skill-Plan öffnen</button></article>` : '';
-  const rows = items.length ? `<article class="card glass">${items.map((it, i) => { const ex = exBy(it.x), o = ui.pEd === it.id; return `<div class="ueb"><div class="uebz"><button class="uebn" data-a="pAuf" data-id="${it.id}" aria-expanded="${o}"><b>${esc(ex.name)}</b><span class="muted num">${it.sets} × ${fmt(ex, it.target)}</span><span class="chev" aria-hidden="true">${o ? '−' : '+'}</span></button></div>${o ? `<div class="uebe"><div class="pi-ctl"><label>Sätze<span class="mini"><button data-a="pInc" data-id="${it.id}" data-f="sets" data-d="-1" aria-label="Weniger Sätze">−</button><b>${it.sets}</b><button data-a="pInc" data-id="${it.id}" data-f="sets" data-d="1" aria-label="Mehr Sätze">+</button></span></label>
+  const rows = items.length ? `<article class="card glass"><h2 style="margin:0 0 6px">${DAYS_L[d]}</h2>${items.map((it, i) => { const ex = exBy(it.x), o = ui.pEd === it.id; return `<div class="ueb"><div class="uebz"><button class="uebn" data-a="pAuf" data-id="${it.id}" aria-expanded="${o}"><b>${esc(ex.name)}</b><span class="muted num">${it.sets} × ${fmt(ex, it.target)}</span><span class="chev" aria-hidden="true">${o ? '−' : '+'}</span></button></div>${o ? `<div class="uebe"><div class="pi-ctl"><label>Sätze<span class="mini"><button data-a="pInc" data-id="${it.id}" data-f="sets" data-d="-1" aria-label="Weniger Sätze">−</button><b>${it.sets}</b><button data-a="pInc" data-id="${it.id}" data-f="sets" data-d="1" aria-label="Mehr Sätze">+</button></span></label>
     <label>${ex.type === 'time' ? 'Sekunden pro Satz' : 'Wdh. pro Satz'}<span class="mini"><button data-a="pInc" data-id="${it.id}" data-f="target" data-d="-1" aria-label="Weniger">−</button><b>${it.target}</b><button data-a="pInc" data-id="${it.id}" data-f="target" data-d="1" aria-label="Mehr">+</button></span></label></div><div class="row"><button class="icon" data-a="pMove" data-id="${it.id}" data-d="-1" aria-label="Nach oben" ${i === 0 ? 'disabled' : ''}>↑</button><button class="icon" data-a="pMove" data-id="${it.id}" data-d="1" aria-label="Nach unten" ${i === items.length - 1 ? 'disabled' : ''}>↓</button><button class="btn small" data-a="pDel" data-id="${it.id}">Aus dem Plan nehmen</button></div></div>` : ''}</div>`; }).join('')}</article>` : '';
   const exList = activeEx().map(x => `<button data-a="exEdit" data-x="${x.id}"><span>${esc(x.name)}</span><span class="muted">${x.goal ? 'Ziel ' + fmt(x, x.goal) + ' ' : ''}›</span></button>`).join('');
   ensurePlans(); const mehrere = S.cfg.plans.length > 1;
   return `<div class="wrap">${head('Plan')}${planSeg('plan')}${mehrere ? planChips() : ''}
   <div class="seg">${seg}</div>
-  <h2>${DAYS_L[d]}</h2>
-  ${rows || (skill ? '' : `<article class="card glass"><p class="muted">Ruhetag</p></article>`)}${rows ? '' : skillK}
+  ${rows || (skill ? '' : `<article class="card glass"><h2 style="margin:0">${DAYS_L[d]}</h2><p class="muted">Ruhetag</p></article>`)}${rows ? '' : skillK}
   ${solo ? '' : `<div class="row"><button class="btn primary grow" data-a="pAdd">Übung hinzufügen</button>${items.length ? `<button class="btn glass" data-a="pCopy">Tag kopieren</button>` : ''}</div>`}${rows ? skillK : ''}
-  <button class="card glass teaser" data-a="libList"><span class="grow"><b>Übungsbibliothek</b></span><span class="muted">›</span></button>
-  ${cache().all.length ? planWeekCard() : ''}
+  <h2 class="falt"><button data-a="libList">Übungsbibliothek<span class="chev" aria-hidden="true">›</span></button></h2>
+  ${cache().all.length ? falt('pwoche', '<h2>Diese Woche</h2>' + planWeekCard()) : ''}
   ${falt('ueb', `<h2>Alle Übungen</h2><article class="card glass"><div class="list">${exList}</div><button class="btn block" style="margin-top:10px" data-a="exNew">Neue Übung anlegen</button></article>`)}${mehrere ? '' : falt('plane', '<h2>Weitere Pläne</h2>' + planChips())}</div>`;
 }
 
@@ -2464,6 +2524,8 @@ function chartSvg(ex, bs) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf ${esc(ex.name)}">${g}</svg>`;
 }
 // Abschnitt mit eigener Überschrift: zugeklappt bleibt nur die Überschrift als Zeile
+// Alle Überschriften einer langen Seite in aufklappbare Zeilen verwandeln
+const faltAlle = (v, h) => h.split(/(?=<h2>)/).map((x, i) => i && x.startsWith('<h2>') ? falt(v + (/<h2>([^<\s]+)/.exec(x) || ['', i])[1].toLowerCase(), x) : x).join('');
 const falt = (k, h) => { const m = /^\s*<h2>([\s\S]*?)<\/h2>/.exec(h || ''); if (!m) return h || ''; const o = !!(S.cfg.set || {})['st_' + k]; return `<h2 class="falt"><button data-a="faltTog" data-k="${k}" aria-expanded="${o}">${m[1]}<span class="chev" aria-hidden="true">${o ? '−' : '+'}</span></button></h2>${o ? h.slice(m[0].length) : ''}`; };
 function vStats() {
   const exs = S.cfg.ex.filter(x => !x.arch || cache().all.some(e => e.x === x.id));
@@ -2503,29 +2565,19 @@ function vStats() {
   ${falt('gew', '<h2>Körpergewicht</h2>' + gew)}${koerper}${falt('kal', '<h2>Kalender</h2>' + kal)}</div>`;
   return `<div class="wrap">${head('Statistik')}${pSeg('stats')}
   <div class="seg">${[[7,'Woche'],[30,'Monat'],[90,'3 Monate'],[365,'Jahr']].map(([v, l]) => `<button data-a="range" data-v="${v}" aria-pressed="${ui.range === v}">${l}</button>`).join('')}</div>
-  <section class="tiles">
-    <div class="card glass tile"><p class="label">Trainingstage</p><div class="big">${allDays}</div></div>
-    <div class="card glass tile"><p class="label">Sätze</p><div class="big">${all.filter(e => e.d >= from).length}</div></div>
-    <div class="card glass tile"><p class="label">Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div></div>
-    <div class="card glass tile"><p class="label">Längste Serie</p><div class="big">${st.max}<small>${st.max === 1 ? 'Tag' : 'Tage'}</small></div></div>
-  </section>
   <div class="chips">${exs.map(x => `<button data-a="statEx" data-x="${x.id}" aria-pressed="${x.id === ex.id}">${esc(x.name)}</button>`).join('')}</div>
-  <article class="card glass">
+  <article class="card glass haupt">
     <div class="row between"><div><p class="label" style="margin-bottom:4px">${esc(ex.name)}, ${ui.metric === 'sum' ? 'Summe' : 'bester Satz'}</p><div class="big">${fmt(ex, gr)}${ex.type === 'time' ? '' : '<small>Wdh.</small>'}</div></div>${trend != null ? `<span class="trend ${trend > 0 ? 'up' : trend < 0 ? 'down' : ''}">${!trend ? 'wie im Vorzeitraum' : (trend > 0 ? '▲ +' : '▼ ') + trend + ' % zum Vorzeitraum'}</span>` : ''}</div>
     ${chartSvg(ex, bs)}
     ${selTxt ? `<p class="muted" style="margin:6px 0 12px">${selTxt}</p>` : ''}
     <div class="seg"><button data-a="metric" data-v="sum" aria-pressed="${ui.metric === 'sum'}">Summe</button><button data-a="metric" data-v="max" aria-pressed="${ui.metric === 'max'}">Bester Satz</button></div>
   </article>
   <section class="tiles">
-    <div class="card glass tile"><p class="label">Bestwert</p><div class="big">${best ? fmt(ex, best.v) : '–'}</div></div>
-    <div class="card glass tile"><p class="label">Ø pro Training</p><div class="big">${days ? fmt(ex, Math.round(tot / days)) : '–'}</div></div>
-    <div class="card glass tile"><p class="label">Ø pro Satz</p><div class="big">${inR.length ? fmt(ex, Math.round(tot / inR.length)) : '–'}</div></div>
-    <div class="card glass tile"><p class="label">Insgesamt</p><div class="big">${fmt(ex, sum(es))}</div></div>
+    <div class="card glass tile"><p class="label">Trainingstage</p><div class="big">${allDays}</div></div>
+    <div class="card glass tile"><p class="label">Serie</p><div class="big">${st.cur}<small>${st.cur === 1 ? 'Tag' : 'Tage'}</small></div></div>
   </section>
-  <div class="two">${goalCard}
-  ${gew}</div>
-  ${kal}
-  ${falt('woche', weekCard())}${falt('ziele', chCard())}${falt('rang', rankCard())}${falt('rek', recordsCard())}${falt('musk', muscleDonut())}${koerper}</div>`;
+  ${falt('kal', '<h2>Kalender</h2>' + kal)}${falt('zahlen', `<h2>Mehr Zahlen</h2><section class="tiles">${[['Bestwert', best ? fmt(ex, best.v) : '–'], ['Ø pro Training', days ? fmt(ex, Math.round(tot / days)) : '–'], ['Ø pro Satz', inR.length ? fmt(ex, Math.round(tot / inR.length)) : '–'], ['Insgesamt', fmt(ex, sum(es))], ['Alle Sätze', all.filter(e => e.d >= from).length], ['Längste Serie', st.max + `<small>${st.max === 1 ? 'Tag' : 'Tage'}</small>`]].map(([n, v]) => `<div class="card glass tile"><p class="label">${n}</p><div class="big">${v}</div></div>`).join('')}</section>`)}${falt('ziel', '<h2>Ziel</h2>' + goalCard)}${falt('gew', '<h2>Körpergewicht</h2>' + gew)}
+  ${ui.pOpen.smehr ? `${falt('woche', weekCard())}${falt('ziele', chCard())}${falt('rang', rankCard())}${falt('rek', recordsCard())}${falt('musk', muscleDonut())}${koerper}` : ''}<button class="mehr" data-a="pTog" data-k="smehr" aria-expanded="${!!ui.pOpen.smehr}">${ui.pOpen.smehr ? 'Weniger anzeigen' : 'Mehr anzeigen'}</button></div>`;
 }
 
 
@@ -2534,12 +2586,12 @@ function vMore() {
   const syncTxt = { ok: window.HT_SITE ? 'Deine Daten liegen in deinem Mantaro-Konto. Melde dich auf allen Geräten mit derselben E-Mail an, dann siehst du überall denselben Stand.' : 'Deine Daten liegen in deinem Claude-Konto. Öffne die App auf Handy und iPad mit demselben Konto, dann siehst du überall denselben Stand.', saving:'Änderungen werden gerade gespeichert.', init:'Verbindung wird aufgebaut.', local:window.HT_SITE ? 'Ohne Konto bleiben deine Daten auf diesem Gerät. Willst du sie auf ein anderes Gerät bringen, nutze unten „Daten kopieren“ und „Sicherung einfügen“.' : 'Die Synchronisation ist in dieser Ansicht nicht verfügbar. Deine Daten bleiben auf diesem Gerät gespeichert.', offline:'Der Speicher ist gerade nicht erreichbar. Änderungen bleiben auf diesem Gerät und werden später übertragen.', error:'Beim Speichern ist ein Fehler aufgetreten. Deine Daten sind auf diesem Gerät gesichert. Lade die Seite neu, um es erneut zu versuchen.' }[sy];
   const web = window.HT_SITE && window.firebase, z = (a, n, v, x) => `<button data-a="${a}"${x || ''}><span>${n}</span><span class="muted">${v ? v + ' ' : ''}›</span></button>`, P = prof(), info = (k, n) => z('info', n, '', ` data-k="${k}"`);
   const wahl = (n, L) => `<div class="gwahl"><p>${n}</p>${L}</div>`;
-  return `<div class="wrap einst">${head('Einstellungen')}
+  return faltAlle('e_', `<div class="wrap einst">${head('Einstellungen')}
   <article class="card glass"><div class="list">
     ${web ? FB.user ? `<div><span class="gmail">${esc(FB.user.email)}</span><button class="btn small" data-a="logout">Abmelden</button></div>` : '<div><span>Nicht angemeldet</span><button class="btn small primary" data-a="fbLogin">Anmelden</button></div>' : ''}
     ${sy === 'ok' || sy === 'saving' ? '' : `<div class="gsync"><span><i class="dot ${syncLabels[sy][0]}"></i><b>${syncLabels[sy][1]}</b></span><p class="muted">${syncTxt}</p></div>`}
     ${z('profile', 'Profil', P.age || P.h ? [P.age ? P.age + ' Jahre' : '', P.h ? P.h + ' cm' : ''].filter(Boolean).join(', ') : 'Eintragen')}
-    ${z('aboOpen', 'Abo', natFrei() ? 'Alles frei' : TIER_N[tier()] + (window.HT_SITE && APPC.admin ? ' (Admin)' : ''))}
+    ${z('aboOpen', 'Abo', natFrei() ? 'Alles frei' : tier() === 'free' ? 'Pro ansehen' : TIER_N[tier()] + (window.HT_SITE && APPC.admin ? ' (Admin)' : ''))}
     ${z('uhrAuf', UHRN(), hkHat() ? 'Verbunden' : 'Verbinden')}
     ${z('hiAuf', 'Hilfe und Führung')}</div>${FB.user ? gZeile() : ''}</article>
   <h2>Training</h2><article class="card glass"><div class="list">
@@ -2550,17 +2602,18 @@ function vMore() {
   <h2>Was die App zeigt</h2><article class="card glass"><div class="chips frg">${BEREICHE.map(([k, n]) => `<button data-a="berTog" data-k="${k}" aria-pressed="${!bAus(k)}">${n}</button>`).join('')}</div></article>
   <h2>Aussehen</h2><article class="card glass"><div class="list">
     ${wahl('Hell oder dunkel', `<div class="seg">${[['auto', 'Auto'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-a="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div>`)}
-    ${wahl('Karten', `<div class="seg"><button data-a="kGlas" data-v="0" aria-pressed="${!kGlas()}">Ruhig</button><button data-a="kGlas" data-v="1" aria-pressed="${kGlas()}">Glas</button></div>`)}
+    ${wahl('Karten', `<div class="seg">${[['ruhig', 'Ruhig'], ['milch', 'Milchglas'], ['glas', 'Glas']].map(([v, l]) => `<button data-a="kGlas" data-v="${v}" aria-pressed="${kArt() === v}">${l}</button>`).join('')}</div>`)}
     ${wahl(kGlas() ? 'Glas' : 'Glas der Leisten', `<div class="seg">${GLAS_ST.map(v => `<button data-a="glas" data-v="${v}" aria-pressed="${glasSt() === v}">${v}</button>`).join('')}</div>`)}
     ${WELLE ? wahl('Hintergrund', `<div class="looks">${LOOKS.map(l => `<button data-a="look" data-v="${l[0]}" aria-pressed="${lookNr() === l[2]}"><i style="background-image:url(${WELLE.vorschau(l[2])})"></i>${l[1]}</button>`).join('')}</div>${`<label class="dimr"><span class="row between"><span>Abdunkeln</span><span class="muted num" id="dimv">${Math.round(dimW() * 100)} %</span></span><input type="range" id="dim" min="0" max="100" step="5" value="${Math.round(dimW() * 100)}" style="--p:${Math.round(dimW() * 100)}%"></label>`}`) : ''}
     ${wahl('Farbe', `<div class="swatches">${Object.keys(ACCENTS).map(k => `<button data-a="accent" data-v="${k}" style="background:${ACCENTS[k]}" aria-pressed="${akz() === k}" aria-label="${ACC_N[k]}"></button>`).join('')}</div>`)}
     ${iconCard()}</div></article>
-  ${gesCard()}<h2>Sicherung</h2>${backupCard()}
+  ${gesCard() ? '<h2>Gesundheitsdaten</h2>' + gesCard() : ''}
+  <h2>Sicherung</h2>${backupCard()}
   <h2>Über Mantaro</h2><article class="card glass"><div class="list">
     ${z('newsOpen', 'Neuigkeiten', 'Version ' + (NAT() ? esc(ui.natV || '') : APP_VER))}
     ${info('imp', 'Impressum')}${info('priv', 'Datenschutz')}${info('agb', 'AGB')}${info('wid', 'Widerrufsbelehrung')}${window.HT_SITE && FB.user && APPC.sub && APPC.sub.renew && APPC.sub.until > Date.now() ? z('aboCancel', 'Verträge hier kündigen') : ''}${info('med', 'Hinweise zur Gesundheit')}${info('lic', 'Dienste und Lizenzen')}</div></article>
-  <h2>Löschen</h2><article class="card glass"><div class="list">${window.HT_DEMO ? z('demoAsk', 'Beispieldaten neu laden') : ''}${planEmpty() ? z('sample', 'Beispielplan laden') : ''}
-    <button class="rot" data-a="wipeAsk"><span>Alle Daten löschen</span><span>›</span></button>${web && FB.user ? '<button class="rot" data-a="delAccAsk"><span>Konto und Daten löschen</span><span>›</span></button>' : ''}</div></article></div>`;
+  <h2>Löschen</h2><article class="card glass"><div class="list">${window.HT_NEBEN ? z('vonVorn', 'Testseite von vorn beginnen') : ''}${window.HT_DEMO ? z('demoAsk', 'Beispieldaten neu laden') : ''}${planEmpty() ? z('sample', 'Beispielplan laden') : ''}
+    <button class="rot" data-a="wipeAsk"><span>Alle Daten löschen</span><span>›</span></button>${web && FB.user ? '<button class="rot" data-a="delAccAsk"><span>Konto und Daten löschen</span><span>›</span></button>' : ''}</div></article>`) + '</div>';
 }
 
 
@@ -3357,8 +3410,9 @@ function recordsCard() {
 
 
 /* ---------- "what is new": shown once per device after each update ---------- */
-const APP_VER = 34, NEWS_KEY = 'heimtraining-seen';
+const APP_VER = 35, NEWS_KEY = 'heimtraining-seen';
 const NEWS = [
+  { v: 35, items: [['Klarer und ruhiger', 'Jede Seite hat jetzt eine Hauptkarte. Alles andere klappt auf, wenn du es brauchst.'], ['Durchscheinende Karten', 'Hinter den Karten liegt weiches Licht in deiner Farbe. Unter Einstellungen, Aussehen kannst du sie auch ruhig oder ganz aus Glas haben.'], ['Abo auf einen Blick', 'Plus, Pro und Kostenlos nebeneinander zum Wischen. Du testest 14 Tage kostenlos.']] },
   { v: 34, items: [['Neuer Name, neues Logo', 'Aus Heimtraining wird Mantaro. Deine Daten und dein Konto bleiben, wie sie sind.'], ['Neues Aussehen', 'Schwarz und weiß, ruhig und klar, mit neuer Schrift und Diagrammen in Farbe. Akzentfarbe, zwölf Hintergründe und wie viel Glas du willst, stellst du unter Einstellungen, Darstellung ein.'], ['Weniger auf einmal', '„Heute“ zeigt zuerst dein Training, der Rest klappt auf. Coach, Essen, Laufen und Freunde kannst du ausblenden.'], ['Eine Person macht die Übungen vor', 'Du drehst sie mit dem Finger, siehst jeden Schritt und die häufigsten Fehler.'], ['Leichter und schwerer', 'Zu Liegestützen, Klimmzügen und anderen gibt es Varianten wie eng, erhöht oder Diamant. Der Coach rechnet aus, wie schwer sie für dich sind.'], ['Drei Fragen, dann steht dein Plan', 'Neue Leute starten sofort, auch ohne Konto. Den Rest fragt die App erst, wenn sie ihn braucht.'], ['Laufen mit Ziel', 'Wähl vor dem Start eine Strecke oder eine Zeit. Ein Balken zeigt, wie weit es noch ist, und die Stimme sagt Halbzeit und Ziel an.'], ['Fenster folgen deinem Finger', 'Du kannst sie jederzeit abfangen und zurückschieben, auch während sie sich bewegen.'], ['Du entscheidest über Gesundheitsdaten', 'Gewicht, Schlaf und Essen speichert die App nur mit deinem Ja. In den Einstellungen kannst du es jederzeit zurücknehmen.'], ['Neue AGB und Datenschutz', 'Kürzer und klarer geschrieben. Beim Öffnen spricht die Website nur noch mit ihrem eigenen Server.']] },
   { v: 33, items: [['Deine Daten sind sicherer', 'Nutzt du mehrere Geräte, überschreiben sie sich nicht mehr gegenseitig. Läufe, Essen, Gewicht und Plan werden einzeln zusammengeführt. In der Sicherungsdatei stecken jetzt auch deine Laufstrecken.'], ['Deine Serie bleibt', 'Änderst du deinen Plan oder verschiebst ein Training, bleiben vergangene Tage, wie sie waren. Krank zählt als Pause, deine Serie bleibt dann stehen.'], ['Coach passt besser auf', 'Er achtet zuerst auf Krankheit, Schmerzen und Schlaf und lässt dich nach einer Pause langsam einsteigen. Unter 18 gibt es keine Versuche ans Limit.'], ['Skills im Wochenplan', 'Pausiert dein normaler Plan für die Skills, stehen an diesen Tagen die Skill-Übungen im Wochenplan. Dein Plan bleibt gespeichert. Die Krähe heißt jetzt Frogstand.'], ['Essen und Trinken', 'Die Suche versteht jetzt auch 2 EL Honig, 1 Dose Thunfisch oder 3 Scheiben Brot. Suppen zählen als Trinken.'], ['Freunde', 'Tippe in der Rangliste auf ⋯, um jemanden zu entfernen, zu melden oder zu sperren. Du siehst jetzt auch, wer dich sieht, und kannst deinen Code erneuern.'], ['Laufen', 'Ein unterbrochener Lauf bleibt 7 Tage gespeichert. Die Karte ist abends besser zu lesen, und du kannst sie in den Einstellungen ausschalten.'], ['Nichts mehr aus Versehen', 'Ein doppelter Tipp löscht nichts mehr und trägt keinen Satz zu viel ein.']] },
   { v: 32, items: [['Führung durch die App', 'Neue Leute richten in einer Minute ihren eigenen Plan ein und bekommen danach alles gezeigt. Du findest die Führung unter Einstellungen, Hilfe.'], ['Laufen mit Karte', 'Du siehst deinen Weg, dein Tempo in Farbe und die Zeit für jeden Kilometer. Dazu Ansagen, Ziele, automatische Pause und ein Taschenmodus.'], ['Bessere Trainingspläne', 'Der Coach stellt Pläne jetzt passend zu deinem Stand, deinen Tagen und deinen Geräten zusammen.'], ['Hilfe', 'Antworten auf häufige Fragen, direkt in der App.']] },
@@ -3505,7 +3559,7 @@ function runToday() {
   const rs = runBy()[today()] || []; if (!rs.length) return '';
   return `<article class="card glass"><div class="ex-head"><h3>Heute gelaufen</h3></div><div class="list">${rs.map(r => `<button data-a="laufAn" data-id="${r.id}"><span>${kmT(r.km)} km</span><span class="muted">${fmtDur(r.s)}, ${fmtPace(r.s, r.km)} pro km ›</span></button>`).join('')}</div></article>`;
 }
-const runBtns = () => `<div class="laufk"><button class="btn laufg" data-a="runLive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c6 0 1.5-6 7-7s1.5-7 7-7"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/></svg>Lauf aufzeichnen</button><button class="btn" data-a="runNew">Lauf eintragen</button></div>`;
+const runBtns = () => `<div class="laufk"><button class="btn laufg" data-a="runLive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c6 0 1.5-6 7-7s1.5-7 7-7"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/></svg>Lauf aufzeichnen</button><button class="btn" data-a="runNew">Lauf eintragen</button></div>`, runBtn1 = runBtns().replace(/<button class="btn" data-a="runNew">.*?<\/button>/, '');
 function runCard() {
   const st = runStats(), t = today();
   const btns = `<div style="margin-top:14px">${runBtns()}</div>`;
@@ -4147,7 +4201,7 @@ function readyCard() {
   const ziel = !z || z.tun || weh ? '' : z.s < z.sets ? ` Heute passen etwa <b>${z.s} von ${z.sets} Sätzen</b>${z.kappe ? ', weil die letzten Tage schon viel waren' : ''}.` : z.s > z.sets + 1 && r.lvl === 3 && !jung ? ` Dein Plan mit ${z.sets} Sätzen passt, ein bis zwei mehr wären auch drin.` : ` Dein Plan mit <b>${z.sets} Sätzen</b> passt heute.`;
   return `<article class="card glass rec" style="gap:8px"><div class="row between"><p class="label" style="margin:0">Bereitschaft heute</p><span class="st ${R[1]}">${R[0]}</span></div>${gaugeSvg(r.score)}
     <p style="color:var(--ink)">${txt}${ziel}${!r.sick && !weh && r.weak.v < 60 ? ` Am meisten bremst: ${esc(r.weak.k)} (${esc(r.weak.txt)}).` : ''}${activeDeload() ? ' Du bist in einer leichten Woche.' : ''}</p>${easy ? `<div>${easy}</div>` : ''}
-    <div class="grps">${r.gr.map(g => { const o = ui.pOpen['rg' + g.g]; return `<button class="fbar" data-a="pTog" data-k="rg${g.g}" aria-expanded="${!!o}"><span>${g.n}</span><span class="tr"><i style="width:${Math.max(4, Math.round(g.v))}%;background:${fCol(g.v)}"></i></span><span class="num">${Math.round(g.v)}</span></button>${o ? `<div class="gdet">${g.L.slice().sort((a, b) => a.v - b.v).map(p => `<div><i style="background:${fCol(p.v)}"></i><span><b>${p.k}</b> ${esc(p.txt)}</span><em>${p.pc} %</em></div>`).join('')}</div>` : ''}`; }).join('')}</div>
+    <button class="grpz" data-a="pTog" data-k="rgs" aria-expanded="${!!ui.pOpen.rgs}">Woran das liegt<span class="chev" aria-hidden="true">${ui.pOpen.rgs ? '−' : '+'}</span></button><div class="grps"${ui.pOpen.rgs ? '' : ' hidden'}>${r.gr.map(g => { const o = ui.pOpen['rg' + g.g]; return `<button class="fbar" data-a="pTog" data-k="rg${g.g}" aria-expanded="${!!o}"><span>${g.n}</span><span class="tr"><i style="width:${Math.max(4, Math.round(g.v))}%;background:${fCol(g.v)}"></i></span><span class="num">${Math.round(g.v)}</span></button>${o ? `<div class="gdet">${g.L.slice().sort((a, b) => a.v - b.v).map(p => `<div><i style="background:${fCol(p.v)}"></i><span><b>${p.k}</b> ${esc(p.txt)}</span><em>${p.pc} %</em></div>`).join('')}</div>` : ''}`; }).join('')}</div>
     </article>`;
 }
 const MOND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
@@ -4238,17 +4292,17 @@ const COQ = [
 const quellCard = () => `<article class="card glass"><div class="list"><button data-a="pTog" data-k="coq" aria-expanded="${!!ui.pOpen.coq}"><span>Worauf sich der Coach stützt</span><span class="chev">${ui.pOpen.coq ? '−' : '+'}</span></button></div>${ui.pOpen.coq ? COQ.map(q => `<div class="coq"><b>${q[0]}</b><p>${q[1]}</p><p class="muted">In der App: ${q[2]}</p><p>${q[3].map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('<br>')}</p></div>`).join('') + '<p class="muted" style="margin-top:10px">Die Gewichte im Coach und die Erholungszeiten hat die App festgelegt. Sie sind an diesen Studien ausgerichtet, aber selbst nicht in einer Studie geprüft. Der Coach ersetzt keinen ärztlichen Rat.</p>' : ''}</article>`;
 let ai = null;
 function vCoach() {
-  const cons = consistency(), ins = insights(), voll = has('coachFull'), ct = ui.ct, top = ins.filter(i => i.s >= 20).slice(0, 3), rest = ins.filter(i => !top.includes(i));
+  const cons = consistency(), ins = insights(), voll = has('coachFull'), ct = ui.ct, top = ins.filter(i => i.s >= 20).slice(0, 1), rest = ins.filter(i => !top.includes(i));
   const fragen = `<h2>Schnelle Antworten</h2><article class="card glass">${COF.map(([k, q]) => { const o = ui.coF === k; return `<div class="stp"><button data-a="coFrage" data-k="${k}" aria-expanded="${o}"><b>${q}</b><span class="chev">${o ? '−' : '+'}</span></button>${o ? `<p class="ant" role="status">${esc(coAntwort(k))}</p>` : ''}</div>`; }).join('')}</article>`;
   const kopf = `<div class="seg glass c5" style="background:none">${[['heute', 'Heute'], ['koerper', 'Körper'], ['analyse', 'Analyse'], ['training', 'Training'], ['fragen', 'Fragen']].map(([k, l]) => `<button data-a="ctab" data-k="${k}" aria-pressed="${ct === k}">${l}</button>`).join('')}</div>`;
-  const heute = () => `${voll ? readyCard() : lockCard('coachFull', 'Bereitschaft', 'Wie fit du heute bist, aus bis zu 21 Faktoren berechnet. Gehört zu Plus.')}
+  const heute = () => `${voll ? readyCard() : lockCard('coachFull', 'Bereitschaft', 'Wie fit du heute bist, aus bis zu 21 Faktoren berechnet. In Plus und Pro.')}
     ${top.length ? `<h2>Das bringt dir gerade am meisten</h2><article class="card glass hws">${top.map(hinw).join('')}</article>` : !cache().all.length ? '<article class="card glass"><p class="muted">Nach ein paar Trainings bekommst du hier Tipps.</p></article>' : ''}
     ${abendCard()}
     ${rest.length ? `<article class="card glass hws"><div class="list"><button data-a="pTog" data-k="hwr" aria-expanded="${!!ui.pOpen.hwr}"><span>Weitere Hinweise (${rest.length})</span><span class="chev">${ui.pOpen.hwr ? '−' : '+'}</span></button></div>${ui.pOpen.hwr ? rest.map(hinw).join('') : ''}</article>` : ''}
-    ${steigerCard()}`;
-  const analyse = () => voll ? `${cons ? `<article class="card glass w-ring" style="display:flex">${ringSvg(92, 11, [{ v: cons.pct / 100, c: 'var(--f3)' }], 1, `<span class="num" style="font-size:calc(20px*var(--tk,1));font-weight:700">${cons.pct}<small>%</small></span>`)}<div><p class="label">Letzte 4 Wochen</p><p style="font-weight:600;margin:2px 0 4px">der geplanten Trainings geschafft</p></div></article>` : ''}${formCard()}${checkCard()}${wirkCard()}${balCard()}` : lockCard('coachFull', 'Analyse', 'Form, Übungs-Check und was bei dir wirkt. Gehört zu Plus.');
+    ${steigerCard()}${tier() !== 'pro' && prof().age >= 16 ? `<article class="card glass protip"><div><b>Mehr Coach mit Pro</b><p class="muted">Er rechnet mit Schlaf und Puls deiner Uhr und mit deinem Essen. Die Kamera zählt beim Training mit.</p></div><button class="btn small" data-a="aboOpen">Pro ansehen</button></article>` : ''}`;
+  const analyse = () => voll ? `${cons ? `<article class="card glass w-ring" style="display:flex">${ringSvg(92, 11, [{ v: cons.pct / 100, c: 'var(--f3)' }], 1, `<span class="num" style="font-size:calc(20px*var(--tk,1));font-weight:700">${cons.pct}<small>%</small></span>`)}<div><p class="label">Letzte 4 Wochen</p><p style="font-weight:600;margin:2px 0 4px">der geplanten Trainings geschafft</p></div></article>` : ''}${formCard()}${checkCard()}${wirkCard()}${balCard()}` : lockCard('coachFull', 'Analyse', 'Form, Übungs-Check und was bei dir wirkt. In Plus und Pro.');
   return `<div class="wrap">${head('Coach')}${kopf}
-  ${ct === 'heute' ? heute() : ct === 'koerper' ? `${vitalCard()}${voll ? muscleSection() : lockCard('coachFull', 'Muskeln und Erholung', 'Wie erholt jeder Muskel ist und wann er wieder bereit ist. Gehört zu Plus.')}${deloadCard()}${prof().age || prof().h ? `<article class="card glass"><div class="list"><button data-a="pTog" data-k="prf" aria-expanded="${!!ui.pOpen.prf}"><span>Dein Profil<small class="muted" style="display:block">${[prof().age ? prof().age + ' Jahre' : '', prof().h ? prof().h + ' cm' : '', lastWeight() ? nf(lastWeight()) + ' kg' : ''].filter(Boolean).join(', ')}</small></span><span class="chev">${ui.pOpen.prf ? '−' : '+'}</span></button></div></article>${ui.pOpen.prf ? profileCard() : ''}` : profileCard()}` : ct === 'analyse' ? analyse() : ct === 'training' ? `${has('progs') ? progCard() : lockCard('progs', '8-Wochen-Programme')}${testCard()}${planCard()}` : `${kiCard()}${fragen}${quellCard()}`}</div>`;
+  ${ct === 'heute' ? heute() : ct === 'koerper' ? `${vitalCard()}${voll ? muscleSection() : lockCard('coachFull', 'Muskeln und Erholung', 'Wie erholt jeder Muskel ist und wann er wieder bereit ist. In Plus und Pro.')}${deloadCard()}${prof().age || prof().h ? `<article class="card glass"><div class="list"><button data-a="pTog" data-k="prf" aria-expanded="${!!ui.pOpen.prf}"><span>Dein Profil<small class="muted" style="display:block">${[prof().age ? prof().age + ' Jahre' : '', prof().h ? prof().h + ' cm' : '', lastWeight() ? nf(lastWeight()) + ' kg' : ''].filter(Boolean).join(', ')}</small></span><span class="chev">${ui.pOpen.prf ? '−' : '+'}</span></button></div></article>${ui.pOpen.prf ? profileCard() : ''}` : profileCard()}` : ct === 'analyse' ? analyse() : ct === 'training' ? `${has('progs') ? progCard() : lockCard('progs', '8-Wochen-Programme')}${testCard()}${planCard()}` : `${kiCard()}${fragen}${quellCard()}`}</div>`;
 }
 function coachTeaser() {
   const rs = coachGroups().map(g => ({ g, a: analyze(g) })), r = rs.find(r => r.a.state === 'ready') || rs.find(r => r.a.state === 'hard');
@@ -4394,18 +4448,27 @@ const TABS = ['today', 'plan', 'food', 'coach', 'stats'], TAB_OF = { cal: 'plan'
 // Bereiche, die man ausblenden kann (Einrichtung, Einstellungen). Ausgeblendet wird nur die Anzeige, alle Einträge bleiben
 const BEREICHE = [['coach', 'Coach', 'Wie fit du heute bist und wann du steigern kannst'], ['food', 'Essen und Trinken', 'Kalorien, Eiweiß und Wasser eintragen'], ['run', 'Laufen', 'Läufe mit GPS aufzeichnen oder eintragen'], ['fr', 'Freunde', 'Punkte vergleichen']];
 const bAus = k => !!(S.cfg.set || {})['aus_' + k];
+// Auf- und Zuklappen: Was schon da war, gleitet an seinen neuen Platz, Neues kommt leicht versetzt dazu
+const flipK = e => { const b = e.querySelector('[data-k][aria-expanded]'); return e.id || (b ? 'k:' + b.dataset.k : 'c:' + e.className.slice(0, 30) + (e.textContent || '').trim().slice(0, 24)); };
+const flipVor = () => new Map([...view.querySelectorAll('.wrap > *')].map(e => [flipK(e), e.getBoundingClientRect().top]));
+function flipNach(v) {
+  let n = 0; const z = 'cubic-bezier(.2,.85,.2,1)';
+  for (const e of view.querySelectorAll('.wrap > *')) { if (!e.animate || e.matches('.seg')) continue; const a = v.get(flipK(e)), b = e.getBoundingClientRect().top;
+    if (a == null) e.animate([{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 40 + Math.min(n++, 6) * 45, easing: z, fill: 'backwards' });
+    else if (Math.abs(a - b) > 1 && Math.abs(a - b) < 1600) e.animate([{ transform: `translateY(${a - b}px)` }, { transform: 'none' }], { duration: 440, easing: z }); }
+}
 function render() {
   if (syncState !== 'init') tageFest();
-  const enter = ui.enter, tipp = document.activeElement && document.activeElement.id === 'ki-t' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null; ui.enter = false;
-  view.innerHTML = views[ui.tab](); const kt = $('#ki-t'); if (kt) { if (kt.value) kiHoch(kt); if (tipp) { kt.focus({ preventScroll: true }); try { kt.setSelectionRange(tipp[0], tipp[1]); } catch (e) {} } }
-  f3Auf(); const wrap = view.firstElementChild;
+  const enter = ui.enter, tipp = document.activeElement && document.activeElement.id === 'ki-t' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null; ui.enter = false; const vor = ui.flip && !enter && !REDUCE ? flipVor() : null; ui.flip = 0;
+  view.innerHTML = mitBild(views[ui.tab]()); const kt = $('#ki-t'); if (kt) { if (kt.value) kiHoch(kt); if (tipp) { kt.focus({ preventScroll: true }); try { kt.setSelectionRange(tipp[0], tipp[1]); } catch (e) {} } }
+  f3Auf(); const wrap = view.firstElementChild; aboLauf(enter); if (vor) flipNach(vor);
   if (enter && wrap) { wrap.classList.add('enter'); herein(); }
   document.querySelectorAll('.tabbar button').forEach(b => { b.hidden = bAus(b.dataset.t); if (b.dataset.t === (TAB_OF[ui.tab] || ui.tab)) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   placeLens(tabIx(ui.tab)); qmSync(); if (enter) window.Glas.seite();
-  secFx(enter); if (WELLE) WELLE.an(120); sichMal(); tippBald();
+  secFx(enter); if (WELLE) WELLE.an(enter || vor ? 700 : 120); sichMal(); tippBald();
   // activity rings grow from where they were, with a little overshoot
   view.querySelectorAll('#ringsCard .f').forEach((c, k) => {
-    const L = +c.getAttribute('stroke-dasharray'), f = Math.max(.003, +c.dataset.f), to = L * (1 - f), from = L * (1 - (ui.rp[k] || 0));
+    const L = parseFloat(c.getAttribute('stroke-dasharray')), f = Math.max(.003, +c.dataset.f), to = L * (1 - f), from = L * (1 - (ui.rp[k] || 0));
     if (c.animate && !REDUCE) c.animate([{ strokeDashoffset: from }, { strokeDashoffset: to }], { duration: 1600, delay: enter ? 250 + k * 140 : 0, easing: ez(SPRS), fill: 'backwards' });
     c.style.strokeDashoffset = to; const was = ui.rp[k] || 0; ui.rp[k] = f;
   });
@@ -4522,12 +4585,12 @@ function qmStart(s, e) { const lab = [...s.querySelectorAll('label')], x0 = e.cl
 document.addEventListener('pointerdown', e => {
   stumm = 0; const t = e.target; if (e.button || !t.closest || (zieher && !e.isPrimary)) return; if (zieher) loslassen(e, false);
   let z = null, el = null, fang = null;
-  if (el = t.closest('#gear') || t.closest('#rest')) { if (!REDUCE) z = dehnStart('#' + el.id, e); }
+  if (el = t.closest('#rest')) { if (!REDUCE) z = dehnStart('#' + el.id, e); }
   else if (t.closest('#nav')) { el = $('#nav'); if (!REDUCE) z = leisteStart(e); }
   else if (el = t.closest('#qm .glas-segment')) z = qmStart(el, e);
   else if ((el = t.closest('div.seg')) && t.closest('button')) { z = segStart(el, e); fang = z && el; }
   else if (!REDUCE && !t.closest('input,textarea,select,.chart,.zgrab,[data-glas]')) {
-    el = t.closest('.btn,.icon,.set,.chips button,.stepper button,.circle,.mini button') || t.closest('.card,.tile'); if (!el || el.disabled) return;
+    el = t.closest('.btn,.icon,.set,.chips button,.stepper button,.circle,.mini button') || t.closest('.card:not(.buehne),.tile'); if (!el || el.disabled) return;
     if (el.closest('#zoom') && el.matches('.card')) return;
     const x0 = e.clientX, y0 = e.clientY, karte = el.matches('.card,.tile'), max = karte ? 6 : 5; el.classList.add('gelee', 'held'); licht(el, e); feder(el, 0, 0, 1);
     let weit = false;
@@ -4539,6 +4602,8 @@ function loslassen(e, ok) { const z = zieher; if (!z || (e && e.pointerId !== un
 document.addEventListener('pointermove', e => { if (zieher && e.pointerId === zieher.id) zieher.move(e); }, { passive: true });
 document.addEventListener('pointerup', e => loslassen(e, true)); document.addEventListener('pointercancel', e => loslassen(e, false)); addEventListener('blur', () => { if (zieher) loslassen(null, false); });
 /* Inhalt unter einer Auswahlleiste wechseln, ohne dass die Leiste springt */
+// Das Zeichen hinter der Bühne wandert beim Scrollen langsamer mit als die Seite
+if (!REDUCE) { let raf = 0; scr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; const h = view.querySelector('.hlicht>.hbild'); if (h) h.style.transform = `translate3d(0,${(scr.scrollTop * .22).toFixed(1)}px,0)`; }); }, { passive: true }); }
 function bleib() { const y = scr.scrollTop; render(); const w = view.firstElementChild; if (w && y > 0) w.style.minHeight = (y + scr.clientHeight) + 'px'; scr.scrollTop = y; window.Glas.frisch(); }
 function shine(el) { if (REDUCE || !el || !el.isConnected) return; const s = document.createElement('i'); s.className = 'sweep'; el.appendChild(s); setTimeout(() => s.remove(), 1600); }
 
@@ -4559,8 +4624,10 @@ vec3 gGrund(){return uDark>.5?vec3(5,5,6)/255.:vec3(245,245,246)/255.;}
 `;
 const GRUENDE = {
   nacht: `vec3 nacht(vec2 q){vec2 u=vec2(q.x/uW,q.y/uVh);
- float a=gS(length((u-vec2(.42+.04*sin(uT*.05),-.12))/vec2(1.2,.50)));vec3 k=mix(vec3(.62,.62,.65),uC[0],.22);
- return uDark>.5?gGrund()+k*a*.105:gGrund()-(1.-k)*a*.10;}`,
+ float t=uT*.05,h=uVh/uW;
+ float a=gS(length((u-vec2(.16+.05*sin(t),.10))/vec2(.95,.44))),b=gS(length((u-vec2(1.02+.04*cos(t*.8),.46+.03*sin(t*.7)))/vec2(.80,.40))),c=gS(length((u-vec2(.05,.92+.03*cos(t*.6)))/vec2(.90,.36)));
+ if(uDark>.5)return gGrund()+uC[0]*a*.27+uC[1]*b*.20+uC[2]*c*.17;
+ return gGrund()-(1.-uC[0])*a*.20-(1.-uC[1])*b*.17-(1.-uC[2])*c*.15;}`,
   tiefsee: `vec3 tiefsee(vec2 q){vec2 u=vec2(q.x/uW,q.y/uVh);float t=exp(-max(u.y+.05,0.)*2.7),a=(q.x-uW*.60)/(q.y+uVh*.52);
  float s=.5+.5*gR(vec2(a*8.+4.3+uT*.010,uT*.013)),f=.5+.5*gR(vec2(a*19.-uT*.014,9.+uT*.011));s=smoothstep(.26,.92,s*.70+f*.30)*(.50+.50*f);
  float l=s*exp(-max(u.y,0.)*1.9)*smoothstep(1.05,.25,abs(a)),o=gS(length((u-vec2(.58,-.16))/vec2(1.05,.56)));
@@ -4720,7 +4787,9 @@ void main(){
   let zurueck = 0; const weg = e => { e.preventDefault(); if (e.target === cv) P = null; else P2 = null; einfach(); };
   const da = e => { try { if (e.target === cv) init(); else init2(); if (!P || !P2 || ++zurueck > 5) return; tot = false; cv.style.visibility = ''; W = 0; neuBg = such = true; document.documentElement.classList.add('wglas'); mal(true); los(); window.Glas.neu(); } catch (x) { console.warn('Glas:', x); } };
   for (const c of [cv, fest]) { c.addEventListener('webglcontextlost', weg); c.addEventListener('webglcontextrestored', da); }
-  const akzent = () => Array(4).fill(rgb(ACCENTS[akz()] === '#ffffff' ? '#8a8a94' : ACCENTS[akz()]));
+  // Akzentfarbe und ihre beiden Nachbarn im Farbkreis, für das weiche Licht hinter den Karten
+  const dreh = (c, w) => { const a = w * Math.PI / 180, k = Math.cos(a), n = Math.sin(a) * .57735, u = (1 - k) / 3, m = [[k + u, u - n, u + n], [u + n, k + u, u - n], [u - n, u + n, k + u]]; return m.map(z => Math.max(0, Math.min(1, z[0] * c[0] + z[1] * c[1] + z[2] * c[2]))); };
+  const akzent = () => { const c = rgb(ACCENTS[akz()] === '#ffffff' ? '#8a8a94' : ACCENTS[akz()]); return [c, dreh(c, -48), dreh(c, 52), c]; };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), page = $('#page');
   function maße() {
     const w = page.offsetWidth, vh = scr.clientHeight || innerHeight, ph = Math.max(page.offsetHeight, vh), h = Math.min(ph, Math.ceil(vh * 3.4)), s = scr.scrollTop; let y = oben;
@@ -4748,7 +4817,7 @@ void main(){
   }
   // m: Platz für den Schatten. rahmen: nur der Rand, die durchsichtige Mitte steht schon richtig da
   const karten = (gl, u, von, bis, m, rahmen, leiste) => { for (const g of L) { if (!g.w || g.ruhig && !leiste || g.y > bis + 40 || g.y + g.h < von - 40) continue; const x = g.x + g.w / 2, y = g.y + g.h / 2, a = rahmen ? Math.max(0, g.w / 2 - 42) : 0, b = rahmen ? Math.max(0, g.h / 2 - 42) : 0; gl.uniform4f(u.uQ, g.x - 31 * m, g.y - 22 * m, g.x + g.w + 31 * m, g.y + g.h + 40 * m); gl.uniform4f(u.uI, x - a, y - b, x + a, y + b); gl.uniform4f(u.uK, x, y, g.w / 2, g.h / 2); gl.uniform1f(u.uR, g.r); if (leiste) { gl.uniform4fv(u.uKl, g.ruhig ? deck() : klar()); gl.uniform1f(u.uRd, g.ruhig ? .25 : 1); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 10); } };
-  const deck = () => document.documentElement.dataset.mode === 'dark' ? [.071, .071, .086, 1] : [1, 1, 1, 1];
+  const deck = () => { const dk = document.documentElement.dataset.mode === 'dark'; return kArt() === 'milch' ? [1, 1, 1, dk ? .065 : .62] : dk ? [.071, .071, .086, 1] : [1, 1, 1, 1]; };
   // ein Fehler hier darf nie die App anhalten: dann gilt wieder das einfache Glas aus dem CSS
   // art 1: es wurde nur gescrollt, 2: nur der Hintergrund hat sich bewegt
   function mal(alles, art) { if (!tot) try { malen(alles, art); } catch (e) { console.warn('Glas:', e); einfach(); } }
@@ -4808,7 +4877,7 @@ function applyTheme() {
   const r = document.documentElement, p = S.cfg.set.theme; let dark;
   if (p === 'dark') dark = true; else if (p === 'light') dark = false;
   else { const h = r.getAttribute('data-theme'); dark = h ? h === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
-  r.dataset.mode = dark ? 'dark' : 'light'; r.dataset.karten = kGlas() ? 'glas' : 'ruhig';
+  r.dataset.mode = dark ? 'dark' : 'light'; r.dataset.karten = kGlas() ? 'glas' : 'ruhig'; r.toggleAttribute('data-milch', kArt() === 'milch'); r.toggleAttribute('data-muster', !!WELLE && ![0, 10, 11, 12, 14, 16, 18].includes(lookNr()));
   let hostDark = false; try { const ht = r.getAttribute('data-theme'); hostDark = ht ? ht === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
   r.dataset.host = hostDark ? 'dark' : 'light'; r.dataset.accent = akz(); window.Glas.neu(); if (WELLE) WELLE.neu();
 }
@@ -5247,7 +5316,7 @@ const A = {
   glas(d) { glasSet(d.v); render(); },
   theme(d) { S.cfg.set.theme = d.v; applyTheme(); touchCfg(); },
   look(d) { S.cfg.set.look3 = d.v; applyTheme(); touchCfg(); },
-  kGlas(d) { S.cfg.set.kg = d.v === '1' ? 1 : 0; applyTheme(); touchCfg(); },
+  kGlas(d) { S.cfg.set.kt = d.v; S.cfg.set.kg = d.v === 'glas' ? 1 : 0; applyTheme(); touchCfg(); },
   accent(d) { if (!need('themes', 'Akzentfarben')) return; S.cfg.set.accent = S.cfg.set.akz = d.v; applyTheme(); touchCfg(); },
   circuit(d) { S.cfg.set.circuit = d.v === '1'; touchCfg(); },
   restInc(d) { S.cfg.set.rest = Math.min(300, Math.max(0, (S.cfg.set.rest || 0) + +d.d)); touchCfg(); },
@@ -5300,7 +5369,7 @@ const A = {
     S.cfg.prof = { age, h, sex: sh.sex === 'm' || sh.sex === 'w' ? sh.sex : '', hs: hs.slice(-12) }; closeSheet(); touchCfg(); toast('Profil gespeichert.');
   },
   allGaps() { ui.allGaps = true; render(); },
-  pTog(d) { ui.pOpen[d.k] = !ui.pOpen[d.k]; render(); }, faltTog(d) { S.cfg.set['st_' + d.k] = S.cfg.set['st_' + d.k] ? 0 : 1; touchCfg(); },
+  pTog(d) { ui.pOpen[d.k] = !ui.pOpen[d.k]; ui.flip = 1; render(); }, faltTog(d) { ui.flip = 1; S.cfg.set['st_' + d.k] = S.cfg.set['st_' + d.k] ? 0 : 1; touchCfg(); },
   pAuf(d) { ui.pEd = ui.pEd === d.id ? null : d.id; bleib(); },
   uebAuf(d) { const t = today(), it = effItems(t).find(x => x.id === d.id); ui.ueb = { d: t, id: ui.uebO === d.id ? '' : d.id, voll: !!it && (cache().byDay[t] || []).filter(e => e.p === it.id).length >= it.sets }; bleib(); },
   guide(d) { openSheet({ kind: 'guide', x: d.x }); },
@@ -5622,10 +5691,8 @@ const gate = () => $('#auth');
 const lsDa = k => { try { return !!localStorage.getItem(LS0 + k); } catch (e) { return false; } };
 // Wer aus der App heraus zur Anmeldung kommt, geht zurück. Wer neu ist, darf ohne Konto anfangen. Wer hier schon ein Konto hatte, sieht keins von beiden
 const ohneKonto = m => !lsDa(':guest') && !lsDa(':last') && m === (FB.start === 'login' ? '' : FB.start || 'login') ? '<button class="alnk ohnek" data-a="fbGuest">Erst mal ohne Konto</button>' : '';
-// Was ein neues Passwort wirklich erfüllen muss: genug Zeichen und nichts, was in jeder Liste mit geknackten Passwörtern ganz oben steht
-const LEICHT = /^(pass(wor[td])?|qwert[zy]?(uiop)?|asdf(gh)?(jkl)?|abc(def)?(gh)?|hallo|willkommen|iloveyou|ichliebedich|schatz|fu(ss|ß)ball|schalke(04)?|bayern|sommer|winter|sonne|admin|test|start|master|mantaro|heimtraining|training|fitness)+[\d!?.*_-]*$/i;
-const leicht = (p, m) => { const n = (m || '').split('@')[0].toLowerCase(), q = p.toLowerCase(); return /^(.{1,3}?)\1+$/.test(q) || '01234567890123456789'.includes(q) || '98765432109876543210'.includes(q) || LEICHT.test(p) || (n.length > 3 && q.replace(/[\d!?.*_-]+$/, '') === n) || q === (m || '').toLowerCase(); };
-const passt = (m, p) => [/^\S+@\S+\.\S{2,}$/.test(m), p.length >= 8 && !!p.trim(), p.length >= 8 && !!p.trim() && !leicht(p, m)];
+// Was ein neues Passwort wirklich erfüllen muss: genug Zeichen und ein Sonderzeichen (alles außer Buchstaben, Ziffern und Leerzeichen)
+const passt = (m, p) => [/^\S+@\S+\.\S{2,}$/.test(m), p.length >= 8 && !!p.trim(), /[^\p{L}\p{M}\p{N}\s]/u.test(p)];
 const HAKEN = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M6.3 10.3l2.6 2.5 4.9-5.4"/></svg>';
 function passMal() { const L = document.querySelectorAll('#auth .apruef li'); if (!L.length) return; passt(($('#fb-mail').value || '').trim(), $('#fb-pass').value || '').forEach((ok, i) => { const l = L[i]; if (l.classList.contains('ok') === ok) return; l.classList.toggle('ok', ok); l.querySelector('em').textContent = ok ? ', erfüllt' : ''; }); }
 function startWeg() { if (window.START) window.START.weg(); }
@@ -5645,7 +5712,7 @@ function drawGate() {
     const neu = m === 'signup'; if (lsDa(':guest')) zur = '<button class="azur" data-a="fbGuest">‹ Zurück zur App</button>';
     body = `<h1>${neu ? 'Konto erstellen' : 'Anmelden'}</h1>${mail}
     <div class="apass"><input maxlength="4096" id="fb-pass" class="ainp" type="password" autocomplete="${neu ? 'new-password' : 'current-password'}" autocapitalize="none" spellcheck="false" placeholder="Passwort" aria-label="Passwort"><button data-a="fbAuge" aria-label="Passwort zeigen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="strich" d="M4 4l16 16"/></svg></button></div>
-    ${neu ? `<ul class="apruef">${['Gültige E-Mail', 'Mindestens 8 Zeichen', 'Nicht leicht zu erraten'].map(t => `<li>${HAKEN}<span>${t}<em></em></span></li>`).join('')}</ul>` : ''}
+    ${neu ? `<ul class="apruef">${['Gültige E-Mail', 'Mindestens 8 Zeichen', 'Ein Sonderzeichen, zum Beispiel ! oder ?'].map(t => `<li>${HAKEN}<span>${t}<em></em></span></li>`).join('')}</ul>` : ''}
     ${haupt('fbSubmit', neu ? 'Konto erstellen' : 'Anmelden')}${gAn() ? `<div class="oder">oder</div>${gKnopf('gAnmelden')}` : ''}
     ${neu ? `<p class="arecht">Mit „Konto erstellen“ nimmst du die ${rl('agb', 'AGB')} an. Wie wir mit deinen Daten umgehen, steht in der ${rl('priv', 'Datenschutzerklärung')}.</p>` : '<button class="alnk links" data-a="fbMode" data-m="reset">Passwort vergessen?</button>'}
     <p class="awechsel">${neu ? 'Schon ein Konto?' : 'Noch kein Konto?'} <button class="alnk" data-a="fbMode" data-m="${neu ? 'login' : 'signup'}">${neu ? 'Anmelden' : 'Konto erstellen'}</button></p>`;
@@ -5684,8 +5751,8 @@ function fbStartSync(uid) {
 }
 function fbInit() {
   if (!window.firebase || !firebase.initializeApp) { let last = null; try { last = localStorage.getItem(LS0 + ':last'); } catch (e) {} if (last) { LS = LS0 + ':' + last; S = loadLocal(LS); C = null; render(); } setSync('local'); if (gAntw) { gAntw = null; toast('Keine Internetverbindung. Versuch es mit Google gleich noch einmal.'); } return; }
-  try { firebase.initializeApp(FB_CFG); } catch (e) {}
-  FB.auth = firebase.auth(); FB.db = firebase.firestore(); FB.auth.languageCode = 'de';
+  const nb = window.HT_NEBEN; let ap = firebase; try { const a = firebase.initializeApp(FB_CFG, ...(nb ? [nb] : [])); if (nb && a) ap = a; } catch (e) {} // die Testseite hat ihre eigene Anmeldung
+  FB.auth = ap.auth(); FB.db = ap.firestore(); FB.auth.languageCode = 'de';
   FB.mode = 'wait'; drawGate();
   let a = gAntw; gAntw = null; if (a) FB.halt = true;
   FB.auth.onAuthStateChanged(u => { if (a) { const x = a; a = null; return gZurueck(x, u); } if (!FB.halt) kontoDa(u); });
@@ -5831,7 +5898,7 @@ Object.assign(A, {
     if (FB.busy) return; // zweimal getippt
     const mail = ($('#fb-mail').value || '').trim(), pass = $('#fb-pass').value || ''; FB.mail = mail; FB.err = FB.msg = '';
     if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); }
-    if (FB.mode === 'signup') { const o = passt(mail, pass); if (!o[0]) FB.err = AUTH_ERR['auth/invalid-email']; else if (!o[1]) FB.err = pass.length > 7 ? 'Das Passwort darf nicht nur aus Leerzeichen bestehen.' : AUTH_ERR['auth/weak-password']; else if (!o[2]) FB.err = 'Dieses Passwort lässt sich leicht erraten. Nimm ein anderes.'; if (FB.err) return drawGate(); }
+    if (FB.mode === 'signup') { const o = passt(mail, pass); if (!o[0]) FB.err = AUTH_ERR['auth/invalid-email']; else if (!o[1]) FB.err = pass.length > 7 ? 'Das Passwort darf nicht nur aus Leerzeichen bestehen.' : AUTH_ERR['auth/weak-password']; else if (!o[2]) FB.err = 'Dem Passwort fehlt ein Sonderzeichen, zum Beispiel ! oder ?'; if (FB.err) return drawGate(); }
     FB.busy = true; drawGate();
     try {
       if (FB.mode === 'signup') { const r = await FB.auth.createUserWithEmailAndPassword(mail, pass); await r.user.sendEmailVerification(); FB.user = r.user; FB.msg = ''; }
@@ -6302,7 +6369,7 @@ const FEAT = [
   ['aiCoach', 'Coach-Fragen mit KI', 'pro'], ['review', 'Wochenrückblick', 'pro'], ['macros', 'Kohlenhydrate und Fett im Detail', 'pro']
 ];
 const FREE_LIST = ['Training eintragen und Trainingsmodus', 'Ein Trainingsplan', 'Statistik, Ränge und Abzeichen', 'Übungsbibliothek mit 102 Übungen', 'Lernplan für einen Calisthenics-Skill', 'Tagescheck', 'Essen aus der Bibliothek und Trinken', 'Bestwerte je Übung', 'Bis zu 3 Freunde', 'Sicherung als Datei'];
-const APPDEF = { price: { plus: [2.99, 24.99], pro: [5.99, 49.99] }, trial: 7, feat: {}, imp: { name: '', street: '', city: '', mail: '', phone: '', resp: '', vat: '' }, ai: '', ki: '', banner: '', test: true, photoMax: 20 };
+const APPDEF = { price: { plus: [2.99, 24.99], pro: [5.99, 49.99] }, trial: 14, feat: {}, imp: { name: '', street: '', city: '', mail: '', phone: '', resp: '', vat: '' }, ai: '', ki: '', banner: '', test: true, photoMax: 20 };
 const APPC = { c: JSON.parse(JSON.stringify(APPDEF)), sub: null, admin: false, loaded: false, unsub: null };
 const featTier = k => (APPC.c.feat && APPC.c.feat[k]) || (FEAT.find(f => f[0] === k) || [0, 0, 'free'])[2];
 // In der Android-App ist alles frei, bis Bezahlen über Google Play eingeschaltet wird (Admin-App)
@@ -6330,7 +6397,7 @@ const eur = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' �
 const LOCK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 function lockCard(k, title, txt) {
   const t = featTier(k);
-  return `<article class="card glass lockc"><div class="row" style="gap:10px;align-items:center"><span class="lockic">${LOCK}</span><div style="min-width:0"><p class="label" style="margin:0">${esc(title)}</p><p class="muted">${esc(txt || 'Gehört zu Mantaro ' + TIER_N[t] + '.')}</p></div></div><button class="btn small" style="margin-top:12px" data-a="aboOpen">${TIER_N[t]} ansehen</button></article>`;
+  return `<article class="card glass lockc"><div class="row" style="gap:10px;align-items:center"><span class="lockic">${LOCK}</span><div style="min-width:0"><p class="label" style="margin:0">${esc(title)}</p><p class="muted">${esc(txt || (t === 'plus' ? 'In Plus und Pro.' : 'In Pro.'))}</p></div></div><button class="btn small" style="margin-top:12px" data-a="aboOpen">Freischalten</button></article>`;
 }
 const need = (k, title) => { if (has(k)) return true; toast(title + (/^Mehrere/.test(title) ? ' gehören' : ' gehört') + ' zu Mantaro ' + TIER_N[featTier(k)] + '.'); ui.tab = 'abo'; ui.enter = true; render(); scr.scrollTop = 0; return false; };
 
@@ -6350,6 +6417,21 @@ function appcLoad() {
 }
 const RTN = n => (IS_TEST ? 'test_' : '') + n;
 
+// Abo-Karten: vier kurze Punkte, der Rest klappt auf. Reihenfolge Pro, Plus, Kostenlos
+const AKURZ = { free: ['Trainieren mit eigenem Plan', 'Verlauf, Ränge und Abzeichen', 'Essen und Trinken eintragen'], plus: [['coachFull', 'Coach sagt dir, wie fit du bist'], ['gps', 'Laufen mit GPS und Karte'], ['progs', '8-Wochen-Programme'], ['barcode', 'Barcode-Scanner fürs Essen']], pro: [['kamera', 'Kamera zählt deine Wiederholungen'], ['photo', 'Essen per Foto erkennen'], ['watch', () => UHRN() + ' im Coach'], ['nutriCoach', 'Essen fließt in den Coach ein']] };
+const aboPkt = t => t === 'free' ? AKURZ.free : [t === 'pro' ? 'Alles aus Plus' : 'Alles aus Kostenlos'].concat(AKURZ[t].filter(x => featTier(x[0]) === t).slice(0, 3).map(x => typeof x[1] === 'function' ? x[1]() : x[1]));
+function aboKarte(t, o) { // o: preis, klein (Zeile unter dem Preis), btn, alle (volle Liste)
+  const auf = !!ui.pOpen['abo_' + t], L = l => `<ul class="tfeat">${l.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
+  return `<article class="card glass tier abok tier-${t}${tier() === t ? ' cur' : ''}">${t === 'pro' ? hbild('today').replace(' mitte', ' oben') : ''}<div class="kopfz"><h3>${TIER_N[t]}</h3>${t === 'pro' && tier() !== 'pro' ? '<span class="emp">Empfohlen</span>' : ''}</div><div>${o.preis}${o.klein ? `<p class="muted" style="margin-top:4px">${o.klein}</p>` : ''}</div>${L(aboPkt(t))}${o.btn}<button class="aboi" data-a="pTog" data-k="abo_${t}" aria-expanded="${auf}">Alle Infos<span class="chev" aria-hidden="true">${auf ? '−' : '+'}</span></button>${auf ? `<div class="alle">${L(o.alle)}</div>` : ''}</article>`;
+}
+// Drei Karten nebeneinander zum Wischen, Pro steht in der Mitte und ist größer
+const aboBahn = K => `<div class="apos" id="apos" role="group" aria-label="Abos zum Wischen">${K.map(k => `<div class="aslot">${k}</div>`).join('')}</div><div class="adots">${['Plus', 'Pro', 'Kostenlos'].map((n, i) => `<button data-a="aboZu" data-v="${i}" aria-label="${n} zeigen"><i></i></button>`).join('')}</div>`;
+function aboLauf(enter) {
+  const b = $('#apos'); if (!b) return; if (enter || ui.ak == null) ui.ak = 1; const K = [...b.children], P = [...document.querySelectorAll('.adots button')], mitte = k => k.offsetLeft + k.offsetWidth / 2 - b.clientWidth / 2; let raf = 0;
+  const mal = () => { raf = 0; const x = b.scrollLeft; let n = 0, d0 = 1e9; K.forEach((k, i) => { const a = Math.abs(mitte(k) - x), d = Math.min(1, a / k.offsetWidth); if (a < d0) { d0 = a; n = i; } k.style.transform = `scale(${(1 - d * .1).toFixed(4)})`; k.style.opacity = (1 - d * .35).toFixed(3); }); P.forEach((p, i) => p.setAttribute('aria-current', i === n)); ui.ak = n; };
+  b.scrollLeft = mitte(K[ui.ak]); mal(); b.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(mal); }, { passive: true });
+  if (enter && !REDUCE) K.forEach((k, i) => k.firstElementChild.animate([{ transform: i === 1 ? 'translateY(24px) scale(.94)' : `translateX(${(1 - i) * 72}%) scale(.86)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 720, delay: i === 1 ? 60 : 200, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'backwards' }));
+}
 function vAbo() {
   if (NAT()) return vAboNat();
   const cur = tier(), s = APPC.sub, P = APPC.c.price, yr = !!ui.yr, site = !!window.HT_SITE, gilt = aboGilt(s), dTxt = t => new Date(t).toLocaleDateString('de-DE');
@@ -6358,16 +6440,13 @@ function vAbo() {
   const card = (t) => {
     const mein = FEAT.filter(f => featTier(f[0]) === t).map(f => f[1]), feats = t === 'free' ? FREE_LIST.concat(mein) : mein;
     const price = t === 'free' ? '0 €' : eur(pr(t)), old = t !== 'free' && promo && promo.pct && (!promo.tier || promo.tier === t) ? `<s class="muted" style="margin-left:6px">${eur(P[t][yr ? 1 : 0])}</s>` : '';
-    const btn = cur === t ? `<span class="st good">Dein Abo</span>` : t === 'free' ? '' : !site ? '' : `<button class="btn ${t === 'pro' ? 'primary' : ''} block" data-a="aboBuy" data-k="${t}">${TIER_R[t] > TIER_R[cur] ? (cur === 'free' && APPC.c.trial && !(s && s.trialUsed) ? APPC.c.trial + ' Tage gratis testen' : t + ' wählen') : 'Wechseln'}</button>`;
-    return `<article class="card glass tier tier-${t}${cur === t ? ' cur' : ''}"><div class="row between"><h3>${TIER_N[t]}</h3>${t === 'pro' ? '<span class="st almost">Alles drin</span>' : ''}</div>
-      <p class="tprice"><b>${price}</b>${old}${t !== 'free' ? `<small> / ${yr ? 'Jahr' : 'Monat'}</small>` : ''}</p>
-      ${t !== 'free' && yr ? `<p class="muted">entspricht ${eur(pr(t) / 12)} im Monat</p>` : ''}
-      <p class="label" style="margin-top:10px">${t === 'free' ? 'Enthalten' : t === 'plus' ? 'Alles aus Kostenlos, dazu' : 'Alles aus Plus, dazu'}</p>
-      <ul class="tfeat">${feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${btn}</article>`;
+    const gratis = t !== 'free' && cur === 'free' && APPC.c.trial && !(s && s.trialUsed), per = yr ? 'Jahr' : 'Monat';
+    const btn = cur === t ? `<span class="st good">${t === 'free' ? 'Hast du gerade' : 'Dein Abo'}</span>` : t === 'free' || !site ? '' : `<button class="btn ${t === 'pro' ? 'primary' : ''} block" data-a="aboBuy" data-k="${t}">${gratis ? APPC.c.trial + ' Tage kostenlos testen' : TIER_R[t] > TIER_R[cur] ? TIER_N[t] + ' wählen' : 'Wechseln'}</button>`;
+    return aboKarte(t, { preis: `<p class="tprice"><b>${price}</b>${old}${t !== 'free' ? `<small> im ${per}</small>` : ''}</p>`, klein: [gratis ? `${APPC.c.trial} Tage kostenlos, danach ${price.replace(' ', '\u00a0')}` : '', yr && t !== 'free' ? `Das sind ${eur(pr(t) / 12)} im Monat` : ''].filter(Boolean).join('<br>'), btn, alle: feats });
   };
   const status = !site ? `<article class="card glass"><p class="muted">In deiner privaten Version ist alles freigeschaltet. Abos gibt es nur auf der Website.</p></article>`
     : APPC.admin ? `<article class="card glass"><p class="muted">Du bist Admin: alles ist für dich kostenlos freigeschaltet.</p></article>`
-    : !FB.user ? `<article class="card glass"><p class="muted">Melde dich an, um ein Abo abzuschließen.</p><button class="btn small" data-a="fbLogin" style="margin-top:10px">Anmelden</button></article>`
+    : !FB.user ? ''
     : gilt && (gilt.a !== 'abo' || (s.gift && s.gBis === s.until)) ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[gilt.t]}</b> geschenkt, endet am ${dTxt(gilt.b)}.</p><p class="muted" style="margin-top:6px">Es kostet nichts und verlängert sich nicht.</p></article>`
     : gilt ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>${s.trial ? ' (Testphase)' : ''}${s.until ? `, ${s.renew ? 'verlängert sich am' : 'endet am'} ${dTxt(s.until)}` : ''}.</p>${s.renew ? `<button class="btn small" style="margin-top:12px" data-a="aboCancel">${s.play ? (SHOPN(s) === 'App Store' ? 'Im App Store kündigen' : 'Bei Google Play kündigen') : 'Verträge hier kündigen'}</button>` : `<p class="muted" style="margin-top:6px">${s.cancelled > (s.since || 0) ? 'Gekündigt. ' : ''}Bis dahin kannst du alles weiter nutzen.</p>`}</article>`
     : s && TIER_R[s.tier] ? `<article class="card glass"><p class="label">Dein Abo</p><p><b>${TIER_N[s.tier]}</b>, ${s.until > Date.now() ? 'war nur zum Testen und gilt nicht mehr' : 'abgelaufen am ' + dTxt(s.until)}.</p></article>` : '';
@@ -6375,8 +6454,8 @@ function vAbo() {
     <button class="btn small back" data-a="tab" data-t="more">‹ Zurück</button>
     ${site && APPC.c.test ? '<p class="testbar">Testmodus: Es wird kein echtes Geld abgebucht.</p>' : ''}
     ${status}
-    <div class="seg" style="margin:4px 0 14px"><button data-a="aboYr" data-v="0" aria-pressed="${!yr}">Monatlich</button><button data-a="aboYr" data-v="1" aria-pressed="${yr}">Jährlich${spar > 0 && spar < 100 ? `, ${spar} % günstiger` : ''}</button></div>
-    ${card('free')}${card('plus')}${card('pro')}
+    <div class="seg" style="margin:4px 0 14px"><button data-a="aboYr" data-v="0" aria-pressed="${!yr}">Monatlich</button><button data-a="aboYr" data-v="1" aria-pressed="${yr}">Jährlich${spar > 0 && spar < 100 ? `, ${spar} % sparen` : ''}</button></div>
+    ${aboBahn([card('plus'), card('pro'), card('free')])}
     ${site && FB.user ? `<article class="card glass"><p class="label">Rabattcode</p><div class="row" style="gap:8px"><input maxlength="40" id="promo-in" class="inp" placeholder="Code eingeben" autocapitalize="characters" value="${esc(ui.promoTxt || '')}" style="flex:1"><button class="btn small" data-a="promoCheck">Einlösen</button></div>${promo ? `<p class="muted" style="margin-top:8px">${esc(promoTxt(promo))}</p>` : ''}</article>` : ''}
     <p class="muted center" style="margin:6px 0 20px">Preise inklusive Mehrwertsteuer. Abos verlängern sich automatisch und sind jederzeit zum Ende der Laufzeit kündbar. <button class="lnk" data-a="info" data-k="agb">AGB</button> · <button class="lnk" data-a="info" data-k="wid">Widerruf</button> · <button class="lnk" data-a="info" data-k="priv">Datenschutz</button></p></div>`;
 }
@@ -6395,7 +6474,8 @@ async function subWrite(data) {
 }
 Object.assign(A, {
   aboOpen() { closeSheet(); if (NAT()) abonLad(); ui.tab = 'abo'; ui.enter = true; render(); scr.scrollTop = 0; },
-  aboYr(d) { ui.yr = d.v === '1'; render(); },
+  aboZu(d) { const b = $('#apos'), k = b && b.children[+d.v]; if (k) b.scrollTo({ left: k.offsetLeft + k.offsetWidth / 2 - b.clientWidth / 2, behavior: REDUCE ? 'auto' : 'smooth' }); },
+  aboYr(d) { ui.yr = d.v === '1'; render(); }, async vonVorn() { if (!window.HT_NEBEN || !confirm('Testseite von vorn beginnen? Einträge ohne Konto sind hier dann weg. Deine echte Website bleibt, wie sie ist.')) return; try { if (FB.auth && FB.user) await FB.auth.signOut(); } catch (e) {} localStorage.clear(); location.reload(); },
   async promoCheck() {
     const code = (($('#promo-in') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''); ui.promoTxt = code; if (!code) return toast('Bitte einen Code eingeben.');
     if (!FB.db) return toast('Rabattcodes gehen nur auf der Website.');
@@ -6573,17 +6653,19 @@ const tlTxt = e => e.x ? `${esc(e.x.name)}: ${fmt(e.x, e.from)} → ${fmt(e.x, e
 const pSeg = cur => `<div class="seg glass pseg" style="background:none">${[['stats', 'Statistik'], ['recs', 'Rekorde'], ['friends', 'Freunde']].filter(([k]) => k !== 'friends' || !bAus('fr') || cur === k).map(([k, l]) => `<button data-a="tab" data-t="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
 function vRecs() {
   const R = prData(), all = has('recsAll');
-  const exCards = R.per.map(r => {
+  const exL = R.per.map(r => {
     const rows = [['Bester Satz', r.best ? fmt(r.x, r.best.v) + ' am ' + dm(r.best.d) : '–']];
     if (all) { if (r.bd) rows.push([r.x.type === 'time' ? 'Längste Zeit an einem Tag' : 'Meiste Wiederholungen an einem Tag', fmt(r.x, r.bd.v) + ' am ' + dm(r.bd.d)]); if (r.bs) rows.push(['Meiste Sätze an einem Tag', r.bs.v + ' am ' + dm(r.bs.d)]); if (r.bw) rows.push(['Beste Woche', fmt(r.x, r.bw.v) + ' (ab ' + dm(r.bw.d) + ')']); if (r.bt) rows.push(['Bester Maxtest', fmt(r.x, r.bt.v) + ' am ' + dm(r.bt.d)]); if (r.cap) rows.push(['Geschätztes Maximum jetzt', 'etwa ' + fmt(r.x, r.cap)]); rows.push(['Insgesamt', fmt(r.x, r.tot) + ' in ' + de(r.n) + ' Sätzen']); rows.push(['Verbesserungen', r.steps.length + ' Mal']); }
     const sp = sparkSvg(r.steps.length ? [[0, r.steps[0].from]].concat(r.steps.map(st => [dayDiff(r.steps[0].d, st.d) + 1, st.v])) : [], exF(r.x.id)), gl = r.x.goal && r.best ? ringSvg(64, 7, [{ v: Math.min(1, r.best.v / r.x.goal), c: exF(r.x.id) }], 1, `<span class="num" style="font-weight:700">${Math.min(100, Math.round(r.best.v / r.x.goal * 100))}%</span>`) : '';
     return `<article class="card glass" style="${exStyle(r.x.id)}"><div class="prhead"><h3>${esc(r.x.name)}</h3>${sp}${gl}</div>${r.best ? `<button class="btn small" style="margin:0 0 8px" data-a="shareRec" data-x="${r.x.id}">Rekord teilen</button>` : ''}<div class="list">${rows.map(([k, v]) => `<div><span>${k}</span><b class="num" style="text-align:right">${v}</b></div>`).join('')}</div></article>`;
-  }).join('');
-  return `<div class="wrap">${head('Rekorde')}${pSeg('recs')}<button class="btn block" style="margin-bottom:4px" data-a="shareWeek">Meine Woche als Bild teilen</button>
-    ${R.fresh.length ? `<h2>Neu in den letzten 30 Tagen</h2><article class="card glass"><div class="list">${R.fresh.slice(0, 8).map(e => `<div><span>${tlTxt(e)}</span><span class="muted">${dm(e.d)}</span></div>`).join('')}</div></article>` : ''}
-    <h2>Übungen</h2>${exCards || '<article class="card glass"><p class="muted">Noch keine Einträge.</p></article>'}
-    ${all ? `<h2>Allgemein</h2><article class="card glass"><div class="list">${R.gen.map(([k, v]) => `<div><span>${k}</span><b style="text-align:right">${v}</b></div>`).join('')}</div></article>
-    ${R.tl.length ? `<h2>Verlauf</h2><article class="card glass"><div class="list">${R.tl.slice(0, 40).map(e => `<div><span>${tlTxt(e)}</span><span class="muted">${dm(e.d)}</span></div>`).join('')}</div></article>` : ''}` : lockCard('recsAll', 'Alle Rekorde', 'Beste Tage, Wochen, Läufe, Serien und der ganze Verlauf gehören zu Plus.')}</div>`;
+  }), exCards = exL.join('');
+  const neu = e => `<div><span>${tlTxt(e)}</span><span class="muted" style="white-space:nowrap">${dm(e.d)}</span></div>`, F = R.fresh;
+  return `<div class="wrap">${head('Rekorde')}${pSeg('recs')}
+    ${F.length ? `<article class="card glass haupt"><h2 style="margin:0 0 6px">Neu in 30 Tagen</h2><div class="list">${F.slice(0, 3).map(neu).join('')}</div></article>` : ''}
+    <button class="btn block" data-a="shareWeek">Meine Woche als Bild teilen</button>
+    ${F.length > 3 ? falt('rneu', `<h2>Weitere neue Rekorde</h2><article class="card glass"><div class="list">${F.slice(3, 11).map(neu).join('')}</div></article>`) : ''}
+    ${exCards ? R.per.map((r, i) => falt('r_' + r.x.id, `<h2>${esc(r.x.name)}</h2>${exL[i]}`)).join('') : '<article class="card glass"><p class="muted">Noch keine Einträge.</p></article>'}
+    ${all ? falt('rallg', `<h2>Allgemein</h2><article class="card glass"><div class="list">${R.gen.map(([k, v]) => `<div><span>${k}</span><b style="text-align:right">${v}</b></div>`).join('')}</div></article>`) + (R.tl.length ? falt('rverl', `<h2>Verlauf</h2><article class="card glass"><div class="list">${R.tl.slice(0, 40).map(neu).join('')}</div></article>`) : '') : lockCard('recsAll', 'Alle Rekorde', 'Beste Tage, Wochen, Läufe, Serien und der ganze Verlauf gibt es in Plus und Pro.')}</div>`;
 }
 
 /* ================= v17: supplements ================= */
@@ -6774,15 +6856,14 @@ function vFood() {
     return `<div class="mahl"><div class="row between"><h3>${MEALS[m]}</h3><div class="row" style="gap:12px;flex:none">${kc ? `<span class="muted num">${de(Math.round(kc))} kcal</span>` : ''}<button class="icon" data-a="fAdd" data-m="${m}" aria-label="${MEALS[m]}: hinzufügen">+</button></div></div>${L.length ? `<div class="list">${L.map(it => `<button data-a="fEdit" data-id="${it.id}"><span style="min-width:0"><b style="display:block;font-weight:600">${esc(it.n)}</b><span class="muted">${de(Math.round(it.g))} ${isDrink(it) || trItem(it) ? 'ml' : 'g'}</span></span><span class="num">${de(Math.round(fq(it, 'k')))}</span></button>`).join('')}</div>` : ''}${!L.length && fDay(addDays(d, -1)).some(it => (it.m || 0) === m) ? `<button class="btn small" data-a="fCopy" data-m="${m}">Wie gestern</button>` : ''}</div>`; };
   const sp = T.sp ? `` : '';
   return `<div class="wrap">${head('Essen', isT ? '' : longDate(d))}
-    <div class="row between" style="margin:0 0 12px"><button class="btn small" data-a="fDay" data-v="-1">‹ Vortag</button><b>${isT ? 'Heute' : dm(d)}</b><button class="btn small" data-a="fDay" data-v="1" ${isT ? 'disabled' : ''}>Nächster ›</button></div>
+    <div class="row between" style="margin:0 0 12px"><button class="icon" data-a="fDay" data-v="-1" aria-label="Vortag">‹</button><b>${isT ? 'Heute' : dm(d)}</b><button class="icon" data-a="fDay" data-v="1" aria-label="Nächster Tag" ${isT ? 'disabled' : ''}>›</button></div>
     <article class="card glass">${G ? `<div class="fhero">${ringSvg(150, 16, [{ v: T.p * 4, c: 'var(--f3)' }, { v: T.c * 4, c: 'var(--f4)' }, { v: T.f * 9, c: 'var(--f5)' }], Math.max(G.kcal, T.k), `${cnt(T.k)}<small>von ${de(G.kcal)} kcal</small>`)}
       <div class="fside">${glassSvg(w, G.w)}</div></div>
-      <div class="makros">${[['Eiweiß', T.p, G.p, 'var(--f3)', 1], ['Kohlenh.', T.c, G.c, 'var(--f4)', has('macros')], ['Fett', T.f, G.f, 'var(--f5)', has('macros')]].map(([n, v, z, c, zeig]) => `<div><i style="background:${c}"></i><span>${n}</span>${zeig ? `<b class="num">${de(Math.round(v))} / ${de(Math.round(z))} g</b>` : ''}</div>`).join('')}</div>${sp}
+      <div class="makros">${[['Eiweiß', T.p, G.p, 'var(--f3)', 1], ['Kohlenh.', T.c, G.c, 'var(--f4)', has('macros')], ['Fett', T.f, G.f, 'var(--f5)', has('macros')]].filter(x => x[4]).map(([n, v, z, c, zeig]) => `<div><i style="background:${c}"></i><span>${n}</span>${zeig ? `<b class="num">${de(Math.round(v))} / ${de(Math.round(z))} g</b>` : ''}</div>`).join('')}</div>${sp}
       ${(x => x ? `<p class="muted" style="margin-top:8px">${x}</p>` : '')(!prof().age ? 'Dein Alter fehlt noch. Bis dahin gibt es kein Abnehm-Ziel.' : G.minor ? '' : G.stopp === 'bmi' ? 'Dein Gewicht ist für deine Größe niedrig, deshalb gibt es kein Abnehm-Ziel. Sprich mit einer Ärztin oder einem Arzt darüber.' : G.stopp ? 'Für das Abnehm-Ziel fehlt noch deine Größe.' : '')}${!prof().age || G.stopp === 'groesse' ? `<button class="btn small" style="margin-top:8px" data-a="profile">${prof().age ? 'Größe' : 'Alter'} eintragen</button>` : ''}` : `<p class="muted">Mit deinem Gewicht rechnet die App deine Ziele aus.</p><button class="btn small" style="margin-top:10px" data-a="weight">Gewicht eintragen</button>`}
-      <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn small" data-a="water" data-v="250">+ 250 ml</button><button class="btn small" data-a="water" data-v="500">+ 500 ml</button>${w > 0 ? '<button class="btn small" data-a="water" data-v="-250">− 250 ml</button>' : ''}<button class="btn small" data-a="trinkAuf">Anderes Getränk</button></div>${trText(d) ? `` : ''}</article>
+      <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn small" data-a="water" data-v="250" aria-label="250 ml Wasser dazu">+ 250</button><button class="btn small" data-a="water" data-v="500" aria-label="500 ml Wasser dazu">+ 500</button>${w > 0 ? '<button class="btn small" data-a="water" data-v="-250" aria-label="250 ml Wasser weg">− 250</button>' : ''}<button class="btn small" data-a="trinkAuf">Getränk</button></div>${trText(d) ? `` : ''}</article>
     <article class="card glass mahle">${[0, 1, 2, 3].map(meal).join('')}</article>
-    <h2>Supplements</h2>${suppFoodCard(d)}
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" data-a="nutGoal">Ziel einstellen</button></div>
+    ${falt('supp', '<h2>Supplements</h2>' + suppFoodCard(d))}<h2 class="falt"><button data-a="nutGoal">Ziel einstellen<span class="chev" aria-hidden="true">›</span></button></h2>
     </div>`;
 }
 /* ---------- Portionen: zu jedem Lebensmittel passende Mengen ---------- */
@@ -7502,7 +7583,7 @@ function vFriends() {
     <div class="seg" style="margin-bottom:12px">${[['pts', 'Diese Woche'], ['lpts', 'Letzte'], ['streak', 'Serie'], ['lvl', 'Level']].map(([k, l]) => `<button data-a="frKey" data-k="${k}" aria-pressed="${key === k}">${l}</button>`).join('')}</div>
     ${n ? `<article class="card glass">${podium(board(key).filter(r => !r.zu), key, units[key])}</article>` : ''}
     <article class="card glass">${n ? boardRows(key, units[key]) : '<p class="muted">Noch keine Freunde. Gib unten den Code von jemandem ein oder schick deinen Code weiter.</p>'}</article>
-    <article class="card glass"><p class="label">Freund hinzufügen</p>${n >= max ? `<p class="muted">Kostenlos sind bis zu 3 Freunde möglich.</p><button class="btn small" style="margin-top:10px" data-a="aboOpen">Plus ansehen</button>` : `<div class="row" style="gap:8px"><input class="inp" id="fr-code" maxlength="6" autocapitalize="characters" placeholder="Code, z. B. K7M2QX" style="flex:1"><button class="btn small" data-a="frAdd">Hinzufügen</button></div>`}</article>
+    <article class="card glass"><p class="label">Freund hinzufügen</p>${n >= max ? `<p class="muted">Kostenlos sind bis zu 3 Freunde möglich.</p><button class="btn small" style="margin-top:10px" data-a="aboOpen">Mehr Freunde freischalten</button>` : `<div class="row" style="gap:8px"><input class="inp" id="fr-code" maxlength="6" autocapitalize="characters" placeholder="Code, z. B. K7M2QX" style="flex:1"><button class="btn small" data-a="frAdd">Hinzufügen</button></div>`}</article>
     <article class="card glass"><p class="label">Dein Code</p><p class="frcode">${S.cfg.soc.code}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-a="frShare">Code teilen</button><button class="btn small" data-a="frName">Spitzname ändern</button><button class="btn small" data-a="frNeu">Neuer Code</button><button class="btn small danger" data-a="frOff">Freunde ausschalten</button></div><p class="muted" style="margin-top:8px">Spitzname: ${esc(S.cfg.soc.name)}${FR.nameW && nmK(frNam(S.cfg.soc.name)) === FR.nameW ? ' (gemeldet, bitte ändern)' : ''}</p></article>${sichtCard()}${sperrCard()}</div>`;
 }
 Object.assign(A, {
@@ -7631,6 +7712,17 @@ const MOTIF = {
   coach: '<path d="M60 12l11 31 31 11-31 11-11 31-11-31-31-11 31-11z"/><path d="M98 76l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>',
   stats: '<path d="M14 106h96"/><path d="M24 96V70M48 96V52M72 96V60M96 96V28"/><path d="M20 62l26-20 24 10 32-30"/>',
   more: '<circle cx="60" cy="60" r="16"/><path d="M60 14v14M60 92v14M14 60h14M92 60h14M27.5 27.5l10 10M82.5 82.5l10 10M27.5 92.5l10-10M82.5 37.5l10-10"/>'
+};
+// Unscharf hinter der Hauptkarte: auf „Heute“ der Manta, sonst das Zeichen der Seite
+const HBILD = { today: [MLOGOV, MLOGO], coach: ['0 0 120 120', '<path d="M50 14l13 37 37 13-37 13-13 37-13-37-37-13 37-13z"/><path d="M98 78l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/>'], plan: ['0 0 120 120', '<g>' + MOTIF.plan + '</g>'], food: ['0 0 120 120', '<g>' + MOTIF.food + '</g>'], stats: ['0 0 120 120', '<g><path d="M22 104V74M60 104V20M98 104V50" style="stroke-width:20"/></g>'], friends: ['0 0 120 120', '<circle cx="42" cy="40" r="20"/><path d="M8 104a34 34 0 0 1 68 0z"/><circle cx="86" cy="50" r="15"/><path d="M84 104h32a27 27 0 0 0-40-24 48 48 0 0 1 8 24z"/>'] };
+const hbild = k => HBILD[k] ? `<svg class="hbild${k === 'today' ? ' mitte' : k === 'stats' ? ' oben' : ''}" viewBox="${HBILD[k][0]}" aria-hidden="true">${HBILD[k][1]}</svg>` : '';
+// Die erste Karte der Seite ist die Hauptkarte, außer eine trägt „haupt“
+const mitBild = h => {
+  const t = ui.tab, k = HBILD[t] ? t : TAB_OF[t] || t; if (/^(more|abo|hilfe)$/.test(t) || !HBILD[k]) return h;
+  const m = /<(?:article|div) class="card glass[^"]*\bhaupt\b[^>]*>/.exec(h) || /<(?:article|div) class="card glass[^>]*>/.exec(h); if (!m) return h;
+  if (t === 'cal' || t === 'supp') return h.slice(0, m.index + m[0].length) + hbild(k) + h.slice(m.index + m[0].length);
+  // Die Hauptkarte wird zur Bühne: ohne Kasten, von Rand zu Rand, das Licht reicht bis hinter Logo und Titel
+  return h.slice(0, m.index).replace('class="wrap', 'class="wrap mitb') + m[0].replace('card glass', 'card buehne') + `<i class="hlicht" aria-hidden="true">${hbild(k)}</i>` + h.slice(m.index + m[0].length);
 };
 const areaOf = () => { const t = TAB_OF[ui.tab] || ui.tab; return MOTIF[t] ? t : 'more'; };
 // numbers count up when a tab is entered
@@ -8026,8 +8118,8 @@ function vCal() {
     <button class="cjetzt" data-a="calEx" data-k="${a.key}">${figur(a.key)}<span><b>${CX[a.key][0]}</b><span class="muted">${a.fertig ? 'Du hältst den Skill mit wenigen Sätzen.' : `Ziel: ${calVor(a.key, a.sets, a.G)}`}</span>${a.best ? `<span class="muted">Bester Satz: ${fmt(calTyp(a.key), a.best)}</span>` : ''}</span></button>
     ${a.fertig ? '' : `<p>${bereit ? 'Du hast das Ziel in 2 Trainings geschafft. War es sauber?' : lang ? 'Du bist schon länger auf dieser Stufe. Das ist normal. Geh ruhig für 2 Wochen eine Stufe zurück und übe sie besonders sauber.' : reicht ? 'Einmal geschafft. Noch ein Training mit diesem Ziel, dann geht es weiter.' : 'Schaff das Ziel in 2 Trainings, dann kommt die nächste Stufe.'}</p>`}
     <div class="row">${bereit ? `<button class="btn primary grow" data-a="calUpAsk" data-s="${s}">${a.letzte ? 'Skill geschafft' : 'Nächste Stufe'}</button>` : ''}<button class="btn ${bereit ? '' : 'grow'}" data-a="calSk" data-s="${s}">Alle Stufen</button></div></article>`; }).join('')}
-  <h2>Tut etwas weh?</h2><article class="card glass rec"><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${Object.keys(CSCHM).map(k => `<button data-a="calWeh" data-k="${k}" aria-pressed="${weh.includes(k)}">${CSCHM[k]}</button>`).join('')}</div><p>${weh.length ? `Übungen, die ${weh.map(k => CSCHM[k]).join(' und ')} belasten, fallen bis ${dm(weh.map(k => c.pain[k]).sort().pop())} weg. Wird es nicht besser, geh damit zum Arzt.` : 'Tipp an, was wehtut. Die App lässt passende Übungen 7 Tage weg.'}</p></article>
-  <button class="card glass teaser" data-a="calQ"><span class="glyph">✓</span><span class="grow"><b>Worauf der Plan beruht</b></span><span class="muted">›</span></button>
+  ${falt('weh', `<h2>Tut etwas weh?</h2><article class="card glass rec"><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${Object.keys(CSCHM).map(k => `<button data-a="calWeh" data-k="${k}" aria-pressed="${weh.includes(k)}">${CSCHM[k]}</button>`).join('')}</div><p>${weh.length ? `Übungen, die ${weh.map(k => CSCHM[k]).join(' und ')} belasten, fallen bis ${dm(weh.map(k => c.pain[k]).sort().pop())} weg. Wird es nicht besser, geh damit zum Arzt.` : 'Tipp an, was wehtut. Die App lässt passende Übungen 7 Tage weg.'}</p></article>`)}
+  <h2 class="falt"><button data-a="calQ">Worauf der Plan beruht<span class="chev" aria-hidden="true">›</span></button></h2>
   <div class="row"><button class="btn glass grow" data-a="calStart">Skills oder Tage ändern</button><button class="btn glass" data-a="calOffAsk">Beenden</button></div></div>`;
 }
 function calToday() { const c = calC(); if (!c) return ''; const b = c.goals.map(s => calStand(s)).find(a => a.ok >= 2 && !a.fertig); if (b) return `<button class="card glass teaser" data-a="tab" data-t="cal"><span class="cmini">${figur(b.key, 'still')}</span><span class="grow"><b>${b.letzte ? SK[b.s][0] + ' geschafft?' : 'Bereit für die nächste Stufe'}</b><span class="muted">${SK[b.s][0]}: ${CX[b.key][0]}</span></span><span class="muted">›</span></button>`;
@@ -8394,29 +8486,33 @@ function einMal(vor) {
     () => `<h1>Was willst du erreichen?</h1><div class="eopts">${opt('goal', 'all', 'Rundum fit werden')}${opt('goal', 'kraft', 'Stärker werden')}${opt('goal', 'ausdauer', 'Mehr Ausdauer')}</div>`,
     () => `<h1>Wie fit bist du?</h1><div class="ealt">${F('age', 'Dein Alter', '', 'numeric')}</div><div class="field">Liegestütze am Stück</div><div class="eopts">${PULV.map(([v, t]) => opt('pu', v, t)).join('')}</div>`,
     () => `<h1>Wann trainierst du?</h1><div class="etage">${DAYS.map((n, j) => `<button data-a="einTag" data-d="${j}" aria-pressed="${d.days.includes(j)}" aria-label="${DAYS_L[j]}">${n}</button>`).join('')}</div><div class="field">Zeit pro Training<div class="seg">${[15, 30, 45].map(v => `<button data-a="einSet" data-k="dur" data-v="${v}" aria-pressed="${+d.dur === v}">${v} Min</button>`).join('')}</div></div>${d.days.length > 5 ? '<p class="muted eklein">Lass dir mindestens einen Tag Pause. Muskeln wachsen in der Erholung.</p>' : ''}`,
-    () => { const p = d.plan; return `<h1>Dein Plan</h1><div class="field">Hast du etwas davon zu Hause?<div class="chips frg">${Object.keys(EQ).filter(k => k !== 'kein').map(k => `<button data-a="einGer" data-k="${k}" aria-pressed="${d.eq.includes(k)}">${EQ[k]}</button>`).join('')}</div></div><div class="eplan">${Object.keys(p.days).sort().map(t => `<div class="card glass"><div class="row between"><b>${DAYS_L[t]}</b><span class="muted">${planMin(p.days[t])} Min</span></div>${p.days[t].map(it => `<div class="row between euz"><span>${esc(it.name)}</span><span class="num">${it.sets} × ${fmt(it, it.target)}</span></div>`).join('')}</div>`).join('')}</div><button class="btn small" data-a="einMix">Andere Übungen vorschlagen</button>`; }
+    () => { const p = d.plan; return `<h1>Dein Plan</h1><div class="field">Hast du etwas davon zu Hause?<div class="chips frg">${Object.keys(EQ).filter(k => k !== 'kein').map(k => `<button data-a="einGer" data-k="${k}" aria-pressed="${d.eq.includes(k)}">${EQ[k]}</button>`).join('')}</div></div><div class="eplan">${Object.keys(p.days).sort().map(t => `<div class="card glass"><div class="row between"><b>${DAYS_L[t]}</b><span class="muted">${planMin(p.days[t])} Min</span></div>${p.days[t].map(it => { const k = f3Ex(it); return `<div class="row euz">${k ? figur(k, 'still') : '<span class="fig3s ohne"></span>'}<span class="grow">${esc(it.name)}<b class="num">${it.sets} × ${fmt(it, it.target)}</b></span></div>`; }).join('')}</div>`).join('')}</div><button class="btn small" data-a="einMix">Andere Übungen vorschlagen</button>`; }
   ];
   const plan = i >= EIN_N;
   el.innerHTML = `<div class="ekopf">${i ? '<button class="ezur" data-a="einBack" aria-label="Zurück">‹</button>' : '<span class="ezur"></span>'}${plan ? '<span class="grow"></span>' : `<div class="ebar" role="progressbar" aria-valuemin="1" aria-valuemax="${EIN_N}" aria-valuenow="${i + 1}" aria-label="Schritt ${i + 1} von ${EIN_N}">${Array.from({ length: EIN_N }, (_, k) => `<i${k <= i ? ' class="an"' : ''}></i>`).join('')}</div>`}<button class="eskip" data-a="einEnd">Später</button></div>
     <div class="ebody ${vor ? 'neu' : ''}">${S1[Math.min(i, EIN_N)]()}</div><div class="efuss">${EIN.err ? `<p class="uerr" role="alert">${esc(EIN.err)}</p>` : ''}<button class="btn primary block" data-a="${plan ? 'einOk' : 'einNext'}">${plan ? 'Plan übernehmen' : 'Weiter'}</button></div>`;
-  if (vor) el.querySelector('.ebody').scrollTop = 0;
+  if (vor) el.querySelector('.ebody').scrollTop = 0; if (plan) f3Auf(); else if (i && !F3.aus) f3Lad().catch(() => {}); // die Person schon laden, solange die Fragen kommen
 }
 // Der Coach baut den Plan aus den drei Antworten. Der Plan ist da schon gerechnet: Hier sieht man, woraus er entsteht. Tippen überspringt es
 function einBau() {
-  const el = $('#einr'), d = EIN.d, p = d.plan, T = Object.keys(p.days).map(Number).sort(), alle = [...new Set(T.flatMap(t => p.days[t].map(x => x.name)))], saetze = T.reduce((a, t) => a + p.days[t].reduce((q, x) => q + x.sets, 0), 0), ruhig = REDUCE;
-  const L = [['Ziel', { all: 'Rundum fit', kraft: 'Stärker werden', ausdauer: 'Mehr Ausdauer' }[d.goal] || ''], ['Start bei', d.pu != null && +d.pu ? PULV.find(x => x[0] === +d.pu)[1] + ' Liegestützen' : 'leichten Übungen'], ['Woche', T.map(t => DAYS[t]).join(', ') + ', je ' + d.dur + ' Min'], ['Ausgesucht', alle.length + ' Übungen, ' + saetze + ' Sätze']], N = L.length, S0 = ruhig ? 0 : 620;
-  let k = 0; const mx = Math.max(...T.map(t => p.days[t].length)), n = T.reduce((a, t) => a + p.days[t].length, 0);
-  el.innerHTML = `<button class="ebau" data-a="einFertig" aria-label="Zum Plan"><span class="eh" role="status">Dein Plan entsteht</span><span class="ewoche" style="--n:${mx}" aria-hidden="true">${DAYS.map((t, j) => `<span><span>${(p.days[j] || []).map(() => `<i style="animation-delay:${ruhig ? 0 : Math.round(300 + k++ / n * S0 * (N - .6))}ms"></i>`).join('')}</span><b${p.days[j] ? ' class="an"' : ''}>${t}</b></span>`).join('')}</span><span class="eliste">${L.map((x, j) => `<span style="animation-delay:${j * S0}ms">${HAKEN}<em>${x[0]}</em><b>${esc(x[1])}</b></span>`).join('')}</span></button>`;
-  clearTimeout(EIN.t); EIN.t = setTimeout(() => { if (EIN.d && EIN.i === EIN_N && $('#einr .ebau')) A.einFertig(); }, ruhig ? 1400 : S0 * N + 900);
+  const el = $('#einr'), d = EIN.d, p = d.plan, T = Object.keys(p.days).map(Number).sort(), alle = [...new Map(T.flatMap(t => p.days[t]).map(x => [x.name, x])).values()], saetze = T.reduce((a, t) => a + p.days[t].reduce((q, x) => q + x.sets, 0), 0), ruhig = REDUCE, GANZ = 10000;
+  const L = [['Ziel', { all: 'Rundum fit', kraft: 'Stärker werden', ausdauer: 'Mehr Ausdauer' }[d.goal] || ''], ['Start bei', d.pu != null && +d.pu ? PULV.find(x => x[0] === +d.pu)[1] + ' Liegestützen' : 'leichten Übungen'], ['Woche', T.map(t => DAYS[t]).join(', ') + ', je ' + d.dur + ' Min'], ['Ausgesucht', alle.length + ' Übungen, ' + saetze + ' Sätze']], N = L.length, S0 = ruhig ? 0 : 2100;
+  const mx = Math.max(...T.map(t => p.days[t].length)), n = T.reduce((a, t) => a + p.days[t].length, 0), B = alle.map(x => [f3Ex(x), x.name]).filter(x => x[0]); let k = 0;
+  el.innerHTML = `<button class="ebau" data-a="einFertig" aria-label="Zum Plan"><span class="eh" role="status">Dein Plan entsteht</span><span class="ebild" aria-hidden="true"></span><span class="ewoche" style="--n:${mx}" aria-hidden="true">${DAYS.map((t, j) => `<span><span>${(p.days[j] || []).map(() => `<i style="animation-delay:${ruhig ? 0 : Math.round(700 + k++ / n * 7800)}ms"></i>`).join('')}</span><b${p.days[j] ? ' class="an"' : ''}>${t}</b></span>`).join('')}</span><span class="eliste">${L.map((x, j) => `<span style="animation-delay:${ruhig ? 0 : 500 + j * S0}ms">${HAKEN}<em>${x[0]}</em><b>${esc(x[1])}</b></span>`).join('')}</span><span class="elauf" aria-hidden="true"><i style="animation-duration:${GANZ}ms"></i></span></button>`;
+  // Währenddessen macht die Person die ausgesuchten Übungen vor. So sind die Bilder für den Plan danach schon fertig
+  if (!F3.aus) { F3.schlange.push(...B.map(x => x[0]).filter((x, q, a) => a.indexOf(x) === q && !F3.bild[f3Id(x)] && !F3.schlange.includes(x))); f3Bilder(); }
+  let b = 0; clearInterval(EIN.b); const zeig = () => { const z = $('#einr .ebild'); if (!z) return clearInterval(EIN.b); for (let q = 0; q < B.length; q++) { const x = B[(b + q) % B.length], u = F3.bild[f3Id(x[0])]; if (u) { b = (b + q + 1) % B.length; const alt = z.lastElementChild, neu = document.createElement('span'); neu.innerHTML = `<img alt="" src="${u}"><b>${esc(x[1])}</b>`; z.append(neu); if (alt) { alt.classList.add('weg'); setTimeout(() => alt.remove(), 320); } return; } } };
+  EIN.b = setInterval(zeig, 850); setTimeout(zeig, 60);
+  clearTimeout(EIN.t); EIN.t = setTimeout(() => { if (EIN.d && EIN.i === EIN_N && $('#einr .ebau')) A.einFertig(); }, GANZ);
 }
 // Nach der Einrichtung einmal ein Hinweis auf Plus: nur wo man wirklich ein Abo abschließen kann und nie für unter 16-Jährige. „Erst mal kostenlos“ steht gleich groß daneben
 const aboZeigen = () => !!window.HT_SITE && !natFrei() && prof().age >= 16 && ((tier() === 'free' && !S.cfg.set.aboV) || (IS_TEST && APPC.admin));
-const ABOV = [['coachFull', 'coach', 'Coach: wie fit du heute bist und wann du steigern kannst'], ['progs', '', 'Programme über acht Wochen'], ['gps', 'run', 'Läufe mit GPS und Karte aufzeichnen'], ['barcode', 'food', 'Barcode-Scanner fürs Essen'], ['friends', 'fr', 'So viele Freunde, wie du willst'], ['plans', '', 'Mehrere Trainingspläne'], ['sleep', 'coach', 'Auswertung deines Schlafs']];
+const ABOP = [['kamera', '', 'Die Kamera zählt deine Wiederholungen'], ['photo', 'food', 'Essen per Foto erkennen'], ['watch', 'coach', 'Der Coach rechnet mit Schlaf und Puls deiner Uhr'], ['nutriCoach', 'food', 'Dein Essen fließt in den Coach ein'], ['review', '', 'Jede Woche ein Rückblick']], ABOV = [['coachFull', 'coach', 'Coach: wie fit du heute bist und wann du steigern kannst'], ['progs', '', 'Programme über acht Wochen'], ['gps', 'run', 'Läufe mit GPS und Karte aufzeichnen'], ['barcode', 'food', 'Barcode-Scanner fürs Essen'], ['friends', 'fr', 'So viele Freunde, wie du willst'], ['plans', '', 'Mehrere Trainingspläne'], ['sleep', 'coach', 'Auswertung deines Schlafs']];
 function einAbo() {
-  const el = $('#einr'), nat = NAT(), s = APPC.sub; if (!el || !EIN.d) return; const o = nat ? (ABON.l || []).filter(x => x.id === 'plus' && x.zeitraum === 'P1M').sort((a, b) => !!b.probe - !!a.probe)[0] : null; if (nat && !ABON.l && !ABON.err) abonLad().then(() => EIN.i === EIN_N + 1 && einAbo());
-  const preis = nat ? (o ? esc(o.preis) : '') : eur(APPC.c.price.plus[0]), probe = nat ? (o && o.probe ? `${o.probe.replace(/\D/g, '')} ${/W/.test(o.probe) ? 'Wochen' : 'Tage'}` : '') : APPC.c.trial && !(s && s.trialUsed) ? APPC.c.trial + ' Tage' : '';
-  const L = ABOV.filter(x => featTier(x[0]) === 'plus'), dazu = L.filter(x => x[1] && EIN.d.ber[x[1]]).concat(L.filter(x => !x[1])).slice(0, 4);
-  el.innerHTML = `<div class="ebody neu eabo"><h1>Kostenlos oder mit Plus?</h1><p class="muted">Dein Plan ist fertig und bleibt kostenlos. Mit Plus bekommst du dazu:</p><ul class="tfeat">${dazu.map(x => `<li>${x[2]}</li>`).join('')}</ul>${preis ? `<p class="tprice"><b>${preis}</b><small> im Monat</small></p>` : ''}<p class="muted eklein">${probe ? `Die ersten ${probe} sind gratis. ` : ''}Das Abo verlängert sich jeden Monat, bis du kündigst. Das geht jederzeit.${prof().age < 18 ? ' Du bist unter 18: Frag vorher deine Eltern.' : ''}</p></div><div class="efuss"><button class="btn primary block" data-a="aboJa">Plus ansehen</button><button class="btn block" data-a="aboNein">Erst mal kostenlos</button></div>`;
+  const el = $('#einr'), nat = NAT(), s = APPC.sub; if (!el || !EIN.d) return; const o = nat ? (ABON.l || []).filter(x => x.id === 'pro' && x.zeitraum === 'P1M').sort((a, b) => !!b.probe - !!a.probe)[0] : null; if (nat && !ABON.l && !ABON.err) abonLad().then(() => EIN.i === EIN_N + 1 && einAbo());
+  const preis = nat ? (o ? esc(o.preis) : '') : eur(APPC.c.price.pro[0]), probe = nat ? (o && o.probe ? `${o.probe.replace(/\D/g, '') * (/W/.test(o.probe) ? 7 : 1)} Tage` : '') : APPC.c.trial && !(s && s.trialUsed) ? APPC.c.trial + ' Tage' : '';
+  const passt = (l, t) => { const q = l.filter(x => featTier(x[0]) === t); return q.filter(x => x[1] && EIN.d.ber[x[1]]).concat(q.filter(x => !x[1])); }, dazu = passt(ABOP, 'pro').slice(0, 3).concat(passt(ABOV, 'plus').slice(0, 2));
+  el.innerHTML = `<div class="ebody neu eabo"><h1>${probe ? `Teste Pro ${probe} kostenlos` : 'Hol mehr heraus mit Pro'}</h1><p class="muted">Dein Plan ist fertig und bleibt kostenlos. Mit Pro bekommst du dazu:</p><ul class="tfeat">${dazu.map(x => `<li>${x[2]}</li>`).join('')}</ul>${preis ? `<p class="tprice"><b>${preis}</b><small> im Monat</small></p>` : ''}<p class="muted eklein">${probe ? `Du zahlst erst nach ${probe}n. ` : ''}Das Abo verlängert sich jeden Monat, bis du kündigst. Das geht jederzeit.${prof().age < 18 ? ' Du bist unter 18: Frag vorher deine Eltern.' : ''}</p></div><div class="efuss"><button class="btn primary block" data-a="aboJa">Pro ansehen</button><button class="btn block" data-a="aboNein">Erst mal kostenlos</button></div>`;
   el.querySelector('.ebody').scrollTop = 0;
 }
 // Arabische und persische Ziffern (٣٫٥) werden in Zahlenfeldern gleich beim Tippen zu 3,5
@@ -8430,7 +8526,7 @@ function einProf() {
   S.cfg.prof = { age: Math.round(einZahl(d.age)), h, sex: d.sex === 'm' || d.sex === 'w' ? d.sex : '', hs: h ? (prof().hs || []).filter(x => x[0] !== t).concat([[t, h]]).slice(-12) : prof().hs || [] };
   if (kg) { S.cfg.weight = S.cfg.weight.filter(w => w.d !== t); S.cfg.weight.push({ d: t, kg }); }
 }
-function einZu() { clearTimeout(EIN.t); try { localStorage.removeItem(LS + ':ein'); } catch (e) {} const el = $('#einr'); document.body.classList.remove('einr-open'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 380); } EIN.d = null; }
+function einZu() { clearTimeout(EIN.t); clearInterval(EIN.b); try { localStorage.removeItem(LS + ':ein'); } catch (e) {} const el = $('#einr'); document.body.classList.remove('einr-open'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 380); } EIN.d = null; }
 Object.assign(A, {
   einAuf() { closeSheet(); einStart(); },
   einSet(d) { const i = EIN.i; EIN.d[d.k] = d.v; EIN.err = ''; einMal(); if (d.k === 'goal' || (d.k === 'pu' && einZahl(EIN.d.age))) setTimeout(() => { if (EIN.d && EIN.i === i) A.einNext(); }, 280); else if (d.k === 'pu') { const a = $('#ein-age'); if (a) a.focus(); } },
@@ -8438,7 +8534,7 @@ Object.assign(A, {
   einGer(d) { const L = EIN.d.eq, i = L.indexOf(d.k), b = $('#einr .ebody'), y = b ? b.scrollTop : 0; if (i >= 0) L.splice(i, 1); else L.push(d.k); einPlan(); einMal(); const n = $('#einr .ebody'); if (n) n.scrollTop = y; },
   einBer(d) { EIN.d.ber[d.k] = !EIN.d.ber[d.k]; einMal(); },
   einMix() { EIN.d.mix++; einPlan(); einMal(1); },
-  einBack() { clearTimeout(EIN.t); if (EIN.i) { EIN.i--; EIN.err = ''; einMal(1); } }, einFertig() { clearTimeout(EIN.t); if (EIN.d) einMal(1); },
+  einBack() { clearTimeout(EIN.t); clearInterval(EIN.b); if (EIN.i) { EIN.i--; EIN.err = ''; einMal(1); } }, einFertig() { clearTimeout(EIN.t); clearInterval(EIN.b); if (EIN.d) einMal(1); },
   einNext() {
     const d = EIN.d, i = EIN.i; EIN.err = '';
     if (i === 0 && !d.goal) EIN.err = 'Tippe an, was am besten passt.';
@@ -8450,11 +8546,11 @@ Object.assign(A, {
   einOk() {
     const d = EIN.d; einProf(); S.cfg.eq = d.eq.slice(); S.cfg.set.stufe = pbStufe(+d.pu); S.cfg.set.start = S.cfg.set.start || Date.now();
     S.cfg.plan = planFromProp(d.plan); if (S.cfg.plans && S.cfg.plans.length) { const p = S.cfg.plans.find(x => x.id === S.cfg.activePlan); if (p) p.plan = S.cfg.plan; }
-    for (const [k] of BEREICHE) S.cfg.set['aus_' + k] = d.ber[k] ? 0 : 1; ui.tab = 'today'; ui.enter = true; if (!cache().all.length) S.cfg.set.es = 1;
+    for (const [k] of BEREICHE) S.cfg.set['aus_' + k] = d.ber[k] ? 0 : 1; ui.tab = 'today'; ui.enter = true; if (!cache().all.length) S.cfg.set.es = 1; if (!S.cfg.set.tour) S.cfg.set.tw = 1;
     if (aboZeigen()) { S.cfg.set.aboV = Date.now(); touchCfg(); EIN.i = EIN_N + 1; return einAbo(); }
-    einZu(); touchCfg();
+    einZu(); touchCfg(); setTimeout(tourWarte, 900);
   },
-  aboNein() { einZu(); ui.tab = 'today'; ui.enter = true; render(); }, aboJa() { einZu(); ui.tab = 'abo'; ui.enter = true; render(); scr.scrollTop = 0; },
+  aboNein() { einZu(); ui.tab = 'today'; ui.enter = true; render(); setTimeout(tourWarte, 900); }, aboJa() { einZu(); ui.tab = 'abo'; ui.enter = true; render(); scr.scrollTop = 0; },
   berTog(d) { S.cfg.set['aus_' + d.k] = bAus(d.k) ? 0 : 1; touchCfg(); }
 });
 document.addEventListener('input', ev => { const k = ev.target.dataset && ev.target.dataset.ein; if (k && EIN.d) { EIN.d[k] = ev.target.value; if (EIN.err) { EIN.err = ''; const p = document.querySelector('#einr .uerr'); if (p) p.remove(); } } });
@@ -8502,7 +8598,7 @@ Object.assign(A, {
   tippOk() { tippWeg(); }, sichJa() { FB.wantLogin = true; FB.mode = 'signup'; FB.err = FB.msg = ''; drawGate(); }, sichNein() { S.cfg.set.sichZu = Date.now(); touchCfg(); },
   berAuf() { openSheet({ kind: 'ber' }); }, berWahl(d) { S.cfg.set['aus_' + d.k] = bAus(d.k) ? 0 : 1; touchCfg(); drawSheet(); }, berFertig() { S.cfg.set.berOk = 1; closeSheet(); touchCfg(); }
 });
-setInterval(() => { zustMaybe(); if (!(S.cfg.set || {}).start) einVielleicht(); }, 1200);
+setInterval(() => { tourWarte(); zustMaybe(); if (!(S.cfg.set || {}).start) einVielleicht(); }, 1200);
 
 /* ---------- Führung: dunkelt ab und zeigt nacheinander die wichtigen Stellen ---------- */
 // [Seite, Unterseite, Stellen (erste sichtbare zählt), Überschrift, Text]
@@ -8535,11 +8631,17 @@ const TOURS = {
   ]
 };
 const TOUR = { an: false, L: [], i: 0, t: 0 };
+// Nach der Einrichtung kommt die Führung von selbst, sobald man auf „Heute“ steht. Wer erst zum Abo geht, bekommt sie danach
+function tourWarte() {
+  const s = S.cfg.set || {}; if (!s.tw || TOUR.an) return; if (s.tour || window.HT_DEMO) { delete s.tw; return; }
+  if (ui.tab !== 'today' || sh || W || LAUF.an || EIN.d || document.querySelector('#einr,#onb,#zust,#zoom.on,.glas-panel.offen') || /-open/.test(document.body.className) || (gate() && !gate().hidden)) return;
+  s.tw = 0; touchCfg(); TOUR.los(0, true);
+}
 const tourCard = () => { const s = S.cfg.set || {}; return s.tour || s.es || !s.start || Date.now() - s.start > 6048e5 || window.HT_DEMO ? '' : `<article class="card glass neuhier"><p>Neu hier? Die Führung zeigt dir in einer Minute das Wichtigste.</p><div class="row"><button class="btn small" data-a="tourAb" data-k="">Zeigen</button><button class="btn small ohne" data-a="tourNein">Nein danke</button></div></article>`; };
 TOUR.los = (ab, erst, nur) => {
   closeSheet(); TOUR.L = nur ? TOURS[nur] : [].concat(...Object.keys(TOURS).map(k => TOURS[k])).filter(s => !bAus(s[0]) && !(bAus('run') && s[3] === 'Laufen')); TOUR.i = ab || 0; TOUR.an = true; TOUR.erst = !!erst; TOUR.ganz = !nur;
   let el = $('#tour'); if (!el) { el = document.createElement('div'); el.id = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Führung'); document.body.appendChild(el); } document.body.classList.add('tour-open');
-  if (erst) { el.innerHTML = `<div class="tloch" style="left:50%;top:42%;width:0;height:0"></div><div class="tkarte mitte"><h2>Kurz zeigen, wie alles geht?</h2><p>In gut einer Minute kennst du die ganze App. Du kannst jederzeit aufhören.</p><button class="btn primary block" data-a="tourGo">Ja, zeig es mir</button><button class="btn block" data-a="tourEnd">Später</button></div>`; } else TOUR.zeig();
+  if (erst) { el.innerHTML = `<div class="tloch" style="left:50%;top:42%;width:0;height:0"></div><div class="tkarte mitte"><h2>So funktioniert die App</h2><p>In einer Minute kennst du alles Wichtige.</p><button class="btn primary block" data-a="tourGo">Los geht’s</button><button class="btn block" data-a="tourEnd">Überspringen</button></div>`; } else TOUR.zeig();
 };
 TOUR.such = s => { for (const q of s[2]) { const e = [...document.querySelectorAll(q)].find(x => x.getClientRects().length && !x.closest('#tour')); if (e) return s[5] === 'karte' ? e.closest('.card') || e : s[5] === 'reihe' ? e.parentElement : e; } return null; };
 TOUR.zeig = async rueck => {
@@ -8548,7 +8650,7 @@ TOUR.zeig = async rueck => {
   const z = TOUR.such(s); if (!z) { TOUR.i += rueck ? -1 : 1; if (TOUR.i < 0) TOUR.i = 0; return TOUR.L[TOUR.i] ? TOUR.zeig(rueck) : TOUR.ende(true); }
   if (!el.querySelector('.tkarte:not(.mitte)')) el.innerHTML = '<div class="tloch"></div><div class="tkarte" tabindex="-1" aria-live="polite"></div>';
   const loch = el.querySelector('.tloch'), k = el.querySelector('.tkarte'), H = innerHeight, B = innerWidth, letzte = TOUR.i >= TOUR.L.length - 1, alt = s[6] && Object.keys(s[6]).find(q => z.matches(q)), p = z.closest('#nav') ? 4 : 7;
-  k.innerHTML = `<div class="row between" style="flex-wrap:nowrap;gap:14px"><div class="ebar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((TOUR.i + 1) / TOUR.L.length * 100)}" aria-label="Fortschritt der Führung"><i style="width:${(TOUR.i + 1) / TOUR.L.length * 100}%"></i></div><button class="eskip" data-a="tourEnd">Beenden</button></div><h2>${s[3]}</h2><p>${alt ? s[6][alt] : s[4]}</p><div class="row" style="gap:8px;flex-wrap:nowrap">${TOUR.i ? '<button class="btn" data-a="tourBack" aria-label="Zurück">‹</button>' : ''}<button class="btn primary" style="flex:1" data-a="tourNext">${letzte ? 'Fertig' : 'Weiter'}</button></div>`;
+  k.innerHTML = `<div class="row between" style="flex-wrap:nowrap;gap:14px"><div class="ebar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((TOUR.i + 1) / TOUR.L.length * 100)}" aria-label="Fortschritt der Führung"><i style="width:${(TOUR.i + 1) / TOUR.L.length * 100}%"></i></div><button class="eskip" data-a="tourEnd">Überspringen</button></div><h2>${s[3]}</h2><p>${alt ? s[6][alt] : s[4]}</p><div class="row" style="gap:8px;flex-wrap:nowrap">${TOUR.i ? '<button class="btn" data-a="tourBack" aria-label="Zurück">‹</button>' : ''}<button class="btn primary" style="flex:1" data-a="tourNext">${letzte ? 'Fertig' : 'Weiter'}</button></div>`;
   // Karte und Ausschnitt passen immer zusammen auf den Bildschirm: Seite so schieben, dass die Karte darunter Platz hat
   const kh = k.offsetHeight, oben = 66; let r = z.getBoundingClientRect(), h = Math.min(r.height + 2 * p, H - kh - oben - 34);
   if (!z.closest('#nav') && scr.contains(z)) { scr.scrollTop += r.top - p - Math.max(oben, Math.min(H * .36, (H - h - 14 - kh) / 2)); await warte(90); if (nr !== TOUR.t) return; r = z.getBoundingClientRect(); }
@@ -8558,7 +8660,8 @@ TOUR.zeig = async rueck => {
 };
 TOUR.ende = fertig => {
   TOUR.an = false; TOUR.t++; document.body.classList.remove('tour-open'); const el = $('#tour'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 320); }
-  if (TOUR.ganz && !(S.cfg.set || {}).tour) { S.cfg.set.tour = Date.now(); touchCfg(); }
+  if (TOUR.ganz && !(S.cfg.set || {}).tour) { S.cfg.set.tour = Date.now(); if (fertig) S.cfg.set.tp = Object.keys(TIPPS).join(','); touchCfg(); }
+  if (!fertig && TOUR.erst && ui.tab !== 'today') { ui.tab = 'today'; ui.enter = true; render(); scr.scrollTop = 0; }
   if (fertig) { ui.tab = TOUR.ganz ? 'today' : ui.tab; ui.enter = true; render(); scr.scrollTop = 0; toast(TOUR.ganz ? 'Fertig. Viel Spaß beim Training!' : 'Fertig.'); }
 };
 Object.assign(A, {
@@ -8768,9 +8871,11 @@ function vAboNat() {
   const zur = `<button class="btn small back" data-a="tab" data-t="more">‹ Zurück</button>`, alle = FEAT.filter(f => f[0] !== 'aiCoach' || kiDroid()).map(f => f[0] === 'watch' ? HCN() + ': Schlaf, HRV und Puls im Coach' : f[0] === 'friends' ? 'Unbegrenzt Freunde' : f[0] === 'skills' ? 'Bis zu 3 Skills gleichzeitig lernen' : f[1]);
   if (natFrei()) return `<div class="wrap">${head('Alles frei')}${zur}<article class="card glass"><b>Zum Start ist alles kostenlos</b><p class="muted" style="margin-top:4px">Du hast jede Funktion, ohne Werbung und ohne Kosten. Falls sich das einmal ändert, sagt es dir die App vorher. Es wird nie etwas von selbst abgebucht.</p></article><article class="card glass"><p class="label">Das ist alles dabei</p><ul class="tfeat">${FREE_LIST.filter(x => !/Bis zu 3 Freunde|einen Calis|^Ein Trainingsplan/.test(x)).concat(alle).map(f => `<li>${esc(f)}</li>`).join('')}</ul></article></div>`;
   const cur = tier(), P = ABON.l, yr = !!ui.yr, s = APPC.sub, preis = k => { const a = (P || []).filter(x => x.id === k && x.zeitraum === (yr ? 'P1Y' : 'P1M')); return a.find(x => x.probe) || a[0]; };
-  const karte = t => { const o = preis(t); return `<article class="card glass tier tier-${t}${cur === t ? ' cur' : ''}"><h3>${TIER_N[t]}</h3><p class="tprice"><b>${o ? esc(o.preis) : '–'}</b><small> / ${yr ? 'Jahr' : 'Monat'}</small></p>${o && o.probe ? `<p class="muted">Die ersten ${esc(o.probe.replace(/\D/g, ''))} ${/W/.test(o.probe) ? 'Wochen' : 'Tage'} sind kostenlos.</p>` : ''}<ul class="tfeat">${FEAT.filter(f => featTier(f[0]) === t && (f[0] !== 'aiCoach' || kiDroid())).map(f => `<li>${esc(f[0] === 'watch' ? HCN() + ': Schlaf, HRV und Puls im Coach' : f[1])}</li>`).join('')}</ul>${cur === t ? '<span class="st good">Dein Abo</span>' : `<button class="btn ${t === 'pro' ? 'primary' : ''} block" data-a="abonKauf" data-k="${t}" ${o && !ABON.busy ? '' : 'disabled'}>${TIER_N[t]} abonnieren</button>`}</article>`; };
+  const karte = t => { const o = t === 'free' ? null : preis(t), per = yr ? 'Jahr' : 'Monat', tg = o && o.probe ? +o.probe.replace(/\D/g, '') * (/W/.test(o.probe) ? 7 : 1) : 0;
+    return aboKarte(t, { preis: `<p class="tprice"><b>${t === 'free' ? '0 €' : o ? esc(o.preis) : '–'}</b>${t === 'free' ? '' : `<small> im ${per}</small>`}</p>`, klein: tg ? `${tg} Tage kostenlos, danach ${esc(o.preis).replace(' ', '\u00a0')}` : '', btn: cur === t ? `<span class="st good">${t === 'free' ? 'Hast du gerade' : 'Dein Abo'}</span>` : t === 'free' ? '' : `<button class="btn ${t === 'pro' ? 'primary' : ''} block" data-a="abonKauf" data-k="${t}" ${o && !ABON.busy ? '' : 'disabled'}>${tg ? tg + ' Tage kostenlos testen' : TIER_N[t] + ' abonnieren'}</button>`,
+      alle: t === 'free' ? FREE_LIST : FEAT.filter(f => featTier(f[0]) === t && (f[0] !== 'aiCoach' || kiDroid())).map(f => f[0] === 'watch' ? HCN() + ': Schlaf, HRV und Puls im Coach' : f[1]) }); };
   return `<div class="wrap">${head('Abo')}${zur}${ABON.err ? `<p class="uerr" role="alert">${esc(ABON.err)}</p>` : ''}${s && s.tier && s.until > Date.now() ? `<article class="card glass"><p><b>${TIER_N[s.tier]}</b>, ${s.renew ? 'verlängert sich am' : 'endet am'} ${new Date(s.until).toLocaleDateString('de-DE')}.</p><button class="btn small" style="margin-top:10px" data-a="abonVerw">${SHOPN(s) === 'App Store' ? 'Im App Store' : 'Bei Google Play'} verwalten oder kündigen</button></article>` : ''}
-    <div class="seg" style="margin:4px 0 14px"><button data-a="aboYr" data-v="0" aria-pressed="${!yr}">Monatlich</button><button data-a="aboYr" data-v="1" aria-pressed="${yr}">Jährlich</button></div>${karte('plus')}${karte('pro')}<button class="btn block" data-a="abonAlt">Käufe wiederherstellen</button><p class="muted center" style="margin:12px 0 20px">${IOS() ? 'Bezahlt wird über dein Konto bei Apple. Das Abo verlängert sich automatisch, wenn du es nicht mindestens einen Tag vorher in den Einstellungen des iPhones unter „Abonnements“ kündigst.' : 'Bezahlt wird über dein Google-Konto. Das Abo verlängert sich automatisch, bis du es in Google Play kündigst.'} Bist du unter 18, frag vorher deine Eltern. <button class="lnk" data-a="info" data-k="agb">AGB</button> · <button class="lnk" data-a="info" data-k="priv">Datenschutz</button></p></div>`;
+    <div class="seg" style="margin:4px 0 14px"><button data-a="aboYr" data-v="0" aria-pressed="${!yr}">Monatlich</button><button data-a="aboYr" data-v="1" aria-pressed="${yr}">Jährlich</button></div>${aboBahn([karte('plus'), karte('pro'), karte('free')])}<button class="btn block" data-a="abonAlt">Käufe wiederherstellen</button><p class="muted center" style="margin:12px 0 20px">${IOS() ? 'Bezahlt wird über dein Konto bei Apple. Das Abo verlängert sich automatisch, wenn du es nicht mindestens einen Tag vorher in den Einstellungen des iPhones unter „Abonnements“ kündigst.' : 'Bezahlt wird über dein Google-Konto. Das Abo verlängert sich automatisch, bis du es in Google Play kündigst.'} Bist du unter 18, frag vorher deine Eltern. <button class="lnk" data-a="info" data-k="agb">AGB</button> · <button class="lnk" data-a="info" data-k="priv">Datenschutz</button></p></div>`;
 }
 const ABON = { l: null, busy: false, err: '' };
 async function abonLad() { if (ABON.l || natFrei()) return; try { ABON.l = await NAT().abo.produkte(); ABON.err = ''; } catch (e) { ABON.err = (e && e.message) || 'Die Preise konnten nicht geladen werden.'; } if (ui.tab === 'abo') render(); }
@@ -8784,12 +8889,12 @@ Object.assign(A, {
 });
 /* ---------- Start der App ---------- */
 /* iPhone: Leiste unten und Zahnrad mit Menü zeichnet Apple selbst, die eigenen sind dort weg (html.apple). Beides geht, sobald etwas über der Seite liegt */
-const LSYM = { today: 'checkmark.circle.fill', plan: 'calendar', food: 'fork.knife', coach: 'figure.mind.and.body', stats: 'chart.bar.fill' }, LVOLL = ['#auth:not([hidden])', '#onb', '#zust', '#einr', '#lauf', '#kam', '#ltasche', '#tour', '#start'];
+const LSYM = { today: 'checkmark.circle.fill', plan: 'calendar', food: 'fork.knife', coach: 'sparkles', stats: 'chart.bar.fill' }, LVOLL = ['#auth:not([hidden])', '#onb', '#zust', '#einr', '#lauf', '#kam', '#ltasche', '#tour', '#start'];
 let leisteAlt = '', leisteT = 0;
 function natLeiste() {
   const l = NAT() && NAT().leiste; if (!l) return; const b = document.body, weg = /-open/.test(b.className) || LVOLL.some(q => document.querySelector(q)), knopf = n => { const e = $(`#nav [data-t=${n}]`); return e ? e.textContent.trim() : n; };
   const o = { tabs: TABS.filter(t => !bAus(t)).map(t => ({ k: t, n: knopf(t), s: LSYM[t] })), an: TAB_OF[ui.tab] || ui.tab, dunkel: document.documentElement.dataset.mode === 'dark', akzent: (x => /^#[0-9a-f]{6}$/i.test(x) ? x : ACCENTS[akz()])(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()), weg };
-  const th = S.cfg.set.theme || 'auto', m = weg ? [] : [{ n: 'Darstellung', s: 'circle.lefthalf.filled', punkte: [['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, n]) => ({ k: 'th-' + k, n, an: th === k })) }, { k: 'abo', n: 'Abo', s: 'star' }, { k: 'more', n: 'Alle Einstellungen', s: 'gearshape' }];
+  const m = []; // das Zahnrad gehört zur Seite, Apples Menü bleibt leer
   const neu = JSON.stringify([o, m]); if (neu === leisteAlt) return; leisteAlt = neu; l.zeig(o); l.menue({ punkte: m, titel: '' });
 }
 function natLeisteAn() {

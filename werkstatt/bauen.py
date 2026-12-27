@@ -36,7 +36,9 @@ pv=a.replace('<script>','<script>window.HT_DEMO = true;</script>\n<script>',1)
 open(AUS+'vorschau.html','w',encoding='utf-8').write(pv); open(T+'prev.html','w',encoding='utf-8').write(pv)
 assert s.count('src="fb/')==3
 shutil.rmtree(ROOT+'test/icons',ignore_errors=True); shutil.copytree(ROOT+'icons',ROOT+'test/icons'); [shutil.copy(ROOT+f,ROOT+'test/'+f) for f in ('apple-touch-icon.png','icon-192.png','icon-512.png')] # die Testseite zeigt dieselben Symbole
-open(ROOT+'test/index.html','w',encoding='utf-8').write(s.replace('src="fb/','src="../fb/').replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">',1))
+_t=s.replace('src="fb/','src="../fb/').replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">',1)
+# Eigener Speicher und eigene Anmeldung für die Testseite, sonst teilt sie sich beides mit der echten Website (gleiche Adresse)
+_t=_t.replace('<script>','<script>'+_l('testseite.js')+'</script>\n<script>',1); open(ROOT+'test/index.html','w',encoding='utf-8').write(csp(_t))
 
 V=re.search(r'APP_VER = (\d+)',s).group(1)
 for p in ('v.txt','test/v.txt'): open(ROOT+p,'w').write(V+'\n')

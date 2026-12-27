@@ -21,17 +21,17 @@ def neu(p, w, h, k=1):
 def tu(u, a, w=450, **d): u.ev("([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.assign(b.dataset,d);document.querySelector('#page').append(b);b.click();b.remove()}", [a, d]); u.pg.wait_for_timeout(w)
 with sync_playwright() as p:
     u = neu(p, 390, 844); k = u.ev(KLEIN)
-    for t in ('plan', 'more', 'food'): tu(u, 'tab', t=t); k += u.ev(KLEIN)
+    for t in ('plan', 'more', 'food'): tu(u, 'tab', t=t); u.ev('()=>__auf()'); u.pg.wait_for_timeout(200); k += u.ev(KLEIN)
     ok('Knöpfe sind mindestens 44 Pixel hoch', not k, k[:8]); tu(u, 'tab', t='stats')
     f = u.ev("()=>[...document.querySelectorAll('#barg stop')].map(e=>getComputedStyle(e).stopColor)"); ok('Balken im Verlauf haben die Akzentfarbe, ohne Verlauf', len(f) == 1 and 'rgb(0, 0, 0)' not in f, f)
-    g = u.ev("()=>{const c=[...document.querySelectorAll('.two>.card')].map(e=>e.getBoundingClientRect());return c[1].top-c[0].bottom}"); ok('Ziel und Körpergewicht kleben nicht aneinander', g >= 10, g)
+    u.ev('()=>__auf()'); u.pg.wait_for_timeout(300); g = u.ev("()=>[...document.querySelectorAll('.falt [aria-expanded=true]')].length"); ok('Statistik: alle Bereiche lassen sich aufklappen', g >= 6, g)
     ok('Kein Pfeil nach oben bei 0 %', '+0 %' not in u.text('#page')); tu(u, 'planNew'); ok('Einzahl und Mehrzahl beim Abo-Hinweis', 'Mehrere Pläne gehören' in u.text('#toast'), u.text('#toast')); tu(u, 'calQ'); ok('Quellen: der Knopf heißt Schließen', 'Schließen' in u.text('#sheet'), u.text('#sheet')[-40:]); tu(u, 'close')
     tu(u, 'profile'); r = [u.ev("()=>document.querySelector('#sheet').contains(document.activeElement)")]
     for _ in range(9): u.pg.keyboard.press('Tab'); r.append(u.ev("()=>{const e=document.activeElement;return e.id!=='sheet'&&document.querySelector('#sheet').contains(e)}"))
     ok('Tastatur bleibt im offenen Fenster', all(r), r); ok('Profil behauptet nicht, die Angaben lägen nur in der App', 'nur in deiner App' not in u.text('#sheet')); tu(u, 'close'); tu(u, 'tab', t='coach'); u.k('[data-a=ctab][data-k=koerper]'); ok('Leichte Woche statt Deload', 'Deload' not in u.text('#page') and 'Leichte Woche' in u.text('#page')); u.zu()
     for w, h, z in ((320, 568, 1), (390, 844, 2)):
         u = neu(p, w, h, z); n = f'{w} Pixel, Schrift {z * 100} %: '; L = []
-        for t in ('today', 'plan', 'cal', 'stats', 'more'): tu(u, 'tab', t=t); L += [t + ': ' + x for x in u.ev(RAUS)]
+        for t in ('today', 'plan', 'cal', 'stats', 'more'): tu(u, 'tab', t=t); u.ev('()=>__auf()'); u.pg.wait_for_timeout(200); L += [t + ': ' + x for x in u.ev(RAUS)]
         ok(n + 'kein Text ist abgeschnitten', not L, L[:8]); tu(u, 'logFree', 700); r = u.ev("()=>{const s=document.querySelector('#sheet').getBoundingClientRect(),b=[...document.querySelectorAll('#sheet .stepper button')].map(e=>e.getBoundingClientRect());return {c:document.querySelector('#sheet .chips').offsetHeight,b:b.every(x=>x.left>=s.left+8&&x.right<=s.right-8)}}")
         ok(n + 'Übung wählen ist sichtbar, Plus und Minus sind ganz im Fenster', r['c'] >= 44 and r['b'], r); L = u.ev(RAUS); ok(n + 'Satz eintragen passt', not L, L); tu(u, 'close'); u.heute('2026-12-24'); tu(u, 'woStart', 800)
         for _ in range(12):
@@ -67,6 +67,6 @@ with sync_playwright() as p:
     # Android: alles kostenlos, also auch kein geschenkter Monat; Überschrift mit Leerzeichen
     os.chdir(T); sys.path[:0] = [os.path.join(T, 'nativ')]; from basis2 import Handy
     u = Handy(p, 'a', '2026-12-23', store=json.loads(json.dumps(ST))); u.heute('2026-12-23'); tu(u, 'tab', t='friends'); t = u.text('#page'); ok('Android: Einladung verspricht keinen Monat Plus', 'Freunde einladen' in t and 'Monat Plus' not in t, t[:200])
-    tu(u, 'tab', t='more'); ok('Android: Sicherung nennt nicht iCloud', 'iCloud' not in u.text('#page') and 'Google Drive' in u.text('#page'))
+    tu(u, 'tab', t='more'); u.ev('()=>__auf()'); u.pg.wait_for_timeout(300); ok('Android: Sicherung nennt nicht iCloud', 'iCloud' not in u.text('#page') and 'Google Drive' in u.text('#page'))
     tu(u, 'aboOpen'); r = u.ev("()=>document.querySelector('#view h1').textContent"); ok('Android: Überschrift „Alles frei“ mit Leerzeichen', ' '.join(r.split()) == 'Alles frei', repr(r)); u.zu()
 sys.exit(1 if schlecht else 0)

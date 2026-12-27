@@ -64,7 +64,7 @@ final class ProbeTests: XCTestCase {
         let l = try await liste("produkte", "l")
         XCTAssertEqual(l.map { $0["token"] as? String }, ["plus_monat", "plus_jahr", "pro_monat", "pro_jahr"])
         XCTAssertEqual(l.map { $0["zeitraum"] as? String }, ["P1M", "P1Y", "P1M", "P1Y"])
-        XCTAssertEqual(l.map { $0["probe"] as? String }, ["P7D", "", "", ""])
+        XCTAssertEqual(l.map { $0["probe"] as? String }, ["P14D", "P14D", "P14D", "P14D"])
         XCTAssertEqual(l.map { $0["mikro"] as? Int }, [2_990_000, 24_990_000, 5_990_000, 49_990_000])
         print("PROBE Preis", l[0]["preis"] ?? "")
         XCTAssertTrue((l[0]["preis"] as? String ?? "").contains("2"))

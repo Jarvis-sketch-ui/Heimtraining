@@ -39,53 +39,54 @@ final class LeistenTest: XCTestCase {
         XCUIDevice.shared.orientation = .portrait; sleep(2)
     }
 
+    /// Das Zahnrad gehört zur Seite und wandert mit ihr, das Menü dahinter auch
+    private func zahnrad() {
+        let k = app.webViews.buttons["Schnellmenü"].firstMatch
+        XCTAssertTrue(k.waitForExistence(timeout: 8), "Das Zahnrad fehlt")
+        k.tap(); sleep(2)
+    }
+
+    private func waehl(_ name: String) {
+        let k = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).allElementsBoundByIndex
+        for (i, e) in k.enumerated() { print("PROBE Punkt", name, i, e.frame, e.isHittable) }
+        guard let e = k.last(where: { $0.isHittable }) else { return XCTFail("\(name) ist im Menü nicht zu sehen") }
+        e.tap(); sleep(3)
+    }
+
     func test2Zahnrad() {
         start("seite")
-        app.buttons["zahnrad"].tap(); sleep(1)
+        XCTAssertFalse(app.buttons["zahnrad"].exists, "Es gibt ein zweites Zahnrad")
+        zahnrad()
         bild("menue")
-        XCTAssertTrue(app.buttons["Alle Einstellungen"].exists)
-        app.buttons["Darstellung"].tap(); sleep(1)
-        bild("menue-darstellung")
-        app.buttons["Hell"].tap(); sleep(2)
+        let hell = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Hell'")).allElementsBoundByIndex.last { $0.isHittable }
+        XCTAssertNotNil(hell, "Hell fehlt im Menü"); hell?.tap(); sleep(2)
         bild("hell")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).tap(); sleep(2)
         XCTAssertTrue(app.tabBars.buttons["Heute"].exists, "Die Leiste ist nach dem Umstellen weg")
         // Ein Fenster der App versteckt die Leiste, nach dem Schließen kommt sie wieder
-        // Am Ruhetag gibt es „Anpassen“ erst, wenn das Training vorgeholt ist
-        let vorholen = app.webViews.buttons["Heute schon machen"].firstMatch
-        if vorholen.exists { vorholen.tap(); sleep(2) }
-        let anpassen = app.webViews.buttons["Anpassen"].firstMatch
-        for _ in 0..<4 where !anpassen.isHittable { app.swipeUp(); sleep(1) }
-        anpassen.tap()
+        app.tabBars.buttons["Plan"].tap(); sleep(2)
+        app.webViews.buttons["Übung hinzufügen"].firstMatch.tap()
         XCTAssertTrue(app.tabBars.firstMatch.waitForNonExistence(timeout: 5), "Die Leiste ging nicht weg")
         bild("leiste-weg")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
         XCTAssertTrue(app.tabBars.buttons["Heute"].waitForExistence(timeout: 8), "Die Leiste kam nicht wieder")
         sleep(2)
-        app.buttons["zahnrad"].tap(); sleep(2)
+        zahnrad()
         bild("menue-nach-fenster")
         waehl("Alle Einstellungen")
         bild("einstellungen")
         XCTAssertTrue(app.webViews.staticTexts["Seite Einstellungen"].waitForExistence(timeout: 3), "Die Einstellungen gehen nach einem Fenster nicht auf")
     }
 
-    /// Der Punkt aus Apples Menü, nicht ein gleichnamiger Knopf der Seite
-    private func waehl(_ name: String) {
-        let alle = app.buttons.matching(identifier: name).allElementsBoundByIndex
-        for (i, k) in alle.enumerated() { print("PROBE Punkt", name, i, k.frame, k.isHittable) }
-        guard let k = alle.last(where: { $0.isHittable }) else { return XCTFail("\(name) ist im Menü nicht zu sehen") }
-        k.tap(); sleep(3)
-        let web = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Seite ' OR label CONTAINS 'wahl '"))
-        print("PROBE danach", name, web.allElementsBoundByIndex.map(\.label))
-    }
-
     /// Alle Punkte im Menü führen dorthin, wo sie hinsollen, auch ohne dass vorher ein Fenster offen war
     func test5Menue() {
         start("seite")
-        app.buttons["zahnrad"].tap(); sleep(2)
+        zahnrad()
         waehl("Abo")
         bild("menue-abo")
         XCTAssertTrue(app.webViews.staticTexts["Seite Alles frei"].waitForExistence(timeout: 3), "Das Abo geht nicht auf")
-        app.buttons["zahnrad"].tap(); sleep(2)
+        app.tabBars.buttons["Heute"].tap(); sleep(2)
+        zahnrad()
         waehl("Alle Einstellungen")
         bild("menue-einstellungen")
         XCTAssertTrue(app.webViews.staticTexts["Seite Einstellungen"].waitForExistence(timeout: 3), "Die Einstellungen gehen nicht auf")

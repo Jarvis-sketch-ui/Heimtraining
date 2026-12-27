@@ -38,7 +38,7 @@ with sync_playwright() as p:
     n.k('[data-a=lfPause]', 150); n.k('[data-a=lfEnde]', 400); n.k('[data-a=lfSpeich]', 700); soll(n.ev(KEYS) == 1, 'nach dem Speichern liegt nur noch der alte da')
     n.heute('2026-12-29', '07:30'); n.pg.wait_for_selector('[data-a=rettWeg]', timeout=9000); n.k('[data-a=rettWeg]', 200); soll(n.ev(KEYS) == 1, 'Löschen fragt nach'); n.k('[data-a=rettWeg]', 300); soll(n.ev(KEYS) == 0, 'zweimal getippt: weg')
     # --- Karte: Meldung bleibt stehen, Erlaubnis lässt sich zurücknehmen
-    n.pg.wait_for_timeout(300); n.tab('today', 300); n.k('#unlock [data-a=unlockOk]', 300, False); n.k('#gear button', 700); n.k('[data-a=tab][data-t=more]', 600); soll(n.da('[data-a=karteAn]') == 1, 'Einstellungen: Karte aus'); n.k('[data-a=karteAn]', 300); n.pg.wait_for_timeout(200); soll(n.da('[data-a=karteAus]') == 1, 'eingeschaltet')
+    n.pg.wait_for_timeout(300); n.tab('today', 300); n.k('#unlock [data-a=unlockOk]', 300, False); n.k('#gear button', 700); n.k('[data-a=tab][data-t=more]', 600); n.ev('()=>__auf()'); soll(n.da('[data-a=karteAn]') == 1, 'Einstellungen: Karte aus'); n.k('[data-a=karteAn]', 300); n.pg.wait_for_timeout(200); soll(n.da('[data-a=karteAus]') == 1, 'eingeschaltet')
     soll(n.ev("()=>JSON.parse(localStorage.getItem('heimtraining-v1:u1')).cfg.set.karte") == 1, 'gespeichert'); n.k('[data-a=karteAus]', 400); soll(n.da('[data-a=karteAn]') == 1 and n.ev("()=>JSON.parse(localStorage.getItem('heimtraining-v1:u1')).cfg.set.karte") == 0, 'Karte wieder ausgeschaltet'); n.pruef('Einstellungen'); soll(not n.F, 'Website ohne Fehler', n.F); n.zu()
 
     # --- Plan-Baukasten und Skills, mit Zugriff auf innere Funktionen

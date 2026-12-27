@@ -11,7 +11,7 @@ class Nutzer:
         s.b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--proxy-server=direct://","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]); s.name=name; s.start=start
         kw=dict(viewport={"width":w,"height":h},device_scale_factor=scale,color_scheme='dark' if dark else 'light',service_workers='block',locale=locale,timezone_id=tz,has_touch=touch,bypass_csp=not csp); 
         if ua: kw['user_agent']=ua
-        kw.update(extra or {}); s.ctx=s.b.new_context(**kw); s.ctx.route("**/fb/firebase-*",lambda r:r.abort()); s.ctx.add_init_script(UHR); s.ctx.add_init_script(path='./fbmock.js'); s.ctx.add_init_script("window.__fehler=[];addEventListener('error',e=>__fehler.push(String(e.message)));addEventListener('unhandledrejection',e=>__fehler.push('Promise: '+(e.reason&&(e.reason.message||e.reason.code)||e.reason)))")
+        kw.update(extra or {}); s.ctx=s.b.new_context(**kw); s.ctx.route("**/fb/firebase-*",lambda r:r.abort()); s.ctx.add_init_script(UHR); s.ctx.add_init_script(path='./fbmock.js'); s.ctx.add_init_script(path='./auf.js'); s.ctx.add_init_script("window.__fehler=[];addEventListener('error',e=>__fehler.push(String(e.message)));addEventListener('unhandledrejection',e=>__fehler.push('Promise: '+(e.reason&&(e.reason.message||e.reason.code)||e.reason)))")
         s.pg=s.ctx.new_page(); s.F=[]; s.pg.on('console',lambda m:s.F.append(('konsole',m.text[:200])) if m.type=='error' and 'net::ERR' not in m.text and 'gstatic' not in m.text and 'WebGL' not in m.text else None); s.pg.on('dialog',lambda d:(s.F.append(('dialog',d.message)),d.dismiss()))
         [v.setdefault('ok',{'v':9,'t':1}) for k,v in (store or {}).items() if k.endswith('/cfg') and v]
         s.pg.goto(URL+'v.txt'); s.pg.evaluate("([st,o,onb])=>{localStorage.clear();if(onb){localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')}localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('__fbstore',JSON.stringify(st));localStorage.setItem('__off',o)}",[store or {},0,not onb]); s.tag=None
@@ -20,6 +20,7 @@ class Nutzer:
     def ev(s,js,*a): return s.pg.evaluate(js,*a)
     def k(s,sel,w=250,muss=True):
         r=s.ev("s=>{const e=[...document.querySelectorAll(s)].find(x=>x.offsetParent!==null||x.getClientRects().length);if(!e)return 0;e.click();return 1}",sel)
+        if not r and muss and s.ev("()=>!!(window.__auf&&__auf())"): s.pg.wait_for_timeout(120); return s.k(sel,w,muss) # Bereich war eingeklappt
         if not r and muss: s.F.append((s.tag,'fehlt: '+sel))
         s.pg.wait_for_timeout(w); return r
     def da(s,sel): return s.ev("s=>[...document.querySelectorAll(s)].filter(x=>x.getClientRects().length).length",sel)

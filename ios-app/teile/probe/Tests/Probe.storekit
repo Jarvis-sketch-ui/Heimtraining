@@ -21,7 +21,12 @@
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "6700000003",
-          "introductoryOffer": null,
+          "introductoryOffer": {
+            "internalID": "6700000102",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
           "localizations": [
             {
               "description": "Pro",
@@ -43,7 +48,12 @@
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "6700000004",
-          "introductoryOffer": null,
+          "introductoryOffer": {
+            "internalID": "6700000103",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
           "localizations": [
             {
               "description": "Pro",
@@ -69,7 +79,7 @@
             "internalID": "6700000101",
             "numberOfPeriods": 1,
             "paymentMode": "free",
-            "subscriptionPeriod": "P1W"
+            "subscriptionPeriod": "P2W"
           },
           "localizations": [
             {
@@ -92,7 +102,12 @@
           "familyShareable": false,
           "groupNumber": 2,
           "internalID": "6700000002",
-          "introductoryOffer": null,
+          "introductoryOffer": {
+            "internalID": "6700000104",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
           "localizations": [
             {
               "description": "Plus",

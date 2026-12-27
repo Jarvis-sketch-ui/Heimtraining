@@ -357,7 +357,7 @@ Regeln von Apple für Gesundheitsdaten, die wir einhalten müssen:
 | Wie lange es läuft | ja, Monat oder Jahr |
 | Was man dafür bekommt | ja, Liste |
 | Voller Preis, groß und klar. Der Betrag, der abgebucht wird, muss am größten sein | ja. „entspricht … im Monat“ darf nur klein daneben |
-| Bei Gratis-Zeit: wie lange, und was es danach kostet | halb: „Die ersten 7 Tage sind kostenlos“ steht da. Besser: „7 Tage kostenlos, danach 24,99 € im Jahr“ |
+| Bei Gratis-Zeit: wie lange, und was es danach kostet | ja: „14 Tage kostenlos, danach 5,99 €“. In App Store Connect bei allen vier Abos ein Einführungsangebot „Kostenlos, 2 Wochen“ anlegen, sonst zeigt die App keine Gratis-Zeit |
 | Käufe wiederherstellen | ja, Knopf ist da |
 | Links zu AGB und Datenschutz, auf der Seite und im Store | ja |
 | Bezahlt wird über Apple, so kündigst du | **fehlt**, dort steht noch Google |
