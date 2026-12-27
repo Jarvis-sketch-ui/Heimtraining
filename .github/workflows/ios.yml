@@ -76,8 +76,16 @@ jobs:
         id: tippen
         working-directory: ios-app/ios/App
         run: |
-          set -o pipefail
-          xcodebuild test-without-building -project App.xcodeproj -scheme App -destination "id=$ID" -derivedDataPath ../../build/sim -resultBundlePath ../../build/tippen.xcresult 2>&1 | grep -E "PROBE|Test Case|error:|Executed|SUCCEEDED|FAILED" | cut -c1-400
+          set -o pipefail; F=0
+          tippen() { rm -rf ../../build/tippen.xcresult; xcodebuild test-without-building -project App.xcodeproj -scheme App -destination "id=$ID" -derivedDataPath ../../build/sim -resultBundlePath ../../build/tippen.xcresult > ../../build/tippen.log 2>&1; }
+          tippen || F=$?
+          # Manchmal hängt der Simulator und es läuft gar kein Test an: dann neu starten und einmal wiederholen
+          if [ $F != 0 ] && ! grep -q "Test Case.*started" ../../build/tippen.log; then
+            echo '--- Kein Test angelaufen, zweiter Versuch'; tail -25 ../../build/tippen.log | cut -c1-400
+            xcrun simctl shutdown "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1; F=0; tippen || F=$?
+          fi
+          grep -E "PROBE|Test Case|error:|Executed|SUCCEEDED|FAILED" ../../build/tippen.log | cut -c1-600 || true
+          exit $F
       - name: Bilder zeigen
         if: always()
         run: |
@@ -101,6 +109,7 @@ jobs:
           path: |
             bilder
             ios-app/build-sim.log
+            ios-app/build/tippen.log
           retention-days: 7
   geraet:
     name: Für ein echtes iPhone (ohne Unterschrift)

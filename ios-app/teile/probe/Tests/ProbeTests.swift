@@ -1,3 +1,4 @@
+import StoreKit
 import StoreKitTest
 import WebKit
 import XCTest
@@ -39,14 +40,18 @@ final class ProbeTests: XCTestCase {
 
     // MARK: Abo
 
-    private func laden() throws -> SKTestSession {
+    private func laden() async throws -> SKTestSession {
         let s = try SKTestSession(configurationFileNamed: "Probe")
         s.resetToDefaultState(); s.disableDialogs = true; s.clearTransactions()
+        // Der Test-Laden braucht im Simulator manchmal einen Moment, bis er die Abos kennt
+        var n = 0
+        while n < 40, try await Product.products(for: ["plus_monat"]).isEmpty { n += 1; try await Task.sleep(nanoseconds: 500_000_000) }
+        print("PROBE Laden: Abos nach", n, "Versuchen, Kennung", Bundle.main.bundleIdentifier ?? "", "Land", await Storefront.current?.countryCode ?? "keins")
         return s
     }
 
     func testAboPreiseUndKauf() async throws {
-        let s = try laden()
+        let s = try await laden()
         defer { s.clearTransactions() }
         let l = try await liste("produkte", "l")
         XCTAssertEqual(l.map { $0["token"] as? String }, ["plus_monat", "plus_jahr", "pro_monat", "pro_jahr"])
@@ -91,7 +96,7 @@ final class ProbeTests: XCTestCase {
     }
 
     func testAboElternFragen() async throws {
-        let s = try laden()
+        let s = try await laden()
         defer { s.askToBuyEnabled = false; s.clearTransactions() }
         s.askToBuyEnabled = true
         _ = try await js("window.kam = 0; Capacitor.addListener('Abo', 'neu', () => { window.kam++; }); return 1")

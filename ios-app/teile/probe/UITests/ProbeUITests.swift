@@ -11,10 +11,17 @@ final class ProbeUITests: XCTestCase {
         app.webViews.buttons[knopf].tap()
         let t = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", anfang)).firstMatch
         let da = t.waitForExistence(timeout: s)
-        if !da { print("PROBE Bild", app.debugDescription.prefix(6000)) }
+        if !da { lage() }
         XCTAssertTrue(da, "\(knopf): keine Antwort \(anfang)")
         print("PROBE", knopf, "->", t.label)
         return t.label
+    }
+
+    /// Was gerade zu sehen ist, in einer Zeile fürs Protokoll
+    private func lage() {
+        print("PROBE Lage", app.webViews.staticTexts.allElementsBoundByIndex.map { $0.label })
+        let alles = app.debugDescription.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { $0.contains("label:") || $0.contains("identifier:") }
+        for i in stride(from: 0, to: min(alles.count, 60), by: 6) { print("PROBE Lage", alles[i..<min(i + 6, alles.count)].joined(separator: " | ")) }
     }
 
     private func zahl(_ s: String) -> Int { Int(s.components(separatedBy: "=").last ?? "") ?? -1 }
@@ -48,7 +55,7 @@ final class ProbeUITests: XCTestCase {
     private func tipp2(_ anfang: String) {
         let t = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", anfang)).firstMatch
         let da = t.waitForExistence(timeout: 20)
-        if !da { print("PROBE Bild", app.debugDescription.prefix(6000)) }
+        if !da { lage() }
         XCTAssertTrue(da, "Antwort fehlt: \(anfang)")
         print("PROBE Antwort", t.label)
     }
@@ -56,7 +63,7 @@ final class ProbeUITests: XCTestCase {
     /// Das Fenster von Apple Health: alles einschalten und erlauben. Die Namen wechseln mit der iOS-Version.
     private func erlaube() {
         let alle = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Turn On All", "Alle aktivieren"])).firstMatch
-        if !alle.waitForExistence(timeout: 20) { print("PROBE Bild", app.debugDescription.prefix(8000)); return XCTFail("Das Fenster von Apple Health kam nicht") }
+        if !alle.waitForExistence(timeout: 20) { lage(); return XCTFail("Das Fenster von Apple Health kam nicht") }
         alle.tap()
         for _ in 0..<3 {
             let weiter = app.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "Erlauben", "Next", "Weiter", "Continue", "Done"])).firstMatch

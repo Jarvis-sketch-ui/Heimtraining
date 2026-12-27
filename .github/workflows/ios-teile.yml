@@ -57,7 +57,16 @@ jobs:
           xcrun simctl install "$ID" "$RUNNER_TEMP/probe/Build/Products/Debug-iphonesimulator/Probe.app"
           xcrun simctl privacy "$ID" grant location app.mantaro.probe
           xcrun simctl location "$ID" start --speed=3 --interval=1 48.7758,9.1829 48.8158,9.1829
-          xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO > "$RUNNER_TEMP/proben.log" 2>&1 || F=1
+          probe() { xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$1" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO "${@:2}" >> "$RUNNER_TEMP/proben.log" 2>&1 || F=1; }
+          # Der Test-Laden liefert im Simulator von iOS 27 keine Abos (auch bei anderen: github.com/flutter/flutter/issues/194285). Darum die Abo-Tests unter iOS 26, wenn es dort ein iPhone gibt
+          xcrun simctl list runtimes | tail -n +2
+          ALT=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=sorted((k,g['udid']) for k,v in d.items() if 'iOS-26' in k for g in v if g['name'].startswith('iPhone')); print(l[-1][1] if l else '')")
+          ABO="ProbeTests/ProbeTests/testAboPreiseUndKauf ProbeTests/ProbeTests/testAboElternFragen"
+          if [ -n "$ALT" ]; then
+            echo "Abo-Tests unter iOS 26: $ALT"; xcrun simctl bootstatus "$ALT" -b | tail -1
+            probe "$ALT" $(printf -- '-only-testing:%s ' $ABO); xcrun simctl shutdown "$ALT"
+            probe "$ID" $(printf -- '-skip-testing:%s ' $ABO)
+          else echo 'Kein iPhone mit iOS 26 da'; probe "$ID"; fi
           grep -E "PROBE|Test Case.*(passed|failed)|error:|Executed|\*\* " "$RUNNER_TEMP/proben.log" | cut -c1-1500 | head -150
           if [ -n "$F" ]; then echo '--- Abstürze'; for f in $(ls -t ~/Library/Logs/DiagnosticReports/Probe* 2>/dev/null | head -2); do grep -m8 -E '"(type|signal|termination|reason|asi|message)"|"symbol"' "$f" | cut -c1-600; done; echo '--- Ende des Protokolls'; tail -40 "$RUNNER_TEMP/proben.log" | cut -c1-400; fi
           exit ${F:-0}

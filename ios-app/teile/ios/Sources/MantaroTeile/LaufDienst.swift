@@ -128,8 +128,15 @@ final class LaufDienst: NSObject, CLLocationManagerDelegate {
     }
 
     /// iOS hat die App mitten im Lauf beendet und jetzt im Hintergrund neu gestartet: einfach weiter aufzeichnen
+    /// Direkt beim Start sagt iOS bei Apps mit Szenen immer „Hintergrund“, auch wenn der Nutzer die App gerade öffnet.
+    /// Erst kurz danach steht fest, was stimmt. Öffnet er sie selbst, fragt die Lauf-Seite ihn, ob es weitergehen soll.
     func weckruf() {
-        guard aufnahme.unterbrochen, darf, Self.hintergrund, UIApplication.shared.applicationState == .background else { return }
+        guard aufnahme.unterbrochen, Self.hintergrund else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in weiterHinten() }
+    }
+
+    private func weiterHinten() {
+        guard aufnahme.unterbrochen, darf, UIApplication.shared.applicationState == .background else { return }
         // Was iOS inzwischen gesammelt hat, liefert es nach
         if aufnahme.weiter(hoechstens: 14 * 3_600_000) { horche(lauf: true, ab: aufnahme.punkte.last.map { Date(timeIntervalSince1970: $0.t / 1000 + 1) } ?? Date()) }
     }
