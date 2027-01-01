@@ -284,7 +284,9 @@ def baue():
     oben = stufe(BUND - .04, BUND - .005, s.M[:, 1]); saum = stufe(.10, HOSE, tB(s.M)); s = raus(s, .0042 * (1 - .7 * oben) + .004 * saum); s = glatt(s, 10, .5, wo=1 - .8 * oben); s = raus(s, .0016 * (1 - .4 * oben)); s = anlegen(s, oben, .003)
     d, i = cKDTree(koe_.M).query(s.M, k=8); g = 1 / (d + .003) ** 2; g /= g.sum(1)[:, None]; ab = ((s.M[:, None] - koe_.M[i]) * nK['M'][i]).sum(2); s.W = ((koe_.W[i] + nK['W'][i] * ab[:, :, None]) * g[:, :, None]).sum(1) # bei der Frau sitzt die Hose an denselben Stellen der Haut
     bleibt = s.M.copy(); s = glatt(s, 14, .5); s.M = bleibt
-    _, i = cKDTree(koe_.W).query(s.W); ab = ((s.W - koe_.W[i]) * nK['W'][i]).sum(1); s.W = s.W + nK['W'][i] * np.maximum(.0025 - ab, 0)[:, None]; s.mat[:] = m_['hose']; s, f = teile(s, s.M[:, 1] - (BUND - .028)); s.mat[seite(s, f)] = m_['streif']; hose = wiehaut(s)
+    _, i = cKDTree(koe_.W).query(s.W); ab = ((s.W - koe_.W[i]) * nK['W'][i]).sum(1); s.W = s.W + nK['W'][i] * np.maximum(.0025 - ab, 0)[:, None]; s.mat[:] = m_['hose']; s, f = teile(s, s.M[:, 1] - (BUND - .028)); s.mat[seite(s, f)] = m_['streif']; hose = wiehaut(s); A_ = nachbarn(hose); wo = (1 - stufe(BUND - .05, BUND - .01, hose.M[:, 1]))[:, None] * .5
+    for _ in range(10): hose.B = hose.B + wo * (A_ @ hose.B - hose.B) # im Schritt springen die Gewichte sonst von einem Bein zum anderen
+    r_ = np.unique(rand(hose)); r_ = r_[hose.M[r_, 1] > BUND - .03]; f_ = lambda q: np.stack([np.ones(len(q)), q[:, 2], q[:, 2] ** 2, q[:, 0] ** 2], 1); q_ = np.linalg.lstsq(f_(hose.W[r_]), hose.W[r_, 1], rcond=None)[0]; weg_, i_ = cKDTree(hose.W[r_]).query(hose.W); hose.W[:, 1] += ((f_(hose.W[r_]) @ q_ - hose.W[r_, 1])[i_]) * (1 - stufe(.02, .07, weg_)) # der Bund der Frau läuft glatt herum
 
     # Unter der Hose fehlt die Haut, am Rand liegt sie etwas tiefer. Unter dem Top bleibt sie, bei der Frau etwas tiefer
     k = koe_.kopie(); k.mat[:] = m_['haut']; y = k.M[:, 1]; frei = aB(k) < .5; b1 = bein_(k) > .5; t = np.where(b1, tB(k.M), -1)
@@ -489,11 +491,12 @@ def dicht(k): # dichtes Netz zum Ablesen
     import trimesh
     return trimesh.Trimesh(k.M, k.T, process=False)
 
-def drehpunkte(P, T, B):
-    """Drehmitte je Punkt (Le und Hodgins, Real-time Skeletal Skinning with Optimized Centers of Rotation): Gelenke werden weder dick noch eingedrückt"""
+def drehpunkte(P, T, B, PV=None, BV=None):
+    """Drehmitte je Punkt (Le und Hodgins, Real-time Skeletal Skinning with Optimized Centers of Rotation): Gelenke werden weder dick noch eingedrückt. P, T, B = der ganze Körper ohne Löcher, PV, BV = die Punkte, für die gerechnet wird (Haut und Kleidung)"""
     o = np.argsort(-B, 1)[:, :4]; w = np.take_along_axis(B, o, 1); w /= w.sum(1, keepdims=True); S = np.zeros_like(B); np.put_along_axis(S, o, w, 1); tw = S[T].mean(1); tp = P[T].mean(1); ta = np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1) / 2
     # Dreiecke mit fast gleichen Gewichten zusammenfassen
     sch = np.round(tw * 24).astype(int); _, g = np.unique(sch, axis=0, return_inverse=True); g = g.ravel(); n = g.max() + 1; A = np.bincount(g, ta, n); TW = np.stack([np.bincount(g, ta * tw[:, j], n) for j in range(B.shape[1])], 1) / A[:, None]; TP = np.stack([np.bincount(g, ta * tp[:, j], n) for j in range(3)], 1) / A[:, None]
+    if PV is not None: P, B = PV, BV; o = np.argsort(-B, 1)[:, :4]; w = np.take_along_axis(B, o, 1); w /= w.sum(1, keepdims=True); S = np.zeros_like(B); np.put_along_axis(S, o, w, 1)
     aus_ = P.copy(); zwei = np.sort(S, 1)[:, -2] > .004; J = np.zeros(len(P)); i = np.where(zwei)[0]; si2 = .1 ** 2
     for a in range(0, len(i), 500):
         v = i[a:a + 500]; sim = np.zeros((len(v), n))
@@ -504,13 +507,18 @@ def drehpunkte(P, T, B):
                 tx, ty = TW[:, jx[m]].T, TW[:, jy[m]].T; sim[m] += 2 * (wx[m] * wy[m])[:, None] * tx * ty * np.exp(-((wx[m][:, None] * ty - wy[m][:, None] * tx) ** 2) / si2)
         s = sim * A; z = s.sum(1); ok = z > 1e-12; aus_[v[ok]] = (s[ok] @ TP) / z[ok][:, None]; J[v[ok]] = 1
     return aus_, J > 0
+def mitten_glatt(C, J, N, n=12):
+    """benachbarte Punkte bekommen ähnliche Drehmitten, sonst entstehen bei starker Beugung kleine Dellen im Stoff. Starre Punkte zählen nicht mit"""
+    A = nachbarn(N); j = J.astype(float); g = A @ j; C = C.copy(); m = J & (g > 1e-6)
+    for _ in range(n): C[m] = .4 * C[m] + .6 * (A @ (C * j[:, None]))[m] / g[m][:, None]
+    return C
 
 def einfach(T, koe):
     haut = T['haut']; haut.unter = koe.unterTop[cKDTree(koe.M).query(haut.M)[1]]; ebnen(haut); return [vereinfache(T[n], f) for n, f in (('haut', .00060), ('shirt', .0010), ('hose', .0005))]
 def schreibe(M, W, KM, KW, T, L, koe, AN, bilder, EM, EW):
     from PIL import Image; from concurrent.futures import ThreadPoolExecutor
-    _DP = {'m': (L[0].M, L[0].T, L[0].B), 'w': (L[0].W, L[0].T, L[0].B)}; arb = ThreadPoolExecutor(2); dre = {a: arb.submit(lambda q: drehpunkte(*q)[0], _DP[a]) for a in 'mw'}
-    N = dazu(*L); nh = len(L[0].M); v_, t_, uv = atlas(L[0], dazu(*L[1:])); mat = N.mat; stoffe = mat != 0
+    nh = sum(len(x.M) for x in L[:3]); _n = dazu(*L[:3]); _DP = {'m': (koe.M, koe.T, koe.B, _n.M, _n.B), 'w': (koe.W, koe.T, koe.B, _n.W, _n.B)}; arb = ThreadPoolExecutor(2); dre = {a: arb.submit(lambda q: mitten_glatt(*drehpunkte(*q), _n), _DP[a]) for a in 'mw'}
+    N = dazu(*L); v_, t_, uv = atlas(L[0], dazu(*L[1:])); mat = N.mat; stoffe = mat != 0
     # Aus jedem Bildpunkt wird ein Ort auf dem dichten Netz: dort stehen Hautbild, Gewichte und Muskel
     tri, ba = raster(uv, t_, GROSS); da = tri >= 0; ii = tri[da]; b = ba[da]; P = (N.M[v_][t_[ii]] * b[:, :, None]).sum(1); nn = normalen(N.M, N.T)[v_]; n = (nn[t_[ii]] * b[:, :, None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True); tm = dicht(koe); ort, ray, ti = tm.ray.intersects_location(P + n * .012, -n, multiple_hits=False); dt = np.full(len(P), -1); dl = np.zeros((len(P), 3)); gut = np.linalg.norm(ort - P[ray], axis=1) < .03; dt[ray[gut]] = ti[gut]; dl[ray[gut]] = ort[gut]
     f = dt < 0; near = cKDTree(koe.M).query(P[f])[1]; eins = np.zeros(len(koe.M), int); eins[koe.T.ravel()] = np.repeat(np.arange(len(koe.T)), 3); dt[f] = eins[near]; dl[f] = koe.M[near]; import trimesh; db = np.clip(trimesh.triangles.points_to_barycentric(koe.M[koe.T[dt]], dl), 0, 1); db /= db.sum(1, keepdims=True); E = koe.T[dt]; mi = lambda X: (X[E] * (db[:, :, None] if X.ndim > 1 else db)).sum(1)

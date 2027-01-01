@@ -54,10 +54,11 @@ seit: flanke 1, hueftseite .6, bauch .6, seit .5
 stuetz: trizeps 1, vorn .6, rueck .5
 lsf lst: bauch 1, trizeps 1, beuger .7, vorn .5
 lse ls: bauch 1, trizeps 1, quad .8, beuger .9, vorn .5
-lean: vorn 1, brust .7, saege .7, bauch .6, bizeps .5
-plt: vorn 1, bauch .8, brust .7, saege .7, bizeps .5
-pla ple pl: vorn 1, bauch .8, brust .8, saege .7, ruecken .6, po .5
-plr: vorn 1, brust 1, trizeps 1, saege .6, bauch .6
+lean: vorn 1, seit .6, brust .7, saege .7, bauch .6, bizeps .5
+plt: vorn 1, seit .7, bauch .8, brust .7, saege .7, bizeps .5
+pla: vorn 1, seit .7, bauch .8, brust .8, saege .7, ruecken .5
+ple pl: vorn 1, seit .7, bauch .8, brust .8, saege .7, ruecken .6, po .4
+plr: vorn 1, seit .6, brust 1, trizeps 1, saege .6, bauch .6
 kzdrueck banddrueck sackdrueck: vorn 1, seit 1, trizeps .8, nacken .5
 hindu: vorn 1, brust .9, brustoben 1, trizeps .8
 kzrud bandrud: lat 1, rueck .9, bizeps .7, hint .6, unterarm .4

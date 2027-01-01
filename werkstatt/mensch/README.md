@@ -1,6 +1,6 @@
 # Die Person, die Übungen vormacht
 
-`figur/figur.js` zeichnet den Körper (`figur/mensch.bin`, gebaut von `koerper.py` aus freien CC0-Daten). Die Bewegungen stehen hier in `b/*.js`, `fuegen.py` macht daraus `figur/bewegung.js` (auch `werkstatt/bauen.py` ruft es auf).
+`figur/figur.js` zeichnet den Körper (`figur/mensch.bin`, gebaut von `koerper.py` aus den freien Daten von MakeHuman, CC0; Muskeln aus BodyParts3D, CC BY 4.0, muss in der App bei den Quellen stehen). Haut, Haare und Muskelfasern sind Bilder (`haut-m/w`, `kopf-m/w`, `fasern.webp`). Die Bewegungen stehen hier in `b/*.js`, `fuegen.py` macht daraus `figur/bewegung.js` (auch `werkstatt/bauen.py` ruft es auf).
 
 ## Arbeiten
 
@@ -14,6 +14,15 @@ Einzelne Haltung aus mehreren Richtungen (`dreh` 0 = von vorn, 90 = von ihrer li
 `import schau; schau.bogen('x.png', [(None, dict(k='kr', h_='frei', dreh=80)), (None, dict(k='kr', h_='frei', dreh=20, koerper='w'))], 2, w=400, h=380, ohneMu=1)`
 
 Die Prüfung ersetzt das Ansehen nicht. Immer beides, für Mann und Frau.
+
+## Muskeln
+
+`muskeln.txt` ist die einzige Stelle, an der steht, welche Muskeln bei welcher Übung arbeiten. Daraus macht `fuegen.py` die Farben am Körper, `bauen.py` die Schilder unter der Übung (`F3MU` in index.html). So passt beides immer zusammen. Ab .8 gilt ein Muskel als Hauptmuskel.
+
+## Körper neu bauen
+
+`python3 werkstatt/mensch/koerper.py <MakeHuman-Daten mpfb2> <MakeHuman-Zusätze> <BodyParts3D> [Zielordner]`, dauert etwa eine Minute. Die Quelldaten liegen nicht im Repo. Danach `python3 werkstatt/mensch/startbilder.py` für die Bilder auf der ersten Folie.
+Die Drehpunkte der Gelenke müssen am ganzen Körper ohne Löcher gerechnet werden (`drehpunkte`), sonst reißt die Hose in der Hocke.
 
 ## Achsen und Winkel
 
@@ -48,7 +57,6 @@ Wird `passe` gebraucht, ist das fast immer besser als Winkel zu raten: Liegestü
 B.klimm = {
   ger: [['stange', { y: 2.45 }]],          // kissen{x,y,z,t} stange{y,z,b} barren{y,x,l} griffe{y,x,l,z} tisch{y,z,l} kiste{y,z,b,t} stuhl{y,z,r: Lehne -1 hinten, 1 vorn} wand{z,r} pfosten{x,z} sofa{z}
   sicht: [142, 4],                          // Kamera: Drehung und Neigung, so dass man das Wichtige sieht
-  mu: [['lat', 1], ['bizeps', .8]],         // brust schulter bizeps trizeps unterarm lat trapez bauch seite ruecken po quad beinhinten wade
   matte: [x, z, halbe Breite, halbe Länge], // nur wenn jemand liegt oder stützt
   h: { hang: {…}, oben: {…} },
   ab: [['hang', 0, 1.2, 0], ['oben', 1.2, .7, 1, 'schnell']],  // Haltung, Sekunden bis dahin, Sekunden halten, Schritt 0/1/2 der Anleitung in CX, Tempo ('schnell', 'gleich')

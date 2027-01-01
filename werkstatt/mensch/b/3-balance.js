@@ -5,7 +5,7 @@ B.kr = {
     hock: { b: 40, r: 26, k: 34, a: [262, 12, 284, 6], bein: [2, 34, 232, -6], hand: bo(.23, 0), fuss: ballen(.12, -.37, -48, { d: 16 }), anker: 'H', passe: [['rumpf', 'huefte', .36]] },
     vor: { b: 24, r: -4, k: 26, a: [222, 19.5, 290, 0], bein: [330, 40, 210, -20], hand: bo(.23, 0), fuss: ballen(.10, -.50, -70, { d: 8 }), anker: 'H', knieArm: .8, passe: [['rumpf', 'knie', .8], ['arme', 'lot', -.05, 40]] },
     eins: { von: 'vor', fussL: 'p', beinL: [330, 40, 168, -34], passe: [['rumpf', 'knie', .8], ['arme', 'lot', .0, 40]] },
-    frei: { von: 'vor', fuss: 'p', bein: [330, 40, 162, -34], k: 34, passe: [['rumpf', 'knie', .8], ['arme', 'lot', .035, 40]] }
+    frei: { von: 'vor', fuss: 'p', bein: [330, 40, 162, -34], k: 52, passe: [['rumpf', 'knie', .8], ['arme', 'lot', .035, 40]] }
   },
   ab: [['hock', 0, .8, 0], ['vor', 1.4, .5, 0], ['eins', .9, .5, 1], ['frei', .8, 2.4, 2], ['vor', .9, .25, 2], ['hock', 1.1, .3, 2]],
   zeig: [[0, 'knieL', 'Knie an die Oberarme'], [1, 'fussL', 'Erst einen Fuß lösen'], [2, 'fingerL', 'Mit den Fingern bremsen'], [2, 'blick', 'Blick vor die Hände']],
@@ -78,9 +78,9 @@ B.zeh = {
 };
 /* Aufschwingen: ein Bein vorn, eins hinten, erst schwingt das hintere Bein hoch, dann folgt das andere. Zurück auf demselben Weg */
 const SCHWUNG = {
-  ansatz: { b: 318, r: 315, k: 330, a: [278, 3, 278, 3], beinL: [262, 1, 214, 1], beinR: [300, 2, 240, 2], hand: bo(.22, 0), fussL: ballen(.11, -.96, -70, { d: 0 }), fussR: ballen(.11, -.5, -22, { d: 0 }), s: [4, 0] },
-  loes: { von: 'ansatz', b: 311, r: 308, k: 325, a: [276.5, 3, 276.5, 3], beinL: [241, 1, 221, 1], fussL: 'p', fussR: ballen(.11, -.5, -36, { d: 0 }) },
-  abdruck: { von: 'ansatz', b: 297, r: 294, k: 316, a: [273, 3, 273, 3], beinL: [156, 1, 148, 1], beinR: [285, 2, 235, 2], fussL: 'p', fussR: ballen(.11, -.5, -66, { d: 0 }) },
+  ansatz: { b: 318, r: 315, k: 330, a: [278, 3, 278, 3], beinL: [262, 1, 214, 1], beinR: [300, 2, 240, 2], hand: bo(.22, 0), fussL: ballen(.11, -.96, -70, { d: 0 }), fussR: ballen(.11, -.6, -26, { d: 0 }), s: [4, 0] },
+  loes: { von: 'ansatz', b: 311, r: 308, k: 325, a: [276.5, 3, 276.5, 3], beinL: [241, 1, 221, 1], fussL: 'p', fussR: ballen(.11, -.6, -38, { d: 0 }) },
+  abdruck: { von: 'ansatz', b: 297, r: 294, k: 316, a: [273, 3, 273, 3], beinL: [156, 1, 148, 1], beinR: [285, 2, 235, 2], fussL: 'p', fussR: ballen(.11, -.6, -66, { d: 0 }) },
   spagat: { von: 'ansatz', b: 281, r: 278, k: 308, a: [270, 3, 270, 3], beinL: [100, 1, 95, 1], beinR: [188, 2, 168, 2], fussL: 'p', fussR: 'p', s: [8, 0] },
   oben: { b: 270, r: 268, k: 302, a: [270, 3, 270, 3], bein: [90, .5, 90, .5], hand: bo(.22, 0), fuss: 'p', s: [8, 0], passe: [['alles', 'lot', -.02]] }
 };
