@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nrtVDogua4FymF9NZQMXNPY58z5c7Qhb9U2zJGabcko=' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-z11ESI+UAKn93pTiurzt/LmsxvZLtzCdqks1P+GMKOE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-URMFsBBV/UEZZkyd2e58LQ6+cJYKpbYxorYwNlC87xc=' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-z11ESI+UAKn93pTiurzt/LmsxvZLtzCdqks1P+GMKOE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,13 +16,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" id="ati">
 <script>(function(){if(!/\.github\.io$/.test(location.hostname))return;try{
-var L=window.localStorage,ART='mantaro-test-art',q=/^\?(beispiel|neu)\b/.exec(location.search);if(q){q[1]==='neu'?L.removeItem(ART):L.setItem(ART,q[1]);history.replaceState(null,'',location.pathname)}
-var B=L.getItem(ART)==='beispiel',V=B?'mantaro-beispiel:':'mantaro-test:',alle=function(){return Object.keys(L).filter(function(k){return k.indexOf(V)===0}).map(function(k){return k.slice(V.length)})};
+var NR=2,L=window.localStorage,ART='mantaro-test-art'+NR,q=/^\?(beispiel|neu)\b/.exec(location.search);if(q){q[1]==='neu'?L.removeItem(ART):L.setItem(ART,q[1]);history.replaceState(null,'',location.pathname)}
+var B=L.getItem(ART)==='beispiel',V=B?'mantaro-beispiel:':'mantaro-test'+NR+':',alle=function(){return Object.keys(L).filter(function(k){return k.indexOf(V)===0}).map(function(k){return k.slice(V.length)})};
 var F={getItem:function(k){return L.getItem(V+k)},setItem:function(k,v){L.setItem(V+k,v)},removeItem:function(k){L.removeItem(V+k)},key:function(i){var a=alle();return i<a.length?a[i]:null},clear:function(){alle().forEach(function(k){L.removeItem(V+k)})}};
 var P=new Proxy({},{get:function(t,k){if(typeof k!=='string')return undefined;if(k==='length')return alle().length;if(F[k])return F[k];var v=L.getItem(V+k);return v===null?undefined:v},
 set:function(t,k,v){L.setItem(V+k,v);return true},has:function(t,k){return k in F||L.getItem(V+String(k))!==null},deleteProperty:function(t,k){L.removeItem(V+k);return true},ownKeys:alle,
 getOwnPropertyDescriptor:function(t,k){var v=L.getItem(V+String(k));return v===null?undefined:{value:v,writable:true,enumerable:true,configurable:true}}});
-Object.defineProperty(window,'localStorage',{configurable:true,value:P});if(window.localStorage===P){window.HT_NEBEN=B?'mantaro-beispiel':'mantaro-test';window.HT_ART=function(b){b?L.setItem(ART,'beispiel'):L.removeItem(ART);location.reload()};if(B){window.HT_DEMO=true;P.setItem('ht-onb','1')}}
+Object.defineProperty(window,'localStorage',{configurable:true,value:P});if(window.localStorage===P){window.HT_NEBEN=B?'mantaro-beispiel':'mantaro-test'+NR;window.HT_ART=function(b){b?L.setItem(ART,'beispiel'):L.removeItem(ART);location.reload()};if(B){window.HT_DEMO=true;P.setItem('ht-onb','1')}}
 }catch(e){}})();</script>
 <script>try{var hi=localStorage.getItem('ht-icon'),ic=/^(meer|sonne|mensch)$/.test(hi)?hi:'manta';if(/^https?:$/.test(location.protocol)){document.getElementById('ati').href='icons/icon-'+ic+'-180.png';addEventListener('DOMContentLoaded',function(){var f=document.getElementById('fav');if(f&&window.HT_SITE){f.type='image/png';f.href='icons/icon-'+ic+'-192.png'}})}}catch(e){}</script>
 <script src="../fb/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9"></script>

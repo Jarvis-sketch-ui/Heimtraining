@@ -13,7 +13,7 @@ ROH = "()=>{const f=document.createElement('iframe');document.documentElement.ap
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader']); c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', has_touch=True, color_scheme='dark', timezone_id='Europe/Berlin', locale='de-DE'); c.route('**/*', datei); F = []
     pg = c.new_page(); pg.on('pageerror', lambda e: F.append(str(e)[:300])); pg.on('console', lambda m: F.append(m.text[:200]) if m.type == 'error' and 'Content Security' in m.text else None)
-    pg.goto(U + 'v.txt'); pg.evaluate("()=>{localStorage.setItem('heimtraining-v1','echt');localStorage.setItem('mantaro-test:heimtraining-v1','neu')}"); vor = pg.evaluate(ROH)
+    pg.goto(U + 'v.txt'); pg.evaluate("()=>{localStorage.setItem('heimtraining-v1','echt');localStorage.setItem('mantaro-test2:heimtraining-v1','neu')}"); vor = pg.evaluate(ROH)
     bild = lambda n: BILD and pg.screenshot(path=f'{BILD}/{n}.png')
     tu = lambda a, w=700, **d: (pg.evaluate("([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.assign(b.dataset,d);document.querySelector('#page').append(b);b.click();b.remove()}", [a, d]), pg.wait_for_timeout(w))
     text = lambda: pg.evaluate("document.querySelector('#page').innerText")
@@ -28,5 +28,5 @@ with sync_playwright() as p:
     pg.goto(U + 'test/'); pg.wait_for_function("()=>HT_BSP.blick&&HT_BSP.blick().demo&&!document.querySelector('#start')", timeout=20000); pg.wait_for_timeout(2500); ok('bleibt beim nächsten Öffnen, auch die Freunde', pg.evaluate("HT_BSP.blick().pro&&HT_BSP.blick().fr===3&&HT_BSP.blick().n>150"))
     R = pg.evaluate(ROH); ok('anderer Speicher unberührt', all(R.get(k) == v for k, v in vor.items())); ok('nichts geht ins Netz', not NETZ, NETZ[:4]); ok('keine Fehler', not F, F[:4])
     tu('tab', t='more'); ok('Einstellungen: Knopf zum Verlassen', 'Beispiel-Konto verlassen' in text()); tu('bspTog', 3500); ok('verlassen: normale Testseite', pg.evaluate("window.HT_NEBEN==='mantaro-test'&&!window.HT_DEMO")); pg.evaluate("window.HT_ART(1)"); pg.wait_for_timeout(3000); ok('und wieder zurück mit denselben Daten', pg.evaluate("window.HT_DEMO&&HT_BSP.blick().n>150"))
-    pg.goto(U + 'test/?neu'); pg.wait_for_timeout(2500); ok('?neu beendet es auch', pg.evaluate("window.HT_NEBEN") == 'mantaro-test'); pg.goto(U + '?beispiel'); pg.wait_for_timeout(1500); ok('echte Website kennt das nicht', pg.evaluate("!window.HT_DEMO&&!window.HT_ART&&!window.HT_BSP")); b.close()
+    pg.goto(U + 'test/?neu'); pg.wait_for_timeout(2500); ok('?neu beendet es auch', pg.evaluate("window.HT_NEBEN") == 'mantaro-test2'); pg.goto(U + '?beispiel'); pg.wait_for_timeout(1500); ok('echte Website kennt das nicht', pg.evaluate("!window.HT_DEMO&&!window.HT_ART&&!window.HT_BSP")); b.close()
 print('Fehler:', schlecht); sys.exit(1 if schlecht else 0)
