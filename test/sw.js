@@ -1,5 +1,5 @@
 // offline cache. Pages are network-first (so updates show at once), the rest comes from the cache and refreshes in the background
-const C = 'htest-v50', FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'], FB = ['app', 'auth', 'firestore'].map(n => (/\/test\/$/.test(self.registration.scope) ? '../' : '') + 'fb/firebase-' + n + '-compat.js');
+const C = 'htest-v51', FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'], FB = ['app', 'auth', 'firestore'].map(n => (/\/test\/$/.test(self.registration.scope) ? '../' : '') + 'fb/firebase-' + n + '-compat.js');
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => caches.open('ht-fb-1').then(c => Promise.all(FB.map(async f => (await c.match(f)) || c.add(f)))).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k.startsWith(C.replace(/\d+$/, '')) && /^\d+$/.test(k.slice(C.replace(/\d+$/, '').length))).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
