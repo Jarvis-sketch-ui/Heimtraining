@@ -40,8 +40,8 @@ Wunsch: Diagramme nie verstecken, die wichtigste Zahl steht dabei, Einzelheiten 
 
 1. Schneller Fix: **fertig, auf der Testseite.** Sie beginnt wieder ganz von vorn und abgemeldet (`NR` in `werkstatt/testseite.js`). „Essen & Trinken“ steht nicht mehr auf „Heute“. Die Einrichtung fragt auf einer eigenen Folie nach dem Geburtsdatum (`prof.geb`, nur gespeichert, wenn es eins gibt). `prof()` rechnet daraus das Alter, wer nur das Alter eingetragen hatte, behält es.
 2. Figur und Übungen: **fertig, noch nicht hochgeladen.** Neuer Körper für Mann und Frau mit echten Muskeln, Haut und Haaren. Beim Klimmzug beult sich nichts mehr aus. Farben am Körper und Schilder unter der Übung kommen beide aus `werkstatt/mensch/muskeln.txt`. Frogstand: beide Knie auf den Oberarmen, beide Füße in der Luft. Alle 123 Übungen für beide durchgesehen, repariert wurden vor allem Mountain Climbers, Burpees, Aufstehen auf einem Bein und der Aufschwung zum Handstand. Auf einem echten iPhone noch nicht angesehen.
-3. Essen als Gerichte: offen.
-4. Coach mit Essensvorschlägen: offen.
+3. Essen als Gerichte: **fertig, noch nicht hochgeladen.** 130 Gerichte mit Zutaten (`GER_TXT`), Inhaltsangaben je Zutat (`DRIN_TXT`). Ein Gericht ist ein Eintrag mit Zutatenliste `z`, alte Versionen lesen es wie ein normales Essen. Eigene Gerichte liegen in `myFood` mit `z`. Test `neu33/gerichte.py`.
+4. Coach mit Essensvorschlägen: **fertig, noch nicht hochgeladen.** Gehört zu Pro (`nutriCoach`). Rechnet mit offenen Kalorien und Eiweiß, Ziel, Gewicht, Training des Tages und dem, was in den letzten 3 Tagen gegessen wurde. Vorlieben `set.es_*`, Daumen `set.ed_*`, beides gilt als Gesundheitsdaten und fällt beim Widerruf weg. Der KI-Coach bekommt die Unverträglichkeiten noch nicht, das gehört zum KI-Coach-Tag. Test `neu33/essenscoach.py`.
 5. Treuepreis: erst rechnen und besprechen.
 
 Dazu im Chat gewünscht: Widgets, Dranbleiben und Nachrichten (besprechen), Kamera-Coach für Skills (besprechen), Anmeldung auf jeder privaten Seite, Nachricht bei Abstürzen, Anmelden mit Google und Apple, E-Mail-Bestätigung, ganzer Code als Paket.
