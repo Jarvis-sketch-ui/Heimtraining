@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-CVnot/kUwYDOP1plYNkOGq1C8BmA7P/u0PS2gmJvtLk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-JATBLmUSfmR3pyZhXRrpyQMghz5xAgUcDG6NgbCEpLE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5180,7 +5180,7 @@ function drawSheet() {
   } else if (sh.kind === 'confirm') {
     h = `<h2>${sh.title}</h2><p class="muted">${sh.msg}</p><button class="btn danger block" data-a="${sh.yes}">${sh.yesLabel}</button>`;
   }
-  el.innerHTML = h + (/^(laufrett|news|kamok|gesfrage|zuweg)$/.test(sh.kind) ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' || sh.kind === 'calEx' || sh.kind === 'calSk' || sh.kind === 'calQ' || sh.kind === 'widg' || (sh.kind === 'frmeld' && sh.da) ? 'Schließen' : 'Abbrechen'}</button>`); f3Auf(el);
+  el.innerHTML = h + (/^(laufrett|news|kamok|gesfrage|zuweg|gastneu)$/.test(sh.kind) ? '' : `<button class="btn block" data-a="close">${sh.kind === 'day' || sh.kind === 'export' || sh.kind === 'guide' || sh.kind === 'lauf' || sh.kind === 'news' || sh.kind === 'info' || sh.kind === 'progPlan' || sh.kind === 'lib' || sh.kind === 'libEx' || sh.kind === 'scan' || sh.kind === 'photo' || sh.kind === 'nutgoal' || sh.kind === 'recht' || sh.kind === 'calEx' || sh.kind === 'calSk' || sh.kind === 'calQ' || sh.kind === 'widg' || (sh.kind === 'frmeld' && sh.da) ? 'Schließen' : 'Abbrechen'}</button>`); f3Auf(el);
 }
 const lastVal = x => { const es = cache().all.filter(e => e.x === x); return es.length ? es[es.length - 1].v : (exBy(x).type === 'time' ? 30 : 10); };
 const findItem = id => { for (let d = 0; d < 7; d++) { const i = S.cfg.plan[d].findIndex(it => it.id === id); if (i >= 0) return { d, i, it: S.cfg.plan[d][i] }; } return null; };
@@ -5679,7 +5679,7 @@ async function kontoWeg() {
   wegT = setTimeout(kontoWeg, 5000);
 }
 // Steht alles aus der Zeit ohne Konto auch im Konto (oder wurde es dort schon gelöscht)? Nur dann darf die alte Kopie mit weg
-const gastKopie = k => k.startsWith(LS0) && /^(|:(rt:.*|rto|snap|pre|ki|ein|lauf(:\d*)?))$/.test(k.slice(LS0.length));
+const gastKopie = k => k.startsWith(LS0) && /^(|:(gb|rt:.*|rto|snap|pre|ki|ein|lauf(:\d*)?))$/.test(k.slice(LS0.length));
 function gastDrin(uid) {
   try {
     if (S.gf || !uid || localStorage.getItem(LS0 + ':owner') !== uid || !localStorage.getItem(LS0)) return false; const K = S, G = loadLocal(LS0), da = new Set(), a = flach(K.cfg, K.cfg), g = flach(G.cfg, G.cfg); for (const k in K.m) { K.m[k].e.forEach(e => da.add(e.id)); K.m[k].del.forEach(i => da.add(i)); }
@@ -5690,6 +5690,35 @@ function gastDrin(uid) {
 function kopienWeg(gast) {
   try { for (const k of Object.keys(localStorage)) if (k === SNAP() || k === LS + ':pre' || (gast && gastKopie(k))) localStorage.removeItem(k); } catch (e) {} rtRest();
   if (NAT()) { natL.set('hckg', {}); if (!S.cfg.uhr) hcMerk({ an: 0, w: 0, t: 0 }); }
+}
+/* ---------- Abgemeldet eingetragen: Nach dem Anmelden fragt die App, ob es ins Konto soll. Kommt nur dazu, überschreibt nie etwas ---------- */
+const GNL = /^(runs|food|weight|water|meas|tests|suppLog|chk|ex)\//, GN = { k: '' };
+// Merkt sich beim Wechsel zu „ohne Anmeldung“, was schon da war. Nur was danach dazukommt, wird angeboten
+function gastMerk(neu) {
+  try { if (!localStorage.getItem(LS0 + ':owner') || (!neu && localStorage.getItem(LS0 + ':gb'))) return; const G = loadLocal(LS0), h = {}; for (const [p, s] of flach(G.cfg, G.cfg).m) if (GNL.test(p)) h[p] = kurzH(s); localStorage.setItem(LS0 + ':gb', JSON.stringify({ t: Date.now(), h })); } catch (e) {}
+}
+function gastNeu() {
+  try {
+    const u = FB.user, b = JSON.parse(localStorage.getItem(LS0 + ':gb') || 'null'); if (!b || !u || LS === LS0 || S.gf || !okDa() || localStorage.getItem(LS0 + ':owner') !== u.uid) return null;
+    const G = loadLocal(LS0), w = S.cfg.wipe || 0, a = flach(S.cfg, S.cfg), nein = ohneG(S.cfg), da = new Set(), E = [], P = []; if (w > (G.cfg.u || 0)) return null;
+    for (const k in S.m) { S.m[k].e.forEach(e => da.add(e.id)); S.m[k].del.forEach(i => da.add(i)); }
+    for (const k in G.m) for (const e of G.m[k].e) if ((e.t || 0) > b.t && (e.t || 0) > w && !da.has(e.id)) E.push([k, e]);
+    for (const [p, s] of flach(G.cfg, G.cfg).m) if (GNL.test(p) && b.h[p] !== kurzH(s) && !a.m.has(p) && !a.weg.has(p) && !(nein && gesP(p)) && !zuAlt(p)) P.push([p, s]);
+    return E.length || P.length ? { E, P } : null;
+  } catch (e) { return null; }
+}
+const gastText = g => { const z = n => g.P.filter(x => x[0].startsWith(n + '/')).length, t = new Set(g.E.map(x => x[1].d)).size, l = z('runs'), f = z('food'), r = g.P.length - l - f - z('ex'); return [t && (t === 1 ? 'Training von einem Tag' : `Training von ${t} Tagen`), l && (l === 1 ? 'ein Lauf' : l + ' Läufe'), f && (f === 1 ? 'eine Mahlzeit' : f + ' Mahlzeiten'), r && (r === 1 ? 'ein Tageswert' : r + ' Tageswerte')].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' und $1'); };
+function gastFrag() {
+  const u = FB.user; if (!u) GN.k = ''; if (!u || GN.k === u.uid || syncState !== 'ok' || !gesehen || sh || W || LAUF.an || TOUR.an || window.HT_DEMO || $('#zust') || $('#onb') || $('#einr')) return; const g = gate(); if (g && !g.hidden) return;
+  GN.k = u.uid; const n = gastNeu(); if (n && gastText(n)) openSheet({ kind: 'gastneu', txt: gastText(n) }); else if (n) gastHol(n);
+}
+function gastHol(n) {
+  if (n) {
+    for (const [k, e] of n.E) { if (!S.m[k]) S.m[k] = normMonth(); S.m[k].e.push(Object.assign({}, e)); } const f = flach(S.cfg, S.cfg).m; for (const [p, s] of n.P) f.set(p, s);
+    if (n.P.length) { S.cfg = mitM(S.cfg, f); C = null; fPrune(); touchCfg(); } for (const k of new Set(n.E.map(x => x[0]))) touchM(k);
+    try { for (const [p] of n.P) if (p.startsWith('runs/')) { const id = p.slice(5), w = localStorage.getItem(LS0 + ':rt:' + id); if (w && !localStorage.getItem(RTK(id))) rtLege(id, w); } } catch (e) {} setTimeout(rtNach, 1500); try { checkBadges(); } catch (e) {}
+  }
+  gastMerk(1);
 }
 /* ---------- Einwilligung zurücknehmen: Gesundheitsdaten weg, Plan, Trainings und Läufe bleiben ---------- */
 let gesM = 0, GESH = null, gesT; // GESH: gerade eingetragen, solange die Frage offen ist. Liegt nur im Arbeitsspeicher
@@ -6008,7 +6037,7 @@ async function zgWeg(v, alle) {
 }
 async function pubWeg(v, L) { await wegOk(FB.db.collection(v + 'pub').doc(FB.user.uid).delete()); await Promise.all((await meineIds(v + 'fcodes', L)).map(id => wegOk(FB.db.collection(v + 'fcodes').doc(id).delete()))); }
 Object.assign(A, {
-  fbGuest() { GG.gc = null; try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; ui.enter = true; render(); hideGate(); setTimeout(appcLoad, 0); },
+  fbGuest() { GG.gc = null; try { localStorage.setItem(LS0 + ':guest', '1'); } catch (e) {} FB.wantLogin = false; persistJetzt(); LS = LS0; S = loadLocal(LS0); C = null; gastMerk(); ui.enter = true; render(); hideGate(); setTimeout(appcLoad, 0); }, gastJa() { const n = gastNeu(); closeSheet(); gastHol(n); render(); toast('Alles ist jetzt in deinem Konto.'); }, gastNein() { closeSheet(); gastMerk(1); },
   fbLogin() { FB.wantLogin = true; FB.mode = 'login'; FB.err = FB.msg = ''; drawGate(); },
   fbAuge(d, b) { const i = $('#fb-pass'), an = i.type === 'password'; i.type = an ? 'text' : 'password'; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); b.setAttribute('aria-label', an ? 'Passwort verbergen' : 'Passwort zeigen'); i.focus({ preventScroll: true }); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} },
   fbMode(d) { FB.mail = ($('#fb-mail') || {}).value || FB.mail; FB.mode = d.m; FB.err = FB.msg = ''; if (d.m === 'signup') GG.gc = null; drawGate(); },
@@ -9181,7 +9210,7 @@ Object.assign(A, {
   tippOk() { tippWeg(); }, sichJa() { FB.wantLogin = true; FB.mode = 'signup'; FB.err = FB.msg = ''; drawGate(); }, sichNein() { S.cfg.set.sichZu = Date.now(); touchCfg(); },
   berAuf() { openSheet({ kind: 'ber' }); }, berWahl(d) { S.cfg.set['aus_' + d.k] = bAus(d.k) ? 0 : 1; touchCfg(); drawSheet(); }, berFertig() { S.cfg.set.berOk = 1; closeSheet(); touchCfg(); }
 });
-setInterval(() => { tourWarte(); zustMaybe(); if (!(S.cfg.set || {}).start) einVielleicht(); }, 1200);
+setInterval(() => { tourWarte(); zustMaybe(); gastFrag(); if (!(S.cfg.set || {}).start) einVielleicht(); }, 1200);
 
 /* ---------- Führung: dunkelt ab und zeigt nacheinander die wichtigen Stellen ---------- */
 // [Seite, Unterseite, Stellen (erste sichtbare zählt), Überschrift, Text]
@@ -9432,7 +9461,7 @@ Object.assign(A, {
   },
   async melAus() { natL.set('mel', Object.assign(melS(), { an: 0 })); closeSheet(); await natPlan(); render(); toast('Erinnerungen sind aus.'); }, melEinst() { NAT().meldung.einstellungen(); }
 });
-Object.assign(SHX, { widg: () => `<h2>Mantaro auf deinem Startbildschirm</h2><p class="muted">Training, Serie, Essen und Trinken sehen, ohne die App zu öffnen.</p><ol class="steps"><li>Halte eine leere Stelle auf dem Startbildschirm gedrückt.</li><li>Tippe oben auf „Bearbeiten“, dann auf „Widget hinzufügen“.</li><li>Such nach „Mantaro“ und wähle „Training“ oder „Essen und Trinken“.</li></ol><p>Für den Sperrbildschirm: Sperrbildschirm gedrückt halten, „Anpassen“ wählen und Mantaro dazulegen.</p>`, mel() {
+Object.assign(SHX, { gastneu: () => `<h2>Ins Konto übernehmen?</h2><p>${esc(sh.txt)} hast du eingetragen, während du abgemeldet warst. Bisher liegt das nur auf diesem Gerät.</p><button class="btn primary block" data-a="gastJa">Übernehmen</button><button class="btn block" data-a="gastNein">Nicht übernehmen</button>`, widg: () => `<h2>Mantaro auf deinem Startbildschirm</h2><p class="muted">Training, Serie, Essen und Trinken sehen, ohne die App zu öffnen.</p><ol class="steps"><li>Halte eine leere Stelle auf dem Startbildschirm gedrückt.</li><li>Tippe oben auf „Bearbeiten“, dann auf „Widget hinzufügen“.</li><li>Such nach „Mantaro“ und wähle „Training“ oder „Essen und Trinken“.</li></ol><p>Für den Sperrbildschirm: Sperrbildschirm gedrückt halten, „Anpassen“ wählen und Mantaro dazulegen.</p>`, mel() {
   const z = (k, t, d) => `<div class="row between" style="gap:12px;flex-wrap:nowrap"><div style="min-width:0"><b>${t}</b><p class="muted">${d}</p></div><button class="btn small ${sh[k] ? 'primary' : ''}" data-a="melT" data-k="${k}" aria-pressed="${!!sh[k]}">${sh[k] ? 'An' : 'Aus'}</button></div>`;
   return `<h2>Erinnerungen</h2><p class="muted">An deinen Trainingstagen kommt eine Mitteilung. Hast du schon trainiert, bleibt es still.</p><div class="field">Uhrzeit<span class="mini" style="justify-self:start"><button data-a="melZ" data-d="-1" aria-label="Früher">−</button><b>${uhrz(sh.t)}</b><button data-a="melZ" data-d="1" aria-label="Später">+</button></span></div>${z('serie', 'Serie retten', 'Am Abend, wenn dein Training noch fehlt.')}${z('schlaf', 'Schlafenszeit', 'Eine halbe Stunde vor „Licht aus“ aus deinem Schlafplan.')}${sh.nein ? '<p class="uerr" role="alert">Mitteilungen sind für Mantaro ausgeschaltet.</p><button class="btn block" data-a="melEinst">Einstellungen öffnen</button>' : ''}<button class="btn primary block" data-a="melOk">${sh.an ? 'Speichern' : 'Einschalten'}</button>${sh.an ? '<button class="btn block" data-a="melAus">Ausschalten</button>' : ''}`;
 } });
