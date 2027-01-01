@@ -1,4 +1,5 @@
 # v33: Konto löschen (ganzer Weg in der Oberfläche), Abos, Geschenke, Einladungen, Freunde, Alter
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from geb import geb
 import os, sys; T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [T, os.path.join(T, 'sim')]
 from basis import *
 TAG = '2026-12-24'; ms = lambda s: int(D.datetime.fromisoformat(s + 'T12:00:00').timestamp() * 1000); schlecht = []
@@ -53,7 +54,7 @@ with sync_playwright() as p:
     u.ev("localStorage.setItem('__netz','1')"); u.k('[data-a=frStart]', 600); ok('mit Netz sind sie an und das Profil ist da', u.da('.frcode') == 1 and u.store().get('test_pub/u1', {}).get('name') == 'Max', toast())
     tu('frName', 300); u.ev("()=>{const e=document.querySelector('#sheet input');e.value='A<b';e.dispatchEvent(new Event('input',{bubbles:true}))}"); u.k('#sheet [data-a=frNameSave]', 300); ok('Ändern: gleiche Meldung', '< und >' in toast(), toast()); tu('close', 200); u.ev("localStorage.setItem('__netz','0')"); tu('frOffDo', 300); lade(2800, __netz='1'); ok('ohne Netz ausgeschaltet: Profil und Code sind nach dem nächsten Start weg', not [k for k in u.store() if 'pub' in k or 'fcodes' in k], list(u.store()))
     # 4 Alter
-    tu('profile'); wert('#sh-age', '11'); u.ev("document.querySelector('#sheet .btn.primary').click()"); u.pg.wait_for_timeout(300); ok('unter 13 wird nicht gespeichert', 'ab 13' in toast() and u.da('#sh-age') == 1, toast()); wert('#sh-age', '13'); u.ev("document.querySelector('#sheet .btn.primary').click()"); u.pg.wait_for_timeout(1500); ok('13 geht', u.store()['test_users/u1/docs/cfg']['prof']['age'] == 13, toast())
+    tu('profile'); geb(u.pg, 11, 'sh'); u.ev("document.querySelector('#sheet .btn.primary').click()"); u.pg.wait_for_timeout(300); ok('unter 13 wird nicht gespeichert', 'ab 13' in toast() and u.da('#sh-gt') == 1, toast()); geb(u.pg, 13, 'sh'); u.ev("document.querySelector('#sheet .btn.primary').click()"); u.pg.wait_for_timeout(1500); ok('13 geht', u.store()['test_users/u1/docs/cfg']['prof']['age'] == 13, toast())
     # 5 Einladungen: nie doppelt, gelten nach dem Testmodus weiter
     neu(grund({'soc': {'on': 1, 'name': 'Max', 'code': 'QQQQQQ'}}, **{'test_rewards/u1/items/u7': {'from': 'u7', 'name': 'Bo', 'at': 1}, 'test_fcodes/ABCDEF': {'uid': 'u9'}, 'test_pub/u9': {'name': 'Eva'}}), 3000, __lahm='250', **{'ht-ref': 'ABCDEF'})
     for _ in range(20):

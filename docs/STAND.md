@@ -34,7 +34,17 @@ Wunsch: Diagramme nie verstecken, die wichtigste Zahl steht dabei, Einzelheiten 
 - Statistik: Ziel, Kalender, Wochenrückblick (Säulen gegen die Woche davor), Muskelring, Monatsziele, Rang, Gewicht, Schlaf, Laufen und Maße stehen offen da. Ohne Werte oder gesperrt bleibt eine Zeile. Die doppelte Rekord-Liste ist weg.
 - Plan und Heute: „Diese Woche“ ist immer da. Rekorde: kleine Kurve in jeder Zeile.
 - Coach: BMI steht offen unter „Körper“, Form, Gleichgewicht und Leichte Woche zeigen nur das Wichtigste, lange Texte sind gekürzt oder eingeklappt.
-- iPhone-Prüfung: Apple Health war im frischen Simulator nicht wach, jetzt wird es vorher geöffnet und einmal neu versucht.
+- iPhone-Prüfung: Apple Health war im frischen Simulator nicht wach, jetzt wird es vorher geöffnet und einmal neu versucht. Am 1. Januar lief alles grün durch.
+
+## Liste „App-Verbesserungen“ (PDF vom 1. Januar), eine Aufgabe nach der anderen, nach jeder zeigen
+
+1. Schneller Fix: **fertig, noch nicht auf der Testseite.** „Essen & Trinken“ steht nicht mehr auf „Heute“. Die Einrichtung fragt auf einer eigenen Folie nach dem Geburtsdatum (`prof.geb`, nur gespeichert, wenn es eins gibt). `prof()` rechnet daraus das Alter, wer nur das Alter eingetragen hatte, behält es.
+2. Figur und Übungen: offen.
+3. Essen als Gerichte: offen.
+4. Coach mit Essensvorschlägen: offen.
+5. Treuepreis: erst rechnen und besprechen.
+
+Dazu im Chat gewünscht: Widgets, Dranbleiben und Nachrichten (besprechen), Kamera-Coach für Skills (besprechen), Anmeldung auf jeder privaten Seite, Nachricht bei Abstürzen, Anmelden mit Google und Apple, E-Mail-Bestätigung, ganzer Code als Paket.
 
 ## Fertig in Version 34
 

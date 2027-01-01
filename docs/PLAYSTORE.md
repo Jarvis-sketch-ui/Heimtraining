@@ -394,7 +394,7 @@ Für alle gilt: **erhoben: ja**, **geteilt: nein**, **nur kurz verarbeitet: nein
 | Persönliche Angaben: **Name** | Spitzname für Freunde, kein echter Name nötig. Beim Anmelden mit Google schickt Android auch den Namen des Google-Kontos mit, die App benutzt ihn nicht | App-Funktionen |
 | Persönliche Angaben: **E-Mail-Adresse** | Anmeldung, auch die vom Google-Konto | App-Funktionen, Kontoverwaltung |
 | Persönliche Angaben: **Nutzer-IDs** | zufällige Kennung des Kontos, Kennung des Google-Kontos beim Anmelden mit Google, Freundescode, wer wen gesperrt hat | App-Funktionen, Kontoverwaltung, Betrugsprävention, Sicherheit und Compliance |
-| Persönliche Angaben: **Sonstige Angaben** | Alter und Geschlecht, wenn man sie einträgt | App-Funktionen, Personalisierung |
+| Persönliche Angaben: **Sonstige Angaben** | Geburtsdatum und Geschlecht, wenn man sie einträgt | App-Funktionen, Personalisierung |
 | Gesundheit und Fitness: **Gesundheitsdaten** | Größe, Gewicht, Maße, Schlaf, Puls, Tagescheck, Essen, Supplements, Werte aus Health Connect | App-Funktionen, Personalisierung |
 | Gesundheit und Fitness: **Fitnessdaten** | Trainings, Läufe, Schritte, Rekorde, Pläne | App-Funktionen, Personalisierung |
 | Kontakte: **Kontakte** | nur die Freundesliste in der App und wer deinen Code benutzt hat. Das Adressbuch liest die App nie | App-Funktionen |

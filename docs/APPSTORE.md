@@ -249,7 +249,7 @@ Für alle gilt: **Tracking: Nein.**
 | Search History | **Search History** | Suchwort oder Barcode an Open Food Facts | App Functionality | **nein**, geht ohne Namen und Konto hinaus |
 | Identifiers | **User ID** | Kennung des Kontos, Spitzname, Freundescode | App Functionality | ja |
 | Usage Data | **Product Interaction** | letzte Nutzung und Version der App | Analytics | ja |
-| Other Data | **Other Data Types** | Alter und Geschlecht, wenn man sie einträgt | App Functionality, Product Personalization | ja |
+| Other Data | **Other Data Types** | Geburtsdatum und Geschlecht, wenn man sie einträgt | App Functionality, Product Personalization | ja |
 
 Bei „Contacts“ und „Search History“ kann man streiten. Lieber zu viel angeben als zu wenig.
 

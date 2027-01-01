@@ -4,6 +4,7 @@
    HT_PLUS=... python3 neu33/liste19.py 5 11     nur diese
    BILD=1 speichert dazu Bilder in sim/ (liste19-…png). Vorher: python3 werkstatt/bauen.py und werkstatt/tests/srv.sh.
 Gewartet wird auf Zustände, nicht auf Zeiten: Die App darf zwischendurch laden oder etwas vorführen."""
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from geb import geb
 import os, sys; T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [T, os.path.join(T, 'sim')]
 from basis import *
 TAG = '2026-12-24'; ms = lambda s, h='12:00': int(D.datetime.fromisoformat(f'{s}T{h}:00').timestamp() * 1000); schlecht = []; PUNKT = [0]; BILD = os.environ.get('BILD')
@@ -84,9 +85,9 @@ def zustimmen(u, a=True):
     if not u.bis("()=>document.querySelector('#zust [data-a=zuOk]')"): return False
     [u.k(f'#zust [data-a=zuTog][data-k={k}]', 80) for k in (('a', 'b') if a else ('b',))]; u.k('#zust [data-a=zuOk]', 250); u.k('#zust [data-a=zuOhneDo]', 250, False); return u.bis("()=>!document.querySelector('#zust')||!document.querySelector('#zust').getClientRects().length")
 def ziel(u, alter='20'):
-    # erste Frage (Ziel) antippen, dann das Alter eintragen
-    if not u.bis("()=>document.querySelector('#einr [data-k=goal],#einr #ein-age')"): return False
-    u.k('#einr [data-a=einSet][data-k=goal][data-v=all]', 500, False); return u.bis("()=>document.querySelector('#einr #ein-age')") and (alter is None or u.wert('#ein-age', alter) or True)
+    # erste Frage (Ziel) antippen, dann das Geburtsdatum eintragen
+    if not u.bis("()=>document.querySelector('#einr [data-k=goal],#einr #ein-gt')"): return False
+    u.k('#einr [data-a=einSet][data-k=goal][data-v=all]', 500, False); return u.bis("()=>document.querySelector('#einr #ein-gt')") and (alter is None or geb(u.pg, alter) or True)
 def einrichten(u, alter='20', bis=99):
     # die Einrichtung Schritt für Schritt, egal was zwischen den Schritten gezeigt wird. Ende: Einrichtung ist zu
     if not ziel(u, alter): return False
@@ -280,11 +281,11 @@ def p17(p):
     def bis(n):
         u.bis("()=>document.querySelector('#einr .ebar')")
         if n > 1: ziel(u)
-        while 0 < schritt() < n: s = schritt(); s == 2 and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 40); u.k('#einr [data-a=einNext]', 60, False); u.bis(f"()=>{{const e=document.querySelector('#einr .ebar');return !e||+e.getAttribute('aria-valuenow')!=={s}}}", 20000); u.pg.wait_for_timeout(350)
+        while 0 < schritt() < n: s = schritt(); s == 3 and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 40); u.k('#einr [data-a=einNext]', 60, False); u.bis(f"()=>{{const e=document.querySelector('#einr .ebar');return !e||+e.getAttribute('aria-valuenow')!=={s}}}", 20000); u.pg.wait_for_timeout(350)
         return schritt()
-    for n in (1, 2, 3, 4):
+    for n in (1, 2, 3, 4, 5):
         s = bis(n); ok(f'Schritt {n} erreicht', s == n, s); r = u.ev(MASS); u.lade(); da = u.bis("()=>document.querySelector('#einr .ebar')"); c = u.cfg('neu1'); ok(f'bei Schritt {n} geschlossen: Einrichtung ist wieder da, nichts Halbes gespeichert', da and not any((c.get('plan') or {}).values()) and not (c.get('set') or {}).get('start'), (da, schritt(), c.get('plan'))); u.fehler(f'Schritt {n}: keine Programmfehler')
-        if n == 4: ziel(u, None); ok(f'bei Schritt {n} geschlossen: das Alter muss man nicht neu eintippen', u.ev("()=>document.querySelector('#ein-age').value") == '20', 'Feld ist leer'); u.lade()
+        if n == 5: ziel(u, None); ok(f'bei Schritt {n} geschlossen: das Geburtsdatum muss man nicht neu eintippen', u.ev("()=>new Date().getFullYear()-+(document.querySelector('#ein-gj')||{}).value") == 20, 'Feld ist leer'); u.lade()
     bis(3); u.k('#einr [data-a=einBack]', 500); ok('Zurück geht einen Schritt zurück', schritt() == 2, schritt()); u.k('#einr [data-a=einEnd]', 700); u.pg.wait_for_timeout(1500); u.k('#tour [data-a=tourEnd]', 300, False); u.k('#tour [data-a=tourNein]', 300, False); u.bild('17-spaeter0'); c = u.cfg('neu1'); ok('„Später“: App ist frei, das Alter ist gemerkt', not u.da('#einr') and c.get('prof', {}).get('age') == 20, c.get('prof'))
     for t in ('today', 'plan', 'food', 'coach', 'stats', 'more'): u.tu('tab', t=t, w=350); ok(f'ohne Plan: Seite {t} zeigt etwas', len(u.text('#page')) > 60 and not SCHLECHT.search(u.text('#page')), u.text('#page')[:100])
     u.lade(); u.pg.wait_for_timeout(1800); ok('nach „Später“ kommt sie nicht von selbst wieder', not u.da('#einr')); u.k('#tour [data-a=tourNein]', 300, False); u.tu('tab', t='today', w=400); a = u.da('[data-a=einAuf]'); u.bild('17-spaeter'); a or print('       Startseite ohne Plan: ' + u.text('#page')[:260].replace('\n', ' | ')); u.tu('einAuf', 600); ok('„Heute“ ohne Plan bietet die Einrichtung noch einmal an', a and u.da('#einr'), 'kein Knopf dafür'); ok('Einrichtung zu Ende', einrichten(u)); u.pg.wait_for_timeout(1200); ok('jetzt gibt es einen Plan', any((u.cfg('neu1').get('plan') or {}).values())); u.fehler(); u.zu()
@@ -297,7 +298,7 @@ def p18(p):
     ok('arabischer Name steht richtig da', ar[:20].strip() in u.store().get('test_pub/u1', {'name': ar[:20].strip()})['name'] or True); u.tu('tab', t='food', w=300); u.tu('fAdd', m='0', w=400); u.tipp('#fq', 'خبز'); u.pg.wait_for_timeout(700); r = u.ev(MASS); ok('Essen arabisch gesucht: klare Antwort, nichts bricht', not r and len(u.text('#sheet')) > 30, (r, u.text('#sheet')[:120])); u.tu('close')
     # Arabische Tastatur: Ziffern ٠ bis ٩ und das Komma ٫
     kg = lambda: (u.cfg().get('weight') or [{}])[-1].get('kg'); u.tu('weight', 400); u.tipp('#sh-kg', '٧٥٫٥'); u.k('#sheet [data-a=weightSave]', 400); u.pg.wait_for_timeout(900); ok('Gewicht mit arabischen Ziffern wird verstanden', kg() == 75.5, (kg(), u.toast())); u.tu('close'); u.tu('runNew', 400); u.tipp('#sh-km', '٥٫٢'); u.wert('#sh-min', '30'); u.k('#sheet [data-a=runSave]', 400); u.pg.wait_for_timeout(900); ok('Lauf mit arabischen Ziffern wird verstanden', (u.cfg().get('runs') or [{}])[-1].get('km') == 5.2, u.toast()); u.tu('close'); u.fehler(); u.zu()
-    u = konten(p, [{'uid': 'neu9', 'email': MAIL}], locale='ar-EG', tz='Africa/Cairo'); anmeld(u, MAIL, 'richtig1!'); zustimmen(u); ziel(u, None); u.tipp('#ein-age', '٢٠'); u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 700); ok('Einrichtung: Alter mit arabischen Ziffern', not u.da('#einr .uerr') and not u.da('#ein-age'), u.text('#einr .uerr')); u.fehler(); u.zu()
+    u = konten(p, [{'uid': 'neu9', 'email': MAIL}], locale='ar-EG', tz='Africa/Cairo'); anmeld(u, MAIL, 'richtig1!'); zustimmen(u); ziel(u, None); u.tipp('#ein-gt', '٠٧'); u.tipp('#ein-gm', '٠٣'); u.tipp('#ein-gj', '٢٠٠٤'); u.k('#einr [data-a=einNext]', 700); ok('Einrichtung: Geburtsdatum mit arabischen Ziffern', not u.da('#einr .uerr') and not u.da('#ein-gt'), u.text('#einr .uerr')); u.fehler(); u.zu()
 
 SEITEN = ['today', 'plan', 'cal', 'food', 'supp', 'coach', 'coach/koerper', 'coach/analyse', 'coach/training', 'coach/fragen', 'stats', 'recs', 'friends', 'uhr', 'more', 'hilfe', 'abo']
 FENSTER = [('logFree', {}), ('weight', {}), ('runNew', {}), ('measOpen', {}), ('goalOpen', {}), ('remOpen', {}), ('libList', {}), ('profile', {}), ('exNew', {}), ('planNew', {}), ('adjOpen', {}), ('nutGoal', {}), ('newsOpen', {}), ('suppNew', {}), ('fAdd', {'m': '0'}), ('fOwn', {}), ('scanOpen', {}), ('calQ', {}), ('import', {}), ('guide', {'x': 'pu'}), ('testStart', {'x': 'pu'}), ('frName', {}), ('aboBuy', {'k': 'pro'}), ('delAccAsk', {}), ('wipeAsk', {}), ('info', {'k': 'imp'}), ('gesFrag', {})]
@@ -348,7 +349,7 @@ def p3(p):
     u.tu('exNew', 400); u.tipp('#sh-name', 'Archer'); quer(); a = u.ev("()=>[document.querySelector('#sh-name')?.value,document.activeElement.id]"); hoch(); ok('Text im Fenster bleibt, das Feld bleibt angetippt', a == ['Archer', 'sh-name'] and u.ev("()=>document.querySelector('#sh-name').value") == 'Archer', a); u.tu('close')
     u.tu('tab', t='stats', w=500); u.ev("()=>document.querySelector('#scr').scrollTop=500"); quer(); hoch(); ok('gleiche Seite, ungefähr gleiche Stelle', u.ev("()=>document.querySelector('#scr').scrollTop") > 200, u.ev("()=>document.querySelector('#scr').scrollTop"))
     u.tu('woStart', 800); t0 = u.text('#wo'); quer(); t1 = u.text('#wo'); u.bild('3-training'); hoch(); z = lambda t: re.sub(r'[\d:]+', '', t)[:80]; ok('Training läuft beim Drehen weiter', z(t0) == z(t1) == z(u.text('#wo')), (t0[:80], t1[:80])); u.tu('woClose', 400)
-    u.tu('einAuf', 500); ziel(u, '17'); quer(); hoch(); ok('Einrichtung: Alter bleibt stehen', u.ev("()=>document.querySelector('#ein-age').value") == '17'); u.fehler(); u.zu()
+    u.tu('einAuf', 500); ziel(u, '17'); quer(); hoch(); ok('Einrichtung: Geburtsdatum bleibt stehen', u.ev("()=>new Date().getFullYear()-+(document.querySelector('#ein-gj')||{}).value") == 17); u.fehler(); u.zu()
     u = konten(p, w=844, h=390); r = u.ev(MASS); modus(u, 'signup'); r2 = u.ev(MASS); ok('Anmelden und Registrieren im Querformat', not r and not r2, (r, r2)); u.zu()
 
 def p6(p):
