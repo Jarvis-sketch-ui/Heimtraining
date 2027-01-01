@@ -1,6 +1,6 @@
 // Balance: Frogstand, Handstand, Planche
 B.kr = {
-  ger: [], sicht: [62, 10], mu: [['schulter', 1], ['trizeps', .6], ['bauch', .5]],
+  ger: [], sicht: [62, 10], 
   h: {
     hock: { b: 40, r: 26, k: 34, a: [262, 12, 284, 6], bein: [2, 34, 232, -6], hand: bo(.23, 0), fuss: ballen(.12, -.37, -48, { d: 16 }), anker: 'H', passe: [['rumpf', 'huefte', .36]] },
     vor: { b: 24, r: -4, k: 26, a: [222, 19.5, 290, 0], bein: [330, 40, 210, -20], hand: bo(.23, 0), fuss: ballen(.10, -.50, -70, { d: 8 }), anker: 'H', knieArm: .8, passe: [['rumpf', 'knie', .8], ['arme', 'lot', -.05, 40]] },
@@ -12,7 +12,7 @@ B.kr = {
   falsch: { text: 'Du springst hinein, statt dich vorzulehnen.', h: { frei: { passe: [['rumpf', 'knie', .8], ['arme', 'lot', -.07, 40]] } }, zeig: [[2, 'schulterL', 'Schultern weiter nach vorn']] }, eng: .2
 };
 B.krz = {
-  ger: [], sicht: [62, 10], mu: [['schulter', 1], ['trizeps', .5], ['bauch', .5]],
+  ger: [], sicht: [62, 10], 
   h: {
     hock: B.kr.h.hock,
     knie: Object.assign({}, B.kr.h.vor, { passe: [['rumpf', 'knie', .8], ['arme', 'lot', -.12, 40]] }),
@@ -46,7 +46,7 @@ const nenne = (H, n) => Object.fromEntries(H.map((p, i) => [n + i, p])), rauf = 
 const WEG = lauf([[1.42, 1.42, 0, 0], [1.42, 1.42, .4, 0], [1.42, 1.42, .4, .76], [1.42, 1.42, 1.04, .76], [1.42, 1.24, 1.04, 1.26], [1.16, 1.24, 1.42, 1.26], [1.16, 1.04, 1.42, 1.58, .81], [1.04, 1.04, 1.59, 1.59]]);
 const SCHRAEG = wand({ b: 309, r: 306, k: 318, a: [270, 3, 270, 3], bein: [128, 0, 128, 0], hand: wh(.22, 1.04), fuss: wf(.115, 1.59, 225), anker: 'F', passe: [['alles', 'arm', .997]] });
 B.wand = {
-  ger: [['wand', { z: 0, r: -1 }]], sicht: [70, 6], mu: [['schulter', 1], ['bauch', .5], ['trizeps', .5]], lehnt: 1,
+  ger: [['wand', { z: 0, r: -1 }]], sicht: [70, 6], lehnt: 1,
   h: Object.assign(nenne(WEG, 'h'), { schraeg: SCHRAEG }),
   ab: [['h0', 0, .8, 0], ...rauf(WEG.length, .3507), ['schraeg', .4, 3, 1], ...runter(WEG.length, .3807, 2)],
   zeig: [[0, 'fussL', 'Mit den Füßen hochlaufen'], [1, 'schulterL', 'Boden wegdrücken'], [1, 'bauch', 'Bauch zur Wand'], [2, 'fussL', 'Langsam herunterlaufen']],
@@ -54,7 +54,7 @@ B.wand = {
 };
 const NAH = lauf([[1.04, 1.04, 1.59, 1.59], [1.04, .82, 1.59, 1.59, .83], [.64, .82, 1.72, 1.59, .825], [.64, .47, 1.72, 1.85], [.295, .47, 1.88, 1.85], [.295, .295, 1.88, 1.88, .86]]), FERN = lauf([[1.04, 1.04, 1.59, 1.59], [1.04, .8, 1.59, 1.59, .82], [.54, .8, 1.72, 1.59, .815], [.54, .54, 1.72, 1.84, .83], [.54, .54, 1.87, 1.87, .85]]);
 B.hsb = {
-  ger: [['wand', { z: 0, r: -1 }]], sicht: [70, 6], mu: [['schulter', 1], ['bauch', .6], ['trizeps', .5], ['unterarm', .5]], lehnt: 1,
+  ger: [['wand', { z: 0, r: -1 }]], sicht: [70, 6], lehnt: 1,
   h: Object.assign(nenne(NAH, 'h'), {
     schraeg: SCHRAEG, steh: wand({ b: 273.8, r: 270.8, k: 304, a: [273.8, 3, 273.8, 3], bein: [94.8, .5, 94.8, .5], hand: wh(.22, .295), fuss: 'p', s: [8, 0] })
   }),
@@ -67,7 +67,7 @@ B.hsb = {
   }
 };
 B.zeh = {
-  ger: [['wand', { z: 0, r: -1 }]], sicht: [84, 5], mu: [['unterarm', 1], ['schulter', 1], ['bauch', .5]], lehnt: 1,
+  ger: [['wand', { z: 0, r: -1 }]], sicht: [84, 5], lehnt: 1,
   h: {
     steh: wand({ b: 272.2, r: 269.2, k: 303, a: [272.2, 3, 272.2, 3], bein: [93.2, .5, 93.2, .5], hand: wh(.22, .235), fuss: 'p', s: [8, 0] }),
     frei: wand({ b: 270, r: 266, k: 302, a: [270, 3, 270, 3], bein: [94, .5, 94, .5], hand: wh(.22, .235), fuss: 'p', s: [8, 0], passe: [['alles', 'lot', .2]] })
@@ -89,14 +89,14 @@ const hoch = (s, halt) => [['loes', .26, 0, s], ['abdruck', .36, 0, s], ['spagat
 const rueck = h => Object.fromEntries(Object.entries(h).map(([k, p]) => [k, Object.assign({}, p, { g: [0, 180, 0] })])), WAND_R = ['wand', { z: -.254, r: -1 }];
 const LEHNT = { b: 264, r: 265, k: 300, a: [267, 3, 267, 3], bein: [82, 1, 82, 1], hand: bo(.22, 0), fuss: 'p', s: [8, 0] };
 B.kick = {
-  ger: [WAND_R], sicht: [68, 6], mu: [['schulter', 1], ['bauch', .5], ['quad', .4]], lehnt: 1, tempo: 7, ruck: 2.6,
+  ger: [WAND_R], sicht: [68, 6], lehnt: 1, tempo: 7, ruck: 2.6,
   h: rueck(Object.assign({}, SCHWUNG, { oben: LEHNT })),
   ab: [['ansatz', 0, 1, 0], ...hoch(1, 1.4), ...herab(2, .5)],
   zeig: [[0, 'handR', 'Eine Handlänge vor die Wand'], [0, 'fussL', 'Ein Bein nach hinten'], [1, 'ferseR', 'Ferse berührt die Wand leicht'], [2, 'fussR', 'Zurück auf ein Bein']],
   falsch: { text: 'Zu viel Schwung, die Arme sind gebeugt.', h: { abdruck: { a: [244, 26, 306, -8] }, spagat: { a: [240, 28, 300, -10] }, oben: { b: 250, r: 283, k: 316, a: [250, 26, 290, -14], bein: [81, 5, 71, 5] } }, zeig: [[1, 'ellbogenR', 'Arme strecken'], [2, 'fussR', 'Weniger Schwung']], ab: [['ansatz', 0, .8, 0], ['loes', .2, 0, 1], ['abdruck', .29, 0, 1], ['spagat', .35, 0, 1], ['oben', .57, 1.4, 1], ...herab(2, .5)] }
 };
 B.hs = {
-  ger: [], sicht: [66, 6], mu: [['schulter', 1], ['unterarm', 1], ['bauch', .5]], tempo: 6, ruck: 2.4,
+  ger: [], sicht: [66, 6], tempo: 6, ruck: 2.4,
   h: SCHWUNG,
   ab: [['ansatz', 0, .9, 0], ...hoch(1, 3), ...herab(2, .6)],
   zeig: [[0, 'fussL', 'Ein Bein nach hinten'], [1, 'fingerL', 'Mit den Fingern steuern'], [1, 'knieL', 'Körper lang machen'], [2, 'fussR', 'Erst einen Fuß aufsetzen']],

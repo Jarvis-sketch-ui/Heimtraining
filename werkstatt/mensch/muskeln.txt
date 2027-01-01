@@ -1,0 +1,84 @@
+# Welche Muskeln bei welcher Übung arbeiten. Einzige Quelle für beides: die rote Färbung am Körper (figur/bewegung.js)
+# und die Etiketten unter der Übung (index.html zwischen /*MUSKELN*/). Nach Änderungen python3 werkstatt/bauen.py
+# Übungen: Muskel Stärke, …      1 = Hauptmuskel (dunkles Etikett ab .8), ab .4 = hilft mit
+# Muskeln: lat rueck(oberer Rücken) nacken ruecken(unterer Rücken) brust brustoben brustunten schulter(alle Köpfe) vorn seit hint(Schulterköpfe)
+#          bizeps trizeps unterarm bauch flanke(seitlicher Bauch) saege po hueftseite quad beuger(Hüftbeuger) innen(Innenschenkel) ham(Beinrückseite) wade
+haeng: unterarm 1, lat .6, rueck .5
+schub: rueck 1, lat .7, unterarm .5
+klimm neg fuss: lat 1, bizeps .8, rueck .7, unterarm .6
+unterg untereng: lat 1, bizeps 1, rueck .5, unterarm .6
+klimmeng: lat 1, bizeps .9, rueck .6, unterarm .6
+klimmbreit: lat 1, rueck .8, bizeps .6, unterarm .5
+klimmbogen hoch: lat 1, bizeps .9, rueck .8, unterarm .6
+klimml: lat 1, bauch 1, bizeps .7, beuger .7, rueck .6, unterarm .5
+rudern rudknie: lat 1, rueck 1, bizeps .8, hint .6, unterarm .5
+mu mus mun: lat 1, trizeps .9, brust .7, rueck .6, bizeps .6, unterarm .5
+lieg knieli: brust 1, trizeps .8, vorn .7
+lhoch wandli: brustunten 1, brust .8, trizeps .7, vorn .6
+fusshoch: brustoben 1, brust .8, vorn .9, trizeps .8
+leng diamant: trizeps 1, brust .8, vorn .6
+breit: brust 1, vorn .7, trizeps .5
+bogen: brust 1, trizeps .8, vorn .7
+ein einh einn: brust 1, trizeps 1, vorn .7, bauch .6, flanke .6
+pike pikeh hp hpn: vorn 1, seit .9, trizeps .9, nacken .5
+dips sdips: trizeps 1, brustunten 1, brust .7, vorn .7
+stuhldips: trizeps 1, vorn .6, brustunten .5
+kr krz: vorn 1, seit .6, trizeps .7, unterarm .6, bauch .5
+wand hsb: schulter 1, trizeps .6, nacken .6, unterarm .5, bauch .5
+zeh hs: schulter 1, unterarm 1, trizeps .6, nacken .6, bauch .5
+kick: schulter 1, trizeps .6, nacken .5, bauch .5
+knie kzknie sackknie: quad 1, po 1, innen .5, ham .4
+sumo: innen 1, po 1, quad .9
+bulg: quad 1, po 1, ham .5, innen .4
+kosak: quad 1, innen 1, po .9
+pi: quad 1, po 1, wade .5, bauch .4
+pin pih: quad 1, po 1, wade .5
+pis: quad 1, po 1
+flt fla fle fl: lat 1, bauch 1, rueck .7, hint .7, unterarm .5
+flr: lat 1, bauch 1, rueck .6, hint .6, unterarm .5
+ghang: vorn 1, unterarm .7, brust .6, bizeps .5
+skin: bauch 1, lat .8, vorn .8, unterarm .6
+blt bla ble: vorn 1, brust .9, bizeps .7, ruecken .6, unterarm .5
+bl: vorn 1, brust .9, ruecken .9, bizeps .7, po .6, unterarm .5
+hollow: bauch 1, beuger .5
+beinh flutter vup: bauch 1, beuger .8
+haengbein: bauch 1, beuger .8, unterarm .6
+situp: bauch 1, beuger .6
+deadbug: bauch 1, beuger .4
+rcrunch crunch: bauch 1
+fahrrad: bauch 1, flanke 1, beuger .4
+dft dfn df: bauch 1, lat .6, flanke .5, beuger .5
+plank hoheplank: bauch 1, flanke .6, vorn .5
+klopf: bauch 1, flanke .8, vorn .7
+seit: flanke 1, hueftseite .6, bauch .6, seit .5
+stuetz: trizeps 1, vorn .6, rueck .5
+lsf lst: bauch 1, trizeps 1, beuger .7, vorn .5
+lse ls: bauch 1, trizeps 1, quad .8, beuger .9, vorn .5
+lean: vorn 1, brust .7, saege .7, bauch .6, bizeps .5
+plt: vorn 1, bauch .8, brust .7, saege .7, bizeps .5
+pla ple pl: vorn 1, bauch .8, brust .8, saege .7, ruecken .6, po .5
+plr: vorn 1, brust 1, trizeps 1, saege .6, bauch .6
+kzdrueck banddrueck sackdrueck: vorn 1, seit 1, trizeps .8, nacken .5
+hindu: vorn 1, brust .9, brustoben 1, trizeps .8
+kzrud bandrud: lat 1, rueck .9, bizeps .7, hint .6, unterarm .4
+sackrud: lat 1, rueck .9, bizeps .7, hint .6, ruecken .5
+snow: rueck 1, hint .8, ruecken .7
+super: ruecken 1, po .8, ham .5
+schwimm: ruecken 1, po .8, rueck .5, hint .5
+bird: ruecken 1, po .8, bauch .6
+hocke: quad 1, po .8, innen .4
+wandsitz: quad 1, po .5
+ausfall ausrueck: quad 1, po 1, ham .5, innen .4
+stepup: quad 1, po 1, ham .5, wade .4
+sprung: quad 1, po 1, wade .8
+waden einwaden: wade 1
+brueck einbrueck: po 1, ham .7
+brueckhoch: po 1, ham 1
+morgen: ham 1, po .9, ruecken .8
+kzheben sackheben: ham 1, po 1, ruecken .8, unterarm .5
+einkreuz: ham 1, po 1, ruecken .5
+kniehebe: beuger 1, quad .8, wade .7, bauch .5
+hampel: wade 1, seit .8, hueftseite .6, quad .5
+kletter: bauch 1, beuger .8, vorn .6
+burpee: quad 1, brust .8, po .7, trizeps .6, vorn .6, wade .6
+skater: po 1, quad 1, innen .6, wade .6

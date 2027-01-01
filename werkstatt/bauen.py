@@ -25,7 +25,8 @@ s=open(ROOT+'index.html',encoding='utf-8').read()
 _l=lambda p: re.sub(r'(?m)^\s*//[^\n]*\n','',open(W+p,encoding='utf-8').read()).strip()
 import base64
 _f='@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,'+base64.b64encode(open(W+'schrift/geist.woff2','rb').read()).decode()+') format("woff2")}' # Schrift, Lizenz in werkstatt/schrift
-for _a,_e,_t in (('/*SCHRIFT*/','/*ENDE-SCHRIFT*/',_f),('/*START*/','/*ENDE-START*/',_l('start/start.css')),('<!--START-->','<!--ENDE-START-->',_l('start/start.html')+'\n<script>\n'+_l('start/start.js')+'\n</script>'),('/*GRUENDE*/','/*ENDE-GRUENDE*/',_l('hintergrund/gruende.js'))):
+import json
+for _a,_e,_t in (('/*SCHRIFT*/','/*ENDE-SCHRIFT*/',_f),('/*MUSKELN*/','/*ENDE-MUSKELN*/',json.dumps(_mensch.muskeln()[1],ensure_ascii=False,separators=(',',':'))),('/*START*/','/*ENDE-START*/',_l('start/start.css')),('<!--START-->','<!--ENDE-START-->',_l('start/start.html')+'\n<script>\n'+_l('start/start.js')+'\n</script>'),('/*GRUENDE*/','/*ENDE-GRUENDE*/',_l('hintergrund/gruende.js'))):
     assert s.count(_a)==1==s.count(_e),_a; i,j=s.index(_a)+len(_a),s.index(_e); s=s[:i]+'\n'+_t+'\n'+s[j:]
 s=csp(s); open(ROOT+'index.html','w',encoding='utf-8').write(s)
 for k,js in enumerate(re.findall(r'<script>(.*?)</script>',s,re.S)):
