@@ -92,7 +92,7 @@ def chat(p):
     if M: d=M[0][1]; ok('nur feste Felder, keine Kennung, kein HTML',set(d)=={'art','grund','frage','antwort','at','ver'} and d['frage']=='Hallo' and '<' not in d['antwort'] and d['at']%86400000==0 and 'u1' not in json.dumps(d),d)
     ok('danach steht Gemeldet da','Gemeldet' in n.text('#ki-l') and n.da('[data-a=kiMeld]')==i-1)
     # Android: nur mit Schalter
-    n.ev("()=>{window.HTNativ={}}"); n.k('[data-a=ctab][data-k=heute]'); n.k('[data-a=ctab][data-k=fragen]'); ok('Android: Chat ohne Schalter versteckt',n.da('.kich')==0 and n.da('[data-a=coFrage]')==9,n.da('.kich'))
+    n.ev("()=>{window.HTNativ={}}"); n.k('[data-a=ctab][data-k=heute]'); n.k('[data-a=ctab][data-k=fragen]'); ok('Android: Chat ohne Schalter versteckt',n.da('.kich')==0 and n.da('[data-a=coFrage]')==10,(n.da('.kich'),n.da('[data-a=coFrage]')))
     n.ev("()=>{delete window.HTNativ}"); f=[x for x in n.F if 'alert' in str(x) or x[0]!='konsole']; ok('Chat ohne Fehler',not f and not n.ev('()=>window.__fehler'),[f,n.ev('()=>window.__fehler')]); n.zu(); S.shutdown()
 
 INI="(()=>{const g=HTMLCanvasElement.prototype.getContext;window.__gl={};const Z=localStorage.getItem('__glf');HTMLCanvasElement.prototype.getContext=function(t,o){if(t==='webgl2'&&Z==='zwei'&&this.id==='grund')return null;const c=g.call(this,t,o);if(t==='webgl2'&&c)window.__gl[this.id||this.className]=c;return c}})()"

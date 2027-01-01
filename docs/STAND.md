@@ -42,9 +42,16 @@ Wunsch: Diagramme nie verstecken, die wichtigste Zahl steht dabei, Einzelheiten 
 2. Figur und Übungen: **fertig, noch nicht hochgeladen.** Neuer Körper für Mann und Frau mit echten Muskeln, Haut und Haaren. Beim Klimmzug beult sich nichts mehr aus. Farben am Körper und Schilder unter der Übung kommen beide aus `werkstatt/mensch/muskeln.txt`. Frogstand: beide Knie auf den Oberarmen, beide Füße in der Luft. Alle 123 Übungen für beide durchgesehen, repariert wurden vor allem Mountain Climbers, Burpees, Aufstehen auf einem Bein und der Aufschwung zum Handstand. Auf einem echten iPhone noch nicht angesehen.
 3. Essen als Gerichte: **fertig, noch nicht hochgeladen.** 130 Gerichte mit Zutaten (`GER_TXT`), Inhaltsangaben je Zutat (`DRIN_TXT`). Ein Gericht ist ein Eintrag mit Zutatenliste `z`, alte Versionen lesen es wie ein normales Essen. Eigene Gerichte liegen in `myFood` mit `z`. Test `neu33/gerichte.py`.
 4. Coach mit Essensvorschlägen: **fertig, noch nicht hochgeladen.** Gehört zu Pro (`nutriCoach`). Rechnet mit offenen Kalorien und Eiweiß, Ziel, Gewicht, Training des Tages und dem, was in den letzten 3 Tagen gegessen wurde. Vorlieben `set.es_*`, Daumen `set.ed_*`, beides gilt als Gesundheitsdaten und fällt beim Widerruf weg. Der KI-Coach bekommt die Unverträglichkeiten noch nicht, das gehört zum KI-Coach-Tag. Test `neu33/essenscoach.py`.
-5. Treuepreis: erst rechnen und besprechen.
+5. Treuepreis: **gerechnet, Vorschlag ist beim Nutzer** (privates Blatt, nicht im Repo). Am Preis ist nichts geändert. Apple senkt nicht von selbst je Kunde, es ginge nur mit Aktionsangeboten, die jeder selbst abholt.
 
-Dazu im Chat gewünscht: Widgets, Dranbleiben und Nachrichten (besprechen), Kamera-Coach für Skills (besprechen), Anmeldung auf jeder privaten Seite, Nachricht bei Abstürzen, Anmelden mit Google und Apple, E-Mail-Bestätigung, ganzer Code als Paket.
+Dazu im Chat gewünscht:
+
+- Kamera-Coach für Skills: **fertig, noch nicht hochgeladen.** Gehört zu Pro (`kamera`). Siehe „Kamera-Coach“ in `docs/TECHNIK.md`. Nur mit der 3D-Person geprüft, nie mit echten Menschen.
+- Widgets: **Code fertig**, Prüfung auf GitHubs Mac siehe `docs/IPHONE.md`. Anleitung in der App unter Einstellungen, Training (nur iPhone).
+- Anmelden mit Apple und Google: **fertig, unsichtbar**, bis `APPLE_ID` und `GOOGLE_IOS` gesetzt sind. Nie mit echtem Apple oder Google gelaufen.
+- E-Mail-Bestätigung, Anmeldung auf jeder privaten Seite, Nachricht bei Abstürzen: **fertig.** Der Nutzer muss noch die neuen Datenbank-Regeln in Firebase einfügen. Für die Nachricht aufs Handy braucht es den Kauf-Dienst bei Cloudflare.
+- Dranbleiben und Nachrichten: Vorschlag ist beim Nutzer (gleiches Blatt). Gebaut wird erst nach der Antwort.
+- Ganzer Code als Paket: `python3 werkstatt/code-paket/packen.py <ordner>`.
 
 ## Fertig in Version 34
 

@@ -1,6 +1,9 @@
 # Kamera-Coach im echten Browser: die 3D-Person turnt vor der Kamera (Film), die echte Körpererkennung läuft mit.
-# Film bauen: (cd ../coach && python3 film.py fl.mjpeg fl:1 fl:0), dann HT_PLUS=300 python3 neu33/kamera_coach.py <film> <übung> <hell|dunkel> [bilder]
-import sys; FILM, UEB, ART = sys.argv[1:4]; BILD = sys.argv[4] if len(sys.argv) > 4 else ''; sys.argv = sys.argv[:1]
+# Film bauen: (cd ../coach && python3 film.py fl.mjpeg fl:1 fl:0), dann HT_PLUS=300 python3 neu33/kamera_coach.py <film> <übung> <hell|dunkel> [bilder]. Ohne Angaben: Front Lever, der Film wird gebaut
+import sys, os, subprocess, tempfile
+if len(sys.argv) == 1:
+    f = os.path.join(tempfile.mkdtemp(), 'fl.mjpeg'); subprocess.run([sys.executable, 'film.py', f, 'fl:1', 'fl:0'], cwd='../coach', check=True, stdout=subprocess.DEVNULL); sys.argv += [f, 'fl', 'dunkel']
+FILM, UEB, ART = sys.argv[1:4]; BILD = sys.argv[4] if len(sys.argv) > 4 else ''; sys.argv = sys.argv[:1]
 from gbasis import *
 STIMME = "(()=>{window.__sag=[];Object.defineProperty(window,'speechSynthesis',{value:{speak(u){__sag.push(u.text);console.log('SAGT '+u.text)},cancel(){},getVoices:()=>[],speaking:false,pending:false}})})()"
 with sync_playwright() as p:
