@@ -10,11 +10,12 @@ sys.path.insert(0,W+'recht'); import bau as _recht # Rechtstexte aus werkstatt/r
 sys.path.insert(0,W+'mensch'); import fuegen as _mensch; _mensch.fuege() # Bewegungen der Person, die Übungen vormacht: figur/bewegung.js
 # Programmteile von Firebase und dem Barcode-Leser liegen in fb/ und zxing/ auf der eigenen Seite. Keine Adresse von Google oder einem CDN, sonst erfährt der Dienst schon beim Öffnen die IP-Adresse
 tA=open(ROOT+'admin/index.html',encoding='utf-8').read(); assert tA.count('src="../fb/')==3; open(ROOT+'test/admin/index.html','w',encoding='utf-8').write(tA.replace('src="../fb/','src="../../fb/'))
+for _n in ('sw.js','manifest.webmanifest'): open(ROOT+'test/admin/'+_n,'w',encoding='utf-8').write(open(ROOT+'admin/'+_n,encoding='utf-8').read().replace('../icons/','../../icons/'))
 # CSP: nur die eigenen Skripte (per Prüfsumme) und feste Adressen dürfen laufen. Eingeschmuggelter Code wird vom Browser blockiert.
 def csp(h,admin=False):
     H=' '.join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()+"'" for x in re.findall(r'<script>(.*?)</script>',h,re.S))
     G='https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com'
-    if admin: C=f"default-src 'none'; script-src 'self' {H}; style-src 'unsafe-inline'; img-src 'self' data:; connect-src {G} https://*.workers.dev; base-uri 'none'; form-action 'none'" # workers.dev: Knopf „Dienst prüfen“ beim Bezahlen in der Android-App
+    if admin: C=f"default-src 'none'; script-src 'self' {H}; style-src 'unsafe-inline'; img-src 'self' data:; connect-src {G} https://*.workers.dev; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" # workers.dev: Knopf „Dienst prüfen“ beim Bezahlen in der Android-App
     else: C=f"default-src 'none'; script-src 'self' 'wasm-unsafe-eval' {H}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: {G} https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'"
     h,n=re.subn(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)',lambda m:m.group(1)+C+m.group(2),h,count=1); assert n==1; return h
 for q in ('admin/index.html','test/admin/index.html'):

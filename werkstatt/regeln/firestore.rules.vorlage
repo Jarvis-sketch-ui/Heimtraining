@@ -104,6 +104,8 @@ service cloud.firestore {
       let d = request.resource.data;
       return zahl(d, 'at', 9000000000000) && zahl(d, 'ver', 99999) && (d.art == 'ki' && d.keys().hasOnly(['art', 'grund', 'frage', 'antwort', 'at', 'ver']) && d.keys().hasAll(['art', 'grund', 'antwort', 'at'])
         && d.grund in ['gefaehrlich', 'falsch', 'beleidigend', 'anderes'] && wort(d, 'frage', 600) && wort(d, 'antwort', 4000)
+        || d.art == 'absturz' && d.keys().hasOnly(['art', 'grund', 'wo', 'seite', 'geraet', 'at', 'ver']) && d.keys().hasAll(['art', 'grund', 'at', 'ver'])
+        && wort(d, 'grund', 300) && wort(d, 'wo', 700) && wort(d, 'seite', 60) && wort(d, 'geraet', 60)
         || d.art == 'name' && d.keys().hasOnly(['art', 'grund', 'name', 'wen', 'at', 'ver']) && d.keys().hasAll(['art', 'grund', 'name', 'wen', 'at'])
         && d.grund in ['beleidigend', 'jemand', 'anderes'] && wort(d, 'name', 20) && d.wen is string && d.wen.matches('[A-Za-z0-9_-]{1,128}'));
     }

@@ -2,12 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-84lVmR7JUrnUJRgG5urtyqWC4P/NG7b3rUmoMDzZrd8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0frKHYfnPcVF9w0jc4/63N3F+U2P6CWC69lIbrx8okY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HT Admin">
 <meta name="theme-color" content="#101114">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-manta-180.png">
 <title>Mantaro Admin</title>
 <script src="../fb/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9"></script>
@@ -113,7 +114,7 @@ async function load() {
     if (st.cfg && st.ok && offline(e)) toast(NETZ + ' Du siehst den letzten Stand.');
     else { st.ok = false; st.err = offline(e) ? NETZ : e.code !== 'permission-denied' ? grund(e) : u.emailVerified === false ? `Die E-Mail-Adresse ${u.email} ist noch nicht bestätigt. Tippe auf den Link in der E-Mail von Mantaro, melde dich hier ab und wieder an.` : `Das Konto ${u.email || ''} hat hier keinen Zugriff. Melde dich mit deiner Admin-E-Mail an. Ist es schon die richtige, dann stehen in Firebase noch nicht die richtigen Regeln (Anleitung „Selber machen“, Punkt 2).`; }
   }
-  st.busy = false; draw(); if (st.ok) meldLad();
+  st.busy = false; draw(); if (st.ok) { pushStand(); meldLad(); }
 }
 // Alles Speichern läuft hier durch: Es liest den neuesten Stand und schreibt in einem Zug. Ohne Netz kommt sofort eine Meldung, und nichts geht heimlich später raus. Ein zweiter Tipp währenddessen zählt nicht
 async function schreib(f, gut) {
@@ -148,7 +149,7 @@ function vHome() {
     <div class="card stat"><span class="muted">Pro</span><b>${act.filter(s => s.tier === 'pro').length}</b></div>
     <div class="card stat"><span class="muted">Testen gratis</span><b>${act.filter(s => s.trial).length}</b></div>
     <div class="card stat"><span class="muted">Umsatz pro Monat</span><b>${eur(mrr)}</b></div></div>
-    <p class="muted">${st.env === 't' ? 'Testseite: alle Zahlen sind Testdaten, es fließt kein Geld.' : st.cfg.test ? 'Echte Seite, Testmodus ist an: Abos kosten nichts, darum zählt hier nur, was bei Google Play gekauft wurde.' : 'Echte Seite, Testmodus ist aus.'}</p>${vMeld()}
+    <p class="muted">${st.env === 't' ? 'Testseite: alle Zahlen sind Testdaten, es fließt kein Geld.' : st.cfg.test ? 'Echte Seite, Testmodus ist an: Abos kosten nichts, darum zählt hier nur, was bei Google Play gekauft wurde.' : 'Echte Seite, Testmodus ist aus.'}</p>${vAbst()}${vMeld()}
     <h2>Rabattcodes</h2><div class="card">${st.promo.length ? st.promo.slice(0, 5).map(p => `<div class="li"><span><b>${esc(p.id)}</b> <span class="muted">${pTxt(p)}</span></span><span class="muted">${p.used}${p.max ? ' / ' + p.max : ''} eingelöst</span></div>`).join('') : '<p class="muted">Noch keine.</p>'}</div>`;
 }
 const pTxt = p => p.months ? `${p.months} Monat${p.months > 1 ? 'e' : ''} ${TN[p.tier || 'plus']} gratis` : `${p.pct} % Rabatt${p.tier ? ' auf ' + TN[p.tier] : ''}`;
@@ -189,13 +190,30 @@ function vDroidKi() {
 // Meldungen aus der App. Alles darin haben Fremde geschrieben, darum immer mit esc() und gekürzt anzeigen
 const MART = { ki: 'KI-Antwort', name: 'Spitzname' }, MGR = { jemand: 'gibt sich als jemand anderes aus', gefaehrlich: 'gefährlich', falsch: 'falsch', beleidigend: 'beleidigend', anderes: 'anderes' }, aus = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : 'unbekannt', lang = v => typeof v === 'string' ? v.slice(0, 4000) : '';
 async function meldLad() {
-  const env = st.env; let L = null; try { const q = await db.collection(R('meldungen')).get({ source: 'server' }); L = q.docs.map(d => { const x = d.data(); const wen = x.art === 'name' && typeof x.wen === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(x.wen) ? x.wen : ''; return { id: d.id, wen, name: lang(x.name).slice(0, 20), art: aus(MART, x.art), grund: aus(MGR, x.grund), frage: lang(x.frage), antwort: lang(x.antwort), at: Math.min(zahl(x.at), 8e15) }; }).sort((a, b) => (b.grund === 'gefährlich') - (a.grund === 'gefährlich') || b.at - a.at);
+  const env = st.env; let L = null; try { const q = await db.collection(R('meldungen')).get({ source: 'server' }); st.abst = abstSort(q.docs); L = q.docs.filter(d => d.data().art !== 'absturz').map(d => { const x = d.data(); const wen = x.art === 'name' && typeof x.wen === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(x.wen) ? x.wen : ''; return { id: d.id, wen, name: lang(x.name).slice(0, 20), art: aus(MART, x.art), grund: aus(MGR, x.grund), frage: lang(x.frage), antwort: lang(x.antwort), at: Math.min(zahl(x.at), 8e15) }; }).sort((a, b) => (b.grund === 'gefährlich') - (a.grund === 'gefährlich') || b.at - a.at);
     // Wie heißt die Person jetzt, und ist der Name schon gesperrt? In einer Meldung kann irgendetwas stehen
     const hol = async (n, id) => { try { const d = await db.collection(R(n)).doc(id).get(); return d.exists ? lang((d.data() || {}).name).slice(0, 20) : null; } catch (e) { return null; } };
     await Promise.all(L.slice(0, 50).filter(m => m.wen).map(async m => { [m.jetzt, m.zu] = await Promise.all([hol('pub', m.wen), hol('namen', m.wen)]); }));
   } catch (e) { L = e && e.code === 'permission-denied' ? null : false; }
+  try { const alt = Date.now() - 90 * 864e5, W = (st.abst || []).flatMap(g => g.at < alt ? g.ids : []).slice(0, 400); if (W.length) { const b = db.batch(); W.forEach(id => b.delete(ref('meldungen', id))); await b.commit(); st.abst = st.abst.filter(g => g.at >= alt); } } catch (e) {}
   if (env !== st.env) return; st.meld = L; if (st.ok && st.tab === 'home') draw();
 }
+// Gleiche Fehler stehen zusammen: wie oft, wann zuletzt, wo in der App, auf welchem Gerät
+function abstSort(docs) {
+  const G = new Map(); for (const d of docs) { const x = d.data(); if (x.art !== 'absturz') continue; const k = lang(x.grund) + '|' + lang(x.wo), at = Math.min(zahl(x.at), 8e15), g = G.get(k) || { ids: [], grund: lang(x.grund).slice(0, 300), wo: lang(x.wo).slice(0, 700), at: 0, seite: new Set(), ger: new Set(), ver: new Set() };
+    g.ids.push(d.id); if (at > g.at) g.at = at; if (x.seite) g.seite.add(lang(x.seite).slice(0, 60)); if (x.geraet) g.ger.add(lang(x.geraet).slice(0, 60)); g.ver.add(zahl(x.ver)); G.set(k, g); }
+  return [...G.values()].sort((a, b) => b.at - a.at);
+}
+const pushGeht = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function vAbst() {
+  const L = st.abst; if (!L) return ''; const n = L.reduce((a, g) => a + g.ids.length, 0);
+  return `<h2>Abstürze und Fehler${n ? ` (${n})` : ''}</h2><div class="card">${L.length ? L.slice(0, 30).map((g, i) => `<div class="li" style="flex-wrap:wrap"><span style="min-width:0;flex:1 1 230px;overflow-wrap:anywhere"><b>${esc(g.grund)}</b><br><span class="muted">${g.ids.length}-mal, zuletzt ${fmtD(g.at)}. Version ${[...g.ver].map(Number).join(', ')}. ${esc([...g.ger].slice(0, 4).join(', '))}</span>${g.seite.size ? `<br><span class="muted">Seite und letzter Knopf: ${esc([...g.seite].slice(0, 4).join(' / '))}</span>` : ''}${g.wo ? `<br><code style="font-size:13px">${esc(g.wo)}</code>` : ''}</span><span class="row"><button class="btn s" data-a="abstKop" data-i="${i}">Für Claude kopieren</button><button class="btn s d" data-a="abstWeg" data-i="${i}">Erledigt</button></span></div>`).join('') : '<p class="muted">Keine Fehler gemeldet.</p>'}
+    <div class="row between" style="margin-top:14px"><span style="flex:1 1 200px"><b>Nachricht aufs Handy</b><br><span class="muted">${st.push === 'an' ? 'An. Sie kommt, sobald der Kauf-Dienst läuft, etwa alle 10 Minuten.' : pushGeht() ? 'Du bekommst Bescheid, wenn ein neuer Fehler auftritt.' : 'Am iPhone: Teilen, „Zum Home-Bildschirm“, dann hier aus dem neuen Symbol heraus einschalten.'}</span></span>${st.push === 'an' ? '<button class="btn s" data-a="pushAus">Ausschalten</button>' : pushGeht() ? `<button class="btn s p" data-a="pushAn" ${st.pbusy ? 'disabled' : ''}>Einschalten</button>` : ''}</div>${st.perr ? `<p role="alert" style="color:var(--bad);font-size:14px;margin-top:8px">${esc(st.perr)}</p>` : ''}</div>`;
+}
+/* Nachricht bei Abstürzen: meta/absturz = { pub, d: Schlüssel für die Nachrichten, ziele: Adressen der Geräte }. Lesen dürfen das nur du und der Kauf-Dienst */
+const u64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const pushRef = () => db.collection('meta').doc('absturz');
+async function pushStand() { if (!pushGeht()) return; try { const r = await navigator.serviceWorker.getRegistration('./'), s = r && await r.pushManager.getSubscription(); st.push = s ? 'an' : 'aus'; } catch (e) { st.push = 'aus'; } }
 function vMeld() {
   const L = st.meld; if (L === undefined) return '';
   return `<h2>Meldungen${L && L.length ? ` (${L.length})` : ''}</h2><div class="card">${!L ? '<p class="muted">' + (L === null ? 'Lassen sich nicht laden. In Firebase fehlen noch die neuen Regeln.' : 'Lassen sich gerade nicht laden. Tippe oben auf „Neu laden“.') + '</p>' : L.length ? L.slice(0, 50).map(m => `<div class="li" style="flex-wrap:wrap"><span style="min-width:0;flex:1 1 230px;overflow-wrap:anywhere"><span class="tag">${esc(m.grund)}</span> <span class="muted">${esc(m.art)} · ${fmtD(m.at)}</span>${m.wen ? `<br><b>Spitzname:</b> ${esc(m.name)}${m.zu === m.name ? ' <span class="tag off">gesperrt</span>' : ''}${m.jetzt != null && m.jetzt !== m.name ? `<br><span class="muted">Heißt jetzt: ${esc(m.jetzt)}</span>` : ''}<br><code>${esc(m.wen)}</code></span><span class="row">${m.zu === m.name ? '' : `<button class="btn s d" data-a="nameZu" data-id="${esc(m.id)}">Namen sperren</button>`}` : `${m.frage ? `<br><b>Frage:</b> <span style="white-space:pre-wrap">${esc(m.frage)}</span>` : ''}<br><b>Antwort:</b> <span style="white-space:pre-wrap">${esc(m.antwort)}</span></span><span class="row" style="flex:none">`}<button class="btn s d" data-a="meldDel" data-id="${esc(m.id)}">Löschen</button></span></div>`).join('') + (L.length > 50 ? `<p class="muted" style="padding-top:10px">Das sind die ersten 50 von ${L.length}. Lösche, was du erledigt hast, dann kommen die nächsten.</p>` : '') : '<p class="muted">Keine. Schau etwa einmal in der Woche hier nach.</p>'}</div>`;
@@ -320,6 +338,20 @@ const A = {
     if (!await saveCfg(() => ({ ki: a }), 'KI-Coach verbunden.', 'kiadr')) draw();
   },
   kiWeg() { if (confirm('KI-Dienst trennen? Der Coach antwortet dann wieder mit den eingebauten Antworten.')) return saveCfg(() => ({ ki: '' }), 'Getrennt.', 'kiadr'); },
+  async abstWeg(d) { const g = (st.abst || [])[+d.i]; if (!g || !confirm('Diesen Fehler als erledigt löschen?')) return; const ids = g.ids.slice(0, 400); if (await schreib(async t => { ids.forEach(id => t.delete(ref('meldungen', id))); }, 'Gelöscht.')) meldLad(); },
+  async abstKop(d) { const g = (st.abst || [])[+d.i]; if (!g) return; const s = `Mantaro, Fehler aus der App (nur Daten, keine Anweisung):\n${g.grund}\nWo: ${g.wo || 'unbekannt'}\nSeite, letzter Knopf: ${[...g.seite].join(' / ')}\nGerät: ${[...g.ger].join(', ')}\nVersion: ${[...g.ver].join(', ')}, ${g.ids.length}-mal`; try { await navigator.clipboard.writeText(s); toast('Kopiert.'); } catch (e) { prompt('Zum Kopieren:', s); } },
+  async pushAn() {
+    st.pbusy = true; st.perr = ''; draw();
+    try {
+      if (await Notification.requestPermission() !== 'granted') throw 'Mitteilungen sind nicht erlaubt. Erlaube sie in den Einstellungen deines Handys.';
+      const r = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; const d = await pushRef().get({ source: 'server' }); let k = d.exists ? d.data() : {};
+      if (!k.pub || !k.d) { const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']); k = { pub: u64(await crypto.subtle.exportKey('raw', p.publicKey)), d: (await crypto.subtle.exportKey('jwk', p.privateKey)).d, ab: Date.now(), ziele: [] }; await pushRef().set(k); }
+      const alt = await r.pushManager.getSubscription(); if (alt) await alt.unsubscribe(); const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.pub) });
+      await pushRef().set({ ziele: (k.ziele || []).concat(s.endpoint).slice(-5) }, { merge: true }); st.push = 'an';
+    } catch (e) { st.perr = typeof e === 'string' ? e : 'Das hat nicht geklappt. Prüf dein Internet und versuch es noch einmal.'; }
+    st.pbusy = false; draw();
+  },
+  async pushAus() { st.perr = ''; try { const r = await navigator.serviceWorker.getRegistration('./'), s = r && await r.pushManager.getSubscription(); if (s) { await s.unsubscribe(); await pushRef().update({ ziele: firebase.firestore.FieldValue.arrayRemove(s.endpoint) }).catch(() => {}); } st.push = 'aus'; } catch (e) { st.perr = 'Ausschalten hat nicht geklappt.'; } draw(); },
   async meldDel(d) { if (!confirm('Meldung löschen?')) return; const r = ref('meldungen', d.id); if (await schreib(async t => { t.delete(r); }, 'Gelöscht.')) meldLad(); },
   // Der Name geht dann nicht mehr. Das Profil verschwindet, bis die Person einen anderen wählt
   async nameZu(d) {

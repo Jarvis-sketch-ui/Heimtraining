@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-sunf1jSmxuznqGWbWdLu0jlxfzMMU8iJ1lyPSz+iMoc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-A/QBcboH/Yh8BKCv+HJpGkGWnMuCFdXQw4ARngTpdsI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2678,6 +2678,7 @@ function vMore() {
     ${window.HT_NEBEN && !window.HT_DEMO ? z('zurueck', 'vonVorn', 'Testseite von vorn beginnen') : ''}${window.HT_ART ? z('person', 'bspTog', window.HT_DEMO ? 'Beispiel-Konto verlassen' : 'Beispiel-Konto mit Pro ansehen') : ''}${window.HT_DEMO ? z('zurueck', 'demoAsk', 'Beispieldaten neu laden') : ''}${planEmpty() ? z('liste', 'sample', 'Beispielplan laden') : ''}
     ${rot('wipeAsk', 'Alle Daten löschen')}${web && FB.user ? rot('delAccAsk', 'Konto und Daten löschen') : ''}</div></article>
   <h2>Über Mantaro</h2><article class="card glass"><div class="list">
+    ${window.HT_SITE && !window.HT_DEMO ? `<div>${fsym('frage')}<span class="fn">Fehler melden<small class="muted">Ohne deinen Namen und ohne deine Werte.</small></span><button class="btn small${ABST.an() ? ' primary' : ''}" aria-pressed="${ABST.an()}" aria-label="Fehler melden" data-a="abstTog">${ABST.an() ? 'An' : 'Aus'}</button></div>` : ''}
     ${z('neu', 'newsOpen', 'Neuigkeiten', 'Version ' + VER)}
     ${info('imp', 'Impressum')}${info('priv', 'Datenschutz')}${info('agb', 'AGB')}${info('wid', 'Widerrufsbelehrung')}${window.HT_SITE && FB.user && APPC.sub && APPC.sub.renew && APPC.sub.until > Date.now() ? z('text', 'aboCancel', 'Verträge hier kündigen') : ''}${info('med', 'Hinweise zur Gesundheit')}${info('lic', 'Dienste und Lizenzen')}</div></article></div>`;
 }
@@ -4452,10 +4453,38 @@ const kiAlt = (L, mit) => L.filter((m, i) => { const a = m.v === 'ich' ? L[i + 1
 // Gibt 'ok', 'spaeter' (wird gesendet, sobald Internet da ist), 'netz' oder 'fehler' zurück
 async function melden(art, daten) {
   if (!FB.db || !FB.user || navigator.onLine === false) return 'netz';
-  const d = { art, at: Math.floor(Date.now() / 864e5) * 864e5, ver: APP_VER }; for (const k in daten) d[k] = String(daten[k] == null ? '' : daten[k]).replace(/</g, '‹').replace(/>/g, '›').slice(0, 4000).replace(/[\ud800-\udbff]$/, '');
+  const d = { art, at: Math.floor(Date.now() / 864e5) * 864e5, ver: APP_VER }; for (const k in daten) d[k] = typeof daten[k] === 'number' ? daten[k] : String(daten[k] == null ? '' : daten[k]).replace(/</g, '‹').replace(/>/g, '›').slice(0, 4000).replace(/[\ud800-\udbff]$/, '');
   const id = [...crypto.getRandomValues(new Uint8Array(20))].map(b => (b % 36).toString(36)).join('');
   try { return await Promise.race([FB.db.collection(RTN('meldungen')).doc(id).set(d).then(() => 'ok'), new Promise(z => setTimeout(() => z('spaeter'), 8000))]); } catch (e) { return 'fehler'; }
 }
+/* ---------- Abstürze: Fehler gehen ohne Konto-Kennung und ohne Inhalte an den Betreiber. Abschaltbar in den Einstellungen ---------- */
+const ABST = { k: 'ht-abst', an: () => lsGet('ht-abst-aus') !== '1', tipp: '', neu: 0,
+  hol() { try { return Object.assign({ l: [], s: {} }, JSON.parse(lsGet(this.k) || '{}')); } catch (e) { return { l: [], s: {} }; } },
+  leg(o) { try { localStorage.setItem(this.k, JSON.stringify(o)); } catch (e) {} } };
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+// Nur der Fehler selbst bleibt übrig: keine Texte in Anführungszeichen, keine Adressen, keine langen Zahlen
+const abstText = s => String(s || '').replace(/\((reading|evaluating) '([\w$.]{1,40})'\)/g, '($1 $2)').replace(/\S+@\S+\.\S+/g, '…').replace(/https?:\S+/g, '…').replace(/(["'`„“‚‘”’])[^"'`„“‚‘”’]*(["'`„“‚‘”’]|$)/g, '…').replace(/\d{3,}([.,]\d+)?/g, '…').slice(0, 200);
+const abstWo = s => String(s || '').split('\n').map(z => { const m = /^(?:\s*at )?(?:async )?([\w$.]*)[^/]*(?:https?|capacitor|mantaro):.*?\/([\w.-]*)(?:\?[^:]*)?:(\d+):(\d+)/.exec(z); return m ? `${m[1] || '?'} ${m[2] || 'index'}:${m[3]}:${m[4]}` : ''; }).filter(Boolean).slice(0, 6).join(' < ');
+const abstGer = () => { const u = navigator.userAgent, v = /(?:iPhone )?OS (\d+)[_.](\d+)/.exec(u), a = /Android (\d+)/.exec(u); return (NAT() ? 'App ' : 'Website ') + (/iPhone|iPad/.test(u) ? 'iPhone' + (v ? ` iOS ${v[1]}.${v[2]}` : '') : a ? 'Android ' + a[1] : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'anderes Gerät') + (/Firefox|FxiOS/.test(u) ? ' Firefox' : /CriOS|Chrome/.test(u) ? ' Chrome' : /Safari/.test(u) ? ' Safari' : ''); };
+function absturz(f, art) {
+  try {
+    const roh = f && f.message || f, wo = abstWo(f && f.stack), code = f && f.code; if (!window.HT_SITE || window.HT_DEMO || !ABST.an() || !roh) return;
+    if (!art && (!wo || /ResizeObserver|Script error|NetworkError|Failed to fetch|Load failed|AbortError|NotAllowedError|QuotaExceeded/i.test((f && f.name || '') + ' ' + roh) || (typeof code === 'string' && /^(auth|firestore|unavailable|permission-denied|cancelled|failed-precondition|deadline)/.test(code)))) return; // kein Programmfehler: Netz, Erlaubnis, Speicher voll
+    const o = ABST.hol(), t = new Date().toISOString().slice(0, 10), grund = (art ? art + ': ' : '') + abstText((f && f.name && f.name !== 'Error' ? f.name + ' ' : '') + roh), k = APP_VER + grund.slice(0, 60) + wo.slice(0, 60); for (const x in o.s) if (o.s[x] !== t) delete o.s[x];
+    if (o.s[k] || Object.keys(o.s).length >= 5) return; // derselbe Fehler einmal am Tag, höchstens fünf verschiedene
+    o.s[k] = t; o.l = o.l.concat({ grund, wo, seite: (ui.tab || '') + (ABST.tipp ? ', ' + ABST.tipp : ''), geraet: abstGer(), at: Math.floor(Date.now() / 36e5) * 36e5, ver: APP_VER }).slice(-5); ABST.leg(o); clearTimeout(ABST.neu); ABST.neu = setTimeout(abstSende, 1500);
+  } catch (e) {}
+}
+async function abstSende() { const o = ABST.hol(); if (!o.l.length || !FB.user || !ABST.an()) return; const l = o.l.slice(); for (const m of l) { const r = await melden('absturz', m); if (r === 'netz') return; const n = ABST.hol(); n.l = n.l.filter(x => x.grund !== m.grund || x.wo !== m.wo); ABST.leg(n); } }
+window.addEventListener('error', e => { if (e.error || /\/(index\.html)?(\?|$)/.test(e.filename || '')) absturz(e.error || { message: e.message, stack: `${e.filename}:${e.lineno}:${e.colno}` }); });
+window.addEventListener('unhandledrejection', e => absturz(e.reason));
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a]'); if (b) ABST.tipp = String(b.dataset.a).slice(0, 24); }, true);
+// Hat das Gerät die Seite mitten in der Benutzung beendet (zum Beispiel zu wenig Speicher), steht beim nächsten Laden noch das Zeichen da
+(() => { const K = 'ht-lebt', an = () => { try { sessionStorage.setItem(K, ui.tab || 'start'); } catch (e) {} }, aus = () => { try { sessionStorage.removeItem(K); } catch (e) {} }; let alt = null; try { alt = sessionStorage.getItem(K); } catch (e) {} if (alt) setTimeout(() => absturz({ message: 'Die Seite wurde mitten in der Benutzung beendet' }, 'Abbruch auf ' + alt.slice(0, 20)), 3000);
+  if (!document.hidden) an(); document.addEventListener('visibilitychange', () => document.hidden ? aus() : an()); addEventListener('pagehide', aus); addEventListener('pageshow', () => { if (!document.hidden) an(); }); })();
+// Geht beim Zeichnen einer Seite etwas schief, bleibt die App bedienbar
+const fehlSeite = () => `<div class="wrap"><article class="card glass"><h2>Das hat nicht geklappt</h2><p class="muted" style="margin:6px 0 16px">Deine Daten sind sicher. Lade die App neu, dann geht es meistens weiter.</p><button class="btn primary block" data-a="neuLaden">Neu laden</button></article></div>`;
+const ansicht = t => { try { return views[t](); } catch (e) { console.error(e); absturz(e, 'Seite leer'); return fehlSeite(); } };
 const KIGR = [['gefaehrlich', 'Gefährlich'], ['falsch', 'Falsch'], ['beleidigend', 'Beleidigend'], ['anderes', 'Etwas anderes']];
 const kiFuss = (m, i) => (m.ab === 1 ? `<p class="kim co fehl">${KIF.abbruch}</p>` : '') + (m.h || !window.HT_SITE ? '' : m.g ? '<p class="kimeld muted">Gemeldet. Danke!</p>' : ui.kiM === i ? `<div class="kimp"><b>Antwort melden</b><p class="muted">Deine Frage und diese Antwort werden mitgeschickt, ohne deinen Namen und ohne deine Werte. Nur wenn in der Antwort Zahlen von dir stehen, sehen wir die auch. Was ist an der Antwort nicht gut?</p><div class="chips">${KIGR.map(([k, n]) => `<button data-a="kiMeldG" data-k="${k}" ${KC.meld ? 'disabled' : ''}>${n}</button>`).join('')}</div><button class="kimeld" data-a="kiMeld" data-i="${i}">Abbrechen</button></div>` : `<button class="kimeld" data-a="kiMeld" data-i="${i}">Antwort melden</button>`);
 function kiCard() {
@@ -4518,7 +4547,7 @@ function flipNach(v) {
 function render() {
   if (syncState !== 'init') tageFest();
   const enter = ui.enter, tipp = document.activeElement && document.activeElement.id === 'ki-t' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null; ui.enter = false; const vor = ui.flip && !enter && !REDUCE ? flipVor() : null; ui.flip = 0;
-  view.innerHTML = mitBild(views[ui.tab]()); const kt = $('#ki-t'); if (kt) { if (kt.value) kiHoch(kt); if (tipp) { kt.focus({ preventScroll: true }); try { kt.setSelectionRange(tipp[0], tipp[1]); } catch (e) {} } }
+  view.innerHTML = mitBild(ansicht(ui.tab)); const kt = $('#ki-t'); if (kt) { if (kt.value) kiHoch(kt); if (tipp) { kt.focus({ preventScroll: true }); try { kt.setSelectionRange(tipp[0], tipp[1]); } catch (e) {} } }
   f3Auf(); const wrap = view.firstElementChild; aboLauf(enter); if (vor) flipNach(vor);
   if (enter && wrap) { wrap.classList.add('enter'); herein(); }
   document.querySelectorAll('.tabbar button').forEach(b => { b.hidden = bAus(b.dataset.t); if (b.dataset.t === (TAB_OF[ui.tab] || ui.tab)) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
@@ -5595,7 +5624,7 @@ function markDirty(id) {
   if (syncState !== 'error') setSync('saving'); clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), 900);
 }
 const idle = () => !Object.values(dirty).some(Boolean) && !Object.values(busy).some(Boolean);
-function fertigSync() { if (!idle() || !gesehen || WEGT) return; if (S.off) { delete S.off; persist(); } setSync('ok'); }
+function fertigSync() { if (!idle() || !gesehen || WEGT) return; if (S.off) { delete S.off; persist(); } setSync('ok'); setTimeout(abstSende, 2500); }
 // Was in die Wolke soll: der Stand dort (roh, null = gibt es nicht) und der auf diesem Gerät, zusammengeführt. null = nichts zu tun
 function zuSchreiben(id, roh) {
   if (id === 'cfg') { if (!roh) { if (S.b && !S.b.neu) throw { code: 'konto-weg' }; const c = normCfg(S.cfg); return { doc: c, f: flach(c, c) }; } const r = cfgMerge(S.cfg, roh, S.b); return r.push ? { doc: Object.assign({}, roh, r.cfg), f: r.f } : null; }
@@ -5991,6 +6020,8 @@ Object.assign(A, {
   },
   async fbResend() { if (FB.busy) return; FB.busy = true; FB.err = FB.msg = ''; drawGate(); try { await FB.user.sendEmailVerification(); FB.msg = 'E-Mail ist unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
   async fbReset() { if (FB.busy) return; const mail = ($('#fb-mail').value || '').trim(); FB.mail = mail; FB.err = FB.msg = ''; if (!mail) { FB.err = 'Bitte gib deine E-Mail ein.'; return drawGate(); } FB.busy = true; drawGate(); try { await FB.auth.sendPasswordResetEmail(mail); FB.msg = 'Falls es ein Konto mit dieser E-Mail gibt, ist der Link unterwegs.'; } catch (e) { FB.err = authErr(e); } FB.busy = false; drawGate(); },
+  neuLaden() { try { persistJetzt(); } catch (e) {} ui.tab = 'today'; location.reload(); },
+  abstTog() { const an = ABST.an(); try { an ? localStorage.setItem('ht-abst-aus', '1') : localStorage.removeItem('ht-abst-aus'); } catch (e) {} if (an) ABST.leg({ l: [], s: {} }); render(); },
   async logout() { closeSheet(); stopRest(); gAb(); persistJetzt(); FB.mode = 'login'; FB.err = FB.msg = ''; try { await FB.auth.signOut(); } catch (e) {} LS = LS0; S = loadLocal('__none__'); C = null; render(); drawGate(); },
   delAccAsk() { if (!FB.user) return; openSheet({ kind: 'delacc', err: '', busy: false }); },
   // Reihenfolge ist wichtig: erst Passwort prüfen, dann alle Daten (cfg zuletzt, dort stehen die Codes), dann das Konto.

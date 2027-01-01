@@ -40,6 +40,10 @@ for (const p of ['', 'test_']) {
   await ok(p + 'X Meldung mit eigener Kennung als Name', F(setDoc(doc(u1, p + 'meldungen/u1'), mel))); await ok(p + 'längste Meldung', S(setDoc(doc(u1, p + 'meldungen/' + 'p'.repeat(20)), { ...mel, frage: 'ä'.repeat(600), antwort: 'ö'.repeat(4000) })));
   await ok(p + 'Admin liest Meldungen', S(getDocs(collection(adm, p + 'meldungen')))); await ok(p + 'Admin löscht Meldung', S(deleteDoc(md(adm))));
   // --- Spitznamen melden
+  const ab = { art: 'absturz', grund: 'TypeError x', wo: 'f index:1:2', seite: 'food, fPush', geraet: 'App iPhone iOS 18.5', at: now, ver: 36 }, AB = 'r'.repeat(20), ad = d => doc(d, p + 'meldungen/' + AB);
+  await ok(p + 'X Absturz ohne Konto', F(setDoc(ad(aus), ab))); await ok(p + 'Absturz melden', S(setDoc(ad(u1), ab))); await ok(p + 'X Absturz ändern', F(setDoc(ad(u1), { ...ab, grund: 'y' }))); await ok(p + 'X Absturz lesen', F(getDoc(ad(u1))));
+  for (const [n, x] of [['mit Kennung', { uid: 'u1' }], ['zu lang', { grund: 'x'.repeat(301) }], ['mit Code darin', { wo: '<b>' }]]) await ok(p + 'X Absturz ' + n, F(setDoc(doc(u1, p + 'meldungen/' + 's'.repeat(20)), { ...ab, ...x })));
+  await ok(p + 'X Schlüssel für Nachrichten lesen', F(getDoc(doc(u1, p + 'meta/absturz'))));
   const mn = { art: 'name', grund: 'beleidigend', name: 'Böse', wen: 'u2', at: now, ver: 34 }, MN = 'q'.repeat(20);
   await ok(p + 'Spitznamen melden', S(setDoc(doc(u1, p + 'meldungen/' + MN), mn))); await ok(p + 'X Namens-Meldung ohne Konto', F(setDoc(doc(aus, p + 'meldungen/' + 'r'.repeat(20)), mn))); await ok(p + 'X Namens-Meldung lesen', F(getDoc(doc(u2, p + 'meldungen/' + MN))));
   for (const [w, x] of Object.entries({ Melder: { von: 'u1' }, 'fremder Grund': { grund: 'falsch' }, Skript: { name: '<b>' }, 'langer Name': { name: 'x'.repeat(21) }, 'Pfad statt Kennung': { wen: 'a/b' }, 'ohne Kennung': { wen: '' }, 'Zahl als Kennung': { wen: 5 }, 'KI-Feld': { antwort: 'x' }, 'Text statt Zeit': { at: 'x' } })) await ok(p + 'X Namens-Meldung mit ' + w, F(setDoc(doc(u1, p + 'meldungen/' + 'r'.repeat(20)), { ...mn, ...x })));
