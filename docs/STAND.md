@@ -3,7 +3,7 @@
 | Wo | Version |
 |---|---|
 | Echte Website | 33, seit dem 25. Dezember |
-| Testseite `/test/` | 36 (1.0), seit dem 27. Dezember |
+| Testseite `/test/` | 36 (1.0), zuletzt am 1. Januar mit den offenen Diagrammen |
 | Zweig `werkstatt` | 36, für Nutzer „Version 1.0“, auf der Testseite. Auf GitHub gesichert (Entwurf Nr. 1, nie zusammenführen) |
 
 ## Der große Auftrag
@@ -26,7 +26,7 @@ App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt
 - „Das ist neu“ verkauft: Nutzen statt Technik, höchstens fünf Punkte, Rest als „Kleine Fehler behoben“
 - Einstellungen und Listen als ruhige Zeilen mit Pfeil, Varianten nur mit Prozent in Grün und Rot, Haken und Brummen nach jedem Satz, flaches Wasserglas, weiche Ecken wie bei Apple, Person mit mehr Punkten
 
-## Dazu am 1. Januar, noch nicht auf der Testseite
+## Dazu am 1. Januar, auf der Testseite
 
 Wunsch: Diagramme nie verstecken, die wichtigste Zahl steht dabei, Einzelheiten kommen erst beim Antippen, kurze Texte.
 
