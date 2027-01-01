@@ -13,8 +13,8 @@ service cloud.firestore {
     function testAn(sammlung) { return !exists(/databases/$(database)/documents/$(sammlung)/app) || get(/databases/$(database)/documents/$(sammlung)/app).data.get('test', true) == true; }
 
     // Trainingsdaten: nur die Person selbst (echte Seite und Testseite)
-    match /users/{uid}/{doc=**} { allow read, write: if me(uid); }
-    match /test_users/{uid}/{doc=**} { allow read, write: if me(uid); }
+    match /users/{uid}/{doc=**} { allow read, delete: if me(uid); allow create, update: if me(uid) && request.auth.token.email_verified == true; } // erst nach der Bestätigung der E-Mail
+    match /test_users/{uid}/{doc=**} { allow read, delete: if me(uid); allow create, update: if me(uid) && request.auth.token.email_verified == true; } // erst nach der Bestätigung der E-Mail
 
     // Einladungen: der neue Nutzer meldet sich beim Einladenden. Lesen kann sie der Einladende, löschen können sie beide (Konto löschen)
     function einladung(uid, from) { return signedIn() && request.auth.uid == from && uid != from && request.resource.data.keys().hasOnly(['from', 'name', 'at']) && request.resource.data.from == from && wort(request.resource.data, 'name', 20) && zahl(request.resource.data, 'at', 9000000000000); }

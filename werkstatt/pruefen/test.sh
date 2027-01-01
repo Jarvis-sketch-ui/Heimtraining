@@ -5,4 +5,4 @@ python3 - <<'P'
 import re
 s=open('../../index.html',encoding='utf-8').read(); t=re.findall(r'<script>(.*?)</script>',s,re.S); open('haupt.js','w',encoding='utf-8').write(t[-1]); open('admin.js','w',encoding='utf-8').write(re.findall(r'<script>(.*?)</script>',open('../../admin/index.html',encoding='utf-8').read(),re.S)[-1])
 P
-npx eslint haupt.js admin.js; rm -f haupt.js admin.js
+npx eslint haupt.js admin.js; f=$?; rm -f haupt.js admin.js; node doppelt.mjs || f=1; exit $f

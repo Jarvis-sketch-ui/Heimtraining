@@ -226,3 +226,14 @@ Alle gelesen am 26. Dezember 2026, meist in der englischen Fassung. Knöpfe kön
 - GitHubs Mac mit Xcode 27: [Ankündigung](https://github.blog/changelog/2026-10-15-xcode-27-runner-image-generally-available/), [was darauf ist](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md), [kostenlos bei öffentlichen Projekten](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
 **Capacitor 9:** Xcode 27, iOS 16, Node 24, vor dem Öffnen `npm install` und `npx cap sync ios`: [Umstieg auf 9](https://capacitorjs.com/docs/updating/9-0), [Einrichten](https://capacitorjs.com/docs/getting-started/environment-setup), [iOS](https://capacitorjs.com/docs/ios)
+
+## Mit Apple und Google anmelden einschalten (erst mit bezahltem Konto)
+
+Alles ist gebaut und unsichtbar, bis diese Schritte erledigt sind:
+
+1. Bei Apple (developer.apple.com, Identifiers) für `app.mantaro` „Sign in with Apple“ ankreuzen und einen Schlüssel dafür anlegen.
+2. In Firebase unter Authentication „Apple“ einschalten und den Schlüssel dort eintragen. Den Schlüssel nie in den Chat oder ins Projekt.
+3. Für Google in Firebase eine iOS-App mit der Kennung `app.mantaro` anlegen und „Google“ einschalten. Dort steht die iOS-Client-ID.
+4. In `index.html` `APPLE_ID = 'app.mantaro'` und `GOOGLE_IOS` setzen, `bauen.py`, dann auf einem echten iPhone anmelden, verbinden, trennen und löschen.
+
+Google zeigt beim Anmelden die E-Mail-Adresse des Betreibers. Dafür die eigene Adresse der App nehmen.

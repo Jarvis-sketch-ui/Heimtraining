@@ -28,8 +28,12 @@
 - Die Admin-App schreibt beim Anmelden auch `ht-gneu`: Ist die App im selben Browser offen, meldet Firebase sie mit an, und sie soll dann erst fragen.
 - Android: `GooglePlugin` holt den Ausweis über den Credential Manager, danach derselbe Weg (`gFertig`). Google sperrt die Anmeldung in eingebauten Web-Ansichten, auch im Browser von Instagram oder TikTok, dort sagt `gStart` das.
 - Die Admin-App legt nie ein Konto an. Für die Regel zählt die E-Mail des Mantaro-Kontos, nicht die des verbundenen Google-Kontos.
-- Spätere Apple-App: Bietet sie Google an, verlangt Apple dazu eine gleichwertige Anmeldung mit mehr Datenschutz, zum Beispiel „Mit Apple anmelden“ ([Regel 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)).
-- Tests: `werkstatt/tests/neu33/google.py` (`a`, `b`, `c`), `google2.py` (Master-App `m`, Android `n`), `googleemu.py` (echte Bibliothek gegen den Emulator).
+- **iPhone-App, Apple und Google:** `AnmeldePlugin.swift` holt den Ausweis (Apple über das Fenster von iOS, Google über `ASWebAuthenticationSession` mit PKCE), danach derselbe Weg. Schalter in `index.html`: `APPLE_ID` (`app.mantaro`) und `GOOGLE_IOS` (iOS-Client-ID). Beide leer: kein Knopf. Google erscheint auf dem iPhone nur zusammen mit Apple. `GG.p` ist der Anbieter, um den es gerade geht, `gT` setzt den Namen in die Texte ein.
+- Das Recht „Mit Apple anmelden“ steht nur in `AppStore.entitlements` (Release). Das kostenlose Konto für den Kabel-Weg (Debug) hat es nicht.
+- Löschen: Wer mit Apple bestätigt, dessen Verbindung endet auch bei Apple (`accounts:revokeToken`). Dafür braucht Firebase den Apple-Schlüssel. Noch nie mit dem echten Apple geprüft.
+- **E-Mail muss bestätigt sein:** Die App lässt niemanden ohne Bestätigung hinein, und die Datenbank-Regeln nehmen ohne Bestätigung keine Daten an. Lesen und Löschen der eigenen Daten geht immer.
+- Warum beide zusammen: Bietet die App Google an, verlangt Apple dazu eine gleichwertige Anmeldung mit mehr Datenschutz ([Regel 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)).
+- Tests: `werkstatt/tests/neu33/google.py` (`a`, `b`, `c`), `google2.py` (Master-App `m`, Android `n`), `googleemu.py` (echte Bibliothek gegen den Emulator), `apple_anmelden.py` (iPhone-App mit nachgebautem Apple).
 
 ## Freunde
 - `fcodes/{CODE}` nennt die Konto-Kennung, `pub/{uid}` ist das Profil mit Punkten. Wer einen Code benutzt, legt zuerst `zugang/{besitzer}/von/{gast}` mit `{ code, name, at }` an (`zgEin`), erst dann erlauben die Regeln das Lesen von `pub`. Passt der Code nicht mehr zu dem in `pub`, ist der Zugang wertlos. So wirkt „Neuer Code“ sofort.

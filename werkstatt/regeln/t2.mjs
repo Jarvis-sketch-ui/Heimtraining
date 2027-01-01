@@ -2,7 +2,7 @@ import { initializeTestEnvironment, assertFails as F, assertSucceeds as S } from
 import { doc, setDoc, getDoc, getDocs, collection, updateDoc, deleteDoc, increment, query, where, writeBatch } from 'firebase/firestore'; import fs from 'fs';
 const R = fs.readFileSync('firestore.rules', 'utf8'), MAIL = /lower\(\) == '([^']+)'/.exec(R)[1];
 const env = await initializeTestEnvironment({ projectId: 'heimtraining-d3218', firestore: { host: '127.0.0.1', port: 8085, rules: R } }); await env.clearFirestore();
-const as = (u, t) => env.authenticatedContext(u, t).firestore(), u1 = as('u1'), u2 = as('u2'), aus = env.unauthenticatedContext().firestore(), adm = as('ad', { email: MAIL, email_verified: true }), falsch = as('fa', { email: MAIL, email_verified: false }), gross = as('ad', { email: MAIL.toUpperCase(), email_verified: true });
+const as = (u, t) => env.authenticatedContext(u, { email_verified: true, ...t }).firestore(), u1 = as('u1'), u2 = as('u2'), aus = env.unauthenticatedContext().firestore(), adm = as('ad', { email: MAIL, email_verified: true }), falsch = as('fa', { email: MAIL, email_verified: false }), gross = as('ad', { email: MAIL.toUpperCase(), email_verified: true });
 let n = 0, f = 0; const ok = async (t, p) => { n++; try { await p; } catch (e) { f++; console.log('FEHLER ' + t, String(e).slice(0, 200)); } };
 const now = Date.now(), pub = { name: 'Max', code: 'ABCDEF', wk: '2026-12-21', pts: 100, sets: 10, days: 2, lwk: '2026-12-14', lpts: 50, lvl: 4, rank: 'Bronze II', ri: 1, streak: 3, u: now };
 const sub = { uid: 'u1', u: now, test: true, tier: 'plus', per: 'm', price: 2.99, since: now, until: now + 31 * 864e5, renew: true, trial: false, trialUsed: false, promo: '', minorOk: 1 };
@@ -40,6 +40,7 @@ for (const p of ['', 'test_']) {
   await ok(p + 'X Meldung mit eigener Kennung als Name', F(setDoc(doc(u1, p + 'meldungen/u1'), mel))); await ok(p + 'längste Meldung', S(setDoc(doc(u1, p + 'meldungen/' + 'p'.repeat(20)), { ...mel, frage: 'ä'.repeat(600), antwort: 'ö'.repeat(4000) })));
   await ok(p + 'Admin liest Meldungen', S(getDocs(collection(adm, p + 'meldungen')))); await ok(p + 'Admin löscht Meldung', S(deleteDoc(md(adm))));
   // --- Spitznamen melden
+  const offen = as('u1', { email_verified: false }); await ok(p + 'X E-Mail nicht bestätigt: nichts speichern', F(setDoc(doc(offen, p + 'users/u1/docs/hk'), { u: 1 }))); await ok(p + 'E-Mail nicht bestätigt: eigene Daten löschen geht', S(deleteDoc(doc(offen, p + 'users/u1/docs/gibtsnicht'))));
   const ab = { art: 'absturz', grund: 'TypeError x', wo: 'f index:1:2', seite: 'food, fPush', geraet: 'App iPhone iOS 18.5', at: now, ver: 36 }, AB = 'r'.repeat(20), ad = d => doc(d, p + 'meldungen/' + AB);
   await ok(p + 'X Absturz ohne Konto', F(setDoc(ad(aus), ab))); await ok(p + 'Absturz melden', S(setDoc(ad(u1), ab))); await ok(p + 'X Absturz ändern', F(setDoc(ad(u1), { ...ab, grund: 'y' }))); await ok(p + 'X Absturz lesen', F(getDoc(ad(u1))));
   for (const [n, x] of [['mit Kennung', { uid: 'u1' }], ['zu lang', { grund: 'x'.repeat(301) }], ['mit Code darin', { wo: '<b>' }]]) await ok(p + 'X Absturz ' + n, F(setDoc(doc(u1, p + 'meldungen/' + 's'.repeat(20)), { ...ab, ...x })));

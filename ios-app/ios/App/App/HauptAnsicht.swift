@@ -74,6 +74,7 @@ final class SeitenAnsicht: CAPBridgeViewController {
         bridge?.registerPluginInstance(StartPlugin())
         bridge?.registerPluginInstance(SymbolPlugin())
         bridge?.registerPluginInstance(LeistePlugin())
+        bridge?.registerPluginInstance(AnmeldePlugin())
         #if DEBUG
         Probe.los(webView)
         #endif

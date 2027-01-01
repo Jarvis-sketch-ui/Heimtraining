@@ -1,5 +1,5 @@
 // Brücke zwischen der Web-App und dem iPhone. Wird vor dem Hauptprogramm geladen und legt window.HTNativ an.
-// Vorbild ist android-app/nativ/src.js: gleiche Namen, gleiche Antworten. Neu sind symbol und leiste, Google gibt es hier nicht.
+// Vorbild ist android-app/nativ/src.js: gleiche Namen, gleiche Antworten. Neu sind symbol, leiste und apple.
 import { registerPlugin, SystemBars } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -8,7 +8,7 @@ import { Share } from '@capacitor/share';
 import { LocalNotifications as LN } from '@capacitor/local-notifications';
 
 const Lauf = registerPlugin('Lauf'), Gesundheit = registerPlugin('Gesundheit'), Geraet = registerPlugin('Geraet'), Abo = registerPlugin('Abo'); // kommen aus ios-app/teile
-const Zeichen = registerPlugin('Symbol'), Leiste = registerPlugin('Leiste'), Start = registerPlugin('Start'); // aus ios/App/App. Symbol heißt hier Zeichen, weil JavaScript selbst schon ein Symbol kennt
+const Zeichen = registerPlugin('Symbol'), Leiste = registerPlugin('Leiste'), Start = registerPlugin('Start'), Anmelden = registerPlugin('Anmelden'); // aus ios/App/App. Symbol heißt hier Zeichen, weil JavaScript selbst schon ein Symbol kennt
 const still = p => Promise.resolve(p).catch(() => {});
 let app = null; const offen = []; // Wünsche, die ankommen, bevor die App bereit ist
 const wunsch = w => { if (!w) return; if (app) app.wunsch(w); else offen.push(w); };
@@ -107,6 +107,8 @@ Gesundheit.addListener('neu', () => { if (app && app.gesundheit) app.gesundheit(
 window.HTNativ = {
   art: 'ios', lauf, meldung, leiste, start,
   verbinde(a) { app = a; while (offen.length) app.wunsch(offen.shift()); },
+  // Ob die Knöpfe erscheinen, entscheiden APPLE_ID und GOOGLE_IOS in index.html
+  apple: { anmelden: (id, nonce) => Anmelden.apple({ nonce }) }, google: { anmelden: (id, nonce) => Anmelden.google({ id, nonce }), ab() {} },
   // k: '' (Manta), 'meer', 'sonne' oder 'mensch'. iOS sagt dem Nutzer selbst Bescheid, dass sich das Symbol geändert hat
   symbol: k => Zeichen.setz({ k: k || '' }),
   hc: { stand: () => Gesundheit.stand(), erlauben: schreiben => Gesundheit.erlauben({ schreiben: !!schreiben }), oeffnen: () => Gesundheit.oeffnen(), lesen: (tage, ab) => Gesundheit.lesen({ tage, ab: ab || 0 }), schreiben: (eintraege, weg) => Gesundheit.schreiben({ eintraege, weg: weg || [] }) },
