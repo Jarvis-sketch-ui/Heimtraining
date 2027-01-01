@@ -38,7 +38,7 @@ Wunsch: Diagramme nie verstecken, die wichtigste Zahl steht dabei, Einzelheiten 
 
 ## Liste „App-Verbesserungen“ (PDF vom 1. Januar), eine Aufgabe nach der anderen, nach jeder zeigen
 
-1. Schneller Fix: **fertig, noch nicht auf der Testseite.** „Essen & Trinken“ steht nicht mehr auf „Heute“. Die Einrichtung fragt auf einer eigenen Folie nach dem Geburtsdatum (`prof.geb`, nur gespeichert, wenn es eins gibt). `prof()` rechnet daraus das Alter, wer nur das Alter eingetragen hatte, behält es.
+1. Schneller Fix: **fertig, auf der Testseite.** Sie beginnt wieder ganz von vorn und abgemeldet (`NR` in `werkstatt/testseite.js`). „Essen & Trinken“ steht nicht mehr auf „Heute“. Die Einrichtung fragt auf einer eigenen Folie nach dem Geburtsdatum (`prof.geb`, nur gespeichert, wenn es eins gibt). `prof()` rechnet daraus das Alter, wer nur das Alter eingetragen hatte, behält es.
 2. Figur und Übungen: offen.
 3. Essen als Gerichte: offen.
 4. Coach mit Essensvorschlägen: offen.
