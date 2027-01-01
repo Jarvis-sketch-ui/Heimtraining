@@ -10,13 +10,11 @@ Alles andere macht Claude. Geh einfach von oben nach unten durch. Hängst du fes
 | 3 | Neue E-Mail-Adresse und Impressum | 10 Min | 0 € |
 | 4 | KI-Coach verbinden (kann warten) | 10 Min | 0 € |
 | 4a | Anmelden mit Google einschalten (kann warten) | 15 Min | 0 € |
-| 5 | Namen entscheiden | 15 Min | 0 € |
-| 6 | App auf einem echten Android-Handy testen | 30 Min | 0 € |
-| 7 | Entwicklerkonto bei Google | 30 Min, dann warten | 25 US-Dollar, einmalig |
-| 8 | Schlüssel für die App | 5 Min | 0 € |
-| 9 | App bei Google eintragen | 2 Stunden | 0 € |
-| 10 | 12 Tester, 14 Tage lang | 14 Tage | 0 € |
-| 11 | Bezahlen einschalten (viel später) | | Gewerbe |
+| 5 | App aufs eigene iPhone spielen und testen | 1 Std | 0 € |
+| 6 | Mitglied bei Apple werden | 30 Min, dann warten | 99 US-Dollar im Jahr |
+| 7 | App bei Apple eintragen | 2 Stunden | 0 € |
+| 8 | Nachricht aufs Handy, wenn die App abstürzt | 20 Min | 0 € |
+| 9 | Bezahlen einschalten (viel später) | | Gewerbe |
 
 ## Teil 1: Neue Version auf die Website
 
@@ -34,7 +32,7 @@ Für Version 33 erledigt. Bei jeder neuen Version zeigt Claude dir die Bilder im
 
 ### 2. Regeln in Firebase eintragen
 
-Die Regeln schützen die Daten aller Nutzer. **Erst eintragen, wenn Version 33 auf der echten Website ist**, sonst sehen sich Freunde in der alten Version nicht mehr. Am besten am Computer.
+Die Regeln schützen die Daten aller Nutzer. Am 1. Januar kamen neue Regeln dazu: Nur bestätigte E-Mail-Adressen dürfen speichern, und Abstürze werden gemeldet. **Erst eintragen, wenn die neue Version auf der echten Website ist.** Am besten am Computer.
 
 1. `console.firebase.google.com` öffnen und anmelden.
 2. Dein Projekt „heimtraining“ öffnen.
@@ -53,7 +51,7 @@ Die Regeln schützen die Daten aller Nutzer. **Erst eintragen, wenn Version 33 a
 3. Name, Straße, **Postleitzahl und Ort** und die neue E-Mail eintragen, speichern. Bist du unter 18, tragen deine Eltern sich ein.
 4. Nur du trägst das ein, nicht Claude: Das Projekt auf GitHub ist öffentlich, dort dürfen die Angaben nicht hinein. Alle Rechtstexte holen sie sich danach von selbst.
 
-Das steht dann öffentlich in der App. Ohne Impressum lehnt Google die App ab.
+Das steht dann öffentlich in der App. Ohne Impressum lehnt Apple die App ab.
 
 ### 4. KI-Coach verbinden (kann warten)
 
@@ -64,7 +62,7 @@ Ohne diesen Schritt antwortet der Coach mit den eingebauten Antworten.
 3. Allem zustimmen und warten, bis eine Adresse erscheint. Sie endet auf `workers.dev`.
 4. Admin-App öffnen, oben „Echte Seite“, unten „Preise“. Bei „KI-Coach“ die Adresse einfügen und speichern.
 
-Hast du den Dienst schon eingerichtet, muss er nach dem Hochladen der neuen Version einmal erneuert werden. In der Android-App bleibt der KI-Chat aus, bis du ihn in der Admin-App unter „Preise“ einschaltest.
+Hast du den Dienst schon eingerichtet, muss er nach dem Hochladen der neuen Version einmal erneuert werden. In der App bleibt der KI-Chat aus, bis du ihn in der Admin-App unter „Preise“ einschaltest.
 
 ### 4a. Anmelden mit Google einschalten (zurückgestellt)
 
@@ -106,6 +104,8 @@ https://jarvis-sketch-ui.github.io/Heimtraining/test/admin/
 5. Auf „Speichern“ tippen. Es kann 5 Minuten bis ein paar Stunden dauern, bis es gilt.
 6. Links auf „Zielgruppe“. Steht dort „Wird getestet“, auf „App veröffentlichen“ tippen. Steht dort „In Produktion“, ist alles gut.
 
+**Für die iPhone-App** braucht es dazu eine zweite Kennung vom Typ „iOS“ und „Mit Apple anmelden“. Beides geht erst mit Schritt 6, die Anleitung steht in [IPHONE.md](IPHONE.md) ganz unten.
+
 Danach trägt Claude die Kennung ein, prüft alles und fragt dich vor dem Hochladen.
 
 **Dein eigenes Konto verbinden**
@@ -126,61 +126,42 @@ Tippst du in der App zuerst auf „Weiter mit Google“ und sie fragt „Neues K
 
 Zum Testen vor dem Play Store gibt es einen zweiten Paketnamen und Fingerabdruck. Den schickt dir Claude mit der Test-App.
 
-## Teil 2: Google Play Store
+## Teil 2: App Store
 
-### 5. Namen entscheiden
+### 5. App aufs eigene iPhone spielen und testen
 
-Claude hat Vorschläge geprüft. Schau selbst noch nach, ob dein Favorit frei ist: im Play Store, auf `register.dpma.de` und auf `tmdn.org/tmview`. Der Name im Store lässt sich später ändern, die technische Kennung der App **nie mehr**. Darum muss er vor Schritt 9 feststehen.
+Die App lief noch nie auf einem echten iPhone. Das ist der wichtigste Test. Mit Kabel und MacBook geht es kostenlos, Anleitung in [IPHONE.md](IPHONE.md), Weg 1. Dann ausprobieren und abhaken:
 
-### 6. Auf einem echten Android-Handy testen
+- [ ] Anmelden, deine Daten sind da
+- [ ] Ein Training starten, Sätze eintragen, Pause abwarten
+- [ ] Einen Lauf aufzeichnen, **Bildschirm aus**, 10 Minuten gehen, Strecke prüfen
+- [ ] Apple Health verbinden
+- [ ] Erinnerung einschalten und warten, bis sie kommt
+- [ ] Widget auf den Startbildschirm legen
+- [ ] **Kamera-Coach mit einem echten Skill**: Stimmt, was er sagt?
+- [ ] Mit einem Test-Konto: Konto löschen
 
-Die App lief noch nie auf einem echten Handy. Das ist der wichtigste Test.
+Was nicht klappt, als Bildschirmfoto in den Chat.
 
-1. Android-Handy ausleihen, ab Android 8.
-2. Die Datei, die auf `.apk` endet, aus dem Chat auf das Handy schicken und antippen.
-3. Android fragt, ob du Apps aus dieser Quelle erlaubst: ja. Warnt Google Play Protect: „Trotzdem installieren“.
-4. Ausprobieren und abhaken:
-   - [ ] Anmelden, deine Daten sind da
-   - [ ] Ein Training starten, Sätze eintragen, Pause abwarten
-   - [ ] Einen Lauf aufzeichnen, **Bildschirm aus**, 10 Minuten gehen, Strecke prüfen
-   - [ ] Erinnerung einschalten und warten, bis sie kommt. Beim Antippen muss die App aufgehen
-   - [ ] Health Connect verbinden: Coach, Körper
-   - [ ] Widget auf den Startbildschirm legen
-   - [ ] Mit einem Test-Konto: Konto löschen
-5. Was nicht klappt, als Bildschirmfoto in den Chat.
+### 6. Mitglied bei Apple werden
 
-### 7. Entwicklerkonto bei Google
+99 US-Dollar im Jahr. Bist du noch nicht volljährig, meldet sich ein Elternteil an. Was du genau auswählst, steht in [APPSTORE.md](APPSTORE.md), Punkt 2. Dort auch das Programm für kleine Firmen: Damit behält Apple nur 15 %, man muss sich aber extra dafür anmelden.
 
-Unter `play.google.com/console/signup`. Du brauchst:
+### 7. App bei Apple eintragen
 
-- ein Alter ab **18**. Bist du jünger, eröffnet ein Erwachsener das Konto auf seinen Namen
-- **25 US-Dollar** mit Kreditkarte oder Debitkarte, einmalig
-- einen Ausweis und ein Android-Handy (das geliehene reicht)
+Alle Antworten und Texte zum Kopieren stehen in [APPSTORE.md](APPSTORE.md), von oben nach unten. Das Passwort für das Prüfer-Konto kommt nur zu Apple, nie in dieses Projekt.
 
-Dein richtiger Name steht im Store, das lässt sich bei einem privaten Konto nicht ändern. Google prüft die Angaben, das kann einige Tage dauern. Was du genau auswählst, steht in [PLAYSTORE.md](PLAYSTORE.md), Punkt 2.
+### 8. Nachricht aufs Handy, wenn die App abstürzt
 
-### 8. Schlüssel für die App
-
-Jede Android-App wird mit einer Schlüssel-Datei unterschrieben. Claude erzeugt sie erst, wenn du Ja sagst. Du bekommst die Datei und ein Passwort. Speichere beides an zwei sicheren Orten und gib es niemandem.
-
-### 9. App bei Google eintragen
-
-Alle Antworten zum Kopieren stehen in [PLAYSTORE.md](PLAYSTORE.md), in der gleichen Reihenfolge wie bei Google. Texte und Bilder für den Store sind fertig. Selbst machen musst du:
-
-- ein kurzes Video vom Laufen mit dem geliehenen Handy (Anleitung in Punkt 4)
-- ein Test-Konto für die Prüfer. Das Passwort kommt nur zu Google, nie in dieses Projekt
-
-### 10. 12 Tester, 14 Tage lang
-
-Google verlangt das bei neuen privaten Konten. Frag 15 bis 20 Leute mit Android-Handy, denn es müssen immer mindestens 12 dabei bleiben. Eine fertige Nachricht zum Verschicken steht in PLAYSTORE.md, Punkt 7. Danach fragt Google nach deinen Erfahrungen, auch dafür gibt es Vorlagen.
+Abstürze siehst du nach Schritt 2 in der Master-App. Für die Nachricht aufs Handy braucht es den kleinen Dienst aus [`server/kauf/README.md`](../server/kauf/README.md) bei Cloudflare. Danach die Master-App auf den Startbildschirm legen, von dort öffnen und bei den Abstürzen auf „Einschalten“ tippen.
 
 ## Teil 3: Viel später
 
-### 11. Bezahlen einschalten
+### 9. Bezahlen einschalten
 
-Am Anfang ist alles kostenlos. Zum Geldverdienen brauchst du ein Gewerbe (unter 18 über deine Eltern) und ein paar Einstellungen bei Google und Cloudflare, etwa zwei Stunden. Der Dienst selbst kostet nichts, Google behält von jedem Abo zurzeit 15 %. Die sieben Schritte stehen in [`server/kauf/README.md`](../server/kauf/README.md). Der Schalter ist danach in der Admin-App unter „Preise“.
+Am Anfang ist alles kostenlos. Zum Geldverdienen brauchst du ein Gewerbe (unter 18 über deine Eltern) und ein paar Einstellungen bei Apple und Cloudflare. Der Dienst selbst kostet nichts. Der Teil für Apple fehlt darin noch, den baut Claude vorher. Die sieben Schritte stehen in [`server/kauf/README.md`](../server/kauf/README.md). Der Schalter ist danach in der Admin-App unter „Preise“.
 
 ## Noch offen und wichtig
 
 - Die Rechtstexte hat noch niemand geprüft, der sich mit Recht auskennt.
-- Entscheide, ob die App ab 13 oder erst ab 16 sein soll. Ab 16 ist einfacher, weil dann niemand das Okay der Eltern braucht. Sag es Claude vor Schritt 9.
+- Entscheide, ob die App ab 13 oder erst ab 16 sein soll. Ab 16 ist einfacher, weil dann niemand das Okay der Eltern braucht. Sag es Claude vor Schritt 7.

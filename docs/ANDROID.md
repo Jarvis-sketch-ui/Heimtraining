@@ -49,3 +49,51 @@ Ordner `android-app/`, gebaut mit Capacitor 9. Kennung `io.github.jarvissketchui
 - Formulare: Datensicherheit, Gesundheits-Apps mit Health Connect ([Quelle](https://support.google.com/googleplay/android-developer/answer/12991134)), Dienst im Vordergrund mit Standort, Zielgruppe ab 13, Altersfreigabe.
 - Texte liegen in `werkstatt/playstore/texte/`, `python3 werkstatt/playstore/pruefen.py` prüft Texte und Bilder. Symbol, Titelbild und acht Bildschirmfotos liegen in `werkstatt/playstore/bilder/`.
 - Empfehlung: kostenlos starten, Bezahlen später.
+
+# Schritte des Nutzers für Google Play (liegt still, aus SELBER-MACHEN.md)
+
+### 5. Namen entscheiden
+
+Claude hat Vorschläge geprüft. Schau selbst noch nach, ob dein Favorit frei ist: im Play Store, auf `register.dpma.de` und auf `tmdn.org/tmview`. Der Name im Store lässt sich später ändern, die technische Kennung der App **nie mehr**. Darum muss er vor Schritt 9 feststehen.
+
+### 6. Auf einem echten Android-Handy testen
+
+Die App lief noch nie auf einem echten Handy. Das ist der wichtigste Test.
+
+1. Android-Handy ausleihen, ab Android 8.
+2. Die Datei, die auf `.apk` endet, aus dem Chat auf das Handy schicken und antippen.
+3. Android fragt, ob du Apps aus dieser Quelle erlaubst: ja. Warnt Google Play Protect: „Trotzdem installieren“.
+4. Ausprobieren und abhaken:
+   - [ ] Anmelden, deine Daten sind da
+   - [ ] Ein Training starten, Sätze eintragen, Pause abwarten
+   - [ ] Einen Lauf aufzeichnen, **Bildschirm aus**, 10 Minuten gehen, Strecke prüfen
+   - [ ] Erinnerung einschalten und warten, bis sie kommt. Beim Antippen muss die App aufgehen
+   - [ ] Health Connect verbinden: Coach, Körper
+   - [ ] Widget auf den Startbildschirm legen
+   - [ ] Mit einem Test-Konto: Konto löschen
+5. Was nicht klappt, als Bildschirmfoto in den Chat.
+
+### 7. Entwicklerkonto bei Google
+
+Unter `play.google.com/console/signup`. Du brauchst:
+
+- ein Alter ab **18**. Bist du jünger, eröffnet ein Erwachsener das Konto auf seinen Namen
+- **25 US-Dollar** mit Kreditkarte oder Debitkarte, einmalig
+- einen Ausweis und ein Android-Handy (das geliehene reicht)
+
+Dein richtiger Name steht im Store, das lässt sich bei einem privaten Konto nicht ändern. Google prüft die Angaben, das kann einige Tage dauern. Was du genau auswählst, steht in [PLAYSTORE.md](PLAYSTORE.md), Punkt 2.
+
+### 8. Schlüssel für die App
+
+Jede Android-App wird mit einer Schlüssel-Datei unterschrieben. Claude erzeugt sie erst, wenn du Ja sagst. Du bekommst die Datei und ein Passwort. Speichere beides an zwei sicheren Orten und gib es niemandem.
+
+### 9. App bei Google eintragen
+
+Alle Antworten zum Kopieren stehen in [PLAYSTORE.md](PLAYSTORE.md), in der gleichen Reihenfolge wie bei Google. Texte und Bilder für den Store sind fertig. Selbst machen musst du:
+
+- ein kurzes Video vom Laufen mit dem geliehenen Handy (Anleitung in Punkt 4)
+- ein Test-Konto für die Prüfer. Das Passwort kommt nur zu Google, nie in dieses Projekt
+
+### 10. 12 Tester, 14 Tage lang
+
+Google verlangt das bei neuen privaten Konten. Frag 15 bis 20 Leute mit Android-Handy, denn es müssen immer mindestens 12 dabei bleiben. Eine fertige Nachricht zum Verschicken steht in PLAYSTORE.md, Punkt 7. Danach fragt Google nach deinen Erfahrungen, auch dafür gibt es Vorlagen.

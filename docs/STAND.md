@@ -47,10 +47,11 @@ Wunsch: Diagramme nie verstecken, die wichtigste Zahl steht dabei, Einzelheiten 
 Dazu im Chat gewünscht:
 
 - Kamera-Coach für Skills: **fertig, noch nicht hochgeladen.** Gehört zu Pro (`kamera`). Siehe „Kamera-Coach“ in `docs/TECHNIK.md`. Nur mit der 3D-Person geprüft, nie mit echten Menschen.
-- Widgets: **Code fertig**, Prüfung auf GitHubs Mac siehe `docs/IPHONE.md`. Anleitung in der App unter Einstellungen, Training (nur iPhone).
+- Widgets: **fertig**, auf GitHubs Mac gebaut und im Simulator auf dem Startbildschirm geprüft (1. Januar). Nie auf einem echten iPhone. Anleitung in der App unter Einstellungen, Training (nur iPhone).
 - Anmelden mit Apple und Google: **fertig, unsichtbar**, bis `APPLE_ID` und `GOOGLE_IOS` gesetzt sind. Nie mit echtem Apple oder Google gelaufen.
 - E-Mail-Bestätigung, Anmeldung auf jeder privaten Seite, Nachricht bei Abstürzen: **fertig.** Der Nutzer muss noch die neuen Datenbank-Regeln in Firebase einfügen. Für die Nachricht aufs Handy braucht es den Kauf-Dienst bei Cloudflare.
 - Dranbleiben und Nachrichten: Vorschlag ist beim Nutzer (gleiches Blatt). Gebaut wird erst nach der Antwort.
+- Lücke geschlossen: Wer abgemeldet trainiert und sich wieder anmeldet, wird gefragt, ob es ins Konto soll (`gastMerk`, `gastNeu`, `gastHol`, Test `neu33/gast.py`). Es kommt nur dazu, nichts wird überschrieben.
 - Ganzer Code als Paket: `python3 werkstatt/code-paket/packen.py <ordner>`.
 
 ## Fertig in Version 34
