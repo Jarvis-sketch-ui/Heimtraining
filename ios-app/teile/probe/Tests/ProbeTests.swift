@@ -173,8 +173,14 @@ final class ProbeTests: XCTestCase {
         NotificationCenter.default.post(name: Notification.Name("CapacitorOpenURLNotification"), object: ["url": URL(string: "mantaro://laufen")!])
         let kam = try await bis(5) { (try await self.js("return window.w") as? String) == "laufen" }
         XCTAssertTrue(kam, "Wunsch aus dem Link kam nicht an")
-        let o = try await ruf("Geraet", "widget", ["tag": "2026-12-26", "fertig": 1, "geplant": 3, "serie": 5, "text": "Noch 2 Sätze"])
+        let o = try await ruf("Geraet", "widget", ["tag": "2026-12-26", "fertig": 1, "geplant": 3, "serie": 5, "text": "Noch 2 Sätze", "essen": ["k": 1480, "kz": 2600]])
         XCTAssertNil(o["fehler"])
+        // Kommt es so im gemeinsamen Ordner an, wie das Widget es liest?
+        let ordner = try XCTUnwrap(FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.app.mantaro.probe"))
+        let stand = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: ordner.appendingPathComponent("widget.json"))) as? [String: Any])
+        XCTAssertEqual(stand["tag"] as? String, "2026-12-26")
+        XCTAssertEqual(stand["serie"] as? Int, 5)
+        XCTAssertEqual((stand["essen"] as? [String: Any])?["k"] as? Int, 1480)
         let sag = try await ruf("Geraet", "sag", ["t": "Hallo"])
         XCTAssertNil(sag["fehler"])
         let kaputt = try await ruf("Geraet", "speichern", ["name": "a.txt", "daten": "%%%kein base64"])

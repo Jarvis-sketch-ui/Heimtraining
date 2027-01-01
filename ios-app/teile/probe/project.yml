@@ -26,13 +26,14 @@ targets:
             UIWindowSceneSessionRoleApplication:
               - { UISceneConfigurationName: Standard, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).ProbeSzene }
         UIBackgroundModes: [location, audio]
+        MantaroGruppe: group.app.mantaro.probe
         NSLocationWhenInUseUsageDescription: Zum Prüfen der Läufe
         NSLocationTemporaryUsageDescriptionDictionary: { Lauf: Zum Prüfen der Läufe }
         NSHealthShareUsageDescription: Zum Prüfen von Apple Health
         NSHealthUpdateUsageDescription: Zum Prüfen von Apple Health
     entitlements:
       path: erzeugt/Probe.entitlements
-      properties: { com.apple.developer.healthkit: true }
+      properties: { com.apple.developer.healthkit: true, com.apple.security.application-groups: [group.app.mantaro.probe] }
     settings:
       base: { PRODUCT_BUNDLE_IDENTIFIER: app.mantaro.probe }
     dependencies:
