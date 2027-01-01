@@ -31,7 +31,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Mantaro erkennt mit der Kamera dein Essen und liest Strichcodes. Beim Training zählt sie auf Wunsch deine Wiederholungen. Die Bilder bleiben auf deinem iPhone.</string>
+	<string>Mantaro erkennt mit der Kamera dein Essen und liest Strichcodes. Beim Training zählt sie auf Wunsch deine Wiederholungen und korrigiert deine Haltung. Die Bilder bleiben auf deinem iPhone.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Mantaro liest zum Beispiel Schritte, Schlaf, Puls, Gewicht und Trainings und passt damit deinen Tag und deinen Plan an.</string>
 	<key>NSHealthUpdateUsageDescription</key>

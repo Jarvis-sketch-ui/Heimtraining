@@ -186,3 +186,14 @@
 - **Schrift:** Geist (OFL 1.1) liegt in `werkstatt/schrift/`. `bauen.py` setzt sie zwischen `/*SCHRIFT*/` und `/*ENDE-SCHRIFT*/` in `index.html` ein. Rechtsseiten und Master-App nutzen die Schrift des Systems.
 - **Diagrammfarben:** `--f1` bis `--f6`, hell und dunkel getrennt gewählt und auf Farbenblindheit geprüft. Fest pro Thema: Sätze f1, Wiederholungen f2, Woche und Eiweiß f3, Kohlenhydrate f4, Fett f5, Wasser, Schlaf und Gewicht f6. Violett nie direkt neben Blau.
 - **Große Schrift:** `platz()` setzt `--tk` (bremst Text in Kreisen und festen Feldern) und die Klassen `eng` und `riesig`. Neues immer mit `python3 neu33/schriftgroessen.py 390:1.4 390:2 320:1.3` prüfen. Mit `+` am Ende (`390:2+`) nur die Seiten mit allen Abschnitten aufgeklappt.
+
+## Kamera-Coach für Skills
+
+Handy hinstellen, üben, der Coach schaut zu: Er sagt Fehler an, färbt die Körperstelle im Bild und wertet danach aus. Alles rechnet auf dem Gerät.
+
+- Ablauf: Bild → `ki/koerper.js` (17 Körperpunkte) → `kMass` (Winkel und Neigungen) → `SkillCoach` (Ansagen) → `kamCoach` (Bild, Ton, Stimme) → `kamCoEnde` (Auswertung).
+- `KSK` beschreibt je Übung (Schlüssel wie in `CX`): `t` Halteübung, `h` Aufstell-Hinweis, `lage` ist die Person überhaupt in der Übung, `mit` Prüfpunkte die ganze Zeit, `tief` am Umkehrpunkt, `oben` in der Startposition, `lang` Mindestdauer, `um` Bild zusätzlich auf den Kopf gedreht rechnen. Reihenfolge der Prüfpunkte = Wichtigkeit, angesagt wird immer nur einer.
+- Das letzte Ergebnis steht in `S.cfg.set.kc_<übung>`, die Stimme in `S.cfg.set.kamton`.
+- Prüfstand: `node werkstatt/coach/test.mjs` spielt echte Messwerte der Körpererkennung durch. Die 3D-Person macht dafür jeden Skill einmal richtig und einmal falsch vor. Neue Messwerte: `werkstatt/coach/alle.sh <ordner>`, dann `daten.py <ordner>`. Im Browser mit Kamerafilm: `film.py` und `werkstatt/tests/neu33/kamera_coach.py`.
+- Was die Kamera von der Seite nicht sieht, steht in `BLIND` in `test.mjs` (zum Beispiel Knie nach innen, Blickrichtung). Dazu sagt der Coach nichts.
+- Nicht geprüft: echte Menschen vor einer echten Kamera. Die Grenzwerte stammen von der 3D-Person.
