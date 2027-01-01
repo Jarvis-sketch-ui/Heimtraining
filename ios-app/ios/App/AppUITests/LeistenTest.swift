@@ -116,4 +116,26 @@ final class LeistenTest: XCTestCase {
             app.activate(); sleep(2)
         }
     }
+
+    /// Legt das Widget wirklich auf den Startbildschirm. Findet sich der Weg dorthin nicht, zählt das nicht als Fehler, nur das Bild fehlt dann.
+    func test9Widget() throws {
+        start("seite"); sleep(4)
+        XCUIDevice.shared.press(.home); sleep(2)
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        sb.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.2); sleep(1)
+        func tipp(_ namen: [String]) -> Bool {
+            for n in namen { let k = sb.buttons[n].firstMatch; if k.waitForExistence(timeout: 3) { k.tap(); sleep(2); return true } }
+            bild("widget-weg-fehlt"); return false
+        }
+        guard tipp(["Edit", "Bearbeiten"]), tipp(["Add Widget", "Widget hinzufügen"]) else { throw XCTSkip("Weg zum Widget nicht gefunden") }
+        let suche = sb.searchFields.firstMatch
+        guard suche.waitForExistence(timeout: 5) else { bild("widget-weg-fehlt"); throw XCTSkip("Keine Suche") }
+        suche.tap(); suche.typeText("Mantaro"); sleep(3); bild("widget-suche")
+        let treffer = sb.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Mantaro' AND elementType != 49 AND elementType != 45")).allElementsBoundByIndex.last { $0.isHittable }
+        guard let treffer else { throw XCTSkip("Mantaro nicht in der Liste") }
+        treffer.tap(); sleep(3); bild("widget-auswahl")
+        let dazu = sb.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget' OR label CONTAINS 'Widget hinzufügen'")).firstMatch
+        guard dazu.waitForExistence(timeout: 4) else { throw XCTSkip("Kein Knopf zum Hinzufügen") }
+        dazu.tap(); sleep(3); XCUIDevice.shared.press(.home); sleep(3); bild("widget-startbildschirm")
+    }
 }

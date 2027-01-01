@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-h/bQzbAZSKS1e1mz+mgMhwnWewfMAeoldn+NeO3QA8w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-sunf1jSmxuznqGWbWdLu0jlxfzMMU8iJ1lyPSz+iMoc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9158,7 +9158,8 @@ function natPlan() {
 function natWidget() {
   const n = NAT(); if (!n) return; const t = today(), its = effItems(t), es = cache().byDay[t] || [], pl = its.reduce((a, it) => a + it.sets, 0), dn = its.reduce((a, it) => a + Math.min(it.sets, es.filter(e => e.p === it.id).length), 0); let w = '';
   if (!pl) for (let i = 1; i < 8; i++) if (plannedOn(addDays(t, i))) { w = 'Nächstes Training: ' + (i === 1 ? 'morgen' : DAYS_L[wd(addDays(t, i))]); break; }
-  n.widget({ tag: t, fertig: pl ? dn : es.length, geplant: pl, serie: streaks().cur, text: w });
+  const G = !ohneG(S.cfg) && !bAus('food') && nutGoals(t), T = G && fTot(t), woche = Array.from({ length: 8 }, (_, i) => { const d = addDays(t, i), L = plannedOn(d) ? effItems(d) : []; return { d, s: L.reduce((a, it) => a + it.sets, 0), u: L.slice(0, 3).map(it => exBy(it.x).name) }; });
+  n.widget({ tag: t, fertig: pl ? dn : es.length, geplant: pl, serie: streaks().cur, text: w, woche, essen: G ? { k: Math.round(T.k), kz: Math.round(G.kcal), p: Math.round(T.p), pz: Math.round(G.p), w: Math.round(wDay(t)), wz: Math.round(G.w) } : null });
 }
 let natT = 0; function natNach() { if (!NAT()) return; clearTimeout(natT); natT = setTimeout(() => { try { natWidget(); natPlan(); hcSchreib(); } catch (e) { console.warn(e); } }, 2500); }
 /* ---------- Health Connect: die Sammelstelle von Android für Gesundheitsdaten (früher Google Fit) ---------- */

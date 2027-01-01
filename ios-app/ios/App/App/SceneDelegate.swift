@@ -8,6 +8,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
         if let kurz = options.shortcutItem { StartPlugin.melde(kurz.type) } // vor der Seite, dann findet sie den Wunsch beim Start
+        if let link = options.urlContexts.first { Self.widget(link.url) }
         let fenster = UIWindow(windowScene: scene)
         fenster.rootViewController = HauptAnsicht()
         window = fenster
@@ -20,7 +21,17 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         completionHandler(true)
     }
 
-    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) { SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts) }
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        if let link = URLContexts.first, Self.widget(link.url) { return }
+        SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+    }
+
+    /// Tipp auf ein Widget: mantaro-widget://training, essen oder heute
+    @discardableResult private static func widget(_ url: URL) -> Bool {
+        guard url.scheme == "mantaro-widget" else { return false }
+        if let w = url.host, w != "heute" { StartPlugin.melde(w) }
+        return true
+    }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) { SceneDelegateProxy.shared.scene(scene, continue: userActivity) }
 }

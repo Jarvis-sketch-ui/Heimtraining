@@ -1,6 +1,8 @@
 #if DEBUG
+import SwiftUI
 import UIKit
 import WebKit
+import WidgetKit
 
 /// Nur beim Ausprobieren im Simulator, nie in der echten App. Mit der Startangabe „-HTProbe wert“ zeigt www/probe.js die Leiste mit Beispieldaten.
 /// „umkehr“ misst dazu, ob sich die Leiste mitten in der Bewegung ohne Sprung umkehren lässt.
@@ -10,7 +12,31 @@ enum Probe {
     static func los(_ seite: WKWebView?) {
         guard let wert, let daten = try? JSONEncoder().encode([wert]), let text = String(data: daten, encoding: .utf8) else { return }
         seite?.configuration.userContentController.addUserScript(WKUserScript(source: "window.HT_PROBE = \(text)[0];", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if wert == "widget" { DispatchQueue.main.asyncAfter(deadline: .now() + 6) { widgets(seite) } }
         if wert == "umkehr" { DispatchQueue.main.asyncAfter(deadline: .now() + 14) { messen(seite) } }
+    }
+
+    /// Alle Widgets in ihrer echten Größe auf einer Seite, dazu der Stand, den die Seite hingelegt hat
+    private static func widgets(_ seite: WKWebView?) {
+        let da = Stand.lies(); print("PROBE widget Stand", da.tag, da.fertig, da.geplant, da.serie, da.woche.count, da.essen.map { "\($0.k)/\($0.kz) \($0.w)/\($0.wz)" } ?? "kein Essen")
+        let morgen = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date(), dann = da.fuer(morgen)
+        print("PROBE widget morgen", dann.tag, dann.fertig, dann.geplant, dann.serie)
+        var ruhe = Stand.muster; ruhe.geplant = 0; ruhe.fertig = 0; ruhe.woche = [Stand.Tag(d: Stand.name(morgen), s: 9, u: [])]
+        let v = UIHostingController(rootView: Tafel(s: .muster, ruhe: ruhe, echt: da)); v.modalPresentationStyle = .fullScreen
+        seite?.window?.rootViewController?.present(v, animated: false)
+    }
+
+    private struct Tafel: View {
+        @Environment(\.colorScheme) private var schema
+        let s: Stand, ruhe: Stand, echt: Stand
+        private func karte<V: View>(_ b: CGFloat, _ v: V) -> some View { v.padding(16).frame(width: b, height: 164).background(Farbe.grund(schema)).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
+        var body: some View {
+            VStack(spacing: 12) {
+                HStack(spacing: 12) { karte(164, HeuteAnsicht(s: s, art: .systemSmall)); karte(164, EssenAnsicht(s: s, art: .systemSmall)) }
+                karte(340, HeuteAnsicht(s: s, art: .systemMedium)); karte(340, EssenAnsicht(s: s, art: .systemMedium))
+                HStack(spacing: 12) { karte(164, HeuteAnsicht(s: ruhe, art: .systemSmall)); karte(164, HeuteAnsicht(s: echt, art: .systemSmall)) }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.gray.opacity(0.45))
+        }
     }
 
     private static var messer: Messer?

@@ -28,6 +28,14 @@
 		4D414E540000000000001020 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000002020 /* InfoPlist.xcstrings */; };
 		4D414E540000000000001021 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000002021 /* PrivacyInfo.xcprivacy */; };
 		4D414E540000000000003002 /* LeistenTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000003001 /* LeistenTest.swift */; };
+		4D414E540000000000004010 /* Stand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004001 /* Stand.swift */; };
+		4D414E540000000000004011 /* Ansichten.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004002 /* Ansichten.swift */; };
+		4D414E540000000000004012 /* MantaroWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004003 /* MantaroWidget.swift */; };
+		4D414E540000000000004013 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004004 /* Assets.xcassets */; };
+		4D414E540000000000004014 /* MantaroWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004007 /* MantaroWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4D414E540000000000004015 /* Stand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004001 /* Stand.swift */; };
+		4D414E540000000000004016 /* Ansichten.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004002 /* Ansichten.swift */; };
+		4D414E540000000000004017 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004004 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +63,13 @@
 		4D414E540000000000002022 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		4D414E540000000000003001 /* LeistenTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeistenTest.swift; sourceTree = "<group>"; };
 		4D414E540000000000003003 /* AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D414E540000000000004001 /* Stand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stand.swift; sourceTree = "<group>"; };
+		4D414E540000000000004002 /* Ansichten.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ansichten.swift; sourceTree = "<group>"; };
+		4D414E540000000000004003 /* MantaroWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MantaroWidget.swift; sourceTree = "<group>"; };
+		4D414E540000000000004004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4D414E540000000000004005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4D414E540000000000004006 /* MantaroWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MantaroWidget.entitlements; sourceTree = "<group>"; };
+		4D414E540000000000004007 /* MantaroWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MantaroWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,7 +80,28 @@
 			remoteGlobalIDString = 504EC3031FED79650016851F;
 			remoteInfo = App;
 		};
+		4D414E540000000000004020 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D414E540000000000004030;
+			remoteInfo = MantaroWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4D414E540000000000004021 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4D414E540000000000004014 /* MantaroWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		504EC3011FED79650016851F /* Frameworks */ = {
@@ -83,6 +119,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4D414E540000000000004022 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -91,6 +134,7 @@
 			children = (
 				504EC3061FED79650016851F /* App */,
 				4D414E540000000000003004 /* AppUITests */,
+				4D414E540000000000004008 /* MantaroWidget */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -100,6 +144,7 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				4D414E540000000000003003 /* AppUITests.xctest */,
+				4D414E540000000000004007 /* MantaroWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -140,6 +185,19 @@
 			path = AppUITests;
 			sourceTree = "<group>";
 		};
+		4D414E540000000000004008 /* MantaroWidget */ = {
+			isa = PBXGroup;
+			children = (
+				4D414E540000000000004001 /* Stand.swift */,
+				4D414E540000000000004002 /* Ansichten.swift */,
+				4D414E540000000000004003 /* MantaroWidget.swift */,
+				4D414E540000000000004004 /* Assets.xcassets */,
+				4D414E540000000000004005 /* Info.plist */,
+				4D414E540000000000004006 /* MantaroWidget.entitlements */,
+			);
+			path = MantaroWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -150,10 +208,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				4D414E540000000000004021 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4D414E540000000000004023 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -181,6 +241,23 @@
 			productReference = 4D414E540000000000003003 /* AppUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		4D414E540000000000004030 /* MantaroWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D414E540000000000004031 /* Build configuration list for PBXNativeTarget "MantaroWidget" */;
+			buildPhases = (
+				4D414E540000000000004024 /* Sources */,
+				4D414E540000000000004022 /* Frameworks */,
+				4D414E540000000000004025 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MantaroWidget;
+			productName = MantaroWidget;
+			productReference = 4D414E540000000000004007 /* MantaroWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -198,6 +275,10 @@
 					4D414E540000000000003005 = {
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = 504EC3031FED79650016851F;
+					};
+					4D414E540000000000004030 = {
+						CreatedOnToolsVersion = 27.0;
+						ProvisioningStyle = Automatic;
 					};
 				};
 			};
@@ -219,6 +300,7 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				4D414E540000000000003005 /* AppUITests */,
+				4D414E540000000000004030 /* MantaroWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -239,6 +321,7 @@
 				4D414E540000000000001013 /* mensch.icon in Resources */,
 				4D414E540000000000001020 /* InfoPlist.xcstrings in Resources */,
 				4D414E540000000000001021 /* PrivacyInfo.xcprivacy in Resources */,
+				4D414E540000000000004017 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -246,6 +329,14 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D414E540000000000004025 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D414E540000000000004013 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -264,6 +355,8 @@
 				4D414E540000000000001003 /* StartPlugin.swift in Sources */,
 				4D414E540000000000001004 /* SymbolPlugin.swift in Sources */,
 				4D414E540000000000001005 /* Probe.swift in Sources */,
+				4D414E540000000000004015 /* Stand.swift in Sources */,
+				4D414E540000000000004016 /* Ansichten.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -275,6 +368,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4D414E540000000000004024 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D414E540000000000004010 /* Stand.swift in Sources */,
+				4D414E540000000000004011 /* Ansichten.swift in Sources */,
+				4D414E540000000000004012 /* MantaroWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -282,6 +385,11 @@
 			isa = PBXTargetDependency;
 			target = 504EC3031FED79650016851F /* App */;
 			targetProxy = 4D414E54000000000000300D /* PBXContainerItemProxy */;
+		};
+		4D414E540000000000004023 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D414E540000000000004030 /* MantaroWidget */;
+			targetProxy = 4D414E540000000000004020 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -413,6 +521,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 36;
+				HT_GRUPPE = group.app.mantaro.test;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -436,6 +545,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 36;
+				HT_GRUPPE = group.app.mantaro;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -481,6 +591,54 @@
 			};
 			name = Release;
 		};
+		4D414E540000000000004032 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MantaroWidget/MantaroWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				HT_GRUPPE = group.app.mantaro.test;
+				INFOPLIST_FILE = MantaroWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.mantaro.test.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4D414E540000000000004033 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MantaroWidget/MantaroWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				HT_GRUPPE = group.app.mantaro;
+				INFOPLIST_FILE = MantaroWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.mantaro.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -507,6 +665,15 @@
 			buildConfigurations = (
 				4D414E54000000000000300A /* Debug */,
 				4D414E54000000000000300B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D414E540000000000004031 /* Build configuration list for PBXNativeTarget "MantaroWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D414E540000000000004032 /* Debug */,
+				4D414E540000000000004033 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

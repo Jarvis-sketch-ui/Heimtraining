@@ -1,5 +1,6 @@
 import Capacitor
 import UIKit
+import WidgetKit
 
 /// Kleine Helfer: Bildschirm anlassen, vorlesen, Dateien speichern, Einstellungen öffnen, Schnellstart, hell oder dunkel
 @objc(GeraetPlugin)
@@ -75,14 +76,20 @@ public class GeraetPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    // MARK: Widget (kommt später)
+    // MARK: Widget
 
-    /// Der Stand von heute, damit ein Widget ihn später anzeigen kann. Er liegt nur auf dem iPhone.
+    /// Der Stand von heute für die Widgets. Er liegt nur auf dem iPhone, im gemeinsamen Ordner von App und Widget.
     @objc func widget(_ call: CAPPluginCall) {
-        let o: [String: Any] = ["tag": call.getString("tag", ""), "fertig": call.getInt("fertig", 0), "geplant": call.getInt("geplant", 0), "serie": call.getInt("serie", 0), "text": String(call.getString("text", "").prefix(60))]
+        var o: [String: Any] = [:]
+        for k in ["tag", "fertig", "geplant", "serie", "woche", "essen"] { if let w = call.options[k], !(w is NSNull) { o[k] = w } }
+        guard JSONSerialization.isValidJSONObject(o), let g = Bundle.main.object(forInfoDictionaryKey: "MantaroGruppe") as? String,
+              let ordner = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: g) else { return call.reject("Der gemeinsame Ordner für die Widgets fehlt.", "fehlt") }
         do {
-            let u = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true).appendingPathComponent("widget.json")
-            try JSONSerialization.data(withJSONObject: o).write(to: u, options: .atomic)
+            let neu = try JSONSerialization.data(withJSONObject: o, options: .sortedKeys), u = ordner.appendingPathComponent("widget.json")
+            if (try? Data(contentsOf: u)) != neu { // nur neu malen, wenn sich etwas geändert hat: iOS zählt mit
+                try neu.write(to: u, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                WidgetCenter.shared.reloadAllTimelines()
+            }
             call.resolve()
         } catch { call.reject("Der Stand für das Widget konnte nicht gespeichert werden.", nil, error) }
     }
