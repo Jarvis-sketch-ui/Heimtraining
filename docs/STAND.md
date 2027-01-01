@@ -1,4 +1,4 @@
-# Stand vom 27. Dezember 2026
+# Stand vom 1. Januar 2027
 
 | Wo | Version |
 |---|---|
@@ -25,6 +25,16 @@ App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt
 - Sichtbare Version zählt ab dem App Store 1.0, 1.1, 2.0 (`VER`), `APP_VER` bleibt die ganze Zahl für Updates
 - „Das ist neu“ verkauft: Nutzen statt Technik, höchstens fünf Punkte, Rest als „Kleine Fehler behoben“
 - Einstellungen und Listen als ruhige Zeilen mit Pfeil, Varianten nur mit Prozent in Grün und Rot, Haken und Brummen nach jedem Satz, flaches Wasserglas, weiche Ecken wie bei Apple, Person mit mehr Punkten
+
+## Dazu am 1. Januar, noch nicht auf der Testseite
+
+Wunsch: Diagramme nie verstecken, die wichtigste Zahl steht dabei, Einzelheiten kommen erst beim Antippen, kurze Texte.
+
+- Baustein `dk(k, name, wert, diagramm, mehr)` in `index.html`: Karte mit Name und wichtigstem Wert, das Diagramm immer sichtbar, `mehr` klappt auf (gleicher Speicher wie `falt`, `set.st_<k>`).
+- Statistik: Ziel, Kalender, Wochenrückblick (Säulen gegen die Woche davor), Muskelring, Monatsziele, Rang, Gewicht, Schlaf, Laufen und Maße stehen offen da. Ohne Werte oder gesperrt bleibt eine Zeile. Die doppelte Rekord-Liste ist weg.
+- Plan und Heute: „Diese Woche“ ist immer da. Rekorde: kleine Kurve in jeder Zeile.
+- Coach: BMI steht offen unter „Körper“, Form, Gleichgewicht und Leichte Woche zeigen nur das Wichtigste, lange Texte sind gekürzt oder eingeklappt.
+- iPhone-Prüfung: Apple Health war im frischen Simulator nicht wach, jetzt wird es vorher geöffnet und einmal neu versucht.
 
 ## Fertig in Version 34
 

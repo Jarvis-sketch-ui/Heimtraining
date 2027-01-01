@@ -44,6 +44,14 @@ final class ProbeUITests: XCTestCase {
 
     func test2Health() {
         app.webViews.buttons["Muster erlauben"].tap()
+        // In einem frisch gestarteten Simulator ist Apple Health manchmal noch nicht wach und zeigt das erste Fenster nie. Dann einmal neu starten
+        if !fenster.waitForExistence(timeout: 45) {
+            print("PROBE Apple Health: zweiter Versuch")
+            app.terminate()
+            app.launch()
+            XCTAssertTrue(app.webViews.buttons["Muster erlauben"].waitForExistence(timeout: 30))
+            app.webViews.buttons["Muster erlauben"].tap()
+        }
         erlaube()
         tipp2("gelegt")
         // Wie in der echten App: erst nur lesen, später auch eintragen, danach noch einmal neu verbinden
@@ -72,9 +80,12 @@ final class ProbeUITests: XCTestCase {
         print("PROBE Antwort", t.label)
     }
 
+    /// Der erste Knopf im Fenster von Apple Health
+    private var fenster: XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label IN %@", "UIA.Health.AuthSheet.AllCategoryButton", ["Turn On All", "Alle aktivieren"])).firstMatch }
+
     /// Das Fenster von Apple Health: alles einschalten und erlauben. Die Namen wechseln mit der iOS-Version.
     private func erlaube() {
-        let alle = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label IN %@", "UIA.Health.AuthSheet.AllCategoryButton", ["Turn On All", "Alle aktivieren"])).firstMatch
+        let alle = fenster
         if !alle.waitForExistence(timeout: 60) { lage(); let b = XCUIApplication(bundleIdentifier: "com.apple.springboard"); print("PROBE Lage System", b.alerts.allElementsBoundByIndex.map { $0.label }); return XCTFail("Das Fenster von Apple Health kam nicht") }
         alle.tap()
         // Seit iOS 27 ist der Knopf zum Bestätigen nicht immer als Knopf gemeldet und kann erst am Ende der Liste stehen

@@ -17,7 +17,7 @@ JS = """window.H={leer(cfg){const t=__t;t.S={cfg:t.normCfg(Object.assign({set:{t
  basis(n,ohne,cfg){H.leer(Object.assign({plan:{0:[{id:'a',x:'pu',sets:3,target:22}],4:[{id:'b',x:'pu',sets:3,target:22}]}},cfg||{}));for(let i=n;i>=(ohne||0);i--){const d=__t.addDays(__t.today(),-i),w=__t.wd(d);if(w==0||w==4)for(let k=0;k<3;k++)H.satz(d,'pu',22,w?'b':'a',2)}},
  stand(n){const t=__t,b=t.badgeStats(),s=t.streaks(),T={};for(let i=1;i<=(n||80);i++){const d=t.addDays(t.today(),-i);T[d]=t.dayStatus(d)+(t.plannedOn(d)>0?'+':'')}return JSON.stringify({cur:s.cur,max:s.max,voll:b.full,woche:b.pweek,p:t.xpInfo().p,T})},
  tage(){return __t.S.cfg.set.tage}};"""
-JS = JS.replace('FALT', json.dumps(re.findall(r"\bfalt\('(\w+)'", open('int.html', encoding='utf-8').read()))) # alle Abschnitte im Fortschritt sind aufgeklappt
+JS = JS.replace('FALT', json.dumps(re.findall(r"\b(?:falt|dk)\('(\w+)'", open('int.html', encoding='utf-8').read()))) # alle Abschnitte im Fortschritt sind aufgeklappt
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     c = b.new_context(viewport={"width": 390, "height": 844}, timezone_id='Europe/Berlin', locale='de-DE', color_scheme='dark', bypass_csp=True); c.add_init_script(UHR)

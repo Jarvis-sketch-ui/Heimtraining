@@ -64,6 +64,8 @@ jobs:
           probe() { perl -e 'alarm shift; exec @ARGV' 1300 xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$1" -derivedDataPath "$RUNNER_TEMP/probe" -parallel-testing-enabled NO -collect-test-diagnostics never -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 "${@:2}" 2>&1 | tee -a "$RUNNER_TEMP/proben.log" | grep --line-buffered -E "PROBE|Test Case|error:|To Native.*Abo|\*\* " | cut -c1-600 || F=1; }
           # Der allererste Kauf in einem frischen Simulator bleibt oft hängen, danach geht es. Darum einmal vorab, ohne Wertung
           echo 'PROBE Aufwärmen, zählt nicht'; probe "$ID" -only-testing:ProbeTests/ProbeTests/testAboPreiseUndKauf; F=; rm -f "$RUNNER_TEMP/proben.log"; echo 'PROBE Jetzt zählt es'
+          # Auch Apple Health schläft in einem frischen Simulator noch. Einmal öffnen weckt es
+          xcrun simctl launch "$ID" com.apple.Health || true; sleep 20; xcrun simctl terminate "$ID" com.apple.Health || true
           probe "$ID"
           if grep -q "test2Health.*failed" "$RUNNER_TEMP/proben.log"; then
             echo '--- Apple Health im System'
