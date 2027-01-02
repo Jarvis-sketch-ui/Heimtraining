@@ -33,7 +33,6 @@ Für die Antworten bist du verantwortlich. Ändert sich die App, müssen auch di
 
 **Nur du**
 
-- [ ] Alter festlegen: ab 13 oder ab 16 (Punkt 6)
 - [ ] Neue E-Mail-Adresse nur für die App
 - [ ] Impressum in der Admin-App ausfüllen
 - [ ] Mitglied werden, 99 US-Dollar im Jahr. Unter 18 macht das ein Elternteil
@@ -43,7 +42,6 @@ Für die Antworten bist du verantwortlich. Ändert sich die App, müssen auch di
 
 **Fehlt noch, macht Claude** (Stand 2. Januar 2027)
 
-- [ ] Bilder für den Store (Punkt 5)
 - [ ] Bezahlen über Apple (Punkt 11): Im Kauf-Dienst fehlt der Teil für Apple. Zum Start nicht nötig, dann ist alles frei
 
 **Fertig:** iPhone-App baut auf GitHubs Mac, Widgets, Apple Health, Texte für die Fragen vom iPhone, Datenschutz-Datei (`PrivacyInfo.xcprivacy`), Datenschutz und AGB mit iPhone-App, Store-Texte, kein Android und kein Google Play mehr in App und Rechtstexten.
@@ -194,7 +192,7 @@ Regeln dafür:
 
 ## 6. Altersfreigabe
 
-„App Information“, „Age Ratings“, „Set Up Age Ratings“. Apple hat seit 2026 neue Fragen und die Stufen 4+, 9+, 13+, 16+ und 18+. **Stand: fertig, bis auf deine Entscheidung am Ende.**
+„App Information“, „Age Ratings“, „Set Up Age Ratings“. Apple hat seit 2026 neue Fragen und die Stufen 4+, 9+, 13+, 16+ und 18+. **Stand: fertig.**
 
 | Frage | Antwort | Warum |
 |---|---|---|
@@ -221,10 +219,7 @@ Regeln dafür:
 
 „Made for Kids“ bleibt **aus**. Das geht nie mehr rückgängig.
 
-**Nur du: ab 13 oder ab 16?**
-
-- **Ab 13:** passt zu 13+. Weil es um Gesundheitsdaten geht, brauchen 13- bis 15-Jährige in Deutschland das Okay der Eltern. Die App fragt das, prüft es aber nicht.
-- **Ab 16:** der einfachere und sicherere Weg. Dann müssen Einwilligung, AGB und Beschreibung geändert werden, und hier wählst du „Override to Higher Age Rating“ und **16+**. Apple verlangt das, wenn die AGB ein höheres Alter nennen als das Ergebnis.
+**Entschieden am 2. Januar 2027: ab 16.** Einwilligung, Einrichtung, AGB und Datenschutz sagen das jetzt. Hier wählst du „Override to Higher Age Rating“ und **16+**. Apple verlangt das, weil die AGB ein höheres Alter nennen als das Ergebnis.
 
 **Prüft Apple das Alter?** In Brasilien, Australien, Singapur und einigen Staaten der USA gelten dafür eigene Gesetze. Für Deutschland, Österreich und die Schweiz nennt Apple auf der Seite dazu nichts. Es gibt eine Funktion von Apple, mit der eine App nach der Altersgruppe fragen kann („Declared Age Range“). Sie ist für Mantaro freiwillig.
 
@@ -327,7 +322,7 @@ Regeln von Apple für Gesundheitsdaten, die wir einhalten müssen:
 
 ## 11. Abos
 
-**Zum Start gibt es keine Abos, alles ist frei.** Dieser Teil gilt, wenn du Bezahlen einschaltest. In der iPhone-App dürfen Abos **nur über Apple** laufen. Stand: Texte fertig, Technik fehlt.
+**Zum Start gibt es keine Abos, alles ist frei.** In der App steht dann nirgends etwas von Plus, Pro oder Abo. Ein einziger Schalter bringt alles zurück: `config/app`, `ios.kauf` auf `true`. Dieser Teil gilt, wenn du Bezahlen einschaltest. In der iPhone-App dürfen Abos **nur über Apple** laufen. Stand: Texte fertig, Technik fehlt.
 
 **Gruppe:** eine einzige, damit niemand zwei Abos auf einmal kauft. Interner Name `Mantaro Abo`, sichtbarer Name `Mantaro Abo`.
 

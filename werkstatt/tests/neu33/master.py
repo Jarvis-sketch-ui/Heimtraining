@@ -116,7 +116,7 @@ def fremd(b):
 # Was in der Master-App eingestellt wird, muss in der App ankommen, und zwar nur auf der gewählten Seite
 def app(b):
     for env, v, wo in (('t', 'test_', 'test/'), ('l', '', '')):
-        n = 'Testseite: ' if env == 't' else 'Echte Seite: '; leer(); and_ = '' if v else 'test_'; lege(**{v + 'config/app': {'test': True, 'price': P0}, and_ + 'config/app': {'test': True, 'banner': 'ANDERE'}, f'{v}users/u1/docs/cfg': C0, f'{v}users/u2/docs/cfg': C0, f'{v}subs/u2': MEIN('u2', tier='pro', until=JETZT + 300 * TAG)}); vor = lies(and_ + 'config/app')
+        n = 'Testseite: ' if env == 't' else 'Echte Seite: '; leer(); and_ = '' if v else 'test_'; lege(**{v + 'config/app': {'test': True, 'price': P0, 'ios': {'kauf': True}}, and_ + 'config/app': {'test': True, 'banner': 'ANDERE'}, f'{v}users/u1/docs/cfg': C0, f'{v}users/u2/docs/cfg': C0, f'{v}subs/u2': MEIN('u2', tier='pro', until=JETZT + 300 * TAG)}); vor = lies(and_ + 'config/app')
         x = Seite(b, wo, 'u1'); ok(n + 'App läuft', x.sieht('Heute', '#page', 20000) and x.bis("()=>!!window.__db") , x.text('body')[:200]); x.pg.wait_for_timeout(500)
         a = Seite(b, 'admin/index.html', env=env); a.da(); a.tab('price'); a.wert('input[data-k="plus.0"]', '1,49'); a.k('[data-a=priceSave]'); a.toast('Gespeichert'); a.ruhe(); a.tab('feat'); a.k('[data-a=featSet][data-k=gps][data-v=free]'); a.toast('Geändert'); a.ruhe(); a.k('[data-a=featSet][data-k=kamera][data-v=plus]'); a.pg.wait_for_timeout(300); a.ruhe()
         a.tab('more'); a.wert('#ban', 'Am Samstag <b>Wartung</b>'); a.k('[data-a=banSave]'); a.toast('Gespeichert'); a.ruhe(); ganz = env == 't' # Impressum und Code nur einmal, der Weg ist derselbe

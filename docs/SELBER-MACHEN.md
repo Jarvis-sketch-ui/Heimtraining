@@ -164,4 +164,4 @@ Am Anfang ist alles kostenlos. Zum Geldverdienen brauchst du ein Gewerbe (unter 
 ## Noch offen und wichtig
 
 - Die Rechtstexte hat noch niemand geprüft, der sich mit Recht auskennt.
-- Entscheide, ob die App ab 13 oder erst ab 16 sein soll. Ab 16 ist einfacher, weil dann niemand das Okay der Eltern braucht. Sag es Claude vor Schritt 7.
+- Die App ist ab 16 (entschieden am 2. Januar 2027). In den Fragen von Apple wählst du deshalb 16+.

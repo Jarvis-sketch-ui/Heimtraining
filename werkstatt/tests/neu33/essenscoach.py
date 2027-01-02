@@ -5,7 +5,7 @@ BILD=sys.argv[1] if len(sys.argv)>1 else ''; SCHL=0
 def ok(n,x,i=''):
     global SCHL; SCHL+=not x; print(('ok     ' if x else 'FEHLER ')+n,'' if x else str(i)[:600],flush=True)
 D0=json.load(open('demo.json')); c=D0['cfg']; c['food']={}; c['water']={}; c['supp']=[]; c['suppLog']={}; c['prof']={'age':30,'h':175,'sex':'m'}; c['weight']=[{'d':'2026-12-20','kg':75}]
-def st(tier='pro',**k): x=copy.deepcopy(c); x.update(k); return {'test_users/u1/docs/cfg':x,'test_subs/u1':{'tier':tier,'until':9e12,'test':True,'uid':'u1'}}
+def st(tier='pro',**k): x=copy.deepcopy(c); x.update(k); return {'test_config/app':{'test':True,'ios':{'kauf':True}},'test_users/u1/docs/cfg':x,'test_subs/u1':{'tier':tier,'until':9e12,'test':True,'uid':'u1'}}
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--proxy-server=direct://"]); pg=b.new_page(); E=[]; pg.on('pageerror',lambda e:E.append(str(e))); pg.goto('http://localhost:8767/int.html'); pg.evaluate("localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999')"); pg.reload(); pg.wait_for_timeout(1200); ev=pg.evaluate
     ok('ohne Gewicht keine Vorschläge',ev("()=>__t.essVor(1)")is None); ev("()=>{const c=__t.S.cfg;c.weight=[{d:__t.today(),kg:75}];c.prof={age:30,h:175,sex:'m',hs:[]};c.set.es_x=0;__t.neu()}")

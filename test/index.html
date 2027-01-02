@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-pTKLOU8ya6pOTW1wp2OVMyv2E3+gV7FvHXXIjkvxlD4=' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-1A/p8KYhoN8aXx3/OdWL/mtRQ9LC/ktYQSwCWa9cocM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-pTKLOU8ya6pOTW1wp2OVMyv2E3+gV7FvHXXIjkvxlD4=' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-E+0z+bXi5eOrrZUyCAoCgzO7Y5sHK9+JGlJeAZ7qCeg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -698,7 +698,7 @@ body{--glass:color-mix(in srgb,var(--s1) var(--tone),var(--card))}
 #qm .ql{font-size:16px;font-weight:600;opacity:.8;margin:10px 2px 6px}
 #qm .glas-segment label{font-size:16px}
 #qm .t{display:block;width:100%;height:46px;font-weight:700;margin-top:10px}
-#qm .t:first-of-type{margin-top:18px}
+#qm .t:first-of-type{margin-top:18px}#qm .t[hidden]{display:none}
 #rest{position:fixed;overflow:visible;z-index:5;left:50%;bottom:calc(94px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:54px;padding:0 8px 0 20px;white-space:nowrap;font-weight:600}
 #rest[hidden]{display:none}
 #rest b{font:700 23px var(--round);font-variant-numeric:tabular-nums;min-width:56px}
@@ -1399,7 +1399,7 @@ body:is(.sheet-open,.wo-open,.zoom-open,.ul-open,.einr-open) #tipp{display:none}
   <p class="ql">Glas</p>
   <div data-glas-segment id="qm-gl"><label>Klar<input type="radio" name="qgl" value="Klar"></label><label>Normal<input type="radio" name="qgl" value="Normal"></label><label>Matt<input type="radio" name="qgl" value="Matt"></label></div>
   <button class="t" data-glas-taste data-glas-zu data-a="tab" data-t="more">Alle Einstellungen</button>
-  <button class="t" data-glas-taste data-glas-zu data-a="aboOpen">Abo</button>
+  <button class="t" id="qm-abo" data-glas-taste data-glas-zu data-a="aboOpen" hidden>Abo</button>
 </div>
 <div data-glas id="rest" role="timer" hidden><span></span><b></b><button class="rb" data-a="restAdd">+15 s</button><button class="rb rx" data-a="restStop" aria-label="Pause beenden">✕</button><i class="bar"></i></div>
 <div id="wo" role="dialog" aria-modal="true" aria-label="Trainingsmodus"></div>
@@ -2671,7 +2671,7 @@ function vMore() {
     ${web ? FB.user ? `<div>${fsym('person')}<span class="gmail">${esc(FB.user.email)}</span><button class="btn small" data-a="logout">Abmelden</button></div>` : `<div>${fsym('person')}<span class="fn">Nicht angemeldet</span><button class="btn small primary" data-a="fbLogin">Anmelden</button></div>` : ''}
     ${sy === 'ok' || sy === 'saving' ? '' : `<div class="gsync"><span><i class="dot ${syncLabels[sy][0]}"></i><b>${syncLabels[sy][1]}</b></span><p class="muted">${syncTxt}</p></div>`}
     ${z('gew', 'profile', 'Profil', P.age || P.h ? [P.age ? P.age + ' Jahre' : '', P.h ? P.h + ' cm' : ''].filter(Boolean).join(', ') : 'Eintragen')}
-    ${z('stern', 'aboOpen', 'Abo', natFrei() ? 'Alles frei' : tier() === 'free' ? 'Pro ansehen' : TIER_N[tier()] + (window.HT_SITE && APPC.admin ? ' (Admin)' : ''))}
+    ${natFrei() ? '' : z('stern', 'aboOpen', 'Abo', tier() === 'free' ? 'Pro ansehen' : TIER_N[tier()] + (window.HT_SITE && APPC.admin ? ' (Admin)' : ''))}
     ${z('uhr', 'uhrAuf', UHRN(), hkHat() ? 'Verbunden' : 'Verbinden')}
     ${z('frage', 'hiAuf', 'Hilfe und Führung')}</div>${FB.user ? gZeile() : ''}</article>
   <h2>Training</h2><article class="card glass"><div class="list">
@@ -2690,7 +2690,7 @@ function vMore() {
   <h2>Deine Daten</h2><article class="card glass"><div class="list">
     ${gc ? falt('e_ges', '<h2>Gesundheitsdaten</h2>' + gc.replace('<p class="label">Gesundheitsdaten</p>', ''), ohneG(S.cfg) ? 'Aus' : 'Erlaubt', 'herz') : ''}
     ${falt('e_sich', '<h2>Sicherung</h2>' + backupCard(), S.cfg.bk ? dm(S.cfg.bk) : 'Noch keine', 'sicher')}
-    ${window.HT_NEBEN && !window.HT_DEMO ? z('zurueck', 'vonVorn', 'Testseite von vorn beginnen') : ''}${window.HT_ART ? z('person', 'bspTog', window.HT_DEMO ? 'Beispiel-Konto verlassen' : 'Beispiel-Konto mit Pro ansehen') : ''}${window.HT_DEMO ? z('zurueck', 'demoAsk', 'Beispieldaten neu laden') : ''}${planEmpty() ? z('liste', 'sample', 'Beispielplan laden') : ''}
+    ${window.HT_NEBEN && !window.HT_DEMO ? z('zurueck', 'vonVorn', 'Testseite von vorn beginnen') : ''}${window.HT_ART ? z('person', 'bspTog', window.HT_DEMO ? 'Beispiel-Konto verlassen' : 'Beispiel-Konto ansehen') : ''}${window.HT_DEMO ? z('zurueck', 'demoAsk', 'Beispieldaten neu laden') : ''}${planEmpty() ? z('liste', 'sample', 'Beispielplan laden') : ''}
     ${rot('wipeAsk', 'Alle Daten löschen')}${web && FB.user ? rot('delAccAsk', 'Konto und Daten löschen') : ''}</div></article>
   <h2>Über Mantaro</h2><article class="card glass"><div class="list">
     ${window.HT_SITE && !window.HT_DEMO ? `<div>${fsym('frage')}<span class="fn">Fehler melden<small class="muted">Ohne deinen Namen und ohne deine Werte.</small></span><button class="btn small${ABST.an() ? ' primary' : ''}" aria-pressed="${ABST.an()}" aria-label="Fehler melden" data-a="abstTog">${ABST.an() ? 'An' : 'Aus'}</button></div>` : ''}
@@ -3492,8 +3492,8 @@ function medalsCard() {
 const APP_VER = 36, VER = '1.0', NEWS_KEY = 'heimtraining-seen';
 // Texte, die Lust machen: immer der Nutzen für den Menschen, höchstens fünf Punkte, Kleinkram als „Kleine Fehler behoben“. Nur, was stimmt. Dritter Wert 1: nur in der App
 const NEWS = [
-  { v: 36, n: '1.0', items: [['Dein Plan in einer Minute', 'Sag dem Coach, was du erreichen willst und was du zu Hause hast. Er baut dir daraus deinen eigenen Trainingsplan.'], ['Sieh genau, wie es geht', 'Eine 3D-Person macht dir die Übungen vor. Du siehst sofort, welche Muskeln gerade arbeiten.'], ['Deine Uhr denkt mit', 'Einmal mit Apple Health verbinden, danach kommt alles von selbst. Mit Pro weiß dein Coach sogar, wie gut du dich erholt hast.', 1], ['Ein Trainer, der dir zuschaut', 'Handy hinstellen und Skills üben. Mit Pro schaut der Kamera-Coach zu, sagt dir sofort, was du verbessern kannst, und zählt mit. Das Bild bleibt auf deinem Gerät.'], ['Nie mehr überlegen, was du isst', 'Schreib „Gulasch“ und dein Essen ist drin, mit allen Zutaten. Mit Pro schlägt dir der Coach Gerichte vor, die zu deinem Tag passen.']] },
-  { v: 35, items: [['Klarer und ruhiger', 'Jede Seite hat jetzt eine Hauptkarte. Alles andere klappt auf, wenn du es brauchst.'], ['Durchscheinende Karten', 'Hinter den Karten liegt weiches Licht in deiner Farbe. Unter Einstellungen, Aussehen kannst du sie auch ruhig oder ganz aus Glas haben.'], ['Abo auf einen Blick', 'Plus, Pro und Kostenlos nebeneinander zum Wischen. Du testest 14 Tage kostenlos.'], ['Jede Übung wird vorgemacht', 'Über 40 weitere Übungen haben jetzt Bild und Bewegung, auch mit Hanteln, Rucksack und Band.'], ['Eine leichtere Frage nach dem Satz', 'Du tippst an, wie viele du noch geschafft hättest. Der Coach beachtet dabei, ob der Satz am Anfang oder am Ende kam.'], ['Muskeln sehen', 'Die Person zeigt ihren Körper wie im Anatomie-Buch. Was arbeitet, leuchtet rot.']] },
+  { v: 36, n: '1.0', items: [['Dein Plan in einer Minute', 'Sag dem Coach, was du erreichen willst und was du zu Hause hast. Er baut dir daraus deinen eigenen Trainingsplan.'], ['Sieh genau, wie es geht', 'Eine 3D-Person macht dir die Übungen vor. Du siehst sofort, welche Muskeln gerade arbeiten.'], ['Deine Uhr denkt mit', 'Einmal mit Apple Health verbinden, danach kommt alles von selbst. Dein Coach weiß sogar, wie gut du dich erholt hast.', 1], ['Ein Trainer, der dir zuschaut', 'Handy hinstellen und Skills üben. Der Kamera-Coach schaut zu, sagt dir sofort, was du verbessern kannst, und zählt mit. Das Bild bleibt auf deinem Gerät.'], ['Nie mehr überlegen, was du isst', 'Schreib „Gulasch“ und dein Essen ist drin, mit allen Zutaten. Der Coach schlägt dir Gerichte vor, die zu deinem Tag passen.']] },
+  { v: 35, items: [['Klarer und ruhiger', 'Jede Seite hat jetzt eine Hauptkarte. Alles andere klappt auf, wenn du es brauchst.'], ['Durchscheinende Karten', 'Hinter den Karten liegt weiches Licht in deiner Farbe. Unter Einstellungen, Aussehen kannst du sie auch ruhig oder ganz aus Glas haben.'], ['Jede Übung wird vorgemacht', 'Über 40 weitere Übungen haben jetzt Bild und Bewegung, auch mit Hanteln, Rucksack und Band.'], ['Eine leichtere Frage nach dem Satz', 'Du tippst an, wie viele du noch geschafft hättest. Der Coach beachtet dabei, ob der Satz am Anfang oder am Ende kam.'], ['Muskeln sehen', 'Die Person zeigt ihren Körper wie im Anatomie-Buch. Was arbeitet, leuchtet rot.']] },
   { v: 34, items: [['Neuer Name, neues Logo', 'Aus Heimtraining wird Mantaro. Deine Daten und dein Konto bleiben, wie sie sind.'], ['Neues Aussehen', 'Schwarz und weiß, ruhig und klar, mit neuer Schrift und Diagrammen in Farbe. Akzentfarbe, zwölf Hintergründe und wie viel Glas du willst, stellst du unter Einstellungen, Darstellung ein.'], ['Weniger auf einmal', '„Heute“ zeigt zuerst dein Training, der Rest klappt auf. Coach, Essen, Laufen und Freunde kannst du ausblenden.'], ['Eine Person macht die Übungen vor', 'Du drehst sie mit dem Finger, siehst jeden Schritt und die häufigsten Fehler.'], ['Leichter und schwerer', 'Zu Liegestützen, Klimmzügen und anderen gibt es Varianten wie eng, erhöht oder Diamant. Der Coach rechnet aus, wie schwer sie für dich sind.'], ['Drei Fragen, dann steht dein Plan', 'Neue Leute starten sofort, auch ohne Konto. Den Rest fragt die App erst, wenn sie ihn braucht.'], ['Laufen mit Ziel', 'Wähl vor dem Start eine Strecke oder eine Zeit. Ein Balken zeigt, wie weit es noch ist, und die Stimme sagt Halbzeit und Ziel an.'], ['Fenster folgen deinem Finger', 'Du kannst sie jederzeit abfangen und zurückschieben, auch während sie sich bewegen.'], ['Du entscheidest über Gesundheitsdaten', 'Gewicht, Schlaf und Essen speichert die App nur mit deinem Ja. In den Einstellungen kannst du es jederzeit zurücknehmen.'], ['Neue AGB und Datenschutz', 'Kürzer und klarer geschrieben. Beim Öffnen spricht die Website nur noch mit ihrem eigenen Server.']] },
   { v: 33, items: [['Deine Daten sind sicherer', 'Nutzt du mehrere Geräte, überschreiben sie sich nicht mehr gegenseitig. Läufe, Essen, Gewicht und Plan werden einzeln zusammengeführt. In der Sicherungsdatei stecken jetzt auch deine Laufstrecken.'], ['Deine Serie bleibt', 'Änderst du deinen Plan oder verschiebst ein Training, bleiben vergangene Tage, wie sie waren. Krank zählt als Pause, deine Serie bleibt dann stehen.'], ['Coach passt besser auf', 'Er achtet zuerst auf Krankheit, Schmerzen und Schlaf und lässt dich nach einer Pause langsam einsteigen. Unter 18 gibt es keine Versuche ans Limit.'], ['Skills im Wochenplan', 'Pausiert dein normaler Plan für die Skills, stehen an diesen Tagen die Skill-Übungen im Wochenplan. Dein Plan bleibt gespeichert. Die Krähe heißt jetzt Frogstand.'], ['Essen und Trinken', 'Die Suche versteht jetzt auch 2 EL Honig, 1 Dose Thunfisch oder 3 Scheiben Brot. Suppen zählen als Trinken.'], ['Freunde', 'Tippe in der Rangliste auf ⋯, um jemanden zu entfernen, zu melden oder zu sperren. Du siehst jetzt auch, wer dich sieht, und kannst deinen Code erneuern.'], ['Laufen', 'Ein unterbrochener Lauf bleibt 7 Tage gespeichert. Die Karte ist abends besser zu lesen, und du kannst sie in den Einstellungen ausschalten.'], ['Nichts mehr aus Versehen', 'Ein doppelter Tipp löscht nichts mehr und trägt keinen Satz zu viel ein.']] },
   { v: 32, items: [['Führung durch die App', 'Neue Leute richten in einer Minute ihren eigenen Plan ein und bekommen danach alles gezeigt. Du findest die Führung unter Einstellungen, Hilfe.'], ['Laufen mit Karte', 'Du siehst deinen Weg, dein Tempo in Farbe und die Zeit für jeden Kilometer. Dazu Ansagen, Ziele, automatische Pause und ein Taschenmodus.'], ['Bessere Trainingspläne', 'Der Coach stellt Pläne jetzt passend zu deinem Stand, deinen Tagen und deinen Geräten zusammen.'], ['Hilfe', 'Antworten auf häufige Fragen, direkt in der App.']] },
@@ -3510,7 +3510,7 @@ const NEWS = [
   { v: 21, items: [['Wichtige Korrektur', 'Beim Anmelden auf einem neuen Gerät konnten Plan, Profil und Einstellungen überschrieben werden. Das ist behoben. Hat ein Gerät noch die alten Daten, holt die App sie automatisch zurück ins Konto.']] },
   { v: 20, items: [['Logo', 'Das Logo in der App passt jetzt zu deinem gewählten App-Symbol.']] },
   { v: 19, items: [['App-Symbol', 'Such dir in den Einstellungen dein Symbol für den Home-Bildschirm aus. Neu: die Ringe.']] },
-  { v: 18, items: [['Freunde einladen', 'Schick deinen Einladungslink. Für jeden Freund, der damit startet, bekommt ihr beide einen Monat Plus.'], ['Teilen', 'Rekorde und deine Woche als schönes Bild teilen, zum Beispiel im Status.'], ['Einführung', 'Neue Leute bekommen beim ersten Start eine kurze Tour.']] },
+  { v: 18, items: [['Freunde einladen', 'Schick deinen Einladungslink und trainiert zusammen.'], ['Teilen', 'Rekorde und deine Woche als schönes Bild teilen, zum Beispiel im Status.'], ['Einführung', 'Neue Leute bekommen beim ersten Start eine kurze Tour.']] },
   { v: 17, items: [['Essen und Trinken', 'Trag ein, was du isst und trinkst: aus der Bibliothek, mit Barcode-Scanner oder per Foto. Die App rechnet aus, was du brauchst.'], ['Supplements', 'Wähl aus, was du nimmst und wie oft. Der Coach rechnet Eiweiß und Kreatin mit ein.'], ['Freunde', 'Rangliste mit Freunden über einen Freundescode.'], ['Rekorde und Sicherung', 'Alle Bestwerte auf einer Seite und Sicherung als Datei.'], ['Abos', 'Kostenlos, Plus und Pro.']] },
   { v: 16, items: [['Viel genauerer Coach', 'Der Coach rechnet jetzt mit deiner eigenen Stärke: 100 Liegestütze belasten dich anders als einen Starken. Dazu kommen Schlaf, Stress, Essen, Alter, Erfahrung, Satzpausen, neue Übungen, Joggen und der Verlauf deiner Belastung. Er lernt sogar, wie schnell du dich erholst.'], ['Neu im Tagescheck', 'Stress, Essen & Trinken und Krank.'], ['Bereitschaft', 'Im Coach-Tab siehst du eine Zahl für heute und wie sie entsteht, mit einem Knopf für ein leichteres Training.'], ['Bessere Prognose', 'Die Zielprognose zeigt jetzt einen Zeitraum statt eines Datums und berücksichtigt, dass Zuwächse langsamer werden.']] },
   { v: 15, items: [['Coach übersichtlicher', 'Der Coach-Tab hat jetzt vier Reiter: Heute, Körper, Training und Fragen. Die Steigerung zeigt pro Übung nur eine Zeile, ein Tipp klappt sie auf.']] },
@@ -4507,7 +4507,7 @@ function kiCard() {
   const site = !!window.HT_SITE, T = '<h2>Frag den Coach</h2>'; if (!site && !ai) return ''; if (site && !FB.user) return '';
   if (site && !kiUrl()) return !APPC.admin ? '' : `${T}<article class="card glass"><b>KI-Dienst verbinden</b><p class="muted" style="margin:4px 0 12px">Das siehst nur du als Admin. Füge hier die Adresse aus Cloudflare ein. Sie endet auf workers.dev.</p><label class="field">Adresse<input maxlength="300" id="ki-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev" value="${esc(ui.kiU || '')}"></label><button class="btn primary" style="margin-top:12px" data-a="kiUrl" ${ui.kiUb ? 'disabled' : ''}>${ui.kiUb ? 'Prüfe …' : 'Verbinden'}</button>${ui.kiUe ? `<p class="uerr" role="alert" style="margin-top:10px">${esc(ui.kiUe)}</p>` : ''}</article>`;
   if (!has('aiCoach')) return T + lockCard('aiCoach', 'Coach-Fragen mit KI');
-  if (site && !S.cfg.ki) return `${T}<article class="card glass rec"><p class="label" style="margin:0">Zuerst dein Okay</p><p>Deine Frage beantwortet eine KI bei Cloudflare. Damit sie zu dir passt, kann die App deine Werte mitschicken: Alter, Geschlecht, Größe, Gewicht, Training, Schlaf, Tagescheck mit Krankheit und Schmerzen, Essen, Supplements und Uhr-Werte. Das sind Gesundheitsdaten. Name und E-Mail-Adresse bekommt die KI nicht. Fragen und Antworten werden dort nicht gespeichert.</p><label class="row between kiw"><span><b>Meine Werte mitschicken</b><span class="muted">Ohne sie antwortet der Coach allgemein.</span></span><input type="checkbox" class="schalt" id="ki-w"></label><p class="muted">Bist du unter 16, brauchst du dafür das Okay deiner Eltern. Du kannst es jederzeit ausschalten.</p><button class="btn primary" data-a="kiOk">Einverstanden</button></article>`;
+  if (site && !S.cfg.ki) return `${T}<article class="card glass rec"><p class="label" style="margin:0">Zuerst dein Okay</p><p>Deine Frage beantwortet eine KI bei Cloudflare. Damit sie zu dir passt, kann die App deine Werte mitschicken: Alter, Geschlecht, Größe, Gewicht, Training, Schlaf, Tagescheck mit Krankheit und Schmerzen, Essen, Supplements und Uhr-Werte. Das sind Gesundheitsdaten. Name und E-Mail-Adresse bekommt die KI nicht. Fragen und Antworten werden dort nicht gespeichert.</p><label class="row between kiw"><span><b>Meine Werte mitschicken</b><span class="muted">Ohne sie antwortet der Coach allgemein.</span></span><input type="checkbox" class="schalt" id="ki-w"></label><p class="muted">Du kannst es jederzeit ausschalten.</p><button class="btn primary" data-a="kiOk">Einverstanden</button></article>`;
   const L = kiListe(), leer = !L.length && !KC.busy, vor = readiness() ? ['Soll ich heute trainieren?', 'Wie war meine Woche?', 'Wie werde ich bei Liegestützen besser?'] : ['Wie fange ich mit Training an?', 'Wie oft soll ich trainieren?', 'Wie werde ich bei Liegestützen besser?'];
   return `${T}<article class="card glass kich"><div class="kil" id="ki-l" aria-live="polite">${leer ? '<p class="kim co">Frag mich, was du willst: zu Training, Übungen, Schlaf, Essen oder der App.</p>' : L.map((m, i) => `<p class="kim ${m.v === 'ich' ? 'ich' : 'co'}">${m.v === 'ich' ? esc(m.t) : kcText(m.t)}</p>${m.v === 'ich' ? '' : kiFuss(m, i)}`).join('')}${KC.busy ? `<p class="kim co" id="ki-live">${KC.txt ? kcText(KC.txt) : '<span class="think" aria-label="Der Coach denkt nach"><i></i><i></i><i></i></span>'}</p>` : ''}${KC.err ? `<p class="kim co fehl" role="alert">${esc(KC.err)}</p>` : ''}</div>
     ${leer ? `<div class="chips kiv">${vor.map(q => `<button data-a="ask" data-q="${esc(q)}">${q}</button>`).join('')}</div>` : ''}
@@ -4629,7 +4629,7 @@ const GLAS_ST = ['Klar', 'Normal', 'Matt'];
 const glasW = v => ({ Klar: { brechung: 60, frost: 3, ton: 18, saum: 42 }, Normal: { brechung: 48, frost: 9, ton: 38, saum: 30 }, Matt: { brechung: 30, frost: 16, ton: 64, saum: 10 } })[v]; // dichter als in glas.js, damit Schrift lesbar bleibt
 const glasSt = () => { try { const v = localStorage.getItem('ht-glas'); return GLAS_ST.includes(v) ? v : 'Normal'; } catch (e) { return 'Normal'; } };
 function glasSet(v) { try { localStorage.setItem('ht-glas', v); } catch (e) {} window.Glas.werte(glasW(v)); qmSync(); if (WELLE) WELLE.neu(); }
-function qmSync() { const a = $(`#qm-th input[value="${S.cfg.set.theme || 'auto'}"]`), b = $(`#qm-gl input[value="${glasSt()}"]`); if (a) a.checked = true; if (b) b.checked = true; }
+function qmSync() { const a = $(`#qm-th input[value="${S.cfg.set.theme || 'auto'}"]`), b = $(`#qm-gl input[value="${glasSt()}"]`); if (a) a.checked = true; if (b) b.checked = true; $('#qm-abo').hidden = natFrei(); }
 $('#nav').addEventListener('glas:tab', e => A.tab({ t: e.detail.element.dataset.t }));
 $('#qm-th').addEventListener('change', e => A.theme({ v: e.target.value }));
 $('#qm-gl').addEventListener('change', e => glasSet(e.target.value));
@@ -5184,7 +5184,7 @@ function drawSheet() {
     h = `<h2>${T[0]}</h2>${blk}`;
   } else if (SHX[sh.kind]) { h = SHX[sh.kind]();
   } else if (sh.kind === 'delacc') {
-    h = `<h2>Konto und Daten löschen</h2><p class="muted">Gelöscht werden dein Konto, alle Trainings-, Essens- und Uhrdaten, dein Freunde-Profil und dein Abo-Eintrag. Das lässt sich nicht rückgängig machen. Wenn du etwas behalten willst, speichere vorher eine Sicherung.</p>${(APPC.sub || {}).play && APPC.sub.renew && APPC.sub.until > Date.now() ? '<p style="margin-top:8px"><b>Dein Abo läuft über ' + (SHOPN(APPC.sub) === 'App Store' ? 'den App Store' : 'Google Play') + '.</b> Kündige es zuerst dort, sonst wird weiter abgebucht. <button class="lnk" data-a="aboCancel">Dort kündigen</button></p>' : ''}
+    h = `<h2>Konto und Daten löschen</h2><p class="muted">Gelöscht werden dein Konto, alle Trainings-, Essens- und Uhrdaten${APPC.sub ? ',' : ' und'} dein Freunde-Profil${APPC.sub ? ' und dein Abo-Eintrag' : ''}. Das lässt sich nicht rückgängig machen. Wenn du etwas behalten willst, speichere vorher eine Sicherung.</p>${(APPC.sub || {}).play && APPC.sub.renew && APPC.sub.until > Date.now() ? '<p style="margin-top:8px"><b>Dein Abo läuft über ' + (SHOPN(APPC.sub) === 'App Store' ? 'den App Store' : 'Google Play') + '.</b> Kündige es zuerst dort, sonst wird weiter abgebucht. <button class="lnk" data-a="aboCancel">Dort kündigen</button></p>' : ''}
       ${sh.gc ? `<p class="uok" role="status">${gT('Mit Google bestätigt.', sh.gc.p)} Willst du wirklich alles löschen?</p>` : gAn() && !gHat(FB.user, 'password') ? `<p class="muted">Bestätige zuerst, dass du es bist. Danach fragen wir noch einmal.</p>${gKnoepfe('gLoesch', 'Mit Google bestätigen', FB.user)}` : `<label class="field">Zur Sicherheit dein Passwort<input maxlength="4096" class="inp" id="del-pw" type="password" autocomplete="current-password"></label>${gKnoepfe('gLoesch', 'Oder mit Google bestätigen', FB.user)}`}${sh.err ? `<p class="uerr" role="alert">${esc(sh.err)}</p>` : ''}
       ${sh.gc || !gAn() || gHat(FB.user, 'password') ? `<button class="btn danger block" data-a="delAccDo" ${sh.busy ? 'disabled' : ''}>${sh.busy ? 'Wird gelöscht …' : 'Endgültig löschen'}</button>` : ''}`;
   } else if (sh.kind === 'confirm') {
@@ -5479,7 +5479,7 @@ const A = {
   profile() { const p = prof(); openSheet({ kind: 'profile', ...gebTeile(p.geb), alt: !p.geb && p.age ? `Bisher: ${p.age} Jahre` : '', h: p.h || '', sex: p.sex || '', kg: lastWeight() || '', kg0: lastWeight() || '' }); },
   profileSave() {
     const g = gebLies(sh); if (g.err && !g.leer) return toast(g.err); const geb = g.geb || '', age = g.geb ? g.age : prof().geb ? 0 : prof().age, h = Math.round(+String(sh.h).replace(',', '.') || 0);
-    if (geb && age < 13) return toast(AB13);
+    if (geb && age < 16 && geb !== prof().geb) return toast(AB16); // wer schon länger dabei ist, kann sein Profil weiter ändern
     if (h && (h < 100 || h > 230)) return toast('Bitte eine Größe zwischen 100 und 230 cm eingeben.');
     const kg = Math.round((+String(sh.kg || '').replace(',', '.') || 0) * 10) / 10;
     if (String(sh.kg || '').trim() && kg !== sh.kg0 && (kg < 20 || kg > 400)) return toast('Bitte ein Gewicht zwischen 20 und 400 kg eingeben.');
@@ -6510,7 +6510,7 @@ function vUhr() {
   const meld = `${UHR.err ? `<p class="uerr" role="alert">${esc(UHR.err)}</p>` : ''}${UHR.msg ? `<p class="uok" role="status">${esc(UHR.msg)}</p>` : ''}${UHR.err && UHR.roh && UHR.roh.length ? `<p class="muted">Gezählt: ${UHR.roh.map(q => q[0] + ' ' + q[1]).join(', ')}</p>` : ''}`;
   const kopf = `<article class="card glass"><div class="row" style="gap:14px;flex-wrap:nowrap;align-items:center"><span class="glyph">${UHRI}</span><div style="min-width:0;flex:1"><b>${da ? 'Werte sind da' : 'Noch nicht verbunden'}</b><p class="muted">${da ? `${Object.keys(S.hk.d).length} Tage, neuester Tag: ${li === t ? 'heute' : li === addDays(t, -1) ? 'gestern' : dm(li)}` : 'Eine Webseite darf Apple Health nicht selbst öffnen. Dein iPhone kann ihr die Werte aber geben.'}</p></div></div>${da && c && c.an && kn ? `<a class="btn small primary" style="margin-top:12px" href="${kbStart()}" data-a="uhrHol">Jetzt aktualisieren</a>` : ''}${meld}</article>`;
   if (!has('watch')) return `<div class="wrap">${head('Apple\u00a0Watch')}<button class="btn small back" data-a="uhrZurueck">‹ Zurück</button>${lockCard('watch', 'Apple Watch', 'Schlaf, HRV und Ruhepuls fließen in den Coach ein. Gehört zu Pro.')}</div>`;
-  const zust = `<article class="card glass rec"><p class="label" style="margin:0">Zuerst dein Okay</p><p>Schlaf, Puls und HRV sind Gesundheitsdaten. Die App speichert daraus Tageswerte und deine Trainings von der Uhr ${!window.HT_SITE ? 'in deinem Claude-Konto' : FB.user ? 'in deinem Mantaro-Konto (Google Firebase, Server in Frankfurt)' : 'auf diesem Gerät'} und nutzt sie nur für deinen Coach. Andere Nutzer sehen sie nie, auch Freunde nicht. Du kannst sie jederzeit hier löschen.</p><p class="muted">Bist du unter 16, brauchst du dafür das Okay deiner Eltern.</p><button class="btn primary" data-a="uhrOk">Einverstanden</button></article>`;
+  const zust = `<article class="card glass rec"><p class="label" style="margin:0">Zuerst dein Okay</p><p>Schlaf, Puls und HRV sind Gesundheitsdaten. Die App speichert daraus Tageswerte und deine Trainings von der Uhr ${!window.HT_SITE ? 'in deinem Claude-Konto' : FB.user ? 'in deinem Mantaro-Konto (Google Firebase, Server in Frankfurt)' : 'auf diesem Gerät'} und nutzt sie nur für deinen Coach. Andere Nutzer sehen sie nie, auch Freunde nicht. Du kannst sie jederzeit hier löschen.</p><button class="btn primary" data-a="uhrOk">Einverstanden</button></article>`;
   const weg1 = `<h2>Verlauf einlesen</h2><article class="card glass rec"><p>Einmal, etwa 3 Minuten. Damit kennt der Coach sofort deine letzten 200 Tage samt Trainings der Uhr.</p>
     <ol class="ol"><li>Öffne am iPhone die App <b>Health</b> und tippe oben rechts auf dein Bild.</li><li>Ganz unten: <b>Alle Gesundheitsdaten exportieren</b>. Das dauert ein paar Minuten.</li><li>Wähle <b>In Dateien sichern</b>, komm hierher zurück und such die Datei <b>Export.zip</b> aus.</li></ol>
     ${UHR.lauf ? `<div><div class="prog"><i id="uhr-b" style="width:${Math.max(3, UHR.lauf.p * 100).toFixed(1)}%"></i></div><p class="muted" id="uhr-n" style="margin-top:8px">${Math.round(UHR.lauf.p * 100)} %, ${de(UHR.lauf.n)} passende Messungen</p></div>` : '<button class="btn primary" data-a="uhrDatei">Datei wählen</button>'}
@@ -6564,7 +6564,7 @@ Object.assign(A, {
   chkPA() { ui.chkP = !ui.chkP; render(); }
 });
 /* ================= v17: subscriptions, legal, backup, records ================= */
-const AB13 = 'Mantaro ist ab 13 Jahren. Frag bitte deine Eltern, was für dich passt.';
+const AB16 = 'Mantaro ist ab 16 Jahren.';
 const IS_TEST = window.HT_APPTEST === true || /\/test\//.test(location.pathname || '');
 const TIER_N = { free: 'Kostenlos', plus: 'Plus', pro: 'Pro' }, TIER_R = { free: 0, plus: 1, pro: 2 };
 // which subscription a feature needs (the admin app can change this)
@@ -6580,8 +6580,8 @@ const FREE_LIST = ['Training eintragen und Trainingsmodus', 'Ein Trainingsplan',
 const APPDEF = { price: { plus: [2.99, 24.99], pro: [5.99, 49.99] }, trial: 14, feat: {}, imp: { name: '', street: '', city: '', mail: '', phone: '', resp: '', vat: '' }, ai: '', ki: '', banner: '', test: true, photoMax: 20 };
 const APPC = { c: JSON.parse(JSON.stringify(APPDEF)), sub: null, admin: false, loaded: false, unsub: null };
 const featTier = k => (APPC.c.feat && APPC.c.feat[k]) || (FEAT.find(f => f[0] === k) || [0, 0, 'free'])[2];
-// In der Android-App ist alles frei, bis Bezahlen über Google Play eingeschaltet wird (Admin-App)
-const natC = () => (IOS() ? APPC.c.ios : APPC.c.droid) || {}, natFrei = () => !!NAT() && !natC().kauf;
+// Abos sind vorerst weg: Alles ist frei und nirgends steht etwas von Plus oder Pro. Steht in config/app bei ios kauf: true, ist alles wieder da (Android: droid).
+const natC = () => (NAT() && !IOS() ? APPC.c.droid : APPC.c.ios) || {}, natFrei = () => !natC().kauf;
 function tier() {
   if (natFrei()) return 'pro';
   if (!window.HT_SITE) return 'pro';              // private Claude version: everything unlocked
@@ -6598,7 +6598,7 @@ function aboGilt(s) {
 }
 // Letzter bekannter Stand vom Server, damit ohne Netz nichts gesperrt wird. Gilt 7 Tage
 const ABOK = () => LS0 + (IS_TEST ? ':abot:' : ':abo:') + FB.user.uid;
-function aboHol() { try { const m = JSON.parse(localStorage.getItem(ABOK()) || 'null'); return m && Math.abs(Date.now() - m.t) < 7 * 864e5 ? m : null; } catch (e) { return null; } }
+function aboHol(alt) { try { const m = JSON.parse(localStorage.getItem(ABOK()) || 'null'); return m && (alt || Math.abs(Date.now() - m.t) < 7 * 864e5) ? m : null; } catch (e) { return null; } }
 function aboMerk(o) { if (FB.user) try { localStorage.setItem(ABOK(), JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(ABOK()) || '{}'), o))); } catch (e) {} }
 const has = k => TIER_R[tier()] >= TIER_R[featTier(k)];
 const eur = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
@@ -6617,10 +6617,11 @@ function appcLoad() {
   // Vor Anmeldung oder Zustimmung spricht die App mit keinem fremden Server. Ohne Konto kommen Preise und Hinweise erst nach dem Okay (zuOk)
   if (FB.user || (istGast() && okDa())) FB.db.collection(root + 'config').doc('app').get().then(d => { if (d.exists) APPC.c = Object.assign(JSON.parse(JSON.stringify(APPDEF)), d.data()); APPC.loaded = true; aboMerk({ c: APPC.c }); render(); }, () => {});
   if (APPC.unsub) { APPC.unsub(); APPC.unsub = null; } APPC.sub = null; APPC.admin = false;
-  const u = FB.user; if (!u) return; const alt = aboHol(); if (alt) { APPC.sub = alt.s || null; APPC.admin = !!alt.a; if (!APPC.loaded && alt.c) APPC.c = Object.assign(JSON.parse(JSON.stringify(APPDEF)), alt.c); render(); }
+  const u = FB.user; if (!u) return; const alt = aboHol(); if (alt) { APPC.sub = alt.s || null; APPC.admin = !!alt.a; }
+  const ac = aboHol(true); if (!APPC.loaded && ac && ac.c) APPC.c = Object.assign(JSON.parse(JSON.stringify(APPDEF)), ac.c); if (alt || ac) render(); // Einstellungen gelten auch nach 7 Tagen ohne Netz, sonst wäre ein eingeschaltetes Abo dann wieder frei
   APPC.unsub = FB.db.collection(root + 'subs').doc(u.uid).onSnapshot(d => { const vomServer = !(d.metadata && d.metadata.fromCache); if (!d.exists && !vomServer) return; APPC.sub = d.exists ? d.data() : null; if (vomServer) aboMerk({ t: Date.now(), s: APPC.sub }); render(); }, () => {});
   FB.db.collection(root + 'config').doc('admin').get().then(() => { APPC.admin = true; aboMerk({ a: 1 }); render(); }, e => { if (e && e.code === 'permission-denied' && FB.user === u) { APPC.admin = false; aboMerk({ a: 0 }); render(); } });
-  try { FB.db.collection(root + 'meta').doc(u.uid).set({ last: Date.now(), ver: APP_VER, tier: tier() }, { merge: true }); } catch (e) {}
+  try { FB.db.collection(root + 'meta').doc(u.uid).set({ last: Date.now(), ver: APP_VER, tier: natFrei() ? 'free' : tier() }, { merge: true }); } catch (e) {}
   whenSynced(() => { uhrHoer(); try { if (localStorage.getItem(SOCW())) frOn() ? localStorage.removeItem(SOCW()) : socWeg(); } catch (e) {} frPush(); frNach(); setTimeout(refRun, 1500); if (NAT()) { clearTimeout(abonNach.t); abonNach.t = setTimeout(abonNach, 4000); } });
 }
 const RTN = n => (IS_TEST ? 'test_' : '') + n;
@@ -6641,7 +6642,7 @@ function aboLauf(enter) {
   if (enter && !REDUCE) K.forEach((k, i) => k.firstElementChild.animate([{ transform: i === 1 ? 'translateY(24px) scale(.94)' : `translateX(${(1 - i) * 72}%) scale(.86)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 720, delay: i === 1 ? 60 : 200, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'backwards' }));
 }
 function vAbo() {
-  if (NAT()) return vAboNat();
+  if (NAT() || natFrei()) return vAboNat();
   const cur = tier(), s = APPC.sub, P = APPC.c.price, yr = !!ui.yr, site = !!window.HT_SITE, gilt = aboGilt(s), dTxt = t => new Date(t).toLocaleDateString('de-DE');
   const promo = ui.promo; const pr = (t) => { const b = P[t][yr ? 1 : 0]; return promo && promo.pct && (!promo.tier || promo.tier === t) ? b * (1 - promo.pct / 100) : b; };
   const spar = Math.floor(Math.min(...['plus', 'pro'].map(t => 1 - P[t][1] / (12 * P[t][0]))) * 100 + 1e-9); // was ein Jahr gegenüber 12 Monaten spart, das kleinere von beiden
@@ -6746,7 +6747,7 @@ function cancelSheet() {
 /* ---------- legal texts (operator data comes from the admin app) ---------- */
 const impData = () => APPC.c.imp || {};
 const impMiss = () => { const i = impData(); return !(i.name && i.street && i.city && i.mail); };
-INFO.agb = () => ['AGB', [['', 'Die AGB gelten nur für die Website und die App.']]]; INFO.wid = () => ['Widerrufsbelehrung', [['', 'In deiner privaten Version gibt es nichts zu kaufen.']]];
+INFO.agb = () => ['AGB', [['', 'Die AGB gelten nur für die veröffentlichte App.']]]; INFO.wid = () => ['Widerrufsbelehrung', [['', 'In deiner privaten Version gibt es nichts zu kaufen.']]];
 
 /* ---------- backup: file, text, automatic snapshots ---------- */
 const SNAP = () => LS + ':snap';
@@ -9176,7 +9177,7 @@ Object.assign(A, {
   einNext() {
     const d = EIN.d, i = EIN.i; EIN.err = '';
     if (i === 0 && !d.goal) EIN.err = 'Tippe an, was am besten passt.';
-    if (i === 1) { const g = gebLies(d); if (g.err) EIN.err = g.err; else if (g.age < 13) EIN.err = AB13; else { d.age = g.age; EIN_N = hcEin(g.age) ? 6 : 5; } }
+    if (i === 1) { const g = gebLies(d); if (g.err) EIN.err = g.err; else if (g.age < 16) EIN.err = AB16; else { d.age = g.age; EIN_N = hcEin(g.age) ? 6 : 5; } }
     if (i === 2 && d.pu == null) EIN.err = 'Tippe an, was am besten passt.'; if (i === 4 && !d.days.length) EIN.err = 'Wähl mindestens einen Tag.';
     if (i === 5 && EIN_N > 5 && !EIN.hc) { EIN.hc = 1; return hcVerbinde().catch(() => false).then(j => { if (j) hcLies(30); if (EIN.d && EIN.i === i) A.einNext(); }).finally(() => { EIN.hc = 0; }); }
     if (EIN.err) return einMal(); try { localStorage.setItem(LS + ':ein', JSON.stringify({ goal: d.goal, gt: d.gt, gm: d.gm, gj: d.gj, pu: d.pu, eq: d.eq, days: d.days, dur: d.dur })); } catch (e) {} EIN.i++; if (EIN.i === EIN_N) { einPlan(); return einBau(); } einMal(1);
@@ -9371,7 +9372,7 @@ function zustMal() {
     <li><b>${u ? 'Sicher in deinem Konto' : 'Nur auf diesem Gerät'}</b><span>${u ? 'Auf Servern in Frankfurt (Google Firebase). Keine Werbung, kein Tracking, kein Verkauf.' : 'Ohne Konto wird nichts davon hochgeladen. Keine Werbung, kein Tracking.'}</span></li>
     ${u && S.gf && voll ? '<li><b>Dein bisheriges Training kommt mit</b><span>Was du auf diesem Gerät schon eingetragen hast, wird dann in deinem Konto gespeichert.</span></li>' : ''}
     <li><b>Du entscheidest</b><span>Du kannst alles jederzeit sichern oder löschen.</span></li></ul>
-    ${box('b', 'Ich bin mindestens 16. Oder ich bin 13 bis 15 und meine Eltern sind einverstanden.')}
+    ${box('b', 'Ich bin mindestens 16 Jahre alt.')}
     ${box('a', 'Freiwillig: Mantaro darf meine Gesundheitsdaten dafür speichern und auswerten. Das kann ich jederzeit widerrufen.')}
     <p class="muted eklein zuohne"${zuO() ? '' : ' hidden'}>Ohne dieses Okay kannst du trainieren. Gewicht, Tagescheck, Schlaf und Essen speichert die App dann nicht.</p>
     <p class="muted eklein">Mit „Weiter“ nimmst du die <button class="lnk" data-a="zuLies" data-k="agb">AGB</button> an. Wie wir mit deinen Daten umgehen, steht in der <button class="lnk" data-a="zuLies" data-k="priv">Datenschutzerklärung</button>, wer die App anbietet, im <button class="lnk" data-a="zuLies" data-k="imp">Impressum</button>.</p></div>
@@ -9445,7 +9446,7 @@ async function hcVerbinde() {
   S.cfg.uhr = Object.assign({ tok: '', an: 0 }, S.cfg.uhr, { ok: Date.now() }); touchCfg(); HC.err = HC.msg = ''; const r = await HB().erlauben(APL()); Object.assign(HC, { lesen: r.lesen, schreiben: r.schreiben }); if (!r.lesen) return false;
   hcMerk(Object.assign({ an: 1, t: 0, seit: Date.now() }, APL() && r.schreiben ? { w: 1, wk: '', wer: LS } : {})); return true;
 }
-// Beim Einrichten fragt die iPhone-App danach. Unter 16 nicht, dafür braucht es das Okay der Eltern
+// Beim Einrichten fragt die iPhone-App danach. Unter 16 nicht (alte Konten von 13 bis 15)
 const hcEin = alter => APL() && HC.da !== false && !ohneG(S.cfg) && !hcS().an && !(alter && alter < 16);
 function hcEintraege(tage) { // eigene Trainings der letzten Tage: Sätze mit weniger als 45 Minuten Abstand gehören zusammen, auch über Mitternacht
   const von = addDays(today(), -tage), L = [], G = {}; const amTag = e => ymd(new Date(e.t)) === e.d; for (const e of cache().all) if (e.d >= von && e.t && (amTag(e) || ymd(new Date(e.t - 216e5)) === e.d)) (G[e.d] = G[e.d] || []).push(e);
@@ -9472,7 +9473,7 @@ function vHC() {
   const rahmen = x => `<div class="wrap einst">${head(APL() ? 'Apple Health' : 'Gesundheit')}<button class="btn small back" data-a="uhrZurueck">‹ Zurück</button>${x}</div>`, seit = s.t ? Math.round((Date.now() - s.t) / 6e4) : -1;
   const kopf = `<article class="card glass"><div class="row" style="gap:14px;flex-wrap:nowrap;align-items:center"><span class="glyph">${UHRI}</span><div style="min-width:0;flex:1"><b>${an ? 'Verbunden' : da ? 'Werte sind da' : 'Noch nicht verbunden'}</b>${an || da ? `<p class="muted">${an ? HC.busy ? 'Holt gerade neue Werte' : seit < 1 ? 'Gerade aktualisiert' : seit < 60 ? `Vor ${zahl(seit, 'Minute', 'Minuten')} aktualisiert` : 'Aktualisiert sich von selbst' : `Neuester Tag: ${li === t ? 'heute' : li === addDays(t, -1) ? 'gestern' : dm(li)}`}</p>` : ''}</div></div>${meld}</article>`;
   const fehlt = `<article class="card glass rec"><p>${HC.laden ? 'Health Connect fehlt auf deinem Handy oder ist zu alt. Es ist kostenlos und kommt von Google.' : 'Auf diesem Gerät gibt es ' + HCN() + ' nicht. Deinen Schlaf kannst du weiter im Tagescheck eintragen.'}</p>${HC.laden ? '<button class="btn primary" data-a="hcAuf">Im Play Store öffnen</button>' : ''}</article>`;
-  const verb = `<article class="card glass">${hcWas()}<p class="muted" style="margin:14px 0">Mantaro speichert die Tageswerte ${FB.user ? 'in deinem Konto' : 'auf diesem Gerät'}. Andere sehen sie nie.${prof().age && prof().age < 16 ? ' <b>Du bist unter 16: Frag bitte zuerst deine Eltern.</b>' : ''}</p><button class="btn primary block" data-a="hcVerb">Verbinden</button></article>`;
+  const verb = `<article class="card glass">${hcWas()}<p class="muted" style="margin:14px 0">Mantaro speichert die Tageswerte ${FB.user ? 'in deinem Konto' : 'auf diesem Gerät'}. Andere sehen sie nie.</p><button class="btn primary block" data-a="hcVerb">Verbinden</button></article>`;
   const eig = `<article class="card glass"><div class="row between" style="gap:12px;flex-wrap:nowrap"><b>Meine Trainings in ${HCN()} eintragen</b><button class="btn small ${hcWan() ? 'primary' : ''}" data-a="hcW" aria-pressed="${hcWan()}">${hcWan() ? 'An' : 'Aus'}</button></div>${hcWan() && HC.schreiben < 4 ? `<p class="uerr" style="margin-top:10px">${HCN()} erlaubt davon gerade ${HC.schreiben ? 'nur einen Teil' : 'nichts'}.</p>` : ''}</article>`;
   const hilf = `<article class="card glass"><div class="list">${falt('hcfehlt', `<h2>Es fehlen Werte?</h2><ol class="ol">${APL() ? '<li>Trag deine Uhr nachts. Andere Uhren brauchen in ihrer App den Schalter für Apple Health.</li><li>Öffne die App „Health“, tippe oben rechts auf dein Bild, dann auf „Apps“ und „Mantaro“. Dort muss alles an sein.</li>' : '<li>Öffne die App deiner Uhr, zum Beispiel Samsung Health, Fitbit oder Garmin Connect.</li><li>Such in den Einstellungen nach <b>Health Connect</b> und schalte es ein.</li><li>Trag die Uhr nachts.</li>'}</ol><button class="btn small" data-a="hcAuf">${APL() ? 'Health' : 'Health Connect'} öffnen</button>`, '', 'frage')}<button class="rot" data-a="uhrWegFrag">${fsym('muell')}<span class="fn">Trennen und Werte löschen</span></button></div></article>`;
   return rahmen((HPROBE() ? '<p class="muted hpr">Testseite: So sieht es in der iPhone-App aus, mit Beispielwerten.</p>' : '') + kopf + (HC.da === false ? fehlt : HC.da === null ? '' : an ? (has('watch') ? '' : lockCard('watch', 'Schlaf und Puls im Coach', 'Gehört zu Pro.')) + eig + sportCard() : verb) + (da || an ? hilf : ''));

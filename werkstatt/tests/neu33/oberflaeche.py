@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ok('Knöpfe sind mindestens 44 Pixel hoch', not k, k[:8]); tu(u, 'tab', t='stats')
     f = u.ev("()=>[...document.querySelectorAll('#barg stop')].map(e=>getComputedStyle(e).stopColor)"); ok('Balken im Verlauf haben die Akzentfarbe, ohne Verlauf', len(f) == 1 and 'rgb(0, 0, 0)' not in f, f)
     u.ev('()=>__auf()'); u.pg.wait_for_timeout(300); g = u.ev("()=>[...document.querySelectorAll('.falt [aria-expanded=true]')].length"); ok('Statistik: alle Bereiche lassen sich aufklappen', g >= 6, g)
-    ok('Kein Pfeil nach oben bei 0 %', '+0 %' not in u.text('#page')); tu(u, 'planNew'); ok('Einzahl und Mehrzahl beim Abo-Hinweis', 'Mehrere Pläne gehören' in u.text('#toast'), u.text('#toast')); tu(u, 'calQ'); ok('Quellen: der Knopf heißt Schließen', 'Schließen' in u.text('#sheet'), u.text('#sheet')[-40:]); tu(u, 'close')
+    ok('Kein Pfeil nach oben bei 0 %', '+0 %' not in u.text('#page')); tu(u, 'calQ'); ok('Quellen: der Knopf heißt Schließen', 'Schließen' in u.text('#sheet'), u.text('#sheet')[-40:]); tu(u, 'close')
     tu(u, 'profile'); r = [u.ev("()=>document.querySelector('#sheet').contains(document.activeElement)")]
     for _ in range(9): u.pg.keyboard.press('Tab'); r.append(u.ev("()=>{const e=document.activeElement;return e.id!=='sheet'&&document.querySelector('#sheet').contains(e)}"))
     ok('Tastatur bleibt im offenen Fenster', all(r), r); ok('Profil behauptet nicht, die Angaben lägen nur in der App', 'nur in deiner App' not in u.text('#sheet')); tu(u, 'close'); tu(u, 'tab', t='coach'); u.k('[data-a=ctab][data-k=koerper]'); ok('Leichte Woche statt Deload', 'Deload' not in u.text('#page') and 'Leichte Woche' in u.text('#page')); u.zu()

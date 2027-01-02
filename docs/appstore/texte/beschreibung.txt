@@ -39,7 +39,7 @@ DEINE DATEN
 GUT ZU WISSEN
 - Werte aus Apple Health liest die App nur, wenn du es erlaubst. Du kannst es in den Einstellungen vom iPhone jederzeit ändern.
 - Für die Foto-Erkennung lädt die App beim ersten Mal eine große Datei aus dem Internet.
-- Für Jugendliche ab 13. Unter 16 brauchst du das Okay deiner Eltern.
+- Ab 16 Jahren.
 
 WICHTIGER HINWEIS
 Mantaro ist kein Medizinprodukt. Die App dient nicht dazu, Krankheiten zu erkennen, zu behandeln, zu heilen oder zu verhindern. Alle Werte und Vorschläge sind nur zur Orientierung beim Sport gedacht. Frag bei gesundheitlichen Fragen, Schmerzen oder Vorerkrankungen einen Arzt oder eine Ärztin, bevor du trainierst.

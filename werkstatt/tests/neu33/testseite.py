@@ -1,5 +1,5 @@
 """Die Testseite unter der echten Adresse: startet wie bei jemand Neuem, lässt Daten der echten Website in Ruhe, „von vorn“ löscht nur Eigenes.
-Dazu: Logo, Rang und Zahnrad wandern gemeinsam, Knöpfe der Zustimmung stehen gerade, Abo-Bahn steht auf Pro und lässt sich weiterschalten."""
+Dazu: Logo, Rang und Zahnrad wandern gemeinsam, Knöpfe der Zustimmung stehen gerade."""
 import os, sys, json, mimetypes; T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [T]; os.chdir(T)
 from playwright.sync_api import sync_playwright
 W = os.path.dirname(os.path.dirname(T)); U = 'https://jarvis-sketch-ui.github.io/Heimtraining/'; schlecht = 0
@@ -27,9 +27,6 @@ with sync_playwright() as p:
     P = "()=>['.mlogo','.top>.row','#gear'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top*10)/10)"
     tu('tab', t='stats'); a = pg.evaluate(P); pg.evaluate("document.querySelector('#scr').scrollTop=37"); pg.wait_for_timeout(80); z = pg.evaluate(P); ok('Logo, Rang und Zahnrad wandern genau zusammen', len({round(x - y, 1) for x, y in zip(a, z)}) == 1 and a[0] - z[0] > 20, (a, z)); ok('Zahnrad wird nicht mehr verzogen', pg.evaluate("()=>{const r=document.querySelector('#gear').getBoundingClientRect();return r.width===48&&r.height===48&&!document.querySelector('#gear').hasAttribute('data-glas')}"))
     pg.evaluate("document.querySelector('#scr').scrollTop=0"); pg.click('#gear button'); pg.wait_for_timeout(900); ok('Zahnrad öffnet das Schnellmenü', pg.evaluate("document.querySelector('#qm').getBoundingClientRect().height>200"), pg.evaluate("JSON.stringify(document.querySelector('#qm').getBoundingClientRect())")); pg.keyboard.press('Escape'); pg.wait_for_timeout(700)
-    tu('aboOpen'); n = "()=>[...document.querySelectorAll('.adots button')].findIndex(b=>b.getAttribute('aria-current')==='true')"; m = pg.evaluate("()=>{const r=[...document.querySelectorAll('.aslot')].map(e=>e.getBoundingClientRect());return {b:r.map(x=>Math.round(x.width)),mitte:Math.round(r[1].left+r[1].width/2)}}")
-    ok('Abo: Pro steht in der Mitte und ist am größten', pg.evaluate(n) == 1 and m['mitte'] == 195 and m['b'][1] > m['b'][0] and m['b'][1] > m['b'][2], m); pg.click('.adots button:nth-child(3)'); pg.wait_for_timeout(1000); ok('Abo: weiter zu Kostenlos', pg.evaluate(n) == 2, pg.evaluate(n))
-    pg.evaluate("document.querySelector('.apos').children[2].querySelector('.aboi').click()"); pg.wait_for_timeout(700); ok('Aufklappen bleibt auf der Karte', pg.evaluate(n) == 2 and pg.evaluate("document.querySelector('.apos').children[2].querySelectorAll('.alle li').length>5"))
     ok('keine Seite läuft zur Seite hinaus', pg.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#scr').scrollWidth<=innerWidth"))
     pg.once('dialog', lambda d: d.accept()); tu('vonVorn', 4000); R = pg.evaluate(ROH); ok('Von vorn: Tour ist wieder da, echte Daten bleiben', pg.evaluate("!!document.querySelector('#onb')") and all(R.get(k) == v for k, v in vor.items()))
     pg.goto(U); pg.wait_for_timeout(2500); ok('echte Website: kein eigener Speicher, Daten da', not pg.evaluate("window.HT_NEBEN") and json.loads(pg.evaluate("localStorage.getItem('heimtraining-v1')"))['cfg']['prof']['age'] == 25)

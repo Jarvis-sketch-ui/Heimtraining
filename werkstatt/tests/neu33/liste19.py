@@ -152,7 +152,7 @@ def p19(p):
 HALB = r"/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]|\ufffd/"
 def p1(p):
     'Zurück während dem Bezahlen'
-    st = grund(); st['test_config/app'] = {'test': True}; u = U(p, st); sub = lambda: u.store().get('test_subs/u1'); an = lambda: u.ev("__ruf.filter(x=>x.startsWith('schreib test_subs')).length")
+    st = grund(); st['test_config/app'] = {'test': True, 'ios': {'kauf': True}}; u = U(p, st); sub = lambda: u.store().get('test_subs/u1'); an = lambda: u.ev("__ruf.filter(x=>x.startsWith('schreib test_subs')).length")
     def auf():
         u.tu('aboOpen', 400); u.bis("()=>document.querySelector('[data-a=aboBuy][data-k=plus]')"); u.k('[data-a=aboBuy][data-k=plus]', 400)
         for k in ('agb', 'wid', 'par'): u.da(f'#sheet [data-a=payTog][data-k={k}][aria-pressed=false]') and u.k(f'#sheet [data-a=payTog][data-k={k}]', 100)
@@ -165,7 +165,7 @@ def p1(p):
     s = sub() or {}; ok('genau ein Abo, richtig abgelegt', s.get('tier') == 'plus' and s.get('until', 0) > ms(TAG) and an() <= 1, (s, an())); u.bis("()=>!document.querySelector('#sheet').getClientRects().length", 3000)
     auf2 = u.da('[data-a=aboCancel]'); ok('Kündigen ist da, wo das Abo steht', auf2); u.ls(__nein='1'); u.tu('aboCancel', 300); u.k('#sheet [data-a=aboCancelDo]', 500); ok('Kündigen klappt nicht: Hinweis, Abo bleibt', 'nicht geklappt' in u.toast() and sub().get('renew'), (u.toast(), sub())); u.ls(__nein=None); u.k('#sheet [data-a=aboCancelDo]', 500); ok('danach geht es', sub().get('renew') is False, sub()); u.tu('close'); u.fehler(); u.zu()
     # Ablehnung und Flugmodus beim Bezahlen
-    st = grund(); st['test_config/app'] = {'test': True}; u = U(p, st); auf(); u.ls(__nein='1'); u.k('#sheet [data-a=payDo]', 500); ok('Bezahlen abgelehnt: Hinweis, Fenster bleibt, noch ein Versuch geht', 'nicht geklappt' in u.toast() and u.ev("!document.querySelector('#sheet [data-a=payDo]').disabled") and not sub(), u.toast()); u.ls(__nein=None); u.k('#sheet [data-a=payDo]', 600); ok('beim zweiten Mal gekauft', (sub() or {}).get('tier') == 'plus', sub()); u.fehler(); u.zu()
+    st = grund(); st['test_config/app'] = {'test': True, 'ios': {'kauf': True}}; u = U(p, st); auf(); u.ls(__nein='1'); u.k('#sheet [data-a=payDo]', 500); ok('Bezahlen abgelehnt: Hinweis, Fenster bleibt, noch ein Versuch geht', 'nicht geklappt' in u.toast() and u.ev("!document.querySelector('#sheet [data-a=payDo]').disabled") and not sub(), u.toast()); u.ls(__nein=None); u.k('#sheet [data-a=payDo]', 600); ok('beim zweiten Mal gekauft', (sub() or {}).get('tier') == 'plus', sub()); u.fehler(); u.zu()
 
 LANG = 'W' * 45 + ' ' + 'Wort ' * 5000
 def laengste(o, w='', b=('', 0)):
@@ -176,7 +176,7 @@ def laengste(o, w='', b=('', 0)):
     return max(L + [b], key=lambda x: x[1])
 def p2(p):
     '5.000 Wörter in jedes Textfeld'
-    st = mitFreund(); st['test_config/app'] = {'test': True, 'ki': 'https://coach.probe.workers.dev'}; u = U(p, st, ls={'ht-ki': '1'}, w=320, h=640); u.ctx.route('https://coach.probe.workers.dev/**', lambda r: r.fulfill(status=200, body='Ja, das passt.', headers={'access-control-allow-origin': '*', 'access-control-expose-headers': 'x-rest,x-art', 'content-type': 'text/plain'}) if r.request.method == 'POST' else r.fulfill(status=204, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}))
+    st = mitFreund(); st['test_config/app'] = {'test': True, 'ios': {'kauf': True}, 'ki': 'https://coach.probe.workers.dev'}; u = U(p, st, ls={'ht-ki': '1'}, w=320, h=640); u.ctx.route('https://coach.probe.workers.dev/**', lambda r: r.fulfill(status=200, body='Ja, das passt.', headers={'access-control-allow-origin': '*', 'access-control-expose-headers': 'x-rest,x-art', 'content-type': 'text/plain'}) if r.request.method == 'POST' else r.fulfill(status=204, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}))
     def feld(name, sel, knopf=None, grenze=300, zu=True):
         if not u.bis(f"()=>[...document.querySelectorAll('{sel}')].some(e=>e.getClientRects().length)", 4000): return ok(f'{name}: Feld ist da', False, u.text('#sheet')[:120])
         t0 = time.time(); u.tipp(sel, LANG); u.pg.wait_for_timeout(250); d = time.time() - t0; n = u.ev("s=>document.querySelector(s).value.length", sel); ok(f'{name}: höchstens {grenze} Zeichen, nichts hängt', n <= grenze and d < 3, f'{n} Zeichen, {d:.1f} s'); r = u.ev(MASS); ok(f'{name}: Aufbau bleibt heil', not r, r)
