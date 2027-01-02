@@ -65,7 +65,12 @@ final class LeistenTest: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Heute"].exists, "Die Leiste ist nach dem Umstellen weg")
         // Ein Fenster der App versteckt die Leiste, nach dem Schließen kommt sie wieder
         app.tabBars.buttons["Plan"].tap(); sleep(2)
-        app.webViews.buttons["Übung hinzufügen"].firstMatch.tap()
+        // In den Beispieldaten sind Mo, Do und Sa reine Skill-Tage, dort gibt es „Übung hinzufügen“ mit Absicht nicht. Freitag geht an jedem Wochentag
+        let freitag = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Fr'")).allElementsBoundByIndex.last { $0.isHittable }
+        XCTAssertNotNil(freitag, "Der Freitag fehlt in der Wochenleiste"); freitag?.tap(); sleep(1)
+        let dazu = app.webViews.buttons["Übung hinzufügen"].firstMatch
+        XCTAssertTrue(dazu.waitForExistence(timeout: 5), "Übung hinzufügen fehlt am Freitag")
+        dazu.tap()
         XCTAssertTrue(app.tabBars.firstMatch.waitForNonExistence(timeout: 5), "Die Leiste ging nicht weg")
         bild("leiste-weg")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
