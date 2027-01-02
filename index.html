@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-7GbzTmUn/4DF7+dDZJ+JMJoL01hwSC49XaEAiKgdPbY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZsOGmEEuDjN1rYf6ina37utRN+U2pLT1QCHXdjOSFZI=' 'sha256-MenSmHGCiWqvJctL7H77TLW4HsZXAU8iMCHF5k0wwsA=' 'sha256-OKLnQ03Hijc6ImzKWudM88Rqg+96GdgnJefjteY3Dyk=' 'sha256-OlOUeOfbwJMkjmjHF3+8IxrfHciPIfqeG7bsB38pQ+k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://world.openfoodfacts.org https://tiles.openfreemap.org https://*.workers.dev https://*.run.app https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -875,6 +875,9 @@ h2{letter-spacing:-.022em}
 #lauf{position:fixed;inset:0;z-index:82;display:flex;flex-direction:column;background:var(--base);color:var(--ink);animation:onbIn .3s var(--soft) both}#lauf.out{opacity:0;transition:opacity .28s;pointer-events:none}
 .lbild{position:relative;flex:1;min-height:150px;overflow:hidden;background:color-mix(in srgb,var(--acc) 9%,var(--base))}.lbild canvas#lf-cv,.lbild canvas#ld-cv{position:absolute;inset:0;width:100%;height:100%}
 #lf-map,#ld-map{position:absolute;inset:0;opacity:0;transition:opacity .5s}#lf-map.da,#ld-map.da{opacity:1}#lf-kf{position:absolute;left:20px;right:20px;top:50%;text-align:center;font-size:16px;color:var(--ink-2);pointer-events:none}
+.ldk{display:block;width:100%;height:100%}.ldk img{display:block;width:100%;height:100%;object-fit:cover}
+/* Apples Karte liegt hinter der Seite: alles außer der Lauf-Seite ist weg, und die ist oben durchsichtig */
+html.akarte,html.akarte body,html.akarte #lauf,html.akarte #lauf .lbild{background:transparent!important}html.akarte body>*:not(#lauf):not(#toast):not(#ltasche),html.akarte #lf-map,html.akarte #lf-cv,html.akarte body::before,html.akarte body::after{visibility:hidden}
 .lbild.klein{flex:none;height:230px;border-radius:calc(22px*var(--q));corner-shape:var(--cs)}.maplibregl-ctrl-attrib{font-size:11px!important}
 .lkopf{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + var(--oben)) 16px 0;pointer-events:none;z-index:2}.lkopf>*{pointer-events:auto}
 .lrund{width:46px;height:46px;border-radius:50%;corner-shape:round;display:grid;place-items:center;background:color-mix(in srgb,var(--base) 82%,transparent);color:var(--ink);font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.2),inset 0 0 0 1px var(--sep)}.lrund.leer{visibility:hidden}
@@ -2669,7 +2672,7 @@ function vMore() {
     ${z('glocke', NAT() ? 'melAuf' : 'remOpen', 'Erinnerung', NAT() && melS().an ? uhrz(melS().t) : '')}
     ${IOS() ? z('hantel', 'widgAuf', 'Widget für den Startbildschirm') : ''}
     ${wahl('folge', 'Reihenfolge', `<div class="seg"><button data-a="circuit" data-v="0" aria-pressed="${!s.circuit}">Übung für Übung</button><button data-a="circuit" data-v="1" aria-pressed="${!!s.circuit}">Zirkel</button></div>`)}
-    ${KARTE.geht() ? `<div class="kzeile">${fsym('karte')}<span class="fn">Karte beim Laufen<small class="muted">OpenFreeMap sieht dann deine IP-Adresse und ungefähr, wo du bist.</small></span><button class="btn small${KARTE.an() ? ' primary' : ''}" aria-pressed="${KARTE.an()}" data-a="${KARTE.an() ? 'karteAus' : 'karteAn'}">${KARTE.an() ? 'An' : 'Aus'}</button></div>` : ''}</div></article>
+    ${KARTE.geht() ? `<div class="kzeile">${fsym('karte')}<span class="fn">Karte beim Laufen<small class="muted">${APK() ? 'Apple Karten' : 'OpenFreeMap'} sieht dann deine IP-Adresse und ungefähr, wo du bist.</small></span><button class="btn small${KARTE.an() ? ' primary' : ''}" aria-pressed="${KARTE.an()}" data-a="${KARTE.an() ? 'karteAus' : 'karteAn'}">${KARTE.an() ? 'An' : 'Aus'}</button></div>` : ''}</div></article>
   <h2>Was die App zeigt</h2><article class="card glass"><div class="chips frg">${BEREICHE.map(([k, n]) => `<button data-a="berTog" data-k="${k}" aria-pressed="${!bAus(k)}">${n}</button>`).join('')}</div></article>
   <h2>Aussehen</h2><article class="card glass"><div class="list">
     ${wahl('mond', 'Hell oder dunkel', `<div class="seg">${[['auto', 'Auto'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-a="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div>`)}
@@ -3601,7 +3604,7 @@ const INFO = {
     ['Konto und Datenbank', 'Google Firebase. Das Programm dafür steht unter der Apache License 2.0.'],
     ['Website', 'Liegt bei GitHub Pages (GitHub, Inc.).'],
     ['Schrift', 'Geist, © The Geist Project Authors (SIL Open Font License 1.1).'],
-    ['Karte', 'Programm: MapLibre GL JS (BSD-Lizenz, © MapLibre contributors). Karte: OpenFreeMap, © OpenMapTiles, Daten von © OpenStreetMap-Mitwirkenden (ODbL).'],
+    APK() ? ['Karte', 'Apple Karten. Die Hinweise von Apple stehen direkt auf der Karte unter „Rechtliches“.'] : ['Karte', 'Programm: MapLibre GL JS (BSD-Lizenz, © MapLibre contributors). Karte: OpenFreeMap, © OpenMapTiles, Daten von © OpenStreetMap-Mitwirkenden (ODbL).'],
     ['Produktsuche', 'Open Food Facts (Open Database License).'],
     ['Ferien und Feiertage', 'OpenHolidays (Open Database License).'],
     ['Foto und Kamera', 'SigLIP 2 und MoveNet von Google und der Barcode-Leser ZXing (alle Apache License 2.0), ONNX Runtime von Microsoft (MIT-Lizenz). Alles rechnet auf deinem Gerät.'],
@@ -8853,7 +8856,9 @@ function rtRest() { try { const v = LS + ':rt:', da = new Set((S.cfg.runs || [])
 function rtPutz() { if (!FB.user) return; try { const offen = new Set(rtOffen()), alt = new Set((S.cfg.runs || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(20).filter(r => !offen.has(r.id)).map(r => RTK(r.id))); for (const k of Object.keys(localStorage)) if (alt.has(k)) localStorage.removeItem(k); } catch (e) {} }
 
 /* ---------- Karte: wird erst geladen, wenn man sie erlaubt. Sonst zeichnet die App nur die Linie ---------- */
-const KARTE = { M: null, an: () => (S.cfg.set || {}).karte === 1, geht: () => !!window.HT_SITE && !!window.WebGL2RenderingContext };
+// In der iPhone-App ist es Apples Karte (APK), sie ist an, bis man sie ausschaltet. Im Browser fragt die App vorher
+const APK = () => NAT() && NAT().karte;
+const KARTE = { M: null, an: () => APK() ? (S.cfg.set || {}).karte !== 0 : (S.cfg.set || {}).karte === 1, geht: () => !!window.HT_SITE && (!!APK() || !!window.WebGL2RenderingContext) };
 const karteBasis = () => new URL(IS_TEST && !NAT() ? '../karte/' : 'karte/', location.href).href;
 async function karteLad() {
   if (KARTE.M) return KARTE.M; const b = karteBasis(); if (!document.querySelector('link[data-karte]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'maplibre-gl.css'; l.dataset.karte = 1; document.head.appendChild(l); }
@@ -8878,15 +8883,30 @@ function streckeMal(cv, P, o = {}) {
 }
 const geoLinie = P => { const T = tempoTeile(P), f = []; let a = 0; for (let i = 1; i <= P.length; i++) if (i === P.length || P[i][3] !== P[i - 1][3] || (i > a + 1 && T[i - 1] !== T[a])) { if (i - a > 1) f.push({ type: 'Feature', properties: { c: KFARB[T[a]] }, geometry: { type: 'LineString', coordinates: P.slice(a, i).map(p => [p[1], p[0]]) } }); a = i < P.length && P[i][3] === P[i - 1][3] ? i - 1 : i; } return { type: 'FeatureCollection', features: f }; };
 const geoPunkt = p => ({ type: 'FeatureCollection', features: p ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [p[1], p[0]] } }] : [] });
+// Apples Karte liegt beim Laufen hinter der Seite. Die Klasse akarte macht die Seite an dieser Stelle durchsichtig. Gespeicherte Läufe zeigen ein Standbild, ein Tipp öffnet sie groß
+const apWeg = P => ({ teile: geoLinie(P).features.map(f => ({ c: f.properties.c, p: f.geometry.coordinates.flatMap(c => [c[1], c[0]]) })), start: P[0] ? P[0].slice(0, 2) : [], ende: P.length ? P[P.length - 1].slice(0, 2) : [], dunkel: dunkel() });
+let apNr = 0;
+async function apMal(box, P, o) {
+  const n = APK(); if (!o.lauf) { const w = apWeg(P), u = await n.bild(Object.assign({ b: box.clientWidth, h: box.clientHeight }, w)); if (box.isConnected) { box.innerHTML = `<button class="ldk" aria-label="Karte groß ansehen"><img alt="" src="${u}"></button>`; box.firstChild.onclick = () => n.gross(w); } return { remove() { box.textContent = ''; } }; }
+  const nr = ++apNr, h = document.documentElement, el = $('#lauf'), R = e => { const q = e.getBoundingClientRect(); return { x: q.x, y: q.y, b: q.width, h: q.height }; };
+  const ort = () => { if (nr !== apNr || !box.isConnected) return; const a = R(box), f = R(el.querySelector('.lfeld')); return n.zeig({ ort: a, frei: [...el.querySelectorAll('.lkopf>*:not(.leer)')].map(R).concat(f), unten: f.b > a.b * .9 ? 26 : 0, dunkel: dunkel() }); };
+  await ort(); const q = new ResizeObserver(() => still2(ort())); q.observe(box); q.observe(el.querySelector('.lfeld')); setTimeout(() => still2(ort()), 420); if (o.mitte) n.hier([o.mitte[1], o.mitte[0]]); h.classList.add('akarte');
+  const K = { weg: P => n.weg(Object.assign({ live: true }, apWeg(P))), hier: p => n.hier(p.slice(0, 2)), fertig(P) { still2(ort()); n.weg(Object.assign({ live: false, oben: 76, unten: 60 }, apWeg(P))); }, remove() { if (nr !== apNr) return; apNr++; q.disconnect(); h.classList.remove('akarte'); requestAnimationFrame(() => requestAnimationFrame(() => { if (!h.classList.contains('akarte')) n.aus(); })); } };
+  o.live ? K.weg(P) : K.fertig(P); return K;
+}
+const still2 = p => Promise.resolve(p).catch(() => {});
 async function karteMal(box, P, o = {}) {
-  const M = await karteLad(); if (!box.isConnected) return null; const mitte = P.length ? [P[P.length - 1][1], P[P.length - 1][0]] : o.mitte || [10.45, 51.16];
+  if (APK()) return apMal(box, P, o); const M = await karteLad(); if (!box.isConnected) return null; const mitte = P.length ? [P[P.length - 1][1], P[P.length - 1][0]] : o.mitte || [10.45, 51.16];
   const m = new M.Map({ container: box, style: 'https://tiles.openfreemap.org/styles/' + (dunkel() ? 'fiord' : 'positron'), center: mitte, zoom: o.live ? 16 : 14, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 150, maxZoom: 18.5 }); m.touchZoomRotate.disableRotation();
   await new Promise((ok, no) => { m.once('load', ok); setTimeout(() => no(new Error('Karte lädt nicht')), 15000); }).catch(e => { m.remove(); throw e; });
   m.addSource('weg', { type: 'geojson', data: geoLinie(P) }); m.addLayer({ id: 'weg0', type: 'line', source: 'weg', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': dunkel() ? '#000' : '#fff', 'line-width': 9, 'line-opacity': .7 } }); m.addLayer({ id: 'weg1', type: 'line', source: 'weg', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 5 } });
   const pk = (id, p, c) => { m.addSource(id, { type: 'geojson', data: geoPunkt(p) }); m.addLayer({ id, type: 'circle', source: id, paint: { 'circle-radius': 7, 'circle-color': c, 'circle-stroke-width': 3, 'circle-stroke-color': '#fff' } }); }; pk('start', P[0], '#46c93a'); pk('ende', P[P.length - 1] || (o.mitte && [o.mitte[1], o.mitte[0]]), o.live ? '#0a84ff' : '#f0386b');
-  if (!o.live && P.length > 1) { const B = new M.LngLatBounds(); P.forEach(p => B.extend([p[1], p[0]])); m.fitBounds(B, { padding: o.pad || 40, animate: false, maxZoom: 17 }); } setTimeout(() => { const a = box.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }, 6000); return m;
+  if (!o.live && P.length > 1) { const B = new M.LngLatBounds(); P.forEach(p => B.extend([p[1], p[0]])); m.fitBounds(B, { padding: o.pad || 40, animate: false, maxZoom: 17 }); } setTimeout(() => { const a = box.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }, 6000);
+  let frei = 0; m.on('dragstart', () => { frei = Date.now(); });
+  return { weg(Q) { m.getSource('weg').setData(geoLinie(Q)); m.getSource('start').setData(geoPunkt(Q[0])); }, hier(p, mit) { m.getSource('ende').setData(geoPunkt(p)); if (mit && Date.now() - frei > 9000) m.easeTo({ center: [p[1], p[0]], duration: 900 }); },
+    fertig(Q) { const B = new M.LngLatBounds(); Q.forEach(p => B.extend([p[1], p[0]])); m.resize(); m.getSource('weg').setData(geoLinie(Q)); m.getSource('ende').setData(geoPunkt(Q[Q.length - 1])); m.setPaintProperty('ende', 'circle-color', '#f0386b'); if (Q.length > 1) m.fitBounds(B, { padding: { top: 64, left: 40, right: 40, bottom: 58 }, animate: false, maxZoom: 17 }); }, remove: () => m.remove() };
 }
-const karteFrage = (k = '') => !KARTE.geht() || KARTE.an() ? '' : `<div class="kfrage ${k}"><button class="btn small" data-a="karteAn">Karte anzeigen</button><p>Für jeden Lauf, bis du sie ausschaltest. Der Dienst OpenFreeMap sieht dabei deine IP-Adresse und ungefähr, wo du bist, aber nicht deine Strecke.</p></div>`;
+const karteFrage = (k = '') => APK() || !KARTE.geht() || KARTE.an() ? '' : `<div class="kfrage ${k}"><button class="btn small" data-a="karteAn">Karte anzeigen</button><p>Für jeden Lauf, bis du sie ausschaltest. Der Dienst OpenFreeMap sieht dabei deine IP-Adresse und ungefähr, wo du bist, aber nicht deine Strecke.</p></div>`;
 
 /* ---------- Lauf aufzeichnen ---------- */
 const LAUF = { an: false, ph: '', L: null, ziel: '', ton: true, acc: 0, akt: null, km: 0, half: 0 };
@@ -8935,11 +8955,11 @@ function laufRett() {
 }
 function laufKarte(neu) {
   const m = LAUF.karte, P = LAUF.L ? LAUF.L.pts : [], cv = $('#lf-cv'); if (LAUF.zu) return; if (cv) { if (neu || !LAUF.kt || Date.now() - LAUF.kt > 1800) { LAUF.kt = Date.now(); const kp = $('#lauf .lkopf'), fl = $('#lauf .lfeld'); streckeMal(cv, P, { live: LAUF.ph !== 'fertig', oben: (kp ? kp.offsetHeight : 0) + 18, unten: fl && fl.offsetWidth === cv.clientWidth ? 46 : 26 }); } return; }
-  if (!m || LAUF.ph === 'fertig') return; try { if (LAUF.akt) m.getSource('ende').setData(geoPunkt(LAUF.akt)); if (neu || !LAUF.kt || Date.now() - LAUF.kt > 2500) { LAUF.kt = Date.now(); m.getSource('weg').setData(geoLinie(P)); m.getSource('start').setData(geoPunkt(P[0])); if (LAUF.akt && !(LAUF.frei && Date.now() - LAUF.frei < 9000)) m.easeTo({ center: [LAUF.akt[1], LAUF.akt[0]], duration: 900 }); } } catch (e) {}
+  if (!m || LAUF.ph === 'fertig') return; try { const w = neu || !LAUF.kt || Date.now() - LAUF.kt > Math.max(2500, P.length * 2); if (LAUF.akt) m.hier(LAUF.akt, w); if (w) { LAUF.kt = Date.now(); m.weg(P); } } catch (e) {}
 }
 async function laufKarteAuf() {
   const b = $('#lf-map'); if (!b || !KARTE.geht() || !KARTE.an()) return; const nr = LAUF.kn = (LAUF.kn || 0) + 1;
-  try { const m = await karteMal(b, LAUF.L.pts, { live: LAUF.ph !== 'fertig', mitte: LAUF.akt ? [LAUF.akt[1], LAUF.akt[0]] : null }); if (nr !== LAUF.kn || !b.isConnected) return m && m.remove(); LAUF.karte = m; const kf = $('#lf-kf'); if (kf) kf.textContent = ''; m.on('dragstart', () => { LAUF.frei = Date.now(); }); b.classList.add('da'); const cv = $('#lf-cv'); if (cv) cv.remove(); laufKarte(true); }
+  try { const m = await karteMal(b, LAUF.L.pts, { lauf: 1, live: LAUF.ph !== 'fertig', mitte: LAUF.akt ? [LAUF.akt[1], LAUF.akt[0]] : null }); if (nr !== LAUF.kn || !b.isConnected) return m && m.remove(); LAUF.karte = m; const kf = $('#lf-kf'); if (kf) kf.textContent = ''; b.classList.add('da'); const cv = $('#lf-cv'); if (cv) cv.remove(); laufKarte(true); }
   catch (e) { const f = $('#lf-kf'); if (f && b.isConnected && nr === LAUF.kn) LAUF.kfehl = Date.now(), f.textContent = 'Die Karte lädt gerade nicht. Dein Lauf wird trotzdem aufgezeichnet.'; }
 }
 function laufMal() {
@@ -8955,7 +8975,7 @@ function laufMal() {
   else if (ph === 'lauf' || ph === 'pause') feld.innerHTML = `<div class="lgross"><b class="num" id="lf-km">0,00</b><span>Kilometer</span></div><div class="lzr">${zahl('lf-t', 'Zeit')}${zahl('lf-p', 'Tempo jetzt')}${zahl('lf-d', 'im Schnitt')}</div>${LAUF.ziel ? '<div class="lzbar"><div class="ebar lz"><i id="lf-zb"></i></div><p id="lf-zt"></p></div>' : ''}<p class="lhin" id="lf-h"></p>
       ${ph === 'lauf' ? `<div class="lkn"><button class="btn" data-a="lfPause">Pause</button>${nat ? '' : '<button class="btn" data-a="lfTasche">Taschenmodus</button>'}</div>` : `<div class="lkn"><button class="btn primary" data-a="lfWeiter">Weiter</button><button class="btn" data-a="lfEnde">Beenden</button></div>`}`;
   else feld.innerHTML = laufErg();
-  el.dataset.ph = ph; laufZahl(); if (ph === 'bereit' && ortFrage()) $('#lf-gps').textContent = ''; if (neu || LAUF.art !== art) { LAUF.art = art; if (LAUF.karte && ph === 'fertig') { try { const m = LAUF.karte, B = new KARTE.M.LngLatBounds(); L.pts.forEach(p => B.extend([p[1], p[0]])); m.resize(); m.getSource('weg').setData(geoLinie(L.pts)); m.getSource('ende').setData(geoPunkt(L.pts[L.pts.length - 1])); m.setPaintProperty('ende', 'circle-color', '#f0386b'); if (L.pts.length > 1) m.fitBounds(B, { padding: { top: 64, left: 40, right: 40, bottom: 58 }, animate: false, maxZoom: 17 }); } catch (e) {} } else { laufKarte(true); if (neu) laufKarteAuf(); } }
+  el.dataset.ph = ph; laufZahl(); if (ph === 'bereit' && ortFrage()) $('#lf-gps').textContent = ''; if (neu || LAUF.art !== art) { LAUF.art = art; if (LAUF.karte && ph === 'fertig') { try { LAUF.karte.fertig(L.pts); } catch (e) {} } else { laufKarte(true); if (neu) laufKarteAuf(); } }
 }
 function laufZahl() {
   const L = LAUF.L, g = $('#lf-gps'); if (!L || LAUF.zu) return; if (L.pts.length !== LAUF.kp && Date.now() - (LAUF.kt || 0) > 2600) { LAUF.kp = L.pts.length; laufKarte(true); } const kf = $('#lf-kf'); if (kf && !LAUF.karte && !(Date.now() - (LAUF.kfehl || 0) < 9000)) kf.textContent = L.pts.length > 2 || (KARTE.geht() && KARTE.an()) ? '' : 'Hier siehst du gleich deinen Weg.'; const jung = LAUF.letzt && Date.now() - LAUF.letzt < 9000, q = !jung ? 0 : LAUF.acc > LM.ACC ? 1 : LAUF.acc > 16 ? 2 : 3;

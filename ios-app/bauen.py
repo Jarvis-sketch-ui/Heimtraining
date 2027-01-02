@@ -20,7 +20,7 @@ s=re.sub(r'<link rel="(?:manifest|apple-touch-icon)"[^>]*>\n?','',s); s=re.sub(r
 if TEST: assert s.count('\nfunction fbInit() {\n')==1; s=s.replace('\nfunction fbInit() {\n','\n'+''.join(open(Q+f,encoding='utf-8').read().strip()+'\n' for f in ('werkstatt/beispiel.js','ios-app/probe/laden.js'))+'function fbInit() {\n')
 H=' '.join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()+"'" for x in re.findall(r'<script>(.*?)</script>',s,re.S))
 G='https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com'
-C=f"default-src 'none'; script-src 'self' 'wasm-unsafe-eval' {H}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: {G} https://world.openfoodfacts.org https://tiles.openfreemap.org https://jarvis-sketch-ui.github.io https://*.workers.dev; worker-src 'self' blob:; base-uri 'none'; form-action 'none'"
+C=f"default-src 'none'; script-src 'self' 'wasm-unsafe-eval' {H}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: {G} https://world.openfoodfacts.org https://jarvis-sketch-ui.github.io https://*.workers.dev; worker-src 'self' blob:; base-uri 'none'; form-action 'none'"
 s,n=re.subn(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)',lambda m:m.group(1)+C+m.group(2),s,count=1); assert n==1
 open(W+'index.html','w',encoding='utf-8').write(s)
 # Probe: zeigt Leiste und Zahnrad mit Beispieldaten, solange index.html sie noch nicht selbst ruft. Kommt nie in die echte App
@@ -29,7 +29,7 @@ else: assert 'probe.js' not in s and 'HT_APPTEST=true' not in s and 'HT_BSP=func
 for f in ('firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'):
     t=open(A+'node_modules/firebase/'+f,encoding='utf-8').read(); open(W+'fb/'+f,'w',encoding='utf-8').write(re.sub(r'\n?//# sourceMappingURL=\S+\s*$','\n',t))
 shutil.copy(A+'node_modules/@zxing/library/umd/index.min.js',W+'zxing/index.min.js')
-shutil.copytree(Q+'karte',W+'karte'); [shutil.copy(Q+'icons/'+f,W+'icons/'+f) for f in os.listdir(Q+'icons') if re.fullmatch(r'icon-(manta|meer|sonne|mensch)-(180|192)\.png',f)] # Logo auf der Anmeldeseite und Auswahl in den Einstellungen
+[shutil.copy(Q+'icons/'+f,W+'icons/'+f) for f in os.listdir(Q+'icons') if re.fullmatch(r'icon-(manta|meer|sonne|mensch)-(180|192)\.png',f)] # Logo auf der Anmeldeseite und Auswahl in den Einstellungen
 for o in ('recht','figur'): os.path.isdir(Q+o) and shutil.copytree(Q+o,W+o) # figur: die Person, die Übungen vormacht
 # Programm der Bilderkennung liegt in der App, das große Modell (64 MB) wird erst bei der ersten Benutzung geladen
 for f in ('arbeiter2.js','koerper.js','koerper.onnx','kopf-1.onnx','liste2.json','worte2.bin','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm','ort.wasm.min.js','LIZENZ.txt'): shutil.copy(Q+'ki/'+f,W+'ki/'+f)

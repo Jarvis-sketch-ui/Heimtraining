@@ -36,6 +36,8 @@
 		4D414E540000000000004015 /* Stand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004001 /* Stand.swift */; };
 		4D414E540000000000004016 /* Ansichten.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004002 /* Ansichten.swift */; };
 		4D414E540000000000004017 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004004 /* Assets.xcassets */; };
+		4D414E540000000000004050 /* KartenAnsicht.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004150 /* KartenAnsicht.swift */; };
+		4D414E540000000000004051 /* KartePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004151 /* KartePlugin.swift */; };
 		4D414E540000000000004040 /* AnmeldePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D414E540000000000004041 /* AnmeldePlugin.swift */; };
 /* End PBXBuildFile section */
 
@@ -71,6 +73,8 @@
 		4D414E540000000000004005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		4D414E540000000000004006 /* MantaroWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MantaroWidget.entitlements; sourceTree = "<group>"; };
 		4D414E540000000000004007 /* MantaroWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MantaroWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D414E540000000000004150 /* KartenAnsicht.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartenAnsicht.swift; sourceTree = "<group>"; };
+		4D414E540000000000004151 /* KartePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartePlugin.swift; sourceTree = "<group>"; };
 		4D414E540000000000004041 /* AnmeldePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnmeldePlugin.swift; sourceTree = "<group>"; };
 		4D414E540000000000004042 /* AppStore.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AppStore.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -163,6 +167,8 @@
 				4D414E540000000000002002 /* LeistePlugin.swift */,
 				4D414E540000000000002003 /* StartPlugin.swift */,
 				4D414E540000000000002004 /* SymbolPlugin.swift */,
+				4D414E540000000000004150 /* KartenAnsicht.swift */,
+				4D414E540000000000004151 /* KartePlugin.swift */,
 				4D414E540000000000004041 /* AnmeldePlugin.swift */,
 				4D414E540000000000004042 /* AppStore.entitlements */,
 				4D414E540000000000002005 /* Probe.swift */,
@@ -361,6 +367,8 @@
 				4D414E540000000000001004 /* SymbolPlugin.swift in Sources */,
 				4D414E540000000000001005 /* Probe.swift in Sources */,
 				4D414E540000000000004015 /* Stand.swift in Sources */,
+				4D414E540000000000004050 /* KartenAnsicht.swift in Sources */,
+				4D414E540000000000004051 /* KartePlugin.swift in Sources */,
 				4D414E540000000000004040 /* AnmeldePlugin.swift in Sources */,
 				4D414E540000000000004016 /* Ansichten.swift in Sources */,
 			);

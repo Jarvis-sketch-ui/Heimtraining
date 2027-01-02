@@ -8,7 +8,7 @@ import { Share } from '@capacitor/share';
 import { LocalNotifications as LN } from '@capacitor/local-notifications';
 
 const Lauf = registerPlugin('Lauf'), Gesundheit = registerPlugin('Gesundheit'), Geraet = registerPlugin('Geraet'), Abo = registerPlugin('Abo'); // kommen aus ios-app/teile
-const Zeichen = registerPlugin('Symbol'), Leiste = registerPlugin('Leiste'), Start = registerPlugin('Start'), Anmelden = registerPlugin('Anmelden'); // aus ios/App/App. Symbol heißt hier Zeichen, weil JavaScript selbst schon ein Symbol kennt
+const Zeichen = registerPlugin('Symbol'), Leiste = registerPlugin('Leiste'), Start = registerPlugin('Start'), Anmelden = registerPlugin('Anmelden'), Karte = registerPlugin('Karte'); // aus ios/App/App. Symbol heißt hier Zeichen, weil JavaScript selbst schon ein Symbol kennt
 const still = p => Promise.resolve(p).catch(() => {});
 let app = null; const offen = []; // Wünsche, die ankommen, bevor die App bereit ist
 const wunsch = w => { if (!w) return; if (app) app.wunsch(w); else offen.push(w); };
@@ -109,6 +109,8 @@ window.HTNativ = {
   verbinde(a) { app = a; while (offen.length) app.wunsch(offen.shift()); },
   // Ob die Knöpfe erscheinen, entscheiden APPLE_ID und GOOGLE_IOS in index.html
   apple: { anmelden: (id, nonce) => Anmelden.apple({ nonce }) }, google: { anmelden: (id, nonce) => Anmelden.google({ id, nonce }), ab() {} },
+  // Apples Karte. ort und frei: { x, y, b, h } auf dem Bildschirm, frei sind Knöpfe der Seite über der Karte. weg: { teile: [{ c: '#rrggbb', p: [Breite, Länge, …] }], start, ende, live }
+  karte: { zeig: o => Karte.zeig(o), weg: o => still(Karte.weg(o)), hier: p => still(Karte.hier({ p })), aus: () => still(Karte.aus()), bild: async o => (await Karte.bild(o)).url, gross: o => still(Karte.gross(o)) },
   // k: '' (Manta), 'meer', 'sonne' oder 'mensch'. iOS sagt dem Nutzer selbst Bescheid, dass sich das Symbol geändert hat
   symbol: k => Zeichen.setz({ k: k || '' }),
   hc: { stand: () => Gesundheit.stand(), erlauben: schreiben => Gesundheit.erlauben({ schreiben: !!schreiben }), oeffnen: () => Gesundheit.oeffnen(), lesen: (tage, ab) => Gesundheit.lesen({ tage, ab: ab || 0 }), schreiben: (eintraege, weg) => Gesundheit.schreiben({ eintraege, weg: weg || [] }) },

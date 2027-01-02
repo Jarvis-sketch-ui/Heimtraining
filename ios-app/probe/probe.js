@@ -41,7 +41,7 @@
     await kann('rand', () => { const p = document.createElement('p'); p.style.cssText = 'position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(p); const c = getComputedStyle(p), r = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft]; p.remove(); return r; });
     await kann('version', () => HTNativ.version());
     await kann('netz', async () => { const r = await fetch('https://firestore.googleapis.com/v1/projects/x/databases/(default)/documents/x/y'); return r.status; });
-    await kann('karte', async () => (await fetch('https://tiles.openfreemap.org/styles/liberty')).status);
+    await kann('karte', async () => (await HTNativ.karte.bild({ teile: [{ c: '#0a84ff', p: [52.47, 13.40, 52.48, 13.41] }], start: [52.47, 13.40], ende: [52.48, 13.41], b: 300, h: 200, dunkel: false })).length);
     await kann('worker', () => new Promise((ok, no) => { const w = new Worker('ki/arbeiter2.js'); w.onerror = e => no(new Error(e.message || 'Fehler')); setTimeout(() => { w.terminate(); ok('startet'); }, 1500); }));
     await kann('wasm', async () => { const r = await fetch('ki/ort-wasm-simd-threaded.wasm'); const m = await WebAssembly.compile(await r.arrayBuffer()); return r.headers.get('content-type') + ', ' + WebAssembly.Module.exports(m).length + ' Teile'; });
     sag('fertig', 'ja');

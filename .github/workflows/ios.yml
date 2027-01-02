@@ -74,8 +74,9 @@ jobs:
           echo '--- Widget'; grep 'PROBE widget' bilder/widget.log | cut -c1-400
           # 3c. Bilder für den App Store, hell, mit dem Beispiel-Konto (ios-app/probe/laden.js)
           xcrun simctl ui $ID appearance light
-          for n in 1 2 3 4 5 6 7; do
-            xcrun simctl launch --stdout=$PWD/bilder/laden.log --stderr=/dev/null --terminate-running-process $ID $KENNUNG -HTProbe laden$n; sleep 17; foto laden-$n; grep -a 'PROBE laden' bilder/laden.log || echo "laden$n: nichts gemeldet"
+          for n in 1 2 3 4 5 6 7 8; do
+            xcrun simctl launch --stdout=$PWD/bilder/laden-$n.log --stderr=/dev/null --terminate-running-process $ID $KENNUNG -HTProbe laden$n
+            for i in $(seq 25); do sleep 2; grep -aq 'PROBE laden' bilder/laden-$n.log && break; done; sleep 7; foto laden-$n; grep -a 'PROBE laden' bilder/laden-$n.log || echo "laden$n: nichts gemeldet"
           done
           # 4. Leiste mitten in der Bewegung umkehren
           xcrun simctl launch --stdout=$PWD/bilder/umkehr.log --stderr=/dev/null --terminate-running-process $ID $KENNUNG -HTProbe umkehr
