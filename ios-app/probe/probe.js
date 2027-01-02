@@ -4,6 +4,8 @@
 (() => {
   if (!window.HT_PROBE) return;
   const sag = (was, wert) => console.log('PROBE ' + was + ' ' + (typeof wert === 'string' ? wert : JSON.stringify(wert)));
+  // Bilder für den App Store: laden.js und beispiel.js machen den Rest, hier nur das Beispiel-Konto einschalten
+  if (/^laden\d/.test(window.HT_PROBE)) { window.HT_DEMO = true; window.HT_ART = () => {}; try { localStorage.clear(); localStorage.setItem('ht-onb', '1'); } catch (e) {} addEventListener('load', () => HTNativ.start()); return; }
   addEventListener('error', e => sag('fehler', String(e.message) + ' ' + (e.filename || '') + ':' + e.lineno));
   addEventListener('unhandledrejection', e => sag('abgelehnt', String(e.reason && e.reason.message || e.reason)));
   try {

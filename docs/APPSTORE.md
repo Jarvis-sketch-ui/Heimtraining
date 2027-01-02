@@ -158,7 +158,7 @@ Den Absatz „WICHTIGER HINWEIS“ in der Beschreibung nie löschen. Die Beschre
 
 ## 5. Bilder und Symbol
 
-**Stand: fehlt.** Die Bilder müssen aus der fertigen iPhone-App kommen.
+**Stand:** GitHubs Mac macht sie bei jedem Bau von selbst, in 1206 × 2622, mit erfundenen Daten (`ios-app/probe/laden.js`, Startangabe `laden1` bis `laden7`). Sie liegen beim Lauf unter „Artifacts“ als `laden-1.png` bis `laden-7.png`.
 
 | Bild | Größe | Pflicht? |
 |---|---|---|

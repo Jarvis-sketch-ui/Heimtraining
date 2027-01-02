@@ -16,6 +16,8 @@ s=open(Q+'index.html',encoding='utf-8').read()
 s,n=re.subn(r'<script src="fb/(firebase-[a-z]+-compat\.js)"[^>]*></script>',lambda m:f'<script src="fb/{m.group(1)}"></script>',s); assert n==3
 s,n=re.subn(r'(<script src="fb/firebase-app-compat\.js">)',('<script>window.HT_APPTEST=true</script>\n' if TEST else '')+r'<script src="nativ.js"></script>\n'+('<script src="probe.js"></script>\n' if TEST else '')+r'\1',s,count=1); assert n==1
 s=re.sub(r'<link rel="(?:manifest|apple-touch-icon)"[^>]*>\n?','',s); s=re.sub(r'<meta name="apple-[^>]*>\n?','',s)
+# Bilder für den App Store: das Beispiel-Konto der Testseite, nur mit der Startangabe ladenN
+if TEST: assert s.count('\nfunction fbInit() {\n')==1; s=s.replace('\nfunction fbInit() {\n','\n'+''.join(open(Q+f,encoding='utf-8').read().strip()+'\n' for f in ('werkstatt/beispiel.js','ios-app/probe/laden.js'))+'function fbInit() {\n')
 H=' '.join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()+"'" for x in re.findall(r'<script>(.*?)</script>',s,re.S))
 G='https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com'
 C=f"default-src 'none'; script-src 'self' 'wasm-unsafe-eval' {H}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: {G} https://world.openfoodfacts.org https://tiles.openfreemap.org https://jarvis-sketch-ui.github.io https://*.workers.dev; worker-src 'self' blob:; base-uri 'none'; form-action 'none'"
@@ -23,7 +25,7 @@ s,n=re.subn(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)',l
 open(W+'index.html','w',encoding='utf-8').write(s)
 # Probe: zeigt Leiste und Zahnrad mit Beispieldaten, solange index.html sie noch nicht selbst ruft. Kommt nie in die echte App
 if TEST: open(W+'probe.js','w',encoding='utf-8').write('window.HT_PROBE_DATEN = '+json.dumps(json.load(open(Q+'werkstatt/tests/demo.json',encoding='utf-8')),ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';\nwindow.HT_PROBE_LOGO = '+json.dumps(open(A+'ios/App/App/Assets.xcassets/Start.imageset/start.svg',encoding='utf-8').read().strip()).replace('</','<\\/')+';\n'+open(A+'probe/probe.js',encoding='utf-8').read())
-else: assert 'probe.js' not in s and 'HT_APPTEST=true' not in s and not os.path.exists(W+'probe.js')
+else: assert 'probe.js' not in s and 'HT_APPTEST=true' not in s and 'HT_BSP=function' not in s and 'ladenN' not in s and '/^laden' not in s and not os.path.exists(W+'probe.js')
 for f in ('firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'):
     t=open(A+'node_modules/firebase/'+f,encoding='utf-8').read(); open(W+'fb/'+f,'w',encoding='utf-8').write(re.sub(r'\n?//# sourceMappingURL=\S+\s*$','\n',t))
 shutil.copy(A+'node_modules/@zxing/library/umd/index.min.js',W+'zxing/index.min.js')
