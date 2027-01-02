@@ -14,5 +14,8 @@ async function laden() {
 const start = laden().catch(e => { postMessage({ t: 'fehler', m: String(e && e.message || e) }); throw e; }); start.catch(() => {});
 onmessage = async e => {
   try { await start; const d = new Uint8Array(e.data.px), x = new Int32Array(110592); for (let i = 0, j = 0; i < d.length; i += 4) { x[j++] = d[i]; x[j++] = d[i + 1]; x[j++] = d[i + 2]; }
-    const r = await S.run({ input: new ort.Tensor('int32', x, [1, 192, 192, 3]) }); postMessage({ t: 'da', id: e.data.id, r: Array.from(r.output_0.data) }); } catch (x) { if (S) postMessage({ t: 'fehler', id: e.data.id, m: String(x && x.message || x) }); }
+    const r = await S.run({ input: new ort.Tensor('int32', x, [1, 192, 192, 3]) }), m = { t: 'da', id: e.data.id, r: Array.from(r.output_0.data) };
+    // Kopfüber (Handstand): dasselbe Bild noch einmal auf den Kopf gedreht, die App nimmt das bessere Ergebnis
+    if (e.data.um) { const u = new Int32Array(110592); for (let i = 0, j = 110589; i < 110592; i += 3, j -= 3) { u[i] = x[j]; u[i + 1] = x[j + 1]; u[i + 2] = x[j + 2]; } const q = (await S.run({ input: new ort.Tensor('int32', u, [1, 192, 192, 3]) })).output_0.data; m.r2 = Array.from(q, (v, i) => i % 3 === 2 ? v : 1 - v); }
+    postMessage(m); } catch (x) { if (S) postMessage({ t: 'fehler', id: e.data.id, m: String(x && x.message || x) }); }
 };

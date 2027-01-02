@@ -5,7 +5,7 @@
 //   POST /test      dasselbe für die Testversion der App (Sammlungen mit test_ davor)
 //   POST /google    Meldungen von Google Play über Pub/Sub, nur mit gültigem Ausweis von Google
 //   POST /pruefen   Selbsttest für die Admin-App, nur für den Admin
-//   alle 10 Minuten: Abos kurz vor dem Ende und einmal am Tag alle laufenden Abos neu bei Google abfragen
+//   alle 10 Minuten: neue Abstürze aus der App melden (Nachricht aufs Handy, einschalten in der Admin-App), Abos kurz vor dem Ende und einmal am Tag alle laufenden Abos neu bei Google abfragen
 //
 // Eigene Sammlungen, die keine App lesen kann (die Regeln erlauben sie niemandem):
 //   kaeufe/{Prüfsumme des Kauf-Tokens} = { uid }    so gehört ein Kauf zu genau einem Konto
@@ -247,6 +247,25 @@ async function runde(env) {
   }
 }
 
+// ---- Nachricht bei Abstürzen. meta/absturz legt die Admin-App an: { pub, d: Schlüssel, ziele: Adressen der Handys, ab: seit wann }. Die Nachricht selbst enthält nichts, nur das Signal
+const ZIEL = /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
+async function pushAusweis(k, ziel) {
+  const p = b64(k.pub), key = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: u64(p.slice(1, 33)), y: u64(p.slice(33, 65)), d: k.d }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const s = u64(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + u64(enc.encode(JSON.stringify({ aud: new URL(ziel).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: SEITE })));
+  return s + '.' + u64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(s)));
+}
+async function absturzRunde(env) {
+  const k = await lies(env, 'meta/absturz'); if (!k || !k.pub || !k.d || !Array.isArray(k.ziele) || !k.ziele.length) return;
+  const ab = Math.max(+k.ab || 0, Date.now() - 2 * TAG), kennt = new Set(Array.isArray(k.kennt) ? k.kennt : []), neu = []; // at ist auf die Stunde gerundet, darum zwei Stunden zurück und schon gemeldete merken
+  for (const v of ['', 'test_']) {
+    const r = await fs(env, ':runQuery', { structuredQuery: { from: [{ collectionId: v + 'meldungen' }], where: { fieldFilter: { field: { fieldPath: 'at' }, op: 'GREATER_THAN_OR_EQUAL', value: rein(Math.floor(ab - 2 * STD)) } }, orderBy: [{ field: { fieldPath: 'at' }, direction: 'DESCENDING' }], limit: 40 } });
+    for (const x of r) if (x.document && daten(x.document.fields).art === 'absturz') { const id = v + x.document.name.split('/').pop(); if (!kennt.has(id)) neu.push(id); }
+  }
+  if (!neu.length) return; let da = 0; const ziele = [];
+  for (const z of k.ziele.slice(0, 5)) { if (typeof z !== 'string' || !(ZIEL.test(z) || (env.PUSH_TEST && z.startsWith(env.PUSH_TEST)))) continue; try { const r = await hol(z, { method: 'POST', headers: { authorization: `vapid t=${await pushAusweis(k, z)}, k=${k.pub}`, ttl: '86400', urgency: 'high', 'content-length': '0' } }); if (r.status !== 404 && r.status !== 410) ziele.push(z); if (r.ok) da++; else console.log('Nachricht: Antwort ' + r.status); } catch { ziele.push(z); } }
+  if (da || !ziele.length) await fs(env, ':commit', { writes: [setzen('meta/absturz', { ab: Date.now(), kennt: [...neu, ...kennt].slice(0, 100), ziele }, ['ab', 'kennt', 'ziele'])] });
+}
+
 // ---- Zähler gegen Missbrauch, dazu schon erledigte Meldungen. Nur Kennung und Anzahl, alte Tage werden gelöscht
 export class Zaehler extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS z (tag TEXT, wer TEXT, n INTEGER, PRIMARY KEY (tag, wer))'); this.sql.exec('CREATE TABLE IF NOT EXISTS m (id TEXT PRIMARY KEY, t INTEGER)'); this.min = new Map(); }
@@ -302,5 +321,5 @@ export default {
       return gib(f.status, { fehler: f.art, text: T[f.art] || T.stoerung });
     }
   },
-  async scheduled(_, env) { await runde(env); }
+  async scheduled(_, env) { try { await absturzRunde(env); } catch (e) { console.log('Abstürze: ' + (e instanceof Fehler ? e.art : 'Programmfehler')); } await runde(env); }
 };
