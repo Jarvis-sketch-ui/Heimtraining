@@ -41,14 +41,13 @@ Für die Antworten bist du verantwortlich. Ändert sich die App, müssen auch di
 - [ ] Testkonto für die Prüfer anlegen (Punkt 9)
 - [ ] App auf deinem iPhone ausprobieren
 
-**Fehlt noch, macht Claude**
+**Fehlt noch, macht Claude** (Stand 2. Januar 2027)
 
-- [ ] In der iPhone-App darf nirgends Android, Google Play oder Health Connect stehen (Punkt 12, Regel 2.3.10). Zurzeit steht das an mehreren Stellen
-- [ ] Datenschutz und AGB um die iPhone-App, Apple Health und den App Store ergänzen
-- [ ] Bilder vom iPhone (Punkt 5)
-- [ ] Datei mit den Datenschutz-Angaben im Projekt (`PrivacyInfo.xcprivacy`)
-- [ ] Texte für die Fragen vom iPhone einbauen (Punkt 10)
-- [ ] Bezahlen über Apple (Punkt 11). Zum Start nicht nötig, dann ist alles frei
+- [ ] Bilder für den Store (Punkt 5)
+- [ ] Android und Google Play aus den Rechtstexten der iPhone-App nehmen (Regel 2.3.10)
+- [ ] Bezahlen über Apple (Punkt 11): Im Kauf-Dienst fehlt der Teil für Apple. Zum Start nicht nötig, dann ist alles frei
+
+**Fertig:** iPhone-App baut auf GitHubs Mac, Widgets, Apple Health, Texte für die Fragen vom iPhone, Datenschutz-Datei (`PrivacyInfo.xcprivacy`), Datenschutz und AGB mit iPhone-App, Store-Texte.
 
 ## 2. Konto und Händler
 
@@ -249,11 +248,12 @@ Für alle gilt: **Tracking: Nein.**
 | Search History | **Search History** | Suchwort oder Barcode an Open Food Facts | App Functionality | **nein**, geht ohne Namen und Konto hinaus |
 | Identifiers | **User ID** | Kennung des Kontos, Spitzname, Freundescode | App Functionality | ja |
 | Usage Data | **Product Interaction** | letzte Nutzung und Version der App | Analytics | ja |
+| Diagnostics | **Crash Data** | Absturz-Meldung: Art des Fehlers, Stelle im Programm, Gerät, Version, ohne Namen und Kennung | App Functionality | **nein** |
 | Other Data | **Other Data Types** | Geburtsdatum und Geschlecht, wenn man sie einträgt | App Functionality, Product Personalization | ja |
 
 Bei „Contacts“ und „Search History“ kann man streiten. Lieber zu viel angeben als zu wenig.
 
-**Nicht ankreuzen:** Name (es gibt nur einen Spitznamen), Telefonnummer, Adresse, Zahlungsdaten, Fotos, Ton, Geräte-Kennung, Werbung, Abstürze. Fotos und Kamerabilder werden nur auf dem iPhone ausgewertet. Einen Dienst für Abstürze oder Statistik gibt es nicht.
+**Nicht ankreuzen:** Name (es gibt nur einen Spitznamen), Telefonnummer, Adresse, Zahlungsdaten, Fotos, Ton, Geräte-Kennung, Werbung. Fotos und Kamerabilder werden nur auf dem iPhone ausgewertet. Einen fremden Dienst für Abstürze oder Statistik gibt es nicht.
 
 **Das muss sich ändern, sobald**
 
@@ -376,7 +376,7 @@ Der Text der Regeln ist vom 16. Oktober 2026.
 | Regel | Was Apple will | Mantaro | Stand |
 |---|---|---|---|
 | **4.2** Mehr als eine Website | „elevate it beyond a repackaged website“ | Apple Health, Läufe bei ausgeschaltetem Bildschirm, Erinnerungen, Kamera, läuft ohne Internet. Apples eigene Leiste ist geplant | **größtes Risiko.** fehlt: Die Teile vom iPhone müssen beim Einreichen drin sein und in den Hinweisen stehen |
-| **2.3.10** Keine anderen Plattformen | keine Namen von anderen Handy-Systemen in App und Store | in der App stehen noch „Android“, „Google Play“ und „Health Connect“ | **fehlt** |
+| **2.3.10** Keine anderen Plattformen | keine Namen von anderen Handy-Systemen in App und Store | in der App selbst weg, in den Rechtstexten stehen noch „Android“, „Google Play“ und „Health Connect“ | **fehlt** zum Teil |
 | **2.1** Fertig und stabil | auf dem Gerät getestet, keine leeren Seiten, Testkonto | lief noch nie auf einem iPhone | **fehlt**, Test nur du |
 | **3.1.1** Kaufen nur über Apple | keine eigenen Codes | zum Start gibt es nichts zu kaufen | fertig, ändert sich mit Abos |
 | **3.1.2** Abos klar erklären | siehe Punkt 11 | Seite ist da, mit Text für Google | fehlt, erst mit Abos nötig |
