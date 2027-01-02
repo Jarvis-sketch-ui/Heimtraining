@@ -24,9 +24,9 @@ with sync_playwright() as p:
         pg.evaluate("window.scrollTo(0,0)"); k("#nav [data-t=food]") if pg.locator("#nav [data-t=food]").count() else k("#nav [data-t=essen]"); pg.wait_for_timeout(600)
         k("[data-a=fAdd][data-v='2'],[data-a=fAdd][data-m='2'],[data-a=foodAdd]"); pg.wait_for_timeout(500); k("#sheet [data-a=fMeal][data-v='2']"); pg.wait_for_timeout(300)
         Z='350 g Kartoffeln, 140 g Raclettekäse, 40 g Thunfisch, 40 g Rindfleisch, 30 g Pilze, 30 g Speck, 40 g Mais, 40 g Paprika, 125 g Rote Grütze, 125 g Schokopudding'
-        pg.fill('#fq',Z); pg.wait_for_timeout(300); print(pg.locator('[data-a=fAlle]').inner_text()); shot('liste'); n0=len(json.loads(pg.evaluate("localStorage.getItem('__fbstore')"))['test_users/u1/docs/cfg'].get('food',{}).get('x',[]))
-        k('[data-a=fAlle]'); pg.wait_for_timeout(4000); T=pg.evaluate("(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()"); s=json.dumps(cfg(),ensure_ascii=False); ok('alle 10 gespeichert',all(x in s for x in ('Raclettekäse','Rote Grütze','Pudding Schoko','Bacon'))); shot('fertig')
+        pg.fill('#fq',Z); pg.wait_for_timeout(300); print(pg.locator('[data-a=fAlle].primary').inner_text()); shot('liste'); n0=len(json.loads(pg.evaluate("localStorage.getItem('__fbstore')"))['test_users/u1/docs/cfg'].get('food',{}).get('x',[]))
+        k('[data-a=fAlle].primary'); pg.wait_for_timeout(4000); T=pg.evaluate("(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()"); s=json.dumps(cfg(),ensure_ascii=False); ok('alle 10 gespeichert',all(x in s for x in ('Raclettekäse','Rote Grütze','Pudding Schoko','Bacon'))); shot('fertig')
         k('[data-a=fUndo]'); pg.wait_for_timeout(3500); print('lokal:', 'Raclettek' in pg.evaluate("JSON.stringify(localStorage)").split('__fbstore')[0], pg.evaluate("Object.keys(localStorage).filter(k=>localStorage[k].includes('Raclette')).join()")); ok('alles rückgängig','Raclettekäse' not in json.dumps(cfg(),ensure_ascii=False))
-        pg.fill('#fq',Z); k('[data-a=fAlle]'); pg.wait_for_timeout(300); k('#sheet [data-a=close]'); shot('tag')
+        pg.fill('#fq',Z); k('[data-a=fAlle].primary'); pg.wait_for_timeout(300); k('#sheet [data-a=close]'); shot('tag')
         ctx.close(); print(E)
     W=Image.new('RGB',(5*400,1720),(60,20,24)); [W.paste(Image.open(f).convert('RGB').resize((390,844)),((i%5)*400,(i//5)*860)) for i,f in enumerate(L)]; W.save('fr.jpg',quality=88); b.close()
