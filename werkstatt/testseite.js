@@ -3,7 +3,7 @@
 (function(){if(!/\.github\.io$/.test(location.hostname))return;try{
 // ?beispiel öffnet das Beispiel-Konto mit Pro (beispiel.js), ?neu den Start wie bei jemand Neuem. Jedes hat seinen eigenen Speicher
 // NR um 1 erhöhen, wenn die Testseite bei allen wieder ganz von vorn und abgemeldet beginnen soll. Die alten Testeinträge bleiben unter dem alten Namen liegen
-var NR=2,L=window.localStorage,ART='mantaro-test-art'+NR,q=/^\?(beispiel|neu)\b/.exec(location.search);if(q){q[1]==='neu'?L.removeItem(ART):L.setItem(ART,q[1]);history.replaceState(null,'',location.pathname)}
+var NR=3,L=window.localStorage,ART='mantaro-test-art'+NR,q=/^\?(beispiel|neu)\b/.exec(location.search);if(q){q[1]==='neu'?L.removeItem(ART):L.setItem(ART,q[1]);history.replaceState(null,'',location.pathname)}
 var B=L.getItem(ART)==='beispiel',V=B?'mantaro-beispiel:':'mantaro-test'+NR+':',alle=function(){return Object.keys(L).filter(function(k){return k.indexOf(V)===0}).map(function(k){return k.slice(V.length)})};
 var F={getItem:function(k){return L.getItem(V+k)},setItem:function(k,v){L.setItem(V+k,v)},removeItem:function(k){L.removeItem(V+k)},key:function(i){var a=alle();return i<a.length?a[i]:null},clear:function(){alle().forEach(function(k){L.removeItem(V+k)})}};
 var P=new Proxy({},{get:function(t,k){if(typeof k!=='string')return undefined;if(k==='length')return alle().length;if(F[k])return F[k];var v=L.getItem(V+k);return v===null?undefined:v},
