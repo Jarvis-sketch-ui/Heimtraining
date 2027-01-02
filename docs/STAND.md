@@ -22,7 +22,7 @@ App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt
 
 ## Fertig in Version 36 (sichtbar als 1.0)
 
-- Erster Start: 3 Folien (Training, Essen, zusammen), Einwilligung ohne Verzögerung, 4 Fragen mit „Was hast du zu Hause?“ vor dem Plan
+- Erster Start: 5 Folien (Plan, Kamera-Trainer, Handstand, Essen, Uhr; Bilder aus `werkstatt/mensch/folien.py`), Einwilligung ohne Verzögerung, 4 Fragen mit „Was hast du zu Hause?“ vor dem Plan
 - Apple Health: Frage beim Einrichten (iPhone-App), Werte kommen von selbst beim Öffnen und alle 10 Minuten. Die Testseite spielt es mit Beispielwerten nach (`HPROBE`), die echte Website behält Kurzbefehl und Export
 - Sichtbare Version zählt ab dem App Store 1.0, 1.1, 2.0 (`VER`), `APP_VER` bleibt die ganze Zahl für Updates
 - „Das ist neu“ verkauft: Nutzen statt Technik, höchstens fünf Punkte, Rest als „Kleine Fehler behoben“
@@ -60,7 +60,7 @@ Dazu im Chat gewünscht:
 
 - **Name und Logo:** Mantaro, vier Symbole zur Wahl. Speicher, Firebase und Adressen heißen technisch weiter Heimtraining.
 - **Aussehen:** schwarz und weiß mit wählbarer Akzentfarbe, 12 Hintergründe, Glas nur an Leisten oder überall. Schrift Geist, Diagramme in festen Farben, geprüft in Schriftgrößen von 100 bis 200 Prozent.
-- **Start:** Logo-Animation, drei Bilder, drei Fragen, der Coach baut sichtbar den Plan, danach einmal der Abo-Vorschlag. Ohne Konto möglich.
+- **Start:** Logo-Animation, fünf Folien, drei Fragen, der Coach baut sichtbar den Plan, danach einmal der Abo-Vorschlag. Ohne Konto möglich.
 - **Ruhiger:** „Heute“ mit drei Kreisen und dem Training, Rest klappt auf, Bereiche lassen sich ausblenden, kleiner Text ist weg.
 - **3D-Person** (`figur/`): macht Übungen vor, drehbar, mit Schritten und Fehlern.
 - **Varianten** von Übungen mit berechneter Schwierigkeit. Die Faktoren sind teils gemessen, teils geschätzt.

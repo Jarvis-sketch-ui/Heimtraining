@@ -36,7 +36,7 @@
 - Glas ist ab Version 34 nur noch an Leisten und Knöpfen. In den Einstellungen kann man es überall einschalten (26.12.2026).
 - Leisten oben sind genauso rund wie die Leiste unten (26.12.2026).
 - Anmelden: schlichte Karte, Auge am Passwort, Liste hakt sich beim Tippen ab (26.12.2026).
-- Neue Leute: drei Bilder zur Begrüßung, drei Fragen, dann der Plan. Alles Weitere fragt die App erst, wenn sie es braucht (26.12.2026).
+- Neue Leute: fünf Folien mit dem Stärksten zuerst (Plan, Kamera-Trainer, Skills, Essen, Uhr; 02.01.2027, vorher drei), drei Fragen, dann der Plan. Alles Weitere fragt die App erst, wenn sie es braucht (26.12.2026).
 - Die Person bei den Übungen ist räumlich und lässt sich mit dem Finger drehen (26.12.2026).
 - Der Code soll aus dem öffentlichen GitHub heraus. Der Weg steht in `docs/UMZUG.md`, begonnen wird erst nach seinem Ja (26.12.2026).
 - Aus seinen beiden Design-Listen fallen Punkt 8 und 14 der ersten Liste weg, weil nicht klar war, was gemeint ist (26.12.2026).

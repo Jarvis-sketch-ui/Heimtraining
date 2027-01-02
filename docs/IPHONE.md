@@ -236,4 +236,6 @@ Alles ist gebaut und unsichtbar, bis diese Schritte erledigt sind:
 3. Für Google in Firebase eine iOS-App mit der Kennung `app.mantaro` anlegen und „Google“ einschalten. Dort steht die iOS-Client-ID.
 4. In `index.html` `APPLE_ID = 'app.mantaro'` und `GOOGLE_IOS` setzen, `bauen.py`, dann auf einem echten iPhone anmelden, verbinden, trennen und löschen.
 
+Google allein geht schon vorher in der Test-App per Kabel: nur Schritt 3 und `GOOGLE_IOS`, die Kennung ist nicht geheim. Im App Store erscheint Google erst zusammen mit Apple (Regel 4.8). Die Testseite zeigt beide Knöpfe nur zum Ansehen.
+
 Google zeigt beim Anmelden die E-Mail-Adresse des Betreibers. Dafür die eigene Adresse der App nehmen.

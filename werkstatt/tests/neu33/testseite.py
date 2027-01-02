@@ -19,7 +19,11 @@ with sync_playwright() as p:
     ok('Testseite: eigener Speicher an', pg.evaluate("window.HT_NEBEN") == 'mantaro-test3'); ok('abgemeldet, kein Beispiel-Konto', pg.evaluate("!window.HT_DEMO")); ok('Testseite beginnt mit der Tour, auch wenn sie vorher schon benutzt wurde', pg.evaluate("!!document.querySelector('#onb')&&document.querySelector('#onb').getClientRects().length>0"), pg.evaluate("document.body.innerText.slice(0,200)"))
     ok('echte Daten unberührt', all(R.get(k) == v for k, v in vor.items()), {k: R.get(k) for k in vor}); ok('alles Neue trägt den eigenen Anfang', all(k in vor or k.startswith('mantaro-test3:') for k in R), [k for k in R if k not in vor and not k.startswith('mantaro-test3:')])
     ok('Object.keys, length und key passen', pg.evaluate("()=>{localStorage.setItem('x1','1');const k=Object.keys(localStorage);const r=k.includes('x1')&&k.length===localStorage.length&&k.includes(localStorage.key(0))&&localStorage.x1==='1'&&!k.includes('echt-merker');localStorage.removeItem('x1');return r&&localStorage.getItem('x1')===null}"))
-    for _ in range(3): pg.click('[data-a=onbVor]'); pg.wait_for_timeout(900)
+    ok('fünf Folien, jede mit Bild', pg.evaluate("[...document.querySelectorAll('.obahn section')].filter(s=>s.querySelector('.obild>*')&&s.querySelector('h1')).length") == 5)
+    for i in range(5):
+        if i == 2: pg.wait_for_timeout(300)
+        if i == 1: pg.wait_for_timeout(1700); ok('Kamera-Folie zählt mit', int(pg.evaluate("document.querySelector('.ofk b').textContent")) > 0)
+        pg.click('[data-a=onbVor]'); pg.wait_for_timeout(900)
     pg.wait_for_timeout(700); pg.evaluate("()=>{const r=document.querySelector('.efuss .row');if(r.children.length<2){const k=r.children[0].cloneNode(true);k.textContent='Nicht einverstanden?';r.children[0].textContent='Abmelden';r.append(k)}}"); r = pg.evaluate("()=>[...document.querySelectorAll('.efuss .row .btn')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]})"); ok('Zustimmung: beide Knöpfe auf gleicher Höhe', len(r) == 2 and r[0] == r[1], r); pg.screenshot(path=os.environ.get('BILD', '/tmp/zust.png'))
     # „von vorn“
     pg.evaluate("()=>{localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-v1:guest','1');localStorage.setItem('heimtraining-seen','999');localStorage.setItem('heimtraining-v1',JSON.stringify({cfg:{u:5,ok:{v:9,t:1},prof:{age:25,h:176},ein:1,plan:{0:[{id:'a',x:'pu',sets:3,target:20}],1:[],2:[],3:[],4:[],5:[],6:[]},set:{}},m:{}}))}"); pg.reload(); pg.wait_for_timeout(3500)

@@ -257,7 +257,7 @@ Bei „Contacts“ und „Search History“ kann man streiten. Lieber zu viel an
 | der KI-Coach in der iPhone-App läuft | Fragen an die KI unter **Other User Content**. Prüfen, ob auch „Emails or Text Messages“ passt |
 | „Weiter mit Google“ angeht | Contact Info: **Name** |
 
-**Wer bekommt was?** Google Firebase: Konto und Einträge, arbeitet in deinem Auftrag, Datenbank in Frankfurt. Open Food Facts: Suchwort oder Barcode. OpenFreeMap: Kartenausschnitt, erst nach einem Tipp. GitHub: beim Laden der Datei für die Foto-Erkennung. Alle sehen dabei die IP-Adresse, die App nutzt sie für nichts.
+**Wer bekommt was?** Google Firebase: Konto und Einträge, arbeitet in deinem Auftrag, Datenbank in Frankfurt. Open Food Facts: Suchwort oder Barcode. Apple Karten: Kartenausschnitt beim Laufen, in den Einstellungen abschaltbar (OpenFreeMap nur im Browser). GitHub: beim Laden der Datei für die Foto-Erkennung. Alle sehen dabei die IP-Adresse, die App nutzt sie für nichts.
 
 ## 8. Weitere Fragen
 
