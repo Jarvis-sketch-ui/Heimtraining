@@ -44,10 +44,9 @@ Für die Antworten bist du verantwortlich. Ändert sich die App, müssen auch di
 **Fehlt noch, macht Claude** (Stand 2. Januar 2027)
 
 - [ ] Bilder für den Store (Punkt 5)
-- [ ] Android und Google Play aus den Rechtstexten der iPhone-App nehmen (Regel 2.3.10)
 - [ ] Bezahlen über Apple (Punkt 11): Im Kauf-Dienst fehlt der Teil für Apple. Zum Start nicht nötig, dann ist alles frei
 
-**Fertig:** iPhone-App baut auf GitHubs Mac, Widgets, Apple Health, Texte für die Fragen vom iPhone, Datenschutz-Datei (`PrivacyInfo.xcprivacy`), Datenschutz und AGB mit iPhone-App, Store-Texte.
+**Fertig:** iPhone-App baut auf GitHubs Mac, Widgets, Apple Health, Texte für die Fragen vom iPhone, Datenschutz-Datei (`PrivacyInfo.xcprivacy`), Datenschutz und AGB mit iPhone-App, Store-Texte, kein Android und kein Google Play mehr in App und Rechtstexten.
 
 ## 2. Konto und Händler
 
@@ -376,7 +375,7 @@ Der Text der Regeln ist vom 16. Oktober 2026.
 | Regel | Was Apple will | Mantaro | Stand |
 |---|---|---|---|
 | **4.2** Mehr als eine Website | „elevate it beyond a repackaged website“ | Apple Health, Läufe bei ausgeschaltetem Bildschirm, Erinnerungen, Kamera, läuft ohne Internet. Apples eigene Leiste ist geplant | **größtes Risiko.** fehlt: Die Teile vom iPhone müssen beim Einreichen drin sein und in den Hinweisen stehen |
-| **2.3.10** Keine anderen Plattformen | keine Namen von anderen Handy-Systemen in App und Store | in der App selbst weg, in den Rechtstexten stehen noch „Android“, „Google Play“ und „Health Connect“ | **fehlt** zum Teil |
+| **2.3.10** Keine anderen Plattformen | keine Namen von anderen Handy-Systemen in App und Store | aus App und Rechtstexten entfernt | fertig |
 | **2.1** Fertig und stabil | auf dem Gerät getestet, keine leeren Seiten, Testkonto | lief noch nie auf einem iPhone | **fehlt**, Test nur du |
 | **3.1.1** Kaufen nur über Apple | keine eigenen Codes | zum Start gibt es nichts zu kaufen | fertig, ändert sich mit Abos |
 | **3.1.2** Abos klar erklären | siehe Punkt 11 | Seite ist da, mit Text für Google | fehlt, erst mit Abos nötig |

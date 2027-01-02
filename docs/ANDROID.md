@@ -97,3 +97,7 @@ Alle Antworten zum Kopieren stehen in [PLAYSTORE.md](PLAYSTORE.md), in der gleic
 ### 10. 12 Tester, 14 Tage lang
 
 Google verlangt das bei neuen privaten Konten. Frag 15 bis 20 Leute mit Android-Handy, denn es müssen immer mindestens 12 dabei bleiben. Eine fertige Nachricht zum Verschicken steht in PLAYSTORE.md, Punkt 7. Danach fragt Google nach deinen Erfahrungen, auch dafür gibt es Vorlagen.
+
+# Rechtstexte
+
+Am 2. Januar 2027 sind alle Absätze zu Android, Google Play und Health Connect aus `werkstatt/recht/texte.py` genommen worden, weil Apple sie nicht sehen will und es die Android-App nirgends gibt. Kommt Android wieder, stehen sie in Commit `79eadc5`: `git show 79eadc5:werkstatt/recht/texte.py`.
