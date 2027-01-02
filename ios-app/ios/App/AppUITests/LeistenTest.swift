@@ -87,11 +87,8 @@ final class LeistenTest: XCTestCase {
     func test5Menue() {
         start("seite")
         zahnrad()
-        waehl("Abo")
-        bild("menue-abo")
-        XCTAssertTrue(app.webViews.staticTexts["Seite Alles frei"].waitForExistence(timeout: 3), "Das Abo geht nicht auf")
-        app.tabBars.buttons["Heute"].tap(); sleep(2)
-        zahnrad()
+        // Zum Start ist alles kostenlos: kein Abo im Menü. Mit `ios.kauf` in config/app kommt es wieder
+        XCTAssertFalse(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Abo'")).allElementsBoundByIndex.contains { $0.isHittable }, "Das Abo ist im Menü zu sehen, obwohl es aus ist")
         waehl("Alle Einstellungen")
         bild("menue-einstellungen")
         XCTAssertTrue(app.webViews.staticTexts["Seite Einstellungen"].waitForExistence(timeout: 3), "Die Einstellungen gehen nicht auf")
