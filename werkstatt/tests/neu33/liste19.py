@@ -280,7 +280,8 @@ def p17(p):
     def schritt(): return u.ev("()=>{const e=document.querySelector('#einr .ebar');return e?+e.getAttribute('aria-valuenow'):0}")
     def bis(n):
         u.bis("()=>document.querySelector('#einr .ebar')")
-        if n > 1: ziel(u)
+        if n == 2: u.k('#einr [data-a=einSet][data-k=goal][data-v=all]', 500, False); u.bis("()=>document.querySelector('#einr [data-k=fok]')") # Frage 2: der Schwerpunkt, noch nicht beantworten
+        elif n > 2: ziel(u)
         while 0 < schritt() < n: s = schritt(); s == 4 and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 40); u.k('#einr [data-a=einNext]', 60, False); u.bis(f"()=>{{const e=document.querySelector('#einr .ebar');return !e||+e.getAttribute('aria-valuenow')!=={s}}}", 20000); u.pg.wait_for_timeout(350)
         return schritt()
     for n in (1, 2, 3, 4, 5):
