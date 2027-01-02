@@ -43,3 +43,6 @@
 - Nach Version 34 will er erst alles Neue als Liste mit Bildern sehen und danach über den Weg in den App Store reden (26.12.2026).
 - Knöpfe und Texte bleiben schwarz und weiß, Diagramme und Anzeigen sind in Farbe. Eine andere Schrift, jetzt Geist (26.12.2026).
 - Alles muss mit jeder Schriftgröße funktionieren, nirgends darf etwas überlappen (26.12.2026). Prüfung: `werkstatt/tests/neu33/schriftgroessen.py`.
+- **Preise zum Start: fest.** Pro 5,99 € im Monat oder 49,99 € im Jahr, Plus 2,99 € oder 24,99 €. Den Treuepreis erst ab etwa 100 zahlenden Kunden testen, mit der Hälfte der neuen Nutzer (2.1.2027).
+- **Nur noch App, keine Web-Version mehr.** Ziel ist allein Apples App Store (2.1.2027). Die Website bleibt, bis die App im Store ist, sonst wären Nutzer und Daten ausgesperrt. Abschalten nur nach eigenem Ja. Danach bleiben nur eine kleine Hinweisseite und die Rechtstexte, denn Apple verlangt Adressen für Datenschutz und Hilfe. Die Testseite bleibt zum Anschauen.
+- **Apple-Mitgliedschaft erst nach den Ferien** (2.1.2027). Bis dahin alles vorbereiten, was ohne sie geht.

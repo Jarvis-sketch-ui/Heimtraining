@@ -16,6 +16,8 @@ App fehlerfrei machen, als iPhone-App in Apples App Store bringen (Android liegt
 
 **Fehler, der online noch da ist (Version 33):** Wer ein Konto anlegt, die E-Mail nicht bestätigt und die App neu öffnet, bleibt bei „Einen Moment“ hängen. Version 34 behebt es.
 
+**Neue Richtung (2. Januar):** nur noch iPhone-App, keine Web-Version mehr. Apple-Mitgliedschaft nach den Ferien. Version 36 muss nicht mehr auf die echte Website. Die neuen Firebase-Regeln passen erst, wenn dort nicht mehr Version 33 läuft. Näheres in `docs/ENTSCHEIDUNGEN.md`.
+
 **Offene Entscheidungen des Nutzers:** siehe `docs/RECHT-LISTE.md` (Impressum, Mindestalter, Werte der Uhr, Markenregister).
 
 ## Fertig in Version 36 (sichtbar als 1.0)
@@ -42,7 +44,7 @@ Wunsch: Diagramme nie verstecken, die wichtigste Zahl steht dabei, Einzelheiten 
 2. Figur und Übungen: **fertig, auf der Testseite.** Neuer Körper für Mann und Frau mit echten Muskeln, Haut und Haaren. Beim Klimmzug beult sich nichts mehr aus. Farben am Körper und Schilder unter der Übung kommen beide aus `werkstatt/mensch/muskeln.txt`. Frogstand: beide Knie auf den Oberarmen, beide Füße in der Luft. Alle 123 Übungen für beide durchgesehen, repariert wurden vor allem Mountain Climbers, Burpees, Aufstehen auf einem Bein und der Aufschwung zum Handstand. Auf einem echten iPhone noch nicht angesehen.
 3. Essen als Gerichte: **fertig, auf der Testseite.** 130 Gerichte mit Zutaten (`GER_TXT`), Inhaltsangaben je Zutat (`DRIN_TXT`). Ein Gericht ist ein Eintrag mit Zutatenliste `z`, alte Versionen lesen es wie ein normales Essen. Eigene Gerichte liegen in `myFood` mit `z`. Test `neu33/gerichte.py`.
 4. Coach mit Essensvorschlägen: **fertig, auf der Testseite.** Gehört zu Pro (`nutriCoach`). Rechnet mit offenen Kalorien und Eiweiß, Ziel, Gewicht, Training des Tages und dem, was in den letzten 3 Tagen gegessen wurde. Vorlieben `set.es_*`, Daumen `set.ed_*`, beides gilt als Gesundheitsdaten und fällt beim Widerruf weg. Der KI-Coach bekommt die Unverträglichkeiten noch nicht, das gehört zum KI-Coach-Tag. Test `neu33/essenscoach.py`.
-5. Treuepreis: **gerechnet, Vorschlag ist beim Nutzer** (privates Blatt, nicht im Repo). Am Preis ist nichts geändert. Apple senkt nicht von selbst je Kunde, es ginge nur mit Aktionsangeboten, die jeder selbst abholt.
+5. Treuepreis: **entschieden (2. Januar):** feste Preise zum Start, Test erst ab etwa 100 zahlenden Kunden. Apple senkt nicht von selbst je Kunde, es ginge nur mit Aktionsangeboten, die man selbst antippt.
 
 Dazu im Chat gewünscht:
 
