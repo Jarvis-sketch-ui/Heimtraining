@@ -19,8 +19,9 @@ if [ "$ART" = echt ] && [ "$V" -le "$ALT" ]; then echo "Online ist schon Version
 # Jede Veröffentlichung braucht eine neue Nummer im Zwischenspeicher, sonst sehen Leute die alte Seite
 if [ "$ART" = echt ]; then L="$(nr sw.js heimtraining)"; M="$(nr "$Z/sw.js" heimtraining)"; [ "$L" -gt "$M" ] || sed -i.bak "s/heimtraining-v$L/heimtraining-v$((M+1))/" sw.js; rm -f sw.js.bak; fi
 N=$(( $(nr "$Z/test/sw.js" htest) + 1 )); sed "s/heimtraining-v[0-9]*/htest-v$N/" sw.js > test/sw.js
-hin test karte recht ki server fb zxing figur
-[ "$ART" = echt ] && hin index.html sw.js v.txt admin icons manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png README.md
+# recht/ gehört auch zur echten Website: geht darum nur mit ihr zusammen online
+hin test karte ki server fb zxing figur
+[ "$ART" = echt ] && hin recht index.html sw.js v.txt admin icons manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png README.md
 git -C "$Z" add -A; if git -C "$Z" diff --cached --quiet; then echo "Es gibt nichts Neues."; exit 0; fi
 git -C "$Z" diff --cached --stat | tail -25
 if git -C "$Z" diff --cached | grep -iE "^\+.*(BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20}|github_pat_)" >/dev/null; then echo "Stopp: Darin steckt ein geheimer Schlüssel."; exit 1; fi
