@@ -52,14 +52,14 @@ class Nutzer:
         if r['breit'] or r['breit2'] or r['raus']: s.F.append((s.tag,wo,'zu breit',r['breit'],r['breit2'],r['raus']))
         return r['t']
     def zu(s): s.b.close()
-def einrichten(n,alter,cm='',kg='',sex='',pu=10,goal='all',tage=(0,2,4),dur=30,geraete=(),ber=('coach',),fertig=True,schritt=None):
-    # Einrichtung (seit Version 36): Ziel, Geburtsdatum, Liegestütze, Geräte, Tage, dann der Plan. schritt(name) wird vor jedem Weiter gerufen, zum Beispiel für ein Bild.
+def einrichten(n,alter,cm='',kg='',sex='',pu=10,goal='all',fok='ganz',tage=(0,2,4),dur=30,geraete=(),ber=('coach',),fertig=True,schritt=None):
+    # Einrichtung (seit Version 36): Ziel, Schwerpunkt, Geburtsdatum, Liegestütze, Geräte, Tage, dann der Plan. schritt(name) wird vor jedem Weiter gerufen, zum Beispiel für ein Bild.
     # Größe, Gewicht, Geschlecht und die Bereiche fragt sie nicht mehr. Sie werden danach eingetragen, so wie man es in den Einstellungen tut
     S=schritt or (lambda x:0); W=lambda i: n.warte(f'#einr .ebar[aria-valuenow="{i}"]'); an=lambda q: n.ev("q=>document.querySelector('#einr '+q).getAttribute('aria-pressed')=='true'",q)
-    n.warte('#einr [data-a=einSet][data-k=goal]'); S('goal'); n.k(f'#einr [data-a=einSet][data-k=goal][data-v={goal}]',120); W(2); n.pg.wait_for_timeout(300)
-    geb(n.pg,alter); S('du'); n.k('#einr [data-a=einNext]',100); W(3); n.pg.wait_for_timeout(300); S('pu'); n.k(f'#einr [data-a=einSet][data-k=pu][data-v="{pu}"]',100); W(4); n.pg.wait_for_timeout(300)
+    n.warte('#einr [data-a=einSet][data-k=goal]'); S('goal'); n.k(f'#einr [data-a=einSet][data-k=goal][data-v={goal}]',120); W(2); n.pg.wait_for_timeout(300); n.k(f'#einr [data-a=einSet][data-k=fok][data-v={fok}]',120); W(3); n.pg.wait_for_timeout(300)
+    geb(n.pg,alter); S('du'); n.k('#einr [data-a=einNext]',100); W(4); n.pg.wait_for_timeout(300); S('pu'); n.k(f'#einr [data-a=einSet][data-k=pu][data-v="{pu}"]',100); W(5); n.pg.wait_for_timeout(300)
     for g in geraete: n.k(f'#einr [data-a=einGer][data-k={g}]',80)
-    S('geraete'); n.k('#einr [data-a=einNext]',100); W(5); n.pg.wait_for_timeout(300)
+    S('geraete'); n.k('#einr [data-a=einNext]',100); W(6); n.pg.wait_for_timeout(300)
     for d in range(7):
         if an(f'[data-a=einTag][data-d="{d}"]')!=(d in tage): n.k(f'#einr [data-a=einTag][data-d="{d}"]',80)
     n.k(f'#einr [data-a=einSet][data-k=dur][data-v="{dur}"]',100); S('tage'); n.k('#einr [data-a=einNext]',100); n.warte('#einr [data-a=einOk]',20000); n.pg.wait_for_timeout(300)

@@ -87,7 +87,7 @@ def zustimmen(u, a=True):
 def ziel(u, alter='20'):
     # erste Frage (Ziel) antippen, dann das Geburtsdatum eintragen
     if not u.bis("()=>document.querySelector('#einr [data-k=goal],#einr #ein-gt')"): return False
-    u.k('#einr [data-a=einSet][data-k=goal][data-v=all]', 500, False); return u.bis("()=>document.querySelector('#einr #ein-gt')") and (alter is None or geb(u.pg, alter) or True)
+    u.k('#einr [data-a=einSet][data-k=goal][data-v=all]', 500, False); u.bis("()=>document.querySelector('#einr [data-k=fok],#einr #ein-gt')"); u.k('#einr [data-a=einSet][data-k=fok][data-v=ganz]', 500, False); return u.bis("()=>document.querySelector('#einr #ein-gt')") and (alter is None or geb(u.pg, alter) or True)
 def einrichten(u, alter='20', bis=99):
     # die Einrichtung Schritt für Schritt, egal was zwischen den Schritten gezeigt wird. Ende: Einrichtung ist zu
     if not ziel(u, alter): return False
@@ -281,7 +281,7 @@ def p17(p):
     def bis(n):
         u.bis("()=>document.querySelector('#einr .ebar')")
         if n > 1: ziel(u)
-        while 0 < schritt() < n: s = schritt(); s == 3 and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 40); u.k('#einr [data-a=einNext]', 60, False); u.bis(f"()=>{{const e=document.querySelector('#einr .ebar');return !e||+e.getAttribute('aria-valuenow')!=={s}}}", 20000); u.pg.wait_for_timeout(350)
+        while 0 < schritt() < n: s = schritt(); s == 4 and u.k('#einr [data-a=einSet][data-k=pu][data-v="10"]', 40); u.k('#einr [data-a=einNext]', 60, False); u.bis(f"()=>{{const e=document.querySelector('#einr .ebar');return !e||+e.getAttribute('aria-valuenow')!=={s}}}", 20000); u.pg.wait_for_timeout(350)
         return schritt()
     for n in (1, 2, 3, 4, 5):
         s = bis(n); ok(f'Schritt {n} erreicht', s == n, s); r = u.ev(MASS); u.lade(); da = u.bis("()=>document.querySelector('#einr .ebar')"); c = u.cfg('neu1'); ok(f'bei Schritt {n} geschlossen: Einrichtung ist wieder da, nichts Halbes gespeichert', da and not any((c.get('plan') or {}).values()) and not (c.get('set') or {}).get('start'), (da, schritt(), c.get('plan'))); u.fehler(f'Schritt {n}: keine Programmfehler')

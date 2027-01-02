@@ -4,13 +4,11 @@ Die Master-App ist nur für dich. Hier stellst du ein, was alle in Mantaro sehen
 
 ## Einmal in der Woche ansehen
 
-Öffne **Übersicht** und stell oben auf „Echte Seite“.
+Öffne **Übersicht** und stell oben auf „Echte Seite“. Ganz oben steht, was zu tun ist: Fehler, Meldungen, Geschenke, die bald enden. Steht dort „Alles ruhig“, bist du fertig.
 
-1. **Meldungen:** Hier steht, was Leute gemeldet haben, eine Antwort der KI oder einen Spitznamen.
-   - Schlimmer Spitzname: „Namen sperren“. Die Person muss sich dann einen anderen aussuchen.
-   - Schlimme oder gefährliche KI-Antwort: Bildschirmfoto machen und Claude schicken.
-   - Erledigt oder Unsinn: „Löschen“.
-2. **Aktiv (7 Tage):** Wie viele Leute die App in der letzten Woche geöffnet haben.
+- Schlimmer Spitzname: „Namen sperren“. Die Person muss sich dann einen anderen aussuchen.
+- Fehler: „Für Claude kopieren“ und hier schicken.
+- Erledigt oder Unsinn: „Löschen“.
 
 Steht dort „In Firebase fehlen noch die neuen Regeln“, dann mach Punkt 2 aus [Was nur du machen kannst](SELBER-MACHEN.md). Bis dahin geht alles andere trotzdem.
 
@@ -25,21 +23,33 @@ Probier Neues zuerst auf der Testseite aus. Was du änderst, sehen die Leute, so
 
 ## Was jede Seite tut
 
-| Seite | Wofür |
+Über das Suchfeld in der Übersicht findest du jede Funktion und jede Person.
+
+| Unten | Darin |
 |---|---|
-| Übersicht | Zahlen, Meldungen, die neuesten Rabattcodes |
-| Codes | Rabattcodes anlegen, ausschalten, löschen. Einlösen geht nur auf der Website, nicht in der Android-App |
-| Preise | Preise der Website, Gratis-Tage, Testmodus, Bezahlen in Android, KI-Coach |
-| Funktionen | Was kostenlos ist und was zu Plus oder Pro gehört |
-| Nutzer | Leute suchen, Abo verschenken, Abo beenden |
-| Impressum | Name, Anschrift und E-Mail für die Rechtstexte. Jeder kann das lesen |
-| Mehr | Ankündigung oben auf „Heute“, Abmelden |
+| Übersicht | Was zu tun ist, Zahlen, wer zuletzt da war, Verlauf als Kurve, Training diese Woche, benutzte Versionen |
+| Leute | Suchen, filtern, sortieren, merken. Tippe eine Person an: Abo schenken oder beenden, ihr allein schreiben, Spitznamen sperren |
+| App | Nachricht an alle, Challenge, Update-Hinweis, Funktionen, Notschalter, KI-Coach |
+| Geld | Preise, Codes (auch viele auf einmal), Einnahmen-Rechner, Abo in der App, Android |
+| Mehr | Liste bis zum App Store, Impressum, Meldungen, Übernehmen, Meine Änderungen, Sicherung, Abmelden |
+
+- **Nachricht:** Überschrift, Text, Knopf, für wen und bis wann. Die alte Website (Version 33) zeigt nur den Text und kennt kein Enddatum.
+- **Challenge:** Ein Ziel für alle, zum Beispiel 200 Liegestütze in einer Woche. Die App zählt bei jedem von selbst mit. Du siehst nicht, wer wie weit ist.
+- **Notschalter:** Geht etwas kaputt, schaltest du es ab. Wirkt, sobald die Leute die App neu öffnen.
+- **Übernehmen:** Zeigt, was Testseite und echte Seite unterscheidet, und überträgt es einzeln.
+- **Meine Änderungen:** Die letzten 60 Einstellungen, mit „Zurück“.
+- **Verlauf:** Die Kurve kennt nur Tage, an denen du die Master-App geöffnet hast.
+- **Abo in der App:** Auf der Testseite frei zum Ausprobieren. Auf der echten Seite gesperrt, bis das Bezahlen bei Apple fertig ist.
+
+Notschalter, Challenge, Update-Hinweis und einzelne Nachrichten gehen ab Version 36.
 
 ## Ein Abo verschenken
 
-1. Seite „Nutzer“ öffnen und bei „Suchen“ den Spitznamen oder Freundescode eintippen.
-2. Bei der Person auf „Schenken“ tippen.
-3. Plus oder Pro und die Monate wählen, dann den blauen Knopf „Schenken“.
+1. Unten auf „Leute“ tippen und die Person suchen.
+2. Die Person antippen.
+3. Plus oder Pro und die Monate wählen, dann „Schenken“.
+
+Mehreren auf einmal: unter der Liste auf „Mehreren auf einmal schenken“. Es bekommen alle, die gerade in der Liste stehen, höchstens 200. Wer schon etwas Besseres hat, behält es.
 
 Die Monate zählen ab heute. Findest du die Person nicht, benutzt sie die Freunde-Funktion nicht. Dann such ihre E-Mail in Firebase unter „Authentication“ und kopier von dort die Nutzer-ID.
 

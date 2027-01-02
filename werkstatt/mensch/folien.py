@@ -1,5 +1,5 @@
 """Bilder für die Folien beim ersten Start: python3 werkstatt/mensch/folien.py
-kamera.webp: ein Liegestütz in 20 Bildern (5 x 4) mit den Punkten der Kamera auf dem Körper, immer dunkel. skill-dunkel.webp und skill-hell.webp: drei Stufen zum Handstand."""
+kamera-dunkel.webp und kamera-hell.webp: zwei Skills in je 10 Bildern (5 x 4, erst L-Sitz, dann Planche) mit den Punkten der Kamera auf dem Körper. skill-dunkel.webp und skill-hell.webp: drei Stufen zum Handstand."""
 import os, sys, io, base64, threading, functools, http.server
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import schau
 from PIL import Image, ImageDraw
@@ -14,23 +14,26 @@ JS = """async ([k, koerper, ts, w, h, hell, rand, dreh, neig]) => {
 }"""
 auf = lambda u: Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')
 ZIEL = lambda n: os.path.join(schau.WEB, 'figur', n)
-def punkte(im, p, k=2):
+def punkte(im, p, hell, k=2):
     """Linien zwischen den Gelenken, wie die Kamera sie sieht. Vierfach groß gezeichnet, damit die Kanten glatt sind"""
     e = Image.new('RGBA', (im.width * k, im.height * k)); d = ImageDraw.Draw(e); q = {a: (x * k, y * k) for a, (x, y) in p.items()}
     for s in 'RL':
         fern = s == 'R'; K = [q[n + s] for n in ('hand', 'unterarm1', 'oberarm1', 'bein1', 'wade1', 'fuss') if n + s in q]
+        if hell: d.line(K, fill=(25, 26, 34, 60 if fern else 130), width=round(im.width / 84 * k), joint='curve') # auf Weiß braucht die Linie einen Rand
         d.line(K, fill=(255, 255, 255, 110 if fern else 245), width=round(im.width / 130 * k), joint='curve')
-        for x, y in K: r = im.width / 75 * k; d.ellipse((x - r, y - r, x + r, y + r), fill=(52, 211, 153, 130 if fern else 255), outline=(255, 255, 255, 110 if fern else 255), width=round(im.width / 260 * k))
+        for x, y in K: r = im.width / 75 * k; hell and d.ellipse((x - r * 1.22, y - r * 1.22, x + r * 1.22, y + r * 1.22), fill=(25, 26, 34, 60 if fern else 130)); d.ellipse((x - r, y - r, x + r, y + r), fill=(52, 211, 153, 130 if fern else 255), outline=(255, 255, 255, 110 if fern else 255), width=round(im.width / 260 * k))
     im.alpha_composite(e.resize(im.size, Image.LANCZOS)); return im
 if __name__ == '__main__':
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(schau.Still, directory=schau.WEB)); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         b = p.chromium.launch(); g = b.new_page(); g.goto(f'http://127.0.0.1:{srv.server_address[1]}/werkstatt/mensch/buehne.html'); g.wait_for_function('window.bereit')
-        W, H = 480, 250; r = g.evaluate(JS, ['lieg', 'm', [1.1 + 1.5 * i / 19 for i in range(20)], W * 2, H * 2, False, .16, 74, 9])
-        G = Image.new('RGBA', (W * 5, H * 4))
-        for i, x in enumerate(r['B']): G.paste(punkte(auf(x['u']), x['p']).resize((W, H), Image.LANCZOS), (i % 5 * W, i // 5 * H))
-        G.save(ZIEL('kamera.webp'), quality=74, method=6); print('kamera', os.path.getsize(ZIEL('kamera.webp')) // 1024, 'KB')
         for art, hell in (('dunkel', False), ('hell', True)):
+            W, H = 480, 250; G = Image.new('RGBA', (W * 5, H * 4))
+            # [Übung, von, bis, Rand, Blick]: das letzte Bild ist die saubere Haltung, Bild 6 die, bei der die Kamera etwas sagt
+            for n, (k, a, z, rand, dreh, neig) in enumerate((('ls', 1.0, 2.75, .34, 84, 7), ('pl', 2.95, 4.7, .2, 78, 8))):
+                r = g.evaluate(JS, [k, 'm', [a + (z - a) * i / 9 for i in range(10)], W * 2, H * 2, hell, rand, dreh, neig])
+                for i, x in enumerate(r['B']): G.paste(punkte(auf(x['u']), x['p'], hell).resize((W, H), Image.LANCZOS), (i % 5 * W, (i // 5 + n * 2) * H))
+            G.save(ZIEL(f'kamera-{art}.webp'), quality=74, method=6); print('kamera', art, os.path.getsize(ZIEL(f'kamera-{art}.webp')) // 1024, 'KB')
             G = Image.new('RGBA', (3 * 300, 480))
             for i, (k, m) in enumerate((('kr', 'm'), ('hsb', 'm'), ('hs', 'm'))): G.paste(auf(g.evaluate(JS, [k, m, ['*'], 600, 960, hell, .2, None, None])['B'][0]['u']).resize((300, 480), Image.LANCZOS), (i * 300, 0))
             G.save(ZIEL(f'skill-{art}.webp'), quality=86, method=6); print(art, os.path.getsize(ZIEL(f'skill-{art}.webp')) // 1024, 'KB')

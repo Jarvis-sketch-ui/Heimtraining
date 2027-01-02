@@ -5,6 +5,11 @@ import WidgetKit
 enum Farbe {
     static let gruen = Color(red: 0, green: 0.722, blue: 0.58), orange = Color(red: 0.949, green: 0.651, blue: 0)
     static let blau = Color(red: 0.145, green: 0.49, blue: 0.878), rosa = Color(red: 0.886, green: 0.376, blue: 0.604)
+    /// Die Akzentfarbe aus der App, zum Beispiel "#7c5cff". Leer heißt „Ohne Farbe“, dann Schwarz oder Weiß
+    static func gewaehlt(_ h: String) -> Color {
+        guard h.count == 7, let n = Int(h.dropFirst(), radix: 16) else { return .primary }
+        return Color(red: Double(n >> 16 & 255) / 255, green: Double(n >> 8 & 255) / 255, blue: Double(n & 255) / 255)
+    }
     static func grund(_ s: ColorScheme) -> Color { s == .dark ? Color(red: 0.045, green: 0.047, blue: 0.06) : .white }
 }
 
@@ -33,7 +38,7 @@ struct HeuteAnsicht: View {
     }
     private var bogen: some View {
         ZStack {
-            Bogen(anteil: s.anteil, farbe: Farbe.gruen)
+            Bogen(anteil: s.anteil, farbe: Farbe.gewaehlt(s.farbe))
             if s.geplant > 0 || s.fertig > 0 {
                 VStack(spacing: -2) {
                     Text("\(s.fertig)").font(.system(size: 26, weight: .semibold)).minimumScaleFactor(0.6)
@@ -98,7 +103,7 @@ struct EssenAnsicht: View {
     var body: some View {
         if let e = s.essen, e.kz > 0 {
             let bogen = ZStack {
-                Bogen(anteil: Double(e.k) / Double(e.kz), farbe: Farbe.orange)
+                Bogen(anteil: Double(e.k) / Double(e.kz), farbe: Farbe.gewaehlt(s.farbe))
                 VStack(spacing: -1) {
                     Text(zahl(e.k)).font(.system(size: 22, weight: .semibold)).minimumScaleFactor(0.6)
                     Text("kcal").font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)

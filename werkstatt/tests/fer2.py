@@ -7,7 +7,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--proxy-server=direct://"]); L=[]
     for m,hk in (('dark',0),('light',1)):
         ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=2,color_scheme=m,service_workers='block',timezone_id='Europe/Berlin'); ctx.route("**/fb/firebase-*", lambda r: r.abort()); ctx.add_init_script(path="fbmock.js"); pg=ctx.new_page(); E=[]; pg.on('pageerror',lambda e:E.append(str(e)))
-        st={'test_users/u1/docs/cfg':D['cfg']}; st.update({'test_users/u1/docs/m-'+k:{'u':v['u'],'e':v['e'],'del':v['del']} for k,v in D['m'].items()})
+        D['cfg']['prof']={**D['cfg'].get('prof',{}),'age':16}; D['cfg']['prof'].pop('geb',None); D['cfg']['set'].pop('land',None); st={'test_users/u1/docs/cfg':D['cfg']}; st.update({'test_users/u1/docs/m-'+k:{'u':v['u'],'e':v['e'],'del':v['del']} for k,v in D['m'].items()})
         if hk and D.get('hk'): st['test_users/u1/docs/hk']=D['hk']
         pg.goto(U); pg.evaluate("([s,t])=>{localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('__fbadmin','1');localStorage.setItem('__fbstore',JSON.stringify(s))}",[st,0]); pg.reload(); pg.wait_for_timeout(3000)
         k=lambda s: pg.evaluate("s=>{const e=document.querySelector(s);if(!e)throw new Error('fehlt '+s);e.click()}",s); shot=lambda n:(pg.wait_for_timeout(700),pg.screenshot(path=f'fr_{m}_{n}.png'),L.append(f'fr_{m}_{n}.png'))
@@ -19,7 +19,7 @@ with sync_playwright() as p:
         if pg.locator('[data-k=weck]').count(): k('[data-k=weck]'); pg.wait_for_timeout(300)
         k("[data-a=coWake][data-k=wake][data-d='15']"); pg.wait_for_timeout(300)
         if pg.locator('.weck').count()==0: k('[data-k=weck]'); pg.wait_for_timeout(300)
-        k("[data-a=coWake][data-k=wakeF][data-d='15']"); pg.wait_for_timeout(300); ok('BW voreingestellt',pg.input_value('#ht-land')=='BW'); pg.select_option('#ht-land','HE'); pg.wait_for_timeout(1500); c=cfg()['cfg' if 'cfg' in cfg() else 'set'] if 0 else cfg(); s=json.dumps(c); ok('gespeichert','"wake": 405' in s and '"wakeF"' in s and '"land": "HE"' in s, [x for x in ('wake','wakeF','land') if '"'+x+'"' not in s])
+        k("[data-a=coWake][data-k=wakeF][data-d='15']"); pg.wait_for_timeout(300); ok('nichts voreingestellt',pg.input_value('#ht-land')==''); pg.select_option('#ht-land','HE'); pg.wait_for_timeout(1500); c=cfg()['cfg' if 'cfg' in cfg() else 'set'] if 0 else cfg(); s=json.dumps(c); ok('gespeichert','"wake": 405' in s and '"wakeF"' in s and '"land": "HE"' in s, [x for x in ('wake','wakeF','land') if '"'+x+'"' not in s])
         pg.evaluate(J+".scrollIntoView({block:'center'})"); print(repr(pg.evaluate(J+".innerText")[:420])); shot('nach')
         pg.evaluate("window.scrollTo(0,0)"); k("#nav [data-t=food]") if pg.locator("#nav [data-t=food]").count() else k("#nav [data-t=essen]"); pg.wait_for_timeout(600)
         k("[data-a=fAdd][data-v='2'],[data-a=fAdd][data-m='2'],[data-a=foodAdd]"); pg.wait_for_timeout(500); k("#sheet [data-a=fMeal][data-v='2']"); pg.wait_for_timeout(300)

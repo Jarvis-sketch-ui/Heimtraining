@@ -1,80 +1,67 @@
-# v33, Wünsche vom 25.12.: „Krähe“ heißt Frogstand, Skill-Übungen stehen im Wochenplan statt des pausierten Plans, Suppen zählen als Trinken
-import os,sys; T=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); sys.path[:0]=[T,os.path.join(T,'sim')]
-from basis import *
-HEUTE='2026-12-25'; schlecht=0   # ein Freitag
-def ok(was,gut,mehr=''):
-    global schlecht
-    if gut: print('ok    ',was)
-    else: schlecht+=1; print('FEHLER',was,str(mehr)[:420])
-def it(i,x,s=3,t=10): return {'id':i,'x':x,'sets':s,'target':t}
-EX=[{'id':'pu','name':'Liegestütze','type':'reps','goal':0},{'id':'kb','name':'Kniebeugen','type':'reps','goal':0},{'id':'su','name':'Sit-ups','type':'reps','goal':0},{'id':'bu','name':'Burpees','type':'reps','goal':0},
-    {'id':'c_kr','name':'Krähe','type':'time','goal':0,'mu':{'schultern':1},'arch':True,'cal':1},{'id':'c_krz','name':'Krähe, Zehen am Boden','type':'time','goal':0,'mu':{'schultern':1},'arch':True,'cal':1},{'id':'eig','name':'Krähe','type':'time','goal':0}]
-PLAN={'0':[it('p0','pu')],'1':[it('p1','kb')],'2':[it('p2','pu')],'3':[],'4':[it('p4','pu'),it('q4','bu')],'5':[],'6':[]}
-SUPPE={'id':'f1','t':1,'m':1,'n':'Tomatensuppe','g':300,'k':50,'p':1.2,'c':7,'f':2,'s':'lib','b':'','w':0}
-def cfg(mode='solo',von='2026-12-23',tage=(0,2,4)):
-    return {'u':5,'ex':json.loads(json.dumps(EX)),'plan':json.loads(json.dumps(PLAN)),'b2':1,'prof':{'age':20,'h':180,'sex':'m','hs':[]},'weight':[{'d':'2026-12-01','kg':75}],'set':{'theme':'dark','accent':'blue','rest':60,'start':1700000000000},
-            'cal':{'from':von,'goals':['kr','zug'],'days':list(tage),'dur':30,'mode':mode,'bar':1,'lv':{'kr':[['2026-12-01',1]],'zug':[['2026-12-01',0]]},'pain':{},'fertig':{},'up':[],'off':0},'food':{HEUTE:[dict(SUPPE)]}}
-def start(p,c,**k):
-    n=Nutzer(p,'w',HEUTE,store={'test_users/u1/docs/cfg':c,'test_users/u1/docs/m-2026-12':{'u':1,'e':[{'id':'e1','t':1000,'d':'2026-12-23','x':'c_kr','v':12,'p':'cal-kr'},{'id':'e2','t':1001,'d':'2026-12-22','x':'kb','v':10,'p':'p1'}],'del':[]}},**k); n.heute(HEUTE); n.pg.wait_for_timeout(500); return n
-def daten(n): n.pg.wait_for_timeout(300); return n.ev("()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/heimtraining.*v1/.test(k)&&(localStorage.getItem(k)||'').includes('\"cfg\"'))))")['cfg']
-def tag(n,i): n.k(f'#page [data-a=planDay][data-d="{i}"]',350); return n.text('#page')
-def bis(n,sel): t=n.text('#page'); return t
-BILD=os.environ.get('BILD')
+"""Wünsche vom 2. Januar: Kamera-Folie mit zwei Skills, Foto und Barcode auf der Essen-Folie, Frage nach dem Schwerpunkt,
+„Weiß“ statt „Schwarz“ im hellen Aussehen, Ferien nur unter 18 und auch außerhalb von Deutschland, neue Farben der drei Kreise. Mit HT_BILD=Ordner entstehen Bilder."""
+import os, sys, json, mimetypes, datetime as D; T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [T]; os.chdir(T)
+from playwright.sync_api import sync_playwright
+PL = int(os.environ.get('HT_PLUS') or 0); U = f'http://localhost:{8765+PL}/test/'; BI = os.environ.get('HT_BILD'); schlecht = 0; F = []
+def ok(n, b, x=''):
+    global schlecht; print(('ok     ' if b else 'FEHLER ') + n, '' if b else str(x)[:600], flush=True); schlecht += not b
+W = os.path.dirname(os.path.dirname(T)); N = 'https://jarvis-sketch-ui.github.io/Heimtraining/'
+def datei(r):
+    q = r.request.url.split('?')[0].split('#')[0]
+    if not q.startswith(N): return r.abort()
+    f = os.path.join(W, q[len(N):]); f = os.path.join(f, 'index.html') if q.endswith('/') else f
+    return r.fulfill(status=200, body=open(f, 'rb').read(), headers={'content-type': mimetypes.guess_type(f)[0] or 'text/plain'}) if os.path.isfile(f) else r.fulfill(status=404, body='')
 with sync_playwright() as p:
-    n=start(p,cfg()); st=lambda: json.dumps(n.store()['test_users/u1/docs/cfg'],sort_keys=True)
-    def neustart(): n.pg.reload(); n.pg.wait_for_timeout(3500); return st()
-    a=neustart(); b=neustart(); ok('Umbenennung wird einmal gespeichert, danach ist Ruhe','Krähe, Zehen' not in a and a==b,(a[:300],b[:300]))   # der erste Start schreibt einmal den heutigen Stand fest
-    n.tab('plan'); t=tag(n,4); o=t.split('ÜBUNGSBIBLIOTHEK')[0].split('Übungsbibliothek')[0]
-    ok('Freitag: Skill-Übungen stehen im Wochenplan','Skill-Training' in o and 'Frogstand' in o,o)
-    ok('Freitag: der normale Plan ist weg','Liegestütze' not in o and 'Burpees' not in o,o)
-    ok('Freitag: kein Knopf, der in den versteckten Plan schreibt',not n.da('#page [data-a=pAdd]') and not n.da('#page [data-a=pCopy]') and not n.da('#page [data-a=pInc]'))
-    ok('alte Karte oben ist weg','gehört dem Skill-Plan' not in t)
-    ok('jede Skill-Übung hat einen Namen, auch wenn der Eintrag in der Liste fehlt','Gelöschte Übung' not in o and 'Klimmz' in o,o)
-    if BILD: n.ev("()=>[...document.querySelectorAll('#page h2')].find(h=>h.textContent==='Freitag').scrollIntoView({block:'start'})"); n.pg.wait_for_timeout(400); n.pg.screenshot(path=BILD+'-frei.png')
-    L=n.ev("()=>[...document.querySelectorAll('#page [data-a=calEx]')].map(b=>b.querySelector('b').textContent+' '+b.querySelector('.num').textContent)")
-    n.k('#page [data-a=calEx]',350); ok('Antippen zeigt die Anleitung','So geht es' in n.text('#sheet'),n.text('#sheet')[:200]); n.k('#sheet [data-a=close]',350)
-    n.k('#page [data-a=tab][data-t=cal]',400); s=n.text('#page'); ok('Knopf führt zum Skill-Plan','Nächstes Training' in s or 'NÄCHSTES TRAINING' in s,s[:200]); ok('Skills: Frogstand, nirgends Krähe','Frogstand' in s and 'Krähe' not in s)
-    M=n.ev("()=>[...document.querySelectorAll('#page .list [data-a=calEx]')].map(b=>b.querySelector('b').textContent+' '+b.querySelector('.num').textContent)"); ok('gleiche Übungen wie unter Skills',L and L==M[:len(L)],(L,M))
-    n.k('#page [data-a=tab][data-t=plan]',400); a=tag(n,0); ok('Montag (nächste Woche): auch Skill-Tag, obwohl der Plan erst am Mittwoch begann','Skill-Training' in a and 'Liegestütze' not in a.split('Übungsbibliothek')[0])
-    a=tag(n,1).split('Übungsbibliothek')[0]; ok('Dienstag: normaler Plan wie immer','Kniebeugen' in a and 'Skill-Training' not in a and n.da('#page [data-a=pAdd]') and n.da('#page [data-a=pAuf]'),a[:200]); n.k('#page [data-a=pAuf]',300); ok('… Zeile antippen: Sätze und Wiederholungen lassen sich ändern',n.da('#page [data-a=pInc]')==4 and n.da('#page [data-a=pDel]')==1)
-    a=tag(n,3).split('Übungsbibliothek')[0]; ok('Donnerstag: Ruhetag','Ruhetag' in a); ok('Punkte an den Tagen mit Training',n.ev("()=>[...document.querySelectorAll('#page [data-a=planDay]')].map(b=>b.querySelector('u')?1:0).join('')")=='1110100')
-    # Bibliothek: Hinweis, wenn der gewählte Tag pausiert
-    n.ev("()=>{const b=document.createElement('button');b.dataset.a='sugAdd';b.dataset.n='Klimmzüge';document.querySelector('#page').append(b);b.click();b.remove()}"); n.pg.wait_for_timeout(350)
-    n.k('#sheet [data-a=copyT][data-d="1"]',250); x=n.text('#sheet'); n.k('#sheet [data-a=copyT][data-d="4"]',250); y=n.text('#sheet'); ok('Übung hinzufügen: Hinweis nur bei pausierten Tagen','pausiert' not in x and 'Am Freitag pausiert' in y,(x[-160:],y[-160:])); n.k('#sheet [data-a=close]',350)
-    n.tab('today'); h=n.text('#page'); ok('Heute: gleiche Übungen, kein normaler Plan',all(z.rsplit(' ',1)[0].split('\u00a0')[0].rsplit(' ',1)[0] in h for z in L) and 'Burpees' not in h,h[:500])
-    n.tab('coach'); n.k('[data-a=ctab][data-k=heute]',400); (n.da('#page [data-a=pTog][data-k=stg]') and n.k('#page [data-a=pTog][data-k=stg]',300)); c=n.text('#page'); ok('Coach steigert nur, was wirklich dran ist','Kniebeugen' in c and 'Burpees' not in c,c[:500])
-    d=daten(n); ok('Plan ist vollständig gespeichert',[len(d['plan'][str(i)] if isinstance(d['plan'],dict) else d['plan'][i]) for i in range(7)]==[1,1,1,0,2,0,0],d['plan'])
-    N={x['id']:x['name'] for x in d['ex']}; ok('gespeicherte Skill-Übungen heißen jetzt Frogstand, die eigene Übung bleibt',N['c_kr']=='Frogstand' and N['c_krz']=='Frogstand, Zehen am Boden' and N['eig']=='Krähe',N)
-    # Suppen
-    n.tab('food'); n.pg.wait_for_timeout(1200); f=n.text('#page'); ok('schon eingetragene Suppe zählt: 300 ml, davon 270 Wasser','300 ml' in f and '270 ml\nvon' in f,f[:300])
-    n.k('#page [data-a=fAdd]',300); n.pg.fill('#fq','1 Dose Tomatensuppe'); n.pg.wait_for_timeout(350); n.k('#sheet [data-a=fGib]',350); n.k('#sheet [data-a=close]',350) if n.da('#sheet [data-a=close]') else None
-    n.pg.wait_for_timeout(1200); f=n.text('#page'); ok('1 Dose Suppe: 400 ml, davon 360 Wasser, zusammen 630','400 ml' in f and '630 ml\nvon' in f,f[:300])
-    n.k('#page [data-a=trinkAuf]',400); g=n.text('#sheet'); ok('Suppen stehen bei den Getränken','suppe' in g.lower(),g[:300]); n.k('#sheet [data-a=close]',350)
-    ok('keine Fehler in der Seite',not n.F,n.F[:3]); n.pruef('Essen'); n.tab('plan'); tag(n,4); n.pruef('Plan'); ok('nichts abgeschnitten',not n.F,n.F[:3]); n.zu()
-    # Läuft weiter: beides
-    n=start(p,cfg('plus')); n.tab('plan'); o=tag(n,4).split('Übungsbibliothek')[0]; ok('„Läuft weiter“: normaler Plan und Skill-Training','Liegestütze' in o and 'Burpees' in o and 'Skill-Training' in o and 'pausiert' not in o and n.da('#page [data-a=pAdd]'),o)
-    if BILD: n.ev("()=>[...document.querySelectorAll('#page .rec')].pop().scrollIntoView({block:'center'})"); n.pg.wait_for_timeout(400); n.pg.screenshot(path=BILD+'-plus.png')
-    # Beenden: alles wieder da
-    n.zu(); n=start(p,cfg()); n.tab('plan'); n.k('#page [data-a=tab][data-t=cal]',400); n.k('#page [data-a=calOffAsk]',350); n.k('#sheet .btn.danger, #sheet [data-a=calOff]',500); n.pg.wait_for_timeout(400)
-    if n.da('#page [data-a=tab][data-t=plan]'): n.k('#page [data-a=tab][data-t=plan]',400)
-    o=tag(n,4).split('Übungsbibliothek')[0]; ok('Skill-Plan beendet: normaler Plan ist zurück','Liegestütze' in o and 'Burpees' in o and 'Skill-Training' not in o,o[:400]); ok('keine Fehler',not n.F,n.F[:3]); n.zu()
-    # klein und mit großer Schrift
-    n=start(p,cfg(),w=320,h=568); n.tab('plan'); tag(n,4); n.pruef('Plan 320'); ok('320 Pixel: nichts abgeschnitten',not n.F,n.F[:3])
-    if BILD: n.ev("()=>[...document.querySelectorAll('#page h2')].find(h=>h.textContent==='Freitag').scrollIntoView({block:'start'})"); n.pg.wait_for_timeout(400); n.pg.screenshot(path=BILD+'-320.png')
-    n.zu()
-    # Innere Funktionen
-    b=p.chromium.launch(); c=b.new_context(bypass_csp=True); g=c.new_page(); E=[]; g.on('pageerror',lambda e:E.append(str(e)))
-    html=open('int.html',encoding='utf-8').read(); assert html.count('window.__t = { ')==1; html=html.replace('window.__t = { ','window.__t = { calX, calKey, istSuppe, mengeG, planItems, belastet: typeof belastet === "function" ? belastet : 0, ')
-    c.route('**/int.html',lambda r:r.fulfill(body=html,content_type='text/html; charset=utf-8')); g.goto('http://localhost:8767/int.html'); g.wait_for_function("window.__t&&__t.S"); g.wait_for_timeout(500)
-    JA=['Gemüsesuppe','Hühnersuppe','Asia-Nudelsuppe','Pfannkuchensuppe','Fleischbrühe','Suppe','Kürbissüppchen','Bouillon','Tomato Soup','Ramen','Minestrone','Gulaschsuppe','Suppe mit Nudeln','Tom Kha Gai','Erdbeerkaltschale']
-    NEIN=['Suppengrün','Suppenhuhn','Suppennudeln','Brühwürfel','Gemüsebrühe Pulver','Suppenpulver','Brühwurst','Linseneintopf','Suppengewürz']
-    r=g.evaluate("L=>L.map(n=>__t.isDrink({n,k:45,p:2,c:6,f:1})?1:0)",JA); ok('Suppen erkannt',all(r),dict(zip(JA,r))); r=g.evaluate("L=>L.map(n=>__t.isDrink({n,k:45,p:2,c:6,f:1})?1:0)",NEIN); ok('Zutaten und Pulver nicht',not any(r),dict(zip(NEIN,r)))
-    ok('trockene Nudelsuppe nicht, gescannte Suppe schon',g.evaluate("()=>[__t.isDrink({n:'Nudelsuppe Huhn',k:440,p:9,c:62,f:17}),__t.isDrink({n:'Tomatensuppe',k:45,p:1,c:7,f:1,tr:0})].join()")=='false,true')
-    ok('Mengen: 1 Dose Suppe 400, 1 Dose Cola 330',g.evaluate("()=>[__t.mengeG({n:'Tomatensuppe',k:50,p:1,c:7,f:2},'Dose','',0),__t.mengeG({n:'Cola',k:42,p:0,c:10.6,f:0},'Dose','',0)].join()")=='400,330')
-    ok('Bier und Sahne unverändert',g.evaluate("()=>[__t.isDrink({n:'Kaffeesahne',k:200}),__t.isDrink({n:'Kakaopulver',k:350}),__t.isDrink({n:'Apfelschorle',k:25}),__t.isDrink({n:'Wasser',k:0})].join()")=='false,false,true,true')
-    ok('eigene Übung „krähe“ gehört weiter zum Skill',g.evaluate("()=>{const S=__t.S;S.cfg.ex=S.cfg.ex.filter(x=>!/^c_kr/.test(x.id)).concat([{id:'e9',name:'krähe',type:'time',goal:0}]);return [__t.calX('kr'),__t.calKey({id:'e9',name:'krähe'}),__t.calKey({id:'x',name:'Frogstand'})].join()}")=='e9,kr,kr')
-    ok('Handgelenk schonen trifft Frogstand',g.evaluate("()=>__t.belastet('h',{name:'Frogstand'})")==True or g.evaluate("()=>typeof __t.belastet")!='function',g.evaluate("()=>__t.belastet&&__t.belastet('h',{name:'Frogstand'})"))
-    k=g.evaluate("()=>{const S=__t.S,t=__t.today();S.cfg.plan={0:[{id:'a',x:S.cfg.ex[0].id,sets:3,target:10}],1:[{id:'b',x:S.cfg.ex[0].id,sets:4,target:12}],2:[],3:[],4:[],5:[],6:[]};S.cfg.cal={from:__t.addDays(t,-20),goals:['zug'],days:[0,2,4],dur:30,mode:'solo',bar:1,lv:{zug:[[__t.addDays(t,-20),0]]},pain:{},fertig:{},up:[],off:0};S.cfg.u=Date.now();__t.neu();return __t.aiContext()}")
-    z=[l for l in k.split('\n') if l.startswith(('Mo:','Di:','Do:'))]; ok('Coach-Chat weiß, was wirklich dran ist',len(z)==3 and 'normaler Plan pausiert' in z[0] and 'pausiert' not in z[1] and '4x12' in z[1] and z[2]=='Do: Ruhetag',z)
-    ok('keine Fehler innen',not E,E[:3]); b.close()
-print('alles in Ordnung' if not schlecht else f'{schlecht} Fehler'); sys.exit(1 if schlecht else 0)
+    b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--proxy-server=direct://'])
+    # Der Anfang läuft unter der echten Adresse, nur dort fragt die Testseite alles ab
+    def seite(modus, w, h): c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, color_scheme=modus, service_workers='block', has_touch=True); c.route('**/*', datei); g = c.new_page(); g.on('pageerror', lambda e: F.append(str(e)[:300])); g.goto(N + 'v.txt'); g.goto(N + 'test/'); g.wait_for_timeout(2600); return c, g
+    shot = lambda g, n: BI and g.screenshot(path=f'{BI}/{n}.png')
+    kl = lambda g, s, w=450: (g.evaluate("s=>{const e=document.querySelector(s);if(!e)throw new Error('fehlt '+s);e.click()}", s), g.wait_for_timeout(w))
+    passt = lambda g, s: g.evaluate("s=>[...document.querySelectorAll(s)].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!=='auto').map(e=>e.className+e.textContent.slice(0,30))", s)
+    for modus, w, h in (('dark', 390, 844), ('light', 390, 844), ('dark', 320, 568)):
+        c, g = seite(modus, w, h); g.wait_for_selector('#onb [data-a=onbVor]', timeout=15000); n = f'{modus}-{w}'; g.wait_for_timeout(1800); shot(g, 'coach-' + n); q = g.evaluate("(()=>{const r=e=>e.getBoundingClientRect(),s=document.querySelector('#onb section'),u=s.querySelector('.oca'),k=r(s),c=[...u.querySelectorAll('div')];return [s.querySelector('h1').textContent,r(u).top>=k.top-1,r(u).bottom<=r(s.querySelector('h1')).top+1,s.scrollHeight<=s.clientHeight+1,...c.map(x=>x.scrollWidth<=x.clientWidth+1)]})()"); ok(f'{n}: zuerst der Coach, alles sichtbar', 'Coach' in q[0] and len(q) == 6 and all(q), q)
+        q = g.evaluate("(()=>{const a=document.querySelector('.odots i').getBoundingClientRect(),z=document.querySelector('.odots i:last-child').getBoundingClientRect();return Math.abs((a.left+z.right)/2-innerWidth/2)})()"); ok(f'{n}: Punkte in der Mitte', q < 2, q)
+        kl(g, '#onb [data-a=onbVor]', 2200); tx = lambda: g.evaluate("[...document.querySelector('.ofk').children].slice(2).map(e=>e.textContent)"); a = tx(); shot(g, 'kam1-' + n); ok(f'{n}: erst der L-Sitz mit Hinweis', a[1] == 'L‑Sitz' and a[2] == 'Beine höher', a)
+        L = []
+        for _ in range(130):
+            L.append(tuple(tx()[1:])); g.wait_for_timeout(100)
+            if L[-1] == ('Planche', 'Genau so'): break
+        g.wait_for_timeout(500); shot(g, 'kam2-' + n); ok(f'{n}: Lob, dann die Planche mit eigenem Hinweis', all(x in L for x in (('L‑Sitz', 'Genau so'), ('Planche', 'Mach dich ganz lang'), ('Planche', 'Genau so'))), sorted(set(L)))
+        kl(g, '#onb [data-a=onbVor]', 900); kl(g, '#onb [data-a=onbVor]', 900); kl(g, '#onb [data-a=onbVor]', 2600); shot(g, 'essen-' + n); q = g.evaluate("(()=>{const r=e=>(e.nodeType?e:document.querySelector(e)).getBoundingClientRect(),s=[...document.querySelectorAll('#onb section')][4],a=r('.ofo'),b=r('.oco'),h=r(s.querySelector('h1')),u=r('.ofe'),k=r(s);return [a.width>90,b.width>90,u.bottom<=h.top+1,u.top>=k.top-1,s.scrollHeight<=s.clientHeight+1]})()"); ok(f'{n}: Foto und Barcode sichtbar, nichts liegt übereinander', all(q), q)
+        if w == 390 and modus == 'dark':
+            kl(g, '#onb [data-a=onbEnd]', 900); kl(g, '#zust [data-k=b]', 120); kl(g, '#zust [data-k=a]', 120); kl(g, '[data-a=zuOk]', 900); kl(g, '#einr [data-k=goal]', 700); ok('zweite Frage: Schwerpunkt', 'besonders trainieren' in g.inner_text('#einr h1') and g.locator('#einr .eopt').count() == 5); shot(g, 'frage'); kl(g, '#einr [data-a=einNext]', 200); ok('ohne Antwort geht es nicht weiter', g.locator('#einr .uerr').count() == 1); kl(g, '#einr [data-k=fok][data-v=bauch]', 700); ok('danach das Geburtsdatum', 'geboren' in g.inner_text('#einr h1'))
+        c.close()
+    # Ferien und Feiertage mit Zugriff nach innen (int.py muss gelaufen sein)
+    def innen(tz):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme='dark', service_workers='block', timezone_id=tz); g = c.new_page(); g.on('pageerror', lambda e: F.append('innen ' + str(e)[:300])); g.goto(U + '../werkstatt/tests/int.html'); g.wait_for_timeout(1800); return c, g
+    def frei(g, alter, land, tag, von='', bis=''): return g.evaluate("([a,l,d,v,b])=>{const s=__t.S.cfg;s.prof={...s.prof,age:a};delete s.prof.geb;s.set.land=l;s.set.freiV=v;s.set.freiB=b;return __t.freiTag(d)}", [alter, land, tag, von, bis])
+    c, g = innen('Europe/Berlin')
+    # Der Schwerpunkt ändert den Plan: diese Muskeln bekommen mehr Sätze, die Zeit bleibt im Rahmen
+    r = g.evaluate('''()=>{const aus={};for(const f of ['brust','ruecken','bauch','beine']){const N=new Set([...__t.FOK[f][1]].flatMap(p=>__t.PBAU[p].flat().map(x=>x[0])));const A=aus[f]={n:0,mehr:0,weniger:[],lang:[],vorn:0};for(const goal of ['all','kraft','ausdauer'])for(const stufe of [1,2,3,4])for(const eq of [[],['stange'],['stuhl','rucksack']])for(const dur of [15,30,45])for(const nd of [2,3,4,5]){const o={days:[0,1,2,3,4].slice(0,nd),dur,goal,eq,stufe,age:25},P=k=>Object.values(__t.planBau({...o,fok:k}).days),z=L=>L.flat().filter(x=>N.has(x.name)).reduce((a,x)=>a+x.sets,0),a=P('ganz'),b=P(f);A.n++;A.mehr+=z(b)>z(a);if(z(b)<z(a))A.weniger.push([goal,stufe,eq.length,dur,nd]);b.forEach((L,i)=>{if(__t.planMin(L)>Math.max(dur*1.1,__t.planMin(a[i])))A.lang.push([dur,nd,__t.planMin(L)])});A.vorn+=b.some(L=>N.has(L[0].name))}}return aus}'''); print('   Mehr Sätze durch den Schwerpunkt:', {k: f"{v['mehr']} von {v['n']}" for k, v in r.items()}); ok('Schwerpunkt: mehr Sätze in mindestens 9 von 10 Plänen, nie weniger', all(v['mehr'] >= v['n'] * .9 and not v['weniger'] for v in r.values()), {k: (v['mehr'], v['weniger'][:4]) for k, v in r.items()}); ok('Schwerpunkt: kein Training dauert länger als gewählt', not any(v['lang'] for v in r.values()), {k: v['lang'][:5] for k, v in r.items()}); ok('Schwerpunkt kommt zuerst dran', all(v['vorn'] >= v['n'] * .9 for v in r.values()), {k: v['vorn'] for k, v in r.items()})
+    for alter, land, tag, soll in ((17, 'BW', '2027-07-30', 'Ferien'), (17, '', '2027-08-03', ''), (18, 'BW', '2027-07-30', ''), (30, 'BW', '2027-08-03', ''), (30, '', '2027-03-26', 'Feiertag'), (17, 'AT-WI', '2027-07-05', 'Ferien'), (17, 'AT-TI', '2027-07-05', ''), (17, 'AT-WI', '2027-10-26', 'Feiertag'), (17, 'BY', '2027-10-26', ''), (17, 'X', '2027-07-30', '')):
+        r = frei(g, alter, land, tag); ok(f'{alter} Jahre, {land or "nichts gewählt"}, {tag}: {soll or "normaler Tag"}', r == soll, r)
+    ok('Urlaub bis: der letzte Tag zählt noch, danach nicht', [frei(g, 30, '', t, '2027-08-02', '2027-08-11') for t in ('2027-08-02', '2027-08-11', '2027-08-12')] == ['Urlaub', 'Urlaub', ''])
+    ok('anderes Land, eigene Ferien', frei(g, 17, 'X', '2027-07-30', '2027-07-01', '2027-08-04') == 'Ferien'); c.close()
+    c, g = innen('Europe/Zurich'); ok('Schweiz: 1. August nur dort', frei(g, 30, '', '2029-08-01') == 'Feiertag'); ok('Schweiz: 3. Oktober ist normal', frei(g, 30, '', '2028-10-03') == ''); c.close()
+    c, g = innen('America/New_York'); ok('unbekanntes Land: kein deutscher Feiertag', frei(g, 30, '', '2028-10-03') == ''); c.close()
+    # Schlafkarte: das Bundesland sieht nur, wer unter 18 ist
+    import copy; D0 = json.load(open('demo.json'))
+    for alter, modus in ((25, 'dark'), (17, 'light')):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=modus, service_workers='block', timezone_id='Europe/Berlin'); c.route('**/fb/firebase-*', lambda r: r.abort()); c.add_init_script(path='fbmock.js'); g = c.new_page(); g.on('pageerror', lambda e: F.append(str(e)[:300])); C = copy.deepcopy(D0['cfg']); C['prof'] = {**C.get('prof', {}), 'age': alter}; C['prof'].pop('geb', None); C['set'].update(land='', wake=405, wakeF=495, theme='auto', look3='schwarz')
+        st = {'test_users/u1/docs/cfg': C, **{'test_users/u1/docs/m-' + k: {'u': v['u'], 'e': v['e'], 'del': v['del']} for k, v in D0['m'].items()}}
+        g.goto(U + '../v.txt'); g.evaluate("s=>{localStorage.clear();localStorage.setItem('ht-onb','1');localStorage.setItem('heimtraining-seen','999');localStorage.setItem('__fbuser',JSON.stringify({uid:'u1',email:'a@b.de'}));localStorage.setItem('__fbadmin','1');localStorage.setItem('__fbstore',JSON.stringify(s))}", st); g.goto(U); g.wait_for_timeout(3000); shot(g, f'heute-{modus}')
+        cfg = lambda: json.loads(g.evaluate("localStorage.getItem('__fbstore')"))['test_users/u1/docs/cfg']['set']; kl(g, '#nav [data-t=coach]', 700); g.evaluate("document.querySelector('[data-a=ctab][data-k=heute]')?.click()"); g.wait_for_timeout(500); g.locator('[data-k=weck]').count() and kl(g, '[data-k=weck]'); J = "document.querySelector('.card:has(.weck)')"; g.evaluate(J + ".scrollIntoView({block:'center'})"); shot(g, f'schlaf-{alter}')
+        if alter == 25: ok('25 Jahre: kein Bundesland, dafür „Urlaub bis“', g.locator('#ht-land').count() == 0 and 'Urlaub bis' in g.inner_text('.weck') and 'Arbeitstage' in g.inner_text('.weck'), g.inner_text('.weck')); b1 = (D.date.today() + D.timedelta(days=9)).isoformat(); g.fill('#ht-frei', b1); g.evaluate("document.activeElement.blur()"); g.wait_for_timeout(1600); ok('Urlaub wird gespeichert', cfg().get('freiB') == b1 and g.input_value('#ht-frei') == b1, cfg().get('freiB')); g.fill('#ht-frei', ''); g.evaluate("document.activeElement.blur()"); g.wait_for_timeout(1600); ok('und lässt sich löschen', cfg().get('freiB') == '', cfg().get('freiB'))
+        else:
+            ok('17 Jahre: Ferien mit Ländern zur Auswahl', g.evaluate("[...document.querySelectorAll('#ht-land optgroup')].map(o=>o.label+o.children.length).join()") == 'Deutschland16,Österreich9' and 'Schultage' in g.inner_text('.weck')); g.select_option('#ht-land', 'AT-WI'); g.wait_for_timeout(1600); ok('Wien gespeichert, kein eigenes Datum nötig', cfg()['land'] == 'AT-WI' and g.locator('#ht-frei').count() == 0); g.select_option('#ht-land', 'X'); g.wait_for_timeout(1600); ok('anderes Land: Datum selbst eintragen', cfg()['land'] == 'X' and 'Ferien bis' in g.inner_text('.weck')); g.evaluate(J + ".scrollIntoView({block:'center'})"); shot(g, 'schlaf-land')
+        g.evaluate("()=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.t='more';document.querySelector('#page').append(b);b.click();b.remove()}"); g.wait_for_timeout(700); g.evaluate("document.querySelectorAll('.falt [data-k=e_bg][aria-expanded=false]').forEach(e=>e.click())"); g.wait_for_timeout(700); q = g.evaluate("[...document.querySelectorAll('.looks button')].map(b=>b.textContent)"); g.evaluate("document.querySelector('.looks')?.scrollIntoView({block:'center'})"); g.wait_for_timeout(300); shot(g, f'aussehen-{modus}')
+        ok(f'{modus}: Name des Hintergrunds passt', ('Weiß' in q and 'Schwarz' not in q and 'Tag' in q) if modus == 'light' else ('Schwarz' in q and 'Weiß' not in q), q); c.close()
+    # Die Akzentfarbe gilt auch in den Diagrammen und in den Widgets auf dem Startbildschirm, Eiweiß und Wasser bleiben gleich
+    c, g = seite('dark', 390, 1200); g.wait_for_timeout(1500); tu = lambda a, **d: (g.evaluate("([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.assign(b.dataset,d);(document.querySelector('#page')||document.body).append(b);b.click();b.remove()}", [a, d]), g.wait_for_timeout(700))
+    g.evaluate("localStorage.setItem('ht-onb','1')"); tu('bspTog'); g.wait_for_timeout(3500); far = {}
+    for f in ('lila', 'blue', 'mint', 'orange', 'pink', 'weiss'):
+        tu('accent', v=f); q = g.evaluate("(()=>{const e=document.createElement('i');document.body.append(e);const w=v=>{e.style.color='var('+v+')';return getComputedStyle(e).color};const r=['--b1','--b2','--b3','--dia','--ring1','--f3','--f6'].map(w);e.remove();return r})()"); tu('tab', t='stats'); far[f] = q + [g.evaluate("getComputedStyle(document.querySelector('#barg stop')).stopColor")]
+    ok('Akzentfarbe: jede Farbe färbt Kreis, Balken und Ringe', len({v[7] for v in far.values()}) == 6 and all(v[7] == v[3] == v[4] for v in far.values()) and len({v[0] for v in far.values()}) == 5, far)
+    ok('Akzentfarbe: die drei Kreise bleiben verschieden', all(len(set(v[:3])) == 3 for v in far.values()), far); ok('Akzentfarbe: Eiweiß und Wasser bleiben gleich', len({(v[5], v[6]) for v in far.values()}) == 1, far); c.close()
+    ok('keine Fehler auf der Seite', not F, F); b.close()
+print(f'{schlecht} Fehler'); sys.exit(schlecht > 0)

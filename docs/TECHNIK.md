@@ -197,3 +197,4 @@ Handy hinstellen, üben, der Coach schaut zu: Er sagt Fehler an, färbt die Kör
 - Prüfstand: `node werkstatt/coach/test.mjs` spielt echte Messwerte der Körpererkennung durch. Die 3D-Person macht dafür jeden Skill einmal richtig und einmal falsch vor. Neue Messwerte: `werkstatt/coach/alle.sh <ordner>`, dann `daten.py <ordner>`. Im Browser mit Kamerafilm: `film.py` und `werkstatt/tests/neu33/kamera_coach.py`.
 - Was die Kamera von der Seite nicht sieht, steht in `BLIND` in `test.mjs` (zum Beispiel Knie nach innen, Blickrichtung). Dazu sagt der Coach nichts.
 - Nicht geprüft: echte Menschen vor einer echten Kamera. Die Grenzwerte stammen von der 3D-Person.
+- `figur/gulasch.webp` (Folien am Anfang): echtes Foto, https://pxhere.com/en/photo/1384848, CC0 (frei, auch zum Geldverdienen, keine Nennung nötig), geholt am 2.1.2027, zugeschnitten

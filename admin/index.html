@@ -2,12 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2u0Jd5dKMEHkx+R1SD11p/yAHoXulMbVDTFPXThxZ04='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-A2C/u3k2SBHoS5W3VycZ3islm6V6PgTbFxQ/J4Hvx9k='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.workers.dev; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="HT Admin">
-<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-title" content="Mantaro Admin">
+<meta name="theme-color" content="#0a0a0b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-manta-180.png">
 <title>Mantaro Admin</title>
@@ -16,20 +16,20 @@
 <script src="../fb/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC"></script>
 <style>
 html{color-scheme:dark}
-:root{--bg:#101114;--card:#1b1d22;--well:#272a31;--ink:#f2f3f5;--ink2:#9aa0aa;--acc:#3d8bff;--good:#30d158;--bad:#ff453a;--warn:#ffd60a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+:root{--bg:#0a0a0b;--card:#161618;--well:#242427;--sep:#2b2b2f;--ink:#f5f5f6;--ink2:#a1a1a8;--acc:#5b9dff;--good:#30d158;--bad:#ff453a;--warn:#ffd60a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4;padding:env(safe-area-inset-top) 0 calc(130px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wrap{max-width:720px;margin:0 auto;padding:16px}
 h1{font-size:28px;letter-spacing:-.02em}h2{font-size:20px;margin:22px 0 10px}h3{font-size:16px}
-.muted{color:var(--ink2);font-size:14px}
-.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.muted{color:var(--ink2);font-size:15px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;background:var(--well);font-weight:600}
-.btn.p{background:var(--acc);color:#fff}.btn.d{color:var(--bad)}.btn.s{min-height:44px;padding:0 12px;font-size:14px}
+.btn.p{background:var(--ink);color:#0a0a0b}.btn.d{color:var(--bad)}.btn.s{min-height:44px;padding:0 12px;font-size:15px}
 input,select,textarea{width:100%;min-height:44px;border-radius:12px;background:var(--well);color:var(--ink);border:0;padding:0 12px;font:inherit}
 textarea{padding:10px 12px;min-height:80px}label :is(input,select,textarea){font-size:16px}
-label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--ink2);flex:1;min-width:140px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;color:var(--ink2);flex:1;min-width:140px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .stat b{display:block;font-size:28px;font-weight:700;overflow-wrap:anywhere}
 .zu [data-a]{opacity:.6}
@@ -37,19 +37,38 @@ label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;
 .seg button{flex:1;min-height:44px;border-radius:8px;font-size:14px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .kopf{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:2;text-align:center;pointer-events:none}.kopf .env{display:inline-block;box-shadow:0 2px 10px rgba(0,0,0,.5)}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(16,17,20,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid #2c2f36;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
-.tabs button{flex:1 0 auto;min-height:44px;padding:4px 10px;font-size:13px;font-weight:600;color:var(--ink2);border-radius:10px}
-.tabs button[aria-current]{color:var(--acc);background:var(--well)}
-.li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:.5px solid #2c2f36}.li:last-child{border:0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:3;background:rgba(10,10,11,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--sep);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs[hidden]{display:none}
+.tabs button{flex:1 1 0;max-width:130px;min-width:0;min-height:54px;padding:4px 2px;font-size:13px;font-weight:600;color:var(--ink2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current]{color:var(--ink);background:var(--well)}
+/* Zeilen, die irgendwohin führen */
+.zl{padding:4px 16px}.zl>button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;text-align:left;border-bottom:.5px solid var(--sep)}.zl>button:last-child{border:0}
+.zl .g{flex:1;min-width:0;overflow-wrap:anywhere}.zl .g b{display:block;font-weight:600}.zl .w{flex:none;max-width:45%;color:var(--ink2);font-size:15px;text-align:right;overflow-wrap:anywhere}.zl svg.pf{flex:none;width:8px;height:13px;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pkt{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ink2)}.pkt.r{background:var(--bad)}.pkt.y{background:var(--warn)}.pkt.g{background:var(--good)}
+.zur{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 0;color:var(--ink2);font-weight:600}.zur svg{width:9px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{min-height:44px;padding:0 14px;border-radius:99px;background:var(--well);font-size:15px;font-weight:600}.chips button[aria-pressed=true]{background:var(--ink);color:#0a0a0b}
+.stp{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:14px 0 6px}.stp i{display:block;min-width:4px}
+.leg{display:flex;align-items:center;gap:10px;min-height:36px}.leg i{flex:none;width:10px;height:10px;border-radius:3px}.leg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.bar{margin-top:12px}.bar div{display:flex;justify-content:space-between;gap:10px}.bar u{display:block;height:8px;border-radius:4px;background:var(--well);margin-top:6px;overflow:hidden}.bar u i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.kurve{display:block;width:100%;height:auto;margin-top:10px;touch-action:pan-y}.kurve text{font-size:13px;fill:var(--ink2)}
+.ck{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;text-align:left;border-bottom:.5px solid var(--sep)}.ck:last-child{border:0}.ck svg{flex:none;width:26px;height:26px}.ck circle{fill:none;stroke:var(--ink2);stroke-width:1.8}.ck path{fill:none;stroke:transparent;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ck[aria-checked=true] circle{fill:var(--good);stroke:var(--good)}.ck[aria-checked=true] path{stroke:#07130a}.ck[aria-checked=true] span{color:var(--ink2)}.ck span{flex:1;min-width:0;overflow-wrap:anywhere}
+.sch{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 0;text-align:left;border-bottom:.5px solid var(--sep)}.sch:last-child{border:0}.sch span{flex:1;min-width:0}.sch>i{flex:none;position:relative;width:52px;height:32px;border-radius:16px;background:#4a4a50;transition:background .2s}.sch>i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}.sch[aria-checked=true]>i{background:var(--good)}.sch[aria-checked=true]>i::after{transform:translateX(20px)}
+.vor{background:var(--well);border-radius:18px;padding:16px;margin-top:6px;overflow-wrap:anywhere}.vor h3{font-size:18px}.vor .btn{background:var(--ink);color:#0a0a0b;margin-top:12px;pointer-events:none}
+.gross{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;display:block;overflow-wrap:anywhere}
+details.card>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;list-style:none}details.card>summary::-webkit-details-marker{display:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:.5px solid var(--sep)}.li:last-child{border:0}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--well)}
 .tag.plus{color:var(--acc)}.tag.pro{color:var(--warn)}.tag.off{color:var(--bad)}
 .env{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
 .env.t{background:#3a3000;color:var(--warn)}.env.l{background:#3a0d0b;color:var(--bad)}
-#toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));width:max-content;overflow-wrap:anywhere;transform:translateX(-50%);background:#2c2f36;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;width:max-content;overflow-wrap:anywhere;transform:translateX(-50%);background:var(--sep);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 /* Farben, Rand und Schrift nach den Google-Vorgaben für eigene Knöpfe */
 .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:44px;padding:6px 16px;border-radius:12px;font:500 16px/1.25 "Google Sans",Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#131314;color:#e3e3e3;border:1px solid #8e918f}.gbtn svg{width:20px;height:20px;flex:none}.gbtn:disabled{opacity:.6}
-.oder{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:13px;color:var(--ink2)}.oder::before,.oder::after{content:"";flex:1;height:1px;background:#2c2f36}
+.oder{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:13px;color:var(--ink2)}.oder::before,.oder::after{content:"";flex:1;height:1px;background:var(--sep)}
 code{font-size:13px;color:var(--ink2);word-break:break-all}
 </style>
 </head>
@@ -76,7 +95,9 @@ const FEAT = [
 const DEF = { price: { plus: [2.99, 24.99], pro: [5.99, 49.99] }, trial: 14, feat: {}, imp: { name: '', street: '', city: '', mail: '', phone: '', resp: '', vat: '' }, ai: '', banner: '', test: true };
 const TN = { free: 'Kostenlos', plus: 'Plus', pro: 'Pro' };
 const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const st = { user: null, ok: false, env: localStorage.getItem('ht-admin-env') === 'l' ? 'l' : 't', tab: 'home', cfg: null, promo: [], subs: [], meta: [], pub: [], fehlt: [], entw: {}, lauf: 0, busy: false, err: '' };
+const st = { user: null, ok: false, env: localStorage.getItem('ht-admin-env') === 'l' ? 'l' : 't', tab: 'home', cfg: null, eig: {}, promo: [], subs: [], meta: [], pub: [], fehlt: [], entw: {}, lauf: 0, busy: false, err: '' };
+// Diese Einträge in meta sind Listen der Master-App und keine Konten
+const EIGEN = ['absturz', 'verlauf', 'protokoll', 'liste'];
 const R = n => (st.env === 't' ? 'test_' : '') + n;
 if (!window.firebase) { $('#app').innerHTML = '<h1 style="margin:30px 0 12px">Mantaro Admin</h1><div class="card"><p>Keine Verbindung zu Firebase. Prüf dein Internet und versuch es noch einmal.</p><button class="btn p" id="nochmal" style="margin-top:12px;width:100%">Noch einmal versuchen</button></div>'; $('#nochmal').onclick = () => location.reload(); return; }
 firebase.initializeApp(FB_CFG); const auth = firebase.auth(), db = firebase.firestore();
@@ -88,7 +109,11 @@ const subRein = (id, d) => ({ id, uid: id, tier: Object.prototype.hasOwnProperty
 // Bei Google Play gekauft und noch gültig. Das kann nur Google beenden
 const bezahlt = d => d.play === true && d.gift !== true && (d.tier === 'plus' || d.tier === 'pro') && zahl(d.until) > Date.now();
 const promoRein = (id, d) => ({ id, on: d.on !== false, used: zahl(d.used), max: zahl(d.max), pct: Math.min(zahl(d.pct), 100), months: Math.min(zahl(d.months), 999), tier: d.tier === 'plus' || d.tier === 'pro' ? d.tier : '', exp: typeof d.exp === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.exp) ? d.exp : '', c: zahl(d.c) });
-function cfgRein(d) { const c = Object.assign(JSON.parse(JSON.stringify(DEF)), d), P = c.price || {}; c.imp = Object.assign({}, DEF.imp, c.imp); c.price = {}; for (const t of ['plus', 'pro']) c.price[t] = [0, 1].map(i => zahl((P[t] || [])[i]) || DEF.price[t][i]); c.trial = zahl(c.trial); c.banner = typeof c.banner === 'string' ? c.banner : ''; return c; }
+function cfgRein(d) { const c = Object.assign(JSON.parse(JSON.stringify(DEF)), d), P = c.price || {}; c.imp = Object.assign({}, DEF.imp, c.imp); c.price = {}; for (const t of ['plus', 'pro']) c.price[t] = [0, 1].map(i => zahl((P[t] || [])[i]) || DEF.price[t][i]); c.trial = zahl(c.trial); c.banner = typeof c.banner === 'string' ? c.banner : ''; const O = v => v && typeof v === 'object' && !Array.isArray(v) ? v : null, W = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', D = /^\d{4}-\d\d-\d\d$/; let x;
+  c.feat = O(c.feat) || {}; c.ios = O(c.ios) || {}; x = O(c.aus) || {}; c.aus = {}; for (const k in AUS) if (x[k] === true) c.aus[k] = true;
+  x = O(c.msg); c.msg = x ? { id: W(x.id, 20), t: W(x.t, 60), k: W(x.k, 300), z: MZ[x.z] ? x.z : '', wer: Object.prototype.hasOwnProperty.call(MW, x.wer) ? x.wer : 'alle', bis: Math.min(zahl(x.bis), 8e15), zu: x.zu !== false } : null;
+  x = O(c.chal); c.chal = x && Object.prototype.hasOwnProperty.call(CHAL, x.art) && D.test(x.von) && D.test(x.bis) && zahl(x.ziel) ? { id: W(x.id, 20), t: W(x.t, 60), art: x.art, ziel: Math.min(zahl(x.ziel), 99999), von: x.von, bis: x.bis } : null;
+  x = O(c.neu); c.neu = x && zahl(x.ver) ? { ver: Math.min(zahl(x.ver), 99999), t: W(x.t, 200), url: W(x.url, 200) } : null; return c; }
 // Geschenk (gTier, gBis) und Einladungs-Monat (refBis) stehen getrennt vom Abo, siehe aboGilt in index.html. Angezeigt wird, was gerade gilt
 const aboJetzt = d => { const n = Date.now(), R3 = { plus: 1, pro: 2 }; if (d.test && !st.cfg.test && !(d.gift && !d.gBis) && zahl(d.until) > n) d = Object.assign({}, d, { until: n }); /* Test-Abo nach Ende des Testmodus */
   const L = [[d.tier, zahl(d.until) || (R3[d.tier] ? 8e15 : 0), {}], [d.gTier, zahl(d.gBis), { gift: true, trial: false, renew: false, price: 0 }], ['plus', zahl(d.refBis), { gift: true, trial: false, renew: false, price: 0 }]].filter(x => R3[x[0]] && x[1] > n).sort((a, b) => R3[b[0]] - R3[a[0]] || b[1] - a[1])[0]; return L && L[2].gift ? Object.assign({}, d, L[2], { tier: L[0], until: L[1] }) : d; };
@@ -103,18 +128,18 @@ async function load() {
     await db.collection(V + 'config').doc('admin').get(nur); if (weg()) return;
     // Fehlt in Firebase eine Regel, bleibt nur dieser Teil leer
     const fehlt = [], hol = async n => { try { return (await db.collection(V + n).get(nur)).docs; } catch (e) { if (!e || e.code !== 'permission-denied') throw e; fehlt.push(n); return []; } };
-    const [c, p, s, m, q] = await Promise.all([db.collection(V + 'config').doc('app').get(nur), hol('promo'), hol('subs'), hol('meta'), hol('pub')]); if (weg()) return;
-    st.cfg = cfgRein(c.exists ? c.data() : {}); st.fehlt = fehlt; st.zeit = Date.now();
+    const [c, p, s, m, q] = await Promise.all([db.collection(V + 'config').doc('app').get(nur), hol('promo'), hol('subs'), hol('meta'), hol('pub')]); if (weg()) return; const li = await db.collection('meta').doc('liste').get(nur).catch(() => null); if (weg()) return; // die Liste zum Abhaken gibt es nur einmal
+    st.cfg = cfgRein(c.exists ? c.data() : {}); st.eig = {}; st.fehlt = fehlt; st.zeit = Date.now();
     st.promo = p.map(d => promoRein(d.id, d.data())).sort((a, b) => b.c - a.c);
-    st.subs = s.map(d => Object.assign(subRein(d.id, aboJetzt(d.data())), { bez: bezahlt(d.data()) })); st.meta = m.map(d => ({ id: d.id, last: Math.min(zahl(d.data().last), 8e15) }));
-    st.pub = q.map(d => ({ id: d.id, name: wort(d.data().name).slice(0, 20), code: wort(d.data().code).slice(0, 6) }));
-    st.ok = true; st.err = '';
+    st.subs = s.map(d => Object.assign(subRein(d.id, aboJetzt(d.data())), { bez: bezahlt(d.data()) })); for (const d of m) if (EIGEN.includes(d.id)) st.eig[d.id] = d.data(); st.meta = m.filter(d => !EIGEN.includes(d.id)).map(d => ({ id: d.id, last: Math.min(zahl(d.data().last), 8e15), ver: Math.min(zahl(d.data().ver), 99999) }));
+    st.pub = q.map(d => ({ id: d.id, name: wort(d.data().name).slice(0, 20), code: wort(d.data().code).slice(0, 6), wk: wort(d.data().wk), pts: zahl(d.data().pts), sets: zahl(d.data().sets), days: Math.min(zahl(d.data().days), 7), lvl: zahl(d.data().lvl), rank: wort(d.data().rank), streak: zahl(d.data().streak) }));
+    if (li) st.eig.liste = li.exists ? li.data() : {}; st.ok = true; st.err = '';
   } catch (e) {
     if (weg()) return; const u = st.user || {};
     if (st.cfg && st.ok && offline(e)) toast(NETZ + ' Du siehst den letzten Stand.');
     else { st.ok = false; st.err = offline(e) ? NETZ : e.code !== 'permission-denied' ? grund(e) : u.emailVerified === false ? `Die E-Mail-Adresse ${u.email} ist noch nicht bestätigt. Tippe auf den Link in der E-Mail von Mantaro, melde dich hier ab und wieder an.` : `Das Konto ${u.email || ''} hat hier keinen Zugriff. Melde dich mit deiner Admin-E-Mail an. Ist es schon die richtige, dann stehen in Firebase noch nicht die richtigen Regeln (Anleitung „Selber machen“, Punkt 2).`; }
   }
-  st.busy = false; draw(); if (st.ok) { pushStand(); meldLad(); }
+  st.busy = false; draw(); if (st.ok) { pushStand(); meldLad(); merkTag(); }
 }
 // Alles Speichern läuft hier durch: Es liest den neuesten Stand und schreibt in einem Zug. Ohne Netz kommt sofort eine Meldung, und nichts geht heimlich später raus. Ein zweiter Tipp währenddessen zählt nicht
 async function schreib(f, gut) {
@@ -123,14 +148,29 @@ async function schreib(f, gut) {
   try { const r = await Promise.race([db.runTransaction(f), new Promise((_, nein) => t = setTimeout(() => nein({ code: 'langsam' }), 25000))]); if (gut) toast(gut); return r === undefined ? true : r; }
   catch (e) { toast(grund(e)); return false; } finally { clearTimeout(t); st.zu = false; document.body.classList.remove('zu'); }
 }
+// Was im Abo stehen soll, wenn jemand etwas geschenkt bekommt. null = hat schon etwas Besseres. Neben einem gekauften Abo steht das Geschenk extra, damit der Kauf erhalten bleibt
+function geschenk(id, d, gibt, t, bis) { const a = gibt ? subRein(id, aboJetzt(d)) : null; if (a && active(a) && (a.tier === 'pro' && t === 'plus' || a.tier === t && (!a.until || a.until > bis))) return null; return Object.assign({ uid: id, gTier: t, gBis: bis, u: Date.now() }, bezahlt(d) ? {} : { tier: t, gift: true, trial: false, renew: false, since: Date.now(), until: bis, price: 0 }); }
+async function kopier(t) { try { await navigator.clipboard.writeText(t); toast('Kopiert.'); } catch (e) { prompt('Zum Kopieren:', t); } }
+// Als Symbol auf dem Startbildschirm kann das iPhone nichts herunterladen, darum zuerst „Teilen“
+async function datei(name, text, art) {
+  const f = new File([text], name, { type: art }); if (navigator.canShare && navigator.canShare({ files: [f] })) try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); toast('Gespeichert.');
+}
 const ref = (n, id) => db.collection(R(n)).doc(id);
 // neu bekommt die Einstellungen, wie sie jetzt gerade in Firebase stehen, und gibt nur die Felder zurück, die sich ändern. So setzt ein altes Fenster nichts zurück
+const TIEF = ['feat', 'droid', 'ios', 'aus'];
 async function saveCfg(neu, msg, ...weg) {
-  const r = ref('config', 'app'), env = st.env; let c; const ok = await schreib(async t => { const d = await t.get(r); c = d.exists ? d.data() : {}; const n = neu(cfgRein(c)); t.set(r, n, { merge: true }); for (const k in n) c[k] = k === 'feat' || k === 'droid' ? Object.assign({}, c[k], n[k]) : n[k]; }, msg || 'Gespeichert.');
-  if (ok && env === st.env) { leer(...weg); st.cfg = cfgRein(c); draw(); } return ok;
+  const r = ref('config', 'app'), pr = ref('meta', 'protokoll'), env = st.env; let c, P;
+  const ok = await schreib(async t => {
+    const d = await t.get(r), p = await t.get(pr); c = d.exists ? d.data() : {}; const rein = cfgRein(c), n = neu(rein), alt = {};
+    for (const k in n) { if (k === 'imp') continue; const a = cfgRein(c)[k]; alt[k] = k === 'feat' ? Object.fromEntries(Object.keys(n.feat).map(x => [x, (a || {})[x] || (FEAT.find(f => f[0] === x) || [0, 0, 'free'])[2]])) : TIEF.includes(k) ? Object.fromEntries(Object.keys(n[k]).map(x => [x, (a || {})[x] === undefined ? false : a[x]])) : a === undefined ? null : a; }
+    const was = wasNeu(alt, n); t.set(r, n, { merge: true }); for (const k in n) c[k] = TIEF.includes(k) ? Object.assign({}, c[k], n[k]) : n[k];
+    P = { L: [{ at: Date.now(), was, alt: Object.keys(alt).length ? JSON.stringify(alt) : '' }].concat(p.exists && Array.isArray(p.data().L) ? p.data().L : []).slice(0, 60) }; t.set(pr, P);
+  }, msg || 'Gespeichert.');
+  if (ok && env === st.env) { leer(...weg); st.cfg = cfgRein(c); st.eig.protokoll = P; draw(); } return ok;
 }
 // Angefangene Eingaben bleiben stehen, auch wenn die Seite neu gezeichnet wird oder man kurz woanders ist
-const feldId = i => ['dadr', 'm', 'pw'].includes(i.id) ? '' : i.id || (i.dataset.k ? 'k:' + i.dataset.k : i.dataset.i ? 'i:' + i.dataset.i : '');
+const feldId = i => i.type === 'file' || ['dadr', 'm', 'pw'].includes(i.id) ? '' : i.id || (i.dataset.k ? 'k:' + i.dataset.k : i.dataset.i ? 'i:' + i.dataset.i : '');
 const leer = (...L) => { for (const k of Object.keys(st.entw)) if (L.some(x => k === x || (x.endsWith(':') && k.startsWith(x)))) delete st.entw[k]; };
 const geaendert = i => i.value !== i.defaultValue;
 // Zahlen, wie man sie tippt. null = nicht zu gebrauchen
@@ -138,41 +178,96 @@ const geld = v => { v = String(v).replace(/[\s€]/g, ''); return /^\d{1,4}([.,]
 const heute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const active = s => s.tier && s.tier !== 'free' && (!s.until || s.until > Date.now());
 const FN = { promo: 'Rabattcodes', subs: 'Abos', meta: 'Konten', pub: 'Spitznamen' };
+const TAG = 864e5, pfeil = '<svg class="pf" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg>', zahlW = (n, e, m) => n + ' ' + (n === 1 ? e : m);
+const zeile = (a, d, titel, text = '', rechts = '', punkt = '') => `<button data-a="${a}" ${Object.keys(d).map(k => `data-${k}="${esc(d[k])}"`).join(' ')}>${punkt ? `<i class="pkt ${punkt}"></i>` : ''}<span class="g"><b>${esc(titel)}</b>${text ? `<span class="muted">${esc(text)}</span>` : ''}</span>${rechts !== '' ? `<span class="w">${esc(rechts)}</span>` : ''}${pfeil}</button>`;
+const tagKey = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, montag = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return tagKey(d); };
+const umsatz = () => st.subs.filter(s => active(s) && !s.trial && !s.gift && s.renew !== false && (st.env === 't' || !s.test)).reduce((a, s) => a + (s.per === 'y' ? (s.price || 0) / 12 : (s.price || 0)), 0);
+// Wie viele Leute waren wann zuletzt da? Jede Person zählt genau einmal
+function besuch() { const n = Date.now(), h = new Date().setHours(0, 0, 0, 0), B = [0, 0, 0, 0]; for (const m of st.meta) B[m.last >= h ? 0 : m.last > n - 7 * TAG ? 1 : m.last > n - 30 * TAG ? 2 : 3]++; return B; }
+// Einmal am Tag merkt sich die Master-App die Zahlen. So entsteht die Kurve, auch ohne fremden Statistik-Dienst
+const stand = () => { const B = besuch(); return { k: st.meta.length, h: B[0], w: B[0] + B[1], a: st.subs.filter(active).length, e: Math.round(umsatz() * 100) / 100 }; };
+const verlauf = () => { const T = (st.eig.verlauf || {}).t; return T && typeof T === 'object' ? Object.keys(T).filter(k => /^\d{4}-\d\d-\d\d$/.test(k)).sort().map(k => ({ d: k, k: zahl(T[k].k), h: zahl(T[k].h), w: zahl(T[k].w), a: zahl(T[k].a), e: zahl(T[k].e) })) : []; };
+function merkTag() {
+  if (!navigator.onLine || st.fehlt.length) return; const t = heute(), L = verlauf(), x = stand(), alt = L.find(p => p.d === t); if (alt) x.h = Math.max(x.h, alt.h); if (alt && ['k', 'h', 'w', 'a', 'e'].every(k => alt[k] === x[k])) return;
+  const T = {}; for (const p of L.concat(Object.assign({ d: t }, x)).slice(-400)) { const { d, ...w } = p; T[d] = w; } st.eig.verlauf = { t: T }; ref('meta', 'verlauf').set({ t: T }).catch(() => {}); if (st.tab === 'home') draw();
+}
+const KURV = { w: 'Aktiv in 7 Tagen', k: 'Konten', a: 'Abos', e: 'Umsatz im Monat' }, kTag = d => +d.slice(8) + '.' + +d.slice(5, 7) + '.', kWert = (k, v) => k === 'e' ? eur(v) : v;
+function vKurve() {
+  const k = KURV[st.kurv] ? st.kurv : 'w', L = verlauf().slice(-90), W = 340, H = 150, u = 24, o = 12; let svg = '<p class="muted" style="margin-top:10px">Ab heute merkt sich die Master-App jeden Tag, an dem du hier hineinschaust. Ab dem zweiten Tag steht hier eine Kurve.</p>', kopf = L.length ? L[L.length - 1] : null;
+  if (L.length > 1) {
+    const t = d => Date.parse(d + 'T12:00'), a = t(L[0].d), b = t(L[L.length - 1].d), mx = Math.max(1, ...L.map(p => p[k])) * 1.08, X = p => 8 + (t(p.d) - a) / (b - a) * (W - 16), Y = p => H - u - p[k] / mx * (H - u - o), P = L.map(p => X(p).toFixed(1) + ' ' + Y(p).toFixed(1));
+    svg = `<svg class="kurve" id="kurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="${KURV[k]}: von ${kWert(k, L[0][k])} auf ${kWert(k, kopf[k])}"><path d="M0 ${H - u}H${W}" stroke="var(--sep)"/><path d="M${P.join('L')}L${X(kopf).toFixed(1)} ${H - u}L${X(L[0]).toFixed(1)} ${H - u}Z" fill="var(--acc)" opacity=".14"/><path d="M${P.join('L')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path id="kl" d="" stroke="var(--ink2)"/><circle id="kp" cx="${X(kopf).toFixed(1)}" cy="${Y(kopf).toFixed(1)}" r="5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/><text x="0" y="${H - 5}">${kTag(L[0].d)}</text><text x="${W}" y="${H - 5}" text-anchor="end">${kTag(kopf.d)}</text></svg>`;
+    st.kp = L.map((p, i) => ({ x: +P[i].split(' ')[0], y: +P[i].split(' ')[1], t: kTag(p.d) + ': ' + kWert(k, p[k]) }));
+  }
+  return `<h2>Verlauf</h2><div class="card"><div class="chips" style="margin-top:0">${Object.keys(KURV).map(x => `<button data-a="kurv" data-v="${x}" aria-pressed="${x === k}">${KURV[x]}</button>`).join('')}</div><span class="gross" id="kw">${kopf ? esc(kWert(k, kopf[k])) : '–'}</span>${svg}</div>`;
+}
+// Alles, worum du dich kümmern solltest. Ist nichts los, steht das auch da
+function todo() {
+  const o = [], n = Date.now(), ab = (st.abst || []).reduce((a, g) => a + g.ids.length, 0), me = (st.meld || []).length, I = st.cfg.imp, m = st.cfg.msg, c = st.cfg.chal, A = Object.keys(AUS).filter(k => st.cfg.aus[k]);
+  if (ab) o.push(['meld', zahlW(ab, 'Fehler in der App', 'Fehler in der App'), 'Kopieren und Claude schicken', 'r']);
+  if (me) o.push(['meld', zahlW(me, 'Meldung', 'Meldungen') + ' von Nutzern', 'Ansehen und erledigen', 'r']);
+  if (A.length) o.push(['aus', 'Ausgeschaltet: ' + A.map(k => AUS[k]).join(', '), 'Wieder einschalten, wenn es geht', 'y']);
+  const g = st.subs.filter(s => active(s) && s.gift && s.until && s.until < n + 7 * TAG).length; if (g) o.push(['users', zahlW(g, 'Geschenk endet', 'Geschenke enden') + ' diese Woche', 'Verlängern oder auslaufen lassen', 'y', 'geschenk']);
+  const p = st.promo.filter(x => x.on && pAus(x)).length; if (p) o.push(['promo', zahlW(p, 'Code ist', 'Codes sind') + ' abgelaufen oder aufgebraucht', 'Löschen oder neu anlegen', 'y']);
+  if (m && m.bis && m.bis < n || c && c.bis < heute()) o.push([m && m.bis && m.bis < n ? 'msg' : 'chal', m && m.bis && m.bis < n ? 'Deine Nachricht ist abgelaufen' : 'Die Challenge ist vorbei', 'Zeit für etwas Neues', 'y']);
+  if (st.env === 'l' && [I.name, I.street, I.city, I.mail].some(x => !x)) o.push(['legal', 'Das Impressum ist nicht vollständig', 'Ohne das geht kein Start im App Store', 'y']);
+  return o;
+}
+function vFund() {
+  const f = (st.entw.find || '').trim().toLowerCase(); if (!f) return ''; const S = Object.keys(BLATT).filter(k => BLATT[k][3] && (BLATT[k][0] + ' ' + BLATT[k][3] + ' ' + BLATT[k][4]).toLowerCase().includes(f)).slice(0, 6), L = leute().filter(x => [x.name, x.code, x.id].some(v => v.toLowerCase().includes(f))).slice(0, 5);
+  return S.length + L.length ? `<div class="card zl" style="margin-top:10px">${S.map(k => zeile('tab', { v: k }, BLATT[k][0], BLATT[k][3])).join('')}${L.map(x => zeile('person', { id: x.id }, x.name || 'Ohne Spitznamen', 'Person' + (x.code ? ', Code ' + x.code : ''))).join('')}</div>` : '<p class="muted" style="margin-top:10px">Nichts gefunden.</p>';
+}
 function vHome() {
-  const now = Date.now(), act = st.subs.filter(active), paid = act.filter(s => !s.trial && !s.gift);
-  const mrr = paid.filter(s => s.renew !== false && (st.env === 't' || !s.test)).reduce((a, s) => a + (s.per === 'y' ? (s.price || 0) / 12 : (s.price || 0)), 0);
-  const a7 = st.meta.filter(m => m.last > now - 7 * 864e5).length;
-  return `${st.fehlt.length || st.meld === null ? `<div class="card" role="alert" style="border:1px solid var(--warn);margin-top:14px"><b>In Firebase fehlen noch die neuen Regeln</b><p class="muted" style="margin-top:6px">Bis dahin ${st.fehlt.length ? 'bleiben hier leer: ' + st.fehlt.map(n => FN[n]).join(', ') + ', Meldungen' : 'siehst du keine Meldungen und kannst keine Spitznamen sperren'}. Alles andere geht. Wie du sie einträgst, steht in der Anleitung „Selber machen“, Punkt 2.</p></div>` : ''}<h2>Übersicht</h2><div class="grid">
-    <div class="card stat"><span class="muted">Konten</span><b>${st.meta.length}</b></div>
-    <div class="card stat"><span class="muted">Aktiv (7 Tage)</span><b>${a7}</b></div>
-    <div class="card stat"><span class="muted">Plus</span><b>${act.filter(s => s.tier === 'plus').length}</b></div>
-    <div class="card stat"><span class="muted">Pro</span><b>${act.filter(s => s.tier === 'pro').length}</b></div>
-    <div class="card stat"><span class="muted">Testen gratis</span><b>${act.filter(s => s.trial).length}</b></div>
-    <div class="card stat"><span class="muted">Umsatz pro Monat</span><b>${eur(mrr)}</b></div></div>
-    <p class="muted">${st.env === 't' ? 'Testseite: alle Zahlen sind Testdaten, es fließt kein Geld.' : st.cfg.test ? 'Echte Seite, Testmodus ist an: Abos kosten nichts, darum zählt hier nur, was bei Google Play gekauft wurde.' : 'Echte Seite, Testmodus ist aus.'}</p>${vAbst()}${vMeld()}
-    <h2>Rabattcodes</h2><div class="card">${st.promo.length ? st.promo.slice(0, 5).map(p => `<div class="li"><span><b>${esc(p.id)}</b> <span class="muted">${pTxt(p)}</span></span><span class="muted">${p.used}${p.max ? ' / ' + p.max : ''} eingelöst</span></div>`).join('') : '<p class="muted">Noch keine.</p>'}</div>`;
+  const act = st.subs.filter(active), B = besuch(), n = st.meta.length, T = todo(), L = verlauf(), vor = L.filter(p => Date.parse(p.d) < Date.now() - 6 * TAG).pop(), neu = vor ? n - vor.k : 0, mo = montag(), dab = st.pub.filter(p => p.wk === mo && p.sets > 0), V = {};
+  for (const m of st.meta) if (m.last > Date.now() - 30 * TAG) V[m.ver] = (V[m.ver] || 0) + 1; const VL = Object.keys(V).map(Number).sort((a, b) => b - a), mx = Math.max(1, ...VL.map(v => V[v])), F = ['#8fbcff', '#5b9dff', '#3566ad', '#4a4a50'], BN = ['Heute', 'Diese Woche', 'Diesen Monat', 'Länger weg'];
+  return `${st.fehlt.length || st.meld === null ? `<div class="card" role="alert" style="border:1px solid var(--warn);margin-top:14px"><b>In Firebase fehlen noch die neuen Regeln</b><p class="muted" style="margin-top:6px">Bis dahin ${st.fehlt.length ? 'bleiben hier leer: ' + st.fehlt.map(n => FN[n]).join(', ') + ', Meldungen' : 'siehst du keine Meldungen, kannst keine Spitznamen sperren und niemandem einzeln schreiben'}. Alles andere geht. Wie du sie einträgst, steht in der Anleitung „Selber machen“, Punkt 2.</p></div>` : ''}<h2>Übersicht</h2>
+    <label style="margin-bottom:12px"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Suchen</span><input id="find" type="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Funktion oder Person suchen" style="border-radius:16px;min-height:50px;background:var(--card)"></label><div id="fund" style="margin-bottom:12px">${vFund()}</div>
+    <div class="card zl">${T.length ? T.map(([v, t, s, p, f]) => zeile('tab', f ? { v, f } : { v }, t, s, '', p)).join('') : '<div style="display:flex;align-items:center;gap:12px;min-height:60px"><i class="pkt g"></i><b>Alles ruhig. Nichts zu tun.</b></div>'}</div>
+    <div class="grid">
+    <div class="card stat"><span class="muted">Konten</span><b>${n}</b>${neu > 0 ? `<span class="muted">${neu} neu in 7 Tagen</span>` : ''}</div>
+    <div class="card stat"><span class="muted">Heute da</span><b>${B[0]}</b></div>
+    <div class="card stat"><span class="muted">Abos</span><b>${act.length}</b>${act.some(s => s.gift || s.trial) ? `<span class="muted">davon ${act.filter(s => s.gift || s.trial).length} gratis</span>` : ''}</div>
+    <div class="card stat"><span class="muted">Umsatz im Monat</span><b>${eur(umsatz())}</b></div></div>
+    <p class="muted">${st.env === 't' ? 'Testseite: Hier fließt kein echtes Geld.' : st.cfg.test ? 'Der Testmodus ist an. Umsatz zählt nur, was wirklich gekauft wurde.' : 'Der Testmodus ist aus.'}</p>
+    <h2>Zuletzt da</h2><div class="card"><div class="row between"><span class="gross">${B[0] + B[1]} <span class="muted" style="font-weight:600;letter-spacing:0">von ${n} aktiv in 7 Tagen</span></span></div>${n ? `<div class="stp" role="img" aria-label="${BN.map((t, i) => t + ' ' + B[i]).join(', ')}">${B.map((v, i) => v ? `<i style="flex:${v};background:${F[i]}"></i>` : '').join('')}</div>` : ''}${BN.map((t, i) => `<div class="leg"><i style="background:${F[i]}"></i>${t}<b>${B[i]}</b></div>`).join('')}</div>
+    ${vKurve()}
+    ${dab.length ? `<h2>Training diese Woche</h2><div class="card"><div class="grid" style="margin-bottom:6px"><div class="stat"><span class="muted">Trainieren mit</span><b>${dab.length}</b></div><div class="stat"><span class="muted">Sätze</span><b>${dab.reduce((a, p) => a + p.sets, 0)}</b></div></div><p class="muted">Gezählt werden alle, die „Freunde“ eingeschaltet haben.</p></div>
+    <h2>Die Fleißigsten</h2><div class="card zl">${dab.slice().sort((a, b) => b.pts - a.pts).slice(0, 5).map(p => zeile('person', { id: p.id }, p.name || 'Ohne Spitznamen', zahlW(p.sets, 'Satz', 'Sätze') + (p.streak ? ', Serie ' + zahlW(p.streak, 'Tag', 'Tage') : ''), p.pts + ' P')).join('')}</div>` : ''}
+    ${VL.length ? `<h2>Welche Version die Leute haben</h2><div class="card" style="padding-top:4px">${VL.slice(0, 6).map(v => `<div class="bar"><div><span>${v ? 'Version ' + v : 'Unbekannt'}</span><b>${V[v]}</b></div><u><i style="width:${V[v] / mx * 100}%"></i></u></div>`).join('')}</div>` : ''}`;
+}
+const vMeldS = () => vAbst() + vMeld();
+// Ein Satz für die Liste „Meine Änderungen“
+function wasNeu(a, n) {
+  const k = Object.keys(n), W = { price: 'Preise', trial: 'Gratis-Tage', test: 'Testmodus', imp: 'Impressum', banner: 'Nachricht', msg: 'Nachricht', chal: 'Challenge', neu: 'Update-Hinweis', ki: 'KI-Dienst', droid: 'Android', ios: 'Abo am iPhone' };
+  if (k.length === 1 && n.feat) { const f = Object.keys(n.feat); if (f.length === 1) return `${(FEAT.find(x => x[0] === f[0]) || [0, f[0]])[1]}: jetzt ${TN[n.feat[f[0]]] || ''}`; }
+  if (k.length === 1 && n.aus) { const f = Object.keys(n.aus); if (f.length === 1) return `${AUS[f[0]] || f[0]} ${n.aus[f[0]] ? 'ausgeschaltet' : 'eingeschaltet'}`; }
+  if (k.length === 1 && typeof n[k[0]] === 'boolean') return `${W[k[0]] || k[0]} ${n[k[0]] ? 'an' : 'aus'}`; if (n.ios && k.length === 1) return 'Abo am iPhone ' + (n.ios.kauf ? 'an' : 'aus');
+  return [...new Set(k.map(x => W[x] || (x === 'feat' ? 'Funktionen' : x === 'aus' ? 'Notschalter' : x)))].join(', ') + (n.msg === null || n.chal === null || n.neu === null ? ' entfernt' : ' geändert');
 }
 const pTxt = p => p.months ? `${p.months} Monat${p.months > 1 ? 'e' : ''} ${TN[p.tier || 'plus']} gratis` : `${p.pct} % Rabatt${p.tier ? ' auf ' + TN[p.tier] : ''}`;
 const pAus = p => !p.on ? 'aus' : p.exp && p.exp < heute() ? 'abgelaufen' : p.max && p.used >= p.max ? 'aufgebraucht' : '';
 const genCode = () => { const C = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', a = new Uint8Array(1); let c = ''; while (c.length < 10) { crypto.getRandomValues(a); if (a[0] < 248) c += C[a[0] % 31]; } return c; };
+// Wer hat den Code eingelöst?
+const wem = id => { const L = st.subs.filter(s => s.promo === id).map(s => (st.pub.find(q => q.id === s.id) || {}).name || 'ohne Namen'); return L.length ? '<br>Eingelöst von ' + esc(L.slice(0, 5).join(', ')) + (L.length > 5 ? ` und ${L.length - 5} weiteren` : '') : ''; };
 function vPromo() {
   const f = st.pf || (st.pf = { code: genCode(), kind: 'pct', val: 20, tier: '', max: '', exp: '' });
-  return `<h2>Neuer Rabattcode</h2><div class="card"><p class="muted" style="margin-bottom:10px">Einlösen geht auf der Website unter „Abo“, nicht in der Android-App.</p><div class="row" style="align-items:flex-end"><label>Code (6 bis 20 Zeichen)<input id="pc" value="${esc(f.code)}" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false"></label><button class="btn" data-a="pGen">Neu würfeln</button></div>
+  return `<h2>Neuer Rabattcode</h2><div class="card"><p class="muted" style="margin-bottom:10px">Einlösen geht auf der Website, sobald das Abo an ist. In der iPhone-App erlaubt Apple nur eigene Codes.</p><div class="row" style="align-items:flex-end"><label>Code (6 bis 20 Zeichen)<input id="pc" value="${esc(f.code)}" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false"></label><button class="btn" data-a="pGen">Neu würfeln</button></div>
     <div class="seg" style="margin:12px 0"><button data-a="pKind" data-v="pct" aria-pressed="${f.kind === 'pct'}">Prozent Rabatt</button><button data-a="pKind" data-v="months" aria-pressed="${f.kind === 'months'}">Gratis-Monate</button></div>
     <div class="row"><label>${f.kind === 'pct' ? 'Rabatt in %' : 'Anzahl Monate'}<input id="pv" inputmode="numeric" value="${esc(f.val)}"></label>
     <label>Gilt für<select id="pt"><option value="" ${!f.tier ? 'selected' : ''}>${f.kind === 'pct' ? 'Plus und Pro' : 'Plus'}</option><option value="plus" ${f.tier === 'plus' ? 'selected' : ''}>nur Plus</option><option value="pro" ${f.tier === 'pro' ? 'selected' : ''}>nur Pro</option></select></label></div>
     <div class="row" style="margin-top:10px"><label>Wie oft? (leer = egal)<input id="pm" inputmode="numeric" value="${esc(f.max)}"></label><label>Gültig bis (optional)<input id="pe" type="date" min="${heute()}" value="${esc(f.exp)}"></label></div>
     <button class="btn p" data-a="pAdd" style="margin-top:14px;width:100%">Code anlegen</button></div>
-    <h2>Alle Codes</h2><div class="card">${st.promo.length ? st.promo.map(p => `<div class="li" style="flex-wrap:wrap"><span style="min-width:0"><b style="overflow-wrap:anywhere">${esc(p.id)}</b> ${pAus(p) ? `<span class="tag off">${pAus(p)}</span>` : ''}<br><span class="muted">${pTxt(p)} · ${p.used}${p.max ? ' / ' + p.max : ''} eingelöst${p.exp ? ' · bis ' + p.exp.split('-').reverse().map(Number).join('.') : ''}</span></span><span class="row" style="justify-content:flex-end;flex:0 1 auto"><button class="btn s" data-a="pTog" data-id="${esc(p.id)}">${p.on ? 'Ausschalten' : 'Einschalten'}</button><button class="btn s" data-a="pCopy" data-id="${esc(p.id)}">Kopieren</button><button class="btn s d" data-a="pDel" data-id="${esc(p.id)}">Löschen</button></span></div>`).join('') : '<p class="muted">Noch keine Codes.</p>'}</div>`;
+    <details class="card" ${st.viele ? 'open' : ''}><summary>Viele Codes auf einmal</summary><p class="muted" style="margin:4px 0 10px">Jeder Code geht genau einmal. Rabatt, Abo und Datum nimmt er von oben.</p><div class="row" style="align-items:flex-end"><label>Wie viele? (bis 50)<input id="pn" inputmode="numeric" value="10"></label><button class="btn" data-a="pViele">Anlegen</button></div>${st.viele ? `<label style="margin-top:12px">Deine neuen Codes<textarea id="pliste" readonly rows="6">${esc(st.viele.join('\n'))}</textarea></label><button class="btn p" data-a="pVielKop" style="margin-top:10px;width:100%">Alle kopieren</button>` : ''}</details>
+    <h2>Alle Codes</h2><div class="card">${st.promo.length ? st.promo.map(p => `<div class="li" style="flex-wrap:wrap"><span style="min-width:0"><b style="overflow-wrap:anywhere">${esc(p.id)}</b> ${pAus(p) ? `<span class="tag off">${pAus(p)}</span>` : ''}<br><span class="muted">${pTxt(p)} · ${p.used}${p.max ? ' / ' + p.max : ''} eingelöst${p.exp ? ' · bis ' + p.exp.split('-').reverse().map(Number).join('.') : ''}${wem(p.id)}</span></span><span class="row" style="justify-content:flex-end;flex:0 1 auto"><button class="btn s" data-a="pTog" data-id="${esc(p.id)}">${p.on ? 'Ausschalten' : 'Einschalten'}</button><button class="btn s" data-a="pCopy" data-id="${esc(p.id)}">Kopieren</button>${navigator.share ? `<button class="btn s" data-a="pTeil" data-id="${esc(p.id)}">Teilen</button>` : ''}<button class="btn s d" data-a="pDel" data-id="${esc(p.id)}">Löschen</button></span></div>`).join('') : '<p class="muted">Noch keine Codes.</p>'}</div>`;
 }
 const komma = v => v.toFixed(2).replace('.', ',');
 function vPrice() {
   const c = st.cfg, P = c.price;
   return `<h2>Preise</h2><div class="card"><div class="row"><label>Plus pro Monat (€)<input data-k="plus.0" inputmode="decimal" value="${komma(P.plus[0])}"></label><label>Plus pro Jahr (€)<input data-k="plus.1" inputmode="decimal" value="${komma(P.plus[1])}"></label></div>
     <div class="row" style="margin-top:10px"><label>Pro pro Monat (€)<input data-k="pro.0" inputmode="decimal" value="${komma(P.pro[0])}"></label><label>Pro pro Jahr (€)<input data-k="pro.1" inputmode="decimal" value="${komma(P.pro[1])}"></label></div>
-    <div class="row" style="margin-top:10px"><label>Gratis testen, in Tagen (0 = nicht)<input id="trial" inputmode="numeric" value="${c.trial}"></label></div><p class="muted" style="margin-top:10px">Neue Preise sieht jeder, sobald er die Website neu öffnet. In der Android-App gelten die Preise aus der Play Console, trag dort dieselben ein.</p>
+    <div class="row" style="margin-top:10px"><label>Gratis testen, in Tagen (0 = nicht)<input id="trial" inputmode="numeric" value="${c.trial}"></label></div><p class="muted" style="margin-top:10px">Neue Preise sieht jeder, sobald er die Website neu öffnet. Im App Store gelten die Preise, die du bei Apple einträgst. Nimm dort dieselben.</p>
     <button class="btn p" data-a="priceSave" style="margin-top:14px;width:100%">Speichern</button></div>
-    <h2>Testmodus</h2><div class="card"><p class="muted" style="margin-bottom:10px">An: Auf der Website kann sich jeder Plus oder Pro holen, ohne zu zahlen. Aus: Diese Test-Abos gelten nicht mehr. Geschenke von dir und Monate für Einladungen gelten weiter. Lass ihn an, bis das Bezahlen auf der Website fertig eingebaut ist.</p><div class="seg"><button data-a="testSet" data-v="1" aria-pressed="${!!c.test}">Testmodus an</button><button data-a="testSet" data-v="0" aria-pressed="${!c.test}">Testmodus aus</button></div></div>${vDroid()}` + vKi() + vDroidKi();
+    <h2>Testmodus</h2><div class="card"><p class="muted" style="margin-bottom:10px">An: Auf der Website kann sich jeder Plus oder Pro holen, ohne zu zahlen. Aus: Diese Test-Abos gelten nicht mehr. Geschenke von dir und Monate für Einladungen gelten weiter. Lass ihn an, bis das Bezahlen auf der Website fertig eingebaut ist.</p><div class="seg"><button data-a="testSet" data-v="1" aria-pressed="${!!c.test}">Testmodus an</button><button data-a="testSet" data-v="0" aria-pressed="${!c.test}">Testmodus aus</button></div></div>`;
 }
 // Adresse des KI-Dienstes, dieselbe Einstellung wie in der App unter Coach, Fragen
 const kiAdr = v => { const m = /^https:\/\/((?:[a-z0-9-]+\.)+workers\.dev)\/*$/i.exec(String(v).trim()); return m ? 'https://' + m[1].toLowerCase() : ''; };
@@ -196,7 +291,7 @@ async function meldLad() {
     await Promise.all(L.slice(0, 50).filter(m => m.wen).map(async m => { [m.jetzt, m.zu] = await Promise.all([hol('pub', m.wen), hol('namen', m.wen)]); }));
   } catch (e) { L = e && e.code === 'permission-denied' ? null : false; }
   try { const alt = Date.now() - 90 * 864e5, W = (st.abst || []).flatMap(g => g.at < alt ? g.ids : []).slice(0, 400); if (W.length) { const b = db.batch(); W.forEach(id => b.delete(ref('meldungen', id))); await b.commit(); st.abst = st.abst.filter(g => g.at >= alt); } } catch (e) {}
-  if (env !== st.env) return; st.meld = L; if (st.ok && st.tab === 'home') draw();
+  if (env !== st.env) return; st.meld = L; if (st.ok && ['home', 'meld'].includes(st.tab)) draw();
 }
 // Gleiche Fehler stehen zusammen: wie oft, wann zuletzt, wo in der App, auf welchem Gerät
 function abstSort(docs) {
@@ -258,30 +353,125 @@ function leute() {
   const r = x => x.s && active(x.s) ? 2 : x.s && x.s.since ? 1 : 0; return [...M.values()].sort((a, b) => r(b) - r(a) || (b.s ? b.s.since : 0) - (a.s ? a.s.since : 0) || b.last - a.last);
 }
 const wer = id => { const x = st.pub.find(q => q.id === id); return x && x.name ? '„' + x.name + '“' : 'Die Person'; };
+const sterne = () => { try { const L = JSON.parse(localStorage.getItem('ht-admin-stern') || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } };
+const FILT = { alle: 'Alle', aktiv: 'Aktiv', weg: 'Länger weg', abo: 'Mit Abo', geschenk: 'Geschenke', stern: 'Gemerkt' }, SORT = { abo: 'Abo zuerst', last: 'Zuletzt da', name: 'Name', pts: 'Punkte diese Woche', streak: 'Serie' };
+// Die Liste, wie sie gerade gefiltert und sortiert ist
+function auswahl() {
+  const f = (st.entw.su || '').trim().toLowerCase(), A = leute(), n = Date.now(), fi = FILT[st.filt] ? st.filt : 'alle', so = SORT[st.sort] ? st.sort : 'abo', S = sterne(), P = new Map(st.pub.map(p => [p.id, p])), mo = montag();
+  const passt = { alle: () => true, aktiv: x => x.last > n - 7 * TAG, weg: x => x.last < n - 30 * TAG, abo: x => x.s && active(x.s), geschenk: x => x.s && active(x.s) && x.s.gift, stern: x => S.includes(x.id) }[fi], w = (x, k) => (P.get(x.id) || {})[k] || 0;
+  const L = A.filter(x => passt(x) && (!f || [x.name, x.code, x.id].some(v => v.toLowerCase().includes(f)))), ord = { last: (a, b) => b.last - a.last, name: (a, b) => (a.name ? 0 : 1) - (b.name ? 0 : 1) || a.name.localeCompare(b.name, 'de'), pts: (a, b) => (w(b, 'wk') === mo ? w(b, 'pts') : 0) - (w(a, 'wk') === mo ? w(a, 'pts') : 0), streak: (a, b) => w(b, 'streak') - w(a, 'streak') }[so];
+  return { A, L: ord ? L.sort(ord) : L, f, alle: fi === 'alle' && !f };
+}
+const wann = ms => { if (!ms) return 'noch nie da'; const d = Math.round((Date.parse(heute() + 'T12:00') - Date.parse(tagKey(ms) + 'T12:00')) / TAG); return d <= 0 ? 'heute da' : d === 1 ? 'gestern da' : d < 30 ? `vor ${d} Tagen da` : 'zuletzt da ' + fmtD(ms); };
 function vListe() {
-  const f = (st.entw.su || '').trim().toLowerCase(), A = leute(), L = f ? A.filter(x => [x.name, x.code, x.id].some(v => v.toLowerCase().includes(f))) : A;
-  const zeile = x => { const s = x.s, an = !!s && active(s), T = (t, k = '') => `<span class="tag ${k}">${t}</span> `; return `<div class="li" style="flex-wrap:wrap"><span style="min-width:0;flex:1 1 180px;overflow-wrap:anywhere"><b>${x.name ? esc(x.name) : 'Ohne Spitznamen'}</b>${x.code ? ` <span class="muted">${esc(x.code)}</span>` : ''}<br>${s && s.tier !== 'free' ? T(esc(TN[s.tier]), s.tier) + (an ? '' : T('abgelaufen', 'off')) + (s.trial ? T('Gratis-Test') : '') + (s.gift ? T('Geschenk') : s.test ? T('Test-Abo') : '') + (s.bez ? T('Google Play') : '') + '<br>' : ''}<span class="muted">${s && s.tier !== 'free' ? `${s.price ? eur(s.price) + (s.per === 'y' ? '/Jahr' : '/Monat') + ' · ' : ''}bis ${fmtD(s.until)}${!s.renew && !s.gift ? ' · gekündigt' : ''}${s.promo ? ' · Code ' + esc(s.promo) : ''}` : 'Kein Abo'}${x.last ? ' · zuletzt da ' + fmtD(x.last) : ''}</span><br><code>${esc(x.id)}</code></span><span class="row" style="flex:0 1 auto"><button class="btn s" data-a="gWahl" data-id="${esc(x.id)}">Schenken</button>${an ? `<button class="btn s d" data-a="subEnd" data-id="${esc(x.id)}">Beenden</button>` : ''}</span></div>`; };
-  return `<p class="muted">${f ? `${L.length} von ${A.length} gefunden` : `${A.length} ${A.length === 1 ? 'Konto' : 'Konten'}, davon ${A.filter(x => x.s && active(x.s)).length} mit Abo`}${L.length > 50 ? '. Hier stehen die ersten 50, such nach dem Rest' : ''}.</p>${L.slice(0, 50).map(zeile).join('')}`;
+  const { A, L, alle } = auswahl(), T = (t, k = '') => `<span class="tag ${k}">${t}</span> `;
+  return `<p class="muted">${!alle ? `${L.length} von ${A.length} gefunden` : `${A.length} ${A.length === 1 ? 'Konto' : 'Konten'}, davon ${A.filter(x => x.s && active(x.s)).length} mit Abo`}${L.length > 50 ? '. Hier stehen die ersten 50, such nach dem Rest' : ''}.</p><div class="zl" style="padding:0">${L.slice(0, 50).map(x => { const s = x.s, an = !!s && active(s); return `<button data-a="person" data-id="${esc(x.id)}"><span class="g"><b>${x.name ? esc(x.name) : 'Ohne Spitznamen'}</b>${s && s.tier !== 'free' ? T(esc(TN[s.tier]), s.tier) + (an ? '' : T('abgelaufen', 'off')) + (s.gift ? T('Geschenk') : s.trial ? T('Gratis-Test') : '') : ''}<span class="muted">${wann(x.last)}</span></span>${pfeil}</button>`; }).join('')}</div>`;
 }
 function vUsers() {
-  return `<h2>Abo verschenken</h2><div class="card"><label>Freundescode oder Nutzer-ID<input id="gid" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="z. B. K7M2QX"></label><div class="row" style="margin-top:10px"><label>Abo<select id="gt"><option value="plus">Plus</option><option value="pro">Pro</option></select></label><label>Monate ab heute<input id="gm" inputmode="numeric" value="1"></label></div><button class="btn p" data-a="gift" style="margin-top:14px;width:100%">Schenken</button><p class="muted" style="margin-top:10px">Am einfachsten: unten die Person suchen und auf „Schenken“ tippen. Kennst du nur die E-Mail, findest du die Nutzer-ID in Firebase unter „Authentication“.</p></div>
-    <h2>Leute</h2><div class="card"><label style="margin-bottom:10px">Suchen<input id="su" type="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Spitzname, Freundescode oder Nutzer-ID"></label><div id="ul">${vListe()}</div></div>`;
+  const fi = FILT[st.filt] ? st.filt : 'alle', n = auswahl().L.length;
+  return `<h2>Leute</h2><div class="card"><label>Suchen<input id="su" type="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Spitzname, Freundescode oder Nutzer-ID"></label><div class="chips">${Object.keys(FILT).map(k => `<button data-a="filt" data-v="${k}" aria-pressed="${k === fi}">${FILT[k]}</button>`).join('')}</div><label style="margin-bottom:10px">Sortieren<select id="so">${Object.keys(SORT).map(k => `<option value="${k}" ${(st.sort || 'abo') === k ? 'selected' : ''}>${SORT[k]}</option>`).join('')}</select></label><div id="ul">${vListe()}</div></div>
+    <h2>Abo verschenken</h2><div class="card">${st.alle ? `<b>An alle ${n} aus der Liste oben</b><p class="muted" style="margin:4px 0 10px">Such oder filtere oben, wer es bekommen soll. Wer schon ein besseres Abo hat, behält es.</p>` : `<label>Freundescode oder Nutzer-ID<input id="gid" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="z. B. K7M2QX"></label>`}${schenkF()}<button class="btn" data-a="gAlleUm" style="margin-top:10px;width:100%">${st.alle ? 'Doch nur einer Person' : 'Mehreren auf einmal schenken'}</button></div>`;
+}
+const schenkF = () => `<div class="row" style="margin-top:10px"><label>Abo<select id="gt"><option value="plus">Plus</option><option value="pro">Pro</option></select></label><label>Monate ab heute<input id="gm" inputmode="numeric" value="1"></label></div><button class="btn p" data-a="${st.alle ? 'giftAlle' : 'gift'}" style="margin-top:14px;width:100%">Schenken</button>`;
+// Eine Person. Was sie trainiert, isst oder wiegt, sieht hier niemand, auch du nicht
+function vPerson() {
+  const x = leute().find(q => q.id === st.pid); if (!x) return '<h2>Person</h2><div class="card"><p class="muted">Dieses Konto gibt es nicht mehr.</p></div>';
+  const s = x.s, an = !!s && active(s), p = st.pub.find(q => q.id === x.id), da = p && p.wk === montag(), v = (st.meta.find(q => q.id === x.id) || {}).ver, z = (a, b) => `<div class="li"><span>${a}</span><b style="text-align:right;min-width:0;overflow-wrap:anywhere">${b}</b></div>`, S = sterne().includes(x.id);
+  return `<h2 style="overflow-wrap:anywhere">${x.name ? esc(x.name) : 'Ohne Spitznamen'}</h2><div class="card">${z('Zuletzt da', x.last ? fmtD(x.last) : 'noch nie')}${v ? z('Version', v) : ''}${z('Abo', s && s.tier !== 'free' ? esc(TN[s.tier]) + (an ? '' : ', abgelaufen') : 'Keins')}${s && s.tier !== 'free' ? z('Art', s.gift ? 'Geschenk' : s.trial ? 'Gratis-Test' : s.bez ? 'Gekauft' : s.test ? 'Test-Abo' : 'Abo') + (s.until ? z(an ? (s.renew && !s.gift ? 'Verlängert sich' : 'Endet') : 'Endete', fmtD(s.until)) : '') + (s.price ? z('Preis', eur(s.price) + (s.per === 'y' ? ' im Jahr' : ' im Monat')) : '') + (s.promo ? z('Code', esc(s.promo)) : '') : ''}${p ? (p.rank ? z('Rang', esc(p.rank)) : '') + (p.lvl ? z('Level', p.lvl) : '') + z('Serie', zahlW(p.streak, 'Tag', 'Tage')) + z('Diese Woche', da ? `${zahlW(p.days, 'Tag', 'Tage')}, ${zahlW(p.sets, 'Satz', 'Sätze')}` : 'noch nichts') + (p.code ? z('Freundescode', esc(p.code)) : '') : ''}</div>
+    <h2>Abo schenken</h2><div class="card"><input type="hidden" id="gid" value="${esc(x.id)}">${schenkF()}${an ? `<button class="btn d" data-a="subEnd" data-id="${esc(x.id)}" style="margin-top:10px;width:100%">${s.gift ? 'Geschenk beenden' : 'Abo beenden'}</button>` : ''}</div>
+    <h2>Nachricht nur an diese Person</h2><div class="card"><p class="muted" style="margin-bottom:10px">Sie steht beim nächsten Öffnen auf „Heute“. Antworten geht nicht.</p><label>Text, höchstens 300 Zeichen<textarea id="gr" maxlength="300" placeholder="Danke, dass du mithilfst. Ich habe dir einen Monat Pro geschenkt."></textarea></label><div class="row" style="margin-top:12px"><button class="btn p" data-a="grAb" style="flex:1">Abschicken</button><button class="btn" data-a="grWeg" style="flex:1">Zurückholen</button></div></div>
+    <h2>Mehr</h2><div class="card"><div class="row"><button class="btn" data-a="stern" data-id="${esc(x.id)}" aria-pressed="${S}">${S ? 'Nicht mehr merken' : 'Merken'}</button>${x.code ? `<button class="btn" data-a="kop" data-t="${esc(x.code)}">Code kopieren</button>` : ''}<button class="btn" data-a="kop" data-t="${esc(x.id)}">Nutzer-ID kopieren</button>${x.name ? `<button class="btn d" data-a="nameSp" data-id="${esc(x.id)}">Spitznamen sperren</button>` : ''}</div><p class="muted" style="margin-top:12px">Training, Essen und Gewicht siehst du hier nicht. Das sieht nur die Person selbst.</p></div>`;
 }
 function vLegal() {
   const I = st.cfg.imp, F = (k, l, ph) => `<label>${l}<input data-i="${k}" maxlength="150" value="${esc(I[k] || '')}" placeholder="${ph || ''}"></label>`;
   const fehl = [[I.name, 'Name'], [I.street, 'Straße'], [I.city, 'Ort'], [I.mail, 'E-Mail']].filter(x => !x[0]).map(x => x[1]);
-  return `<h2>Impressum</h2><div class="card"><p style="font-weight:600;margin-bottom:8px;color:var(${fehl.length ? '--warn' : '--good'})">${fehl.length ? 'Es fehlt noch: ' + fehl.join(', ') + '. Vorher erscheint in der App nichts davon.' : 'Vollständig. Es steht im Impressum, im Datenschutz und in der Widerrufsbelehrung.'}</p><p class="muted" style="margin-bottom:10px">Diese Angaben sind öffentlich, jeder kann sie lesen. Google verlangt sie für den Play Store. Unter 18: hier die Angaben deiner Eltern eintragen, die das Gewerbe anmelden.${st.env === 't' ? ' Auf der Testseite eingetragen, sieht man sie nur in der Test-App.' : ''}</p>
+  return `<h2>Impressum</h2><div class="card"><p style="font-weight:600;margin-bottom:8px;color:var(${fehl.length ? '--warn' : '--good'})">${fehl.length ? 'Es fehlt noch: ' + fehl.join(', ') + '. Vorher erscheint in der App nichts davon.' : 'Vollständig. Es steht im Impressum, im Datenschutz und in der Widerrufsbelehrung.'}</p><p class="muted" style="margin-bottom:10px">Diese Angaben sind öffentlich, jeder kann sie lesen. Ohne sie darf die App nicht in den Store. Unter 18: hier die Angaben deiner Eltern eintragen, die das Gewerbe anmelden.${st.env === 't' ? ' Auf der Testseite eingetragen, sieht man sie nur in der Test-App.' : ''}</p>
     <div class="row">${F('name', 'Name', 'Vor- und Nachname')}</div><div class="row" style="margin-top:10px">${F('street', 'Straße und Hausnummer')}${F('city', 'PLZ und Ort')}</div>
     <div class="row" style="margin-top:10px">${F('mail', 'E-Mail für Nutzer')}${F('phone', 'Telefon (optional)')}</div><div class="row" style="margin-top:10px">${F('vat', 'Umsatzsteuer: USt-IdNr. oder Hinweis (optional)', 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.')}${F('resp', 'Verantwortlich für Inhalte (optional)')}</div>
     <button class="btn p" data-a="impSave" style="margin-top:14px;width:100%">Speichern</button></div>`;
 }
-function vMore() {
-  const c = st.cfg;
-  return `<h2>Ankündigung in der App</h2><div class="card"><p class="muted" style="margin-bottom:10px">Steht bei allen oben auf „Heute“, sobald sie die App neu öffnen. Nimm sie wieder heraus, wenn sie nicht mehr stimmt.</p><label>Text, höchstens 300 Zeichen (leer = keine)<textarea id="ban" maxlength="300">${esc(c.banner || '')}</textarea></label><button class="btn p" data-a="banSave" style="margin-top:12px;width:100%">Speichern</button></div>
-    <h2>Foto-Erkennung</h2><div class="card"><p class="muted">Läuft direkt auf den Geräten der Leute. Kein Server, kein Schlüssel und keine Kosten nötig.</p></div>
-    <h2>Konto</h2><div class="card"><p class="muted">${esc(st.user ? st.user.email : '')}</p><button class="btn" data-a="out" style="margin-top:10px">Abmelden</button></div>`;
+/* ---------- Was die App zeigt: Nachricht, Challenge, Notschalter, Update-Hinweis. index.html liest es in botCards, chalCard und kAus ---------- */
+const AUS = { kamera: 'Kamera-Coach', foto: 'Foto-Erkennung', scan: 'Barcode-Scanner', gps: 'Lauf-Aufzeichnung', freunde: 'Freunde hinzufügen' }, MZ = { '': 'Kein Knopf', plan: 'Plan öffnen', food: 'Essen öffnen', coach: 'Coach öffnen', stats: 'Fortschritt öffnen', friends: 'Freunde öffnen', cal: 'Skills öffnen' }, MW = { alle: 'Alle', iphone: 'Nur iPhone-App', abo: 'Nur Leute mit Abo', frei: 'Nur Leute ohne Abo' };
+const CHAL = { tage: ['Trainingstage', 5], saetze: ['Sätze', 60], liege: ['Liegestütze', 200], knie: ['Kniebeugen', 200], klimm: ['Klimmzüge', 50], sit: ['Sit-ups', 200], plank: ['Minuten Plank', 15], km: ['Kilometer laufen', 10] };
+const VORL = { neu: ['Neu in Mantaro', 'Schau dir an, was es Neues gibt.'], wartung: ['Kurze Pause', 'Heute Abend arbeiten wir kurz an der App. Deine Daten sind sicher.'], fehler: ['Wir kennen den Fehler', 'Gerade klappt etwas nicht. Wir arbeiten schon daran.'], danke: ['Danke, dass du dabei bist', 'Du trainierst von Anfang an mit. Das freut uns sehr.'], motiv: ['Heute zählt', 'Zehn Minuten reichen. Fang einfach mit der ersten Übung an.'] };
+const opt = (O, v) => Object.keys(O).map(k => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(Array.isArray(O[k]) ? O[k][0] : O[k])}</option>`).join('');
+const feld = (id, sonst) => { const e = $('#' + id); return e ? e.value : id in st.entw ? st.entw[id] : sonst; };
+const mAlt = () => st.cfg.msg || { t: '', k: st.cfg.banner || '', z: '', wer: 'alle', bis: 0, zu: true };
+function vVor() { const m = mAlt(), t = feld('mt', m.t).trim(), k = feld('ban', m.k).trim(), z = feld('mz', m.z); return `<div class="vor">${t ? `<h3>${esc(t)}</h3>` : ''}<p>${k ? esc(k) : t ? '' : '<span class="muted">Hier siehst du, wie es in der App steht.</span>'}</p>${z && MZ[z] ? `<span class="btn" style="display:inline-flex;align-items:center">${MZ[z]}</span>` : ''}</div>`; }
+function vMsg() {
+  const m = mAlt(), an = !!(m.t || m.k) && !(m.bis && m.bis < Date.now());
+  return `<h2>Nachricht an alle</h2><div class="card"><div class="row between" style="margin-bottom:10px"><b>${an ? 'Steht gerade in der App' : 'Gerade keine'}</b><span class="env" style="background:${an ? '#0c3318' : 'var(--well)'};color:var(${an ? '--good' : '--ink2'})">${an ? 'an' : 'aus'}</span></div><p class="muted">Sie steht oben auf „Heute“, sobald die Leute die App neu öffnen.</p>
+    <div class="chips">${[['neu', 'Neuigkeit'], ['motiv', 'Motivation'], ['danke', 'Danke'], ['wartung', 'Wartung'], ['fehler', 'Störung']].map(([k, n]) => `<button data-a="vorl" data-v="${k}">${n}</button>`).join('')}</div>
+    <label>Überschrift<input id="mt" maxlength="60" value="${esc(m.t)}"></label><label style="margin-top:10px">Text, höchstens 300 Zeichen<textarea id="ban" maxlength="300">${esc(m.k)}</textarea></label>
+    <div class="row" style="margin-top:10px"><label>Knopf<select id="mz">${opt(MZ, m.z)}</select></label><label>Für wen?<select id="mw">${opt(MW, m.wer)}</select></label></div>
+    <div class="row" style="margin-top:10px"><label>Bis wann? (leer = bis du sie löschst)<input id="mb" type="date" min="${heute()}" value="${m.bis ? tagKey(m.bis) : ''}"></label><label>Wegtippen erlaubt?<select id="mx"><option value="1" ${m.zu !== false ? 'selected' : ''}>Ja</option><option value="0" ${m.zu === false ? 'selected' : ''}>Nein, bleibt stehen</option></select></label></div>
+    <p class="muted" style="margin-top:14px">Vorschau</p><div id="vor">${vVor()}</div>
+    <button class="btn p" data-a="banSave" style="margin-top:14px;width:100%">Veröffentlichen</button>${m.t || m.k ? '<button class="btn d" data-a="banWeg" style="margin-top:10px;width:100%">Aus der App nehmen</button>' : ''}</div>`;
 }
-const TABS = [['home', 'Übersicht', vHome], ['promo', 'Codes', vPromo], ['price', 'Preise', vPrice], ['feat', 'Funktionen', vFeat], ['users', 'Nutzer', vUsers], ['legal', 'Impressum', vLegal], ['more', 'Mehr', vMore]];
+function vChal() {
+  const c = st.cfg.chal, lauf = c && c.bis >= heute(), so = tagKey(Date.parse(montag() + 'T12:00') + (new Date().getDay() % 6 ? 6 : 13) * TAG);
+  return `<h2>Challenge</h2>${c ? `<div class="card"><div class="row between"><b>${esc(c.t || 'Challenge')}</b><span class="env" style="background:${lauf ? '#0c3318' : 'var(--well)'};color:var(${lauf ? '--good' : '--ink2'})">${c.von > heute() ? 'geplant' : lauf ? 'läuft' : 'vorbei'}</span></div><p class="muted" style="margin:6px 0 12px">${esc(c.ziel)} ${(CHAL[c.art] || [''])[0]}, ${kTag(c.von)} bis ${kTag(c.bis)}</p><button class="btn d" data-a="chalWeg" style="width:100%">Challenge beenden</button></div>` : ''}
+    <div class="card"><p class="muted" style="margin-bottom:10px">Alle sehen auf „Heute“ das Ziel und ihren eigenen Stand. Die App zählt von selbst mit. Wer nicht mag, tippt sie weg.</p>
+    <label>Name<input id="ct" maxlength="60" placeholder="Die 200er-Woche"></label><div class="row" style="margin-top:10px"><label>Was zählt?<select id="ca">${opt(CHAL, 'liege')}</select></label><label>Ziel<input id="cz" inputmode="numeric" placeholder="200"></label></div>
+    <div class="row" style="margin-top:10px"><label>Von<input id="cv" type="date" value="${heute()}"></label><label>Bis<input id="cb" type="date" min="${heute()}" value="${so}"></label></div><button class="btn p" data-a="chalSave" style="margin-top:14px;width:100%">Challenge starten</button></div>`;
+}
+function vAus() { return `<h2>Notschalter</h2><p class="muted" style="margin-bottom:12px">Geht etwas in der App kaputt, schaltest du es hier ab. Wer darauf tippt, bekommt einen Hinweis. Es gilt, sobald die Leute die App neu öffnen.</p><div class="card" style="padding:4px 16px">${Object.keys(AUS).map(k => `<button class="sch" role="switch" aria-checked="${!st.cfg.aus[k]}" data-a="ausTog" data-v="${k}"><span>${AUS[k]}</span><i></i></button>`).join('')}</div>`; }
+function vUpd() {
+  const u = st.cfg.neu || { ver: '', t: '', url: '' }, mx = Math.max(0, ...st.meta.map(m => m.ver));
+  return `<h2>Update-Hinweis</h2><div class="card"><p class="muted" style="margin-bottom:10px">Wer eine ältere Version hat, sieht oben auf „Heute“ den Hinweis, dass es eine neue gibt.${mx ? ` Die neueste, die gerade jemand benutzt, ist ${mx}.` : ''}</p><div class="row"><label>Zeigen bei allen unter Version<input id="uv" inputmode="numeric" value="${esc(u.ver)}" placeholder="37"></label></div><label style="margin-top:10px">Was ist besser? (optional)<input id="ut" maxlength="200" value="${esc(u.t)}" placeholder="Schneller und mit neuen Skills."></label><label style="margin-top:10px">Link im App Store<input id="uu" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(u.url)}" placeholder="https://apps.apple.com/…"></label><p class="muted" style="margin-top:10px">Den Link bekommst du, wenn die App im Store ist. Ohne ihn erscheint am iPhone nichts.</p><button class="btn p" data-a="updSave" style="margin-top:14px;width:100%">Speichern</button>${st.cfg.neu ? '<button class="btn d" data-a="updWeg" style="margin-top:10px;width:100%">Hinweis entfernen</button>' : ''}</div>`;
+}
+/* ---------- Geld ---------- */
+function vIos() {
+  const an = st.cfg.ios.kauf === true, t = st.env === 't';
+  return `<h2>Abo in der App</h2><div class="card"><div class="row between"><b>${an ? 'Plus und Pro sind sichtbar' : 'Alles ist kostenlos'}</b><span class="env" style="background:${an ? '#0c3318' : 'var(--well)'};color:var(${an ? '--good' : '--ink2'})">${an ? 'an' : 'aus'}</span></div><p class="muted" style="margin:6px 0 14px">${an ? 'Die App zeigt wieder Plus, Pro und die Abo-Seite.' : 'In der App steht nirgends etwas von Plus oder Pro.'}</p>
+    ${t || an ? `<button class="btn ${an ? 'd' : 'p'}" data-a="iosTog" style="width:100%">${an ? 'Wieder ausblenden' : 'Auf der Testseite einschalten'}</button>${t ? '<p class="muted" style="margin-top:10px">So siehst du auf der Testseite, wie die App mit Abo aussieht. Bezahlen muss dort niemand.</p>' : ''}`
+      : `<b>Das fehlt noch, bevor es auf der echten Seite geht</b><ul style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li>Mitgliedschaft bei Apple</li><li>Die vier Abos bei Apple angelegt</li><li>Der Kauf-Dienst prüft Käufe bei Apple</li></ul><p class="muted" style="margin-top:10px">Solange das fehlt, lässt es sich hier nicht einschalten. Sonst könnte jemand zahlen und nichts bekommen.</p>`}</div>`;
+}
+// Apple zieht zuerst die Mehrwertsteuer ab (19 %), dann seinen Anteil (15 % im Programm für kleine Firmen)
+function rechne(n, pl, pr, j) { const P = st.cfg.price, m = t => P[t][0] * (1 - j / 100) + P[t][1] / 12 * (j / 100), b = n * pl / 100 * m('plus') + n * pr / 100 * m('pro'); return { b, mw: b - b / 1.19, ap: b / 1.19 * .15, n: b / 1.19 * .85 }; }
+function vRech() {
+  const Z = (id, s, mx) => { const v = String(feld(id, s)).replace(',', '.').trim(); return /^\d+(\.\d+)?$/.test(v) && +v <= mx ? +v : null; }, n = Z('r1', 1000, 1e8), pl = Z('r2', 2, 100), pr = Z('r3', 3, 100), j = Z('r4', 50, 100); if ([n, pl, pr, j].includes(null) || pl + pr > 100) return '<p class="muted">Bitte nur Zahlen eintragen. Die Prozente zusammen höchstens 100.</p>';
+  const r = rechne(n, pl, pr, j), z = (a, b) => `<div class="li"><span>${a}</span><b>${b}</b></div>`; return `<span class="muted">Bei dir kommen im Monat an</span><span class="gross">${eur(r.n)}</span><p class="muted" style="margin-bottom:8px">Im Jahr etwa ${eur(r.n * 12)}, vor deinen eigenen Steuern.</p>${z('Die Leute zahlen', eur(r.b))}${z('Mehrwertsteuer', '−' + eur(r.mw))}${z('Anteil von Apple', '−' + eur(r.ap))}`;
+}
+function vRechS() { return `<h2>Einnahmen-Rechner</h2><div class="card"><div class="row"><label>Leute in der App<input id="r1" inputmode="numeric" value="1000"></label><label>Davon kaufen Pro (%)<input id="r3" inputmode="decimal" value="3"></label></div><div class="row" style="margin-top:10px"><label>Davon kaufen Plus (%)<input id="r2" inputmode="decimal" value="2"></label><label>Davon zahlen jährlich (%)<input id="r4" inputmode="decimal" value="50"></label></div></div><div class="card" id="rech">${vRech()}</div><p class="muted">Gerechnet mit deinen Preisen. Die Prozente sind nur ein Beispiel und kein Versprechen. Für die 15 % musst du dich bei Apple im Programm für kleine Firmen anmelden, sonst sind es 30 %. Dazu kommen 99 US-Dollar Mitgliedschaft im Jahr.</p>`; }
+/* ---------- Bis zum App Store ---------- */
+const WEG = [['Das geht jetzt schon', [['test', 'Testseite in Ruhe ansehen'], ['google', 'Google-Anmeldung: Kennung an Claude schicken'], ['kamera', 'Kamera-Coach selbst ausprobieren'], ['kabel', 'App mit dem Kabel aufs iPhone spielen']]], ['Nach den Ferien', [['mit', 'Mitglied bei Apple werden, mit den Eltern'], ['mail', 'Eigene E-Mail-Adresse nur für die App'], ['imp', 'Impressum ausfüllen'], ['haendler', 'Bei Apple als Händler bestätigen'], ['regeln', 'Neue Regeln in Firebase eintragen']]], ['Kurz vor dem Start', [['freunde', 'Freunde die App testen lassen'], ['bilder', 'Bilder und Text für den Store ansehen'], ['ab', 'App bei Apple einreichen'], ['start', 'App ist im Store']]]];
+const liste = () => { const L = st.eig.liste || {}; return { h: L.h && typeof L.h === 'object' ? L.h : {}, e: Array.isArray(L.e) ? L.e.filter(x => x && typeof x.t === 'string').slice(0, 60) : [] }; };
+function vWeg() {
+  const L = liste(), A = WEG.flatMap(g => g[1]), n = A.filter(x => L.h[x[0]]).length, ck = (id, t, an, x = '') => `<button class="ck" role="checkbox" aria-checked="${!!an}" data-a="weg" data-v="${esc(id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.5 12.4l3 3 6-6.6"/></svg><span>${esc(t)}</span></button>${x}`;
+  return `<h2>Bis zum App Store</h2><div class="card"><span class="gross">${n} <span class="muted" style="font-weight:600;letter-spacing:0">von ${A.length} geschafft</span></span><div class="bar" style="margin-top:6px"><u><i style="width:${n / A.length * 100}%;background:var(--good)"></i></u></div></div>${WEG.map(([t, P]) => `<h2>${t}</h2><div class="card" style="padding:4px 16px">${P.map(([k, s]) => ck(k, s, L.h[k])).join('')}</div>`).join('')}
+    <h2>Meine eigenen Punkte</h2><div class="card">${L.e.map(x => ck('e:' + x.id, x.t, x.ok)).join('')}<div class="row" style="align-items:flex-end;margin-top:8px"><label>Neuer Punkt<input id="wn" maxlength="120"></label><button class="btn" data-a="wegNeu">Hinzufügen</button></div>${L.e.some(x => x.ok) ? '<button class="btn d" data-a="wegAuf" style="margin-top:10px;width:100%">Erledigte löschen</button>' : ''}</div>`;
+}
+/* ---------- Übernehmen, Protokoll, Sicherung ---------- */
+const UEB = { price: 'Preise', trial: 'Gratis-Tage', feat: 'Was zu welchem Abo gehört', msg: 'Nachricht', chal: 'Challenge', aus: 'Notschalter', neu: 'Update-Hinweis' }, gleich = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(y => [y, x[y]])) : x);
+const voll = c => Object.assign({}, c, { feat: Object.fromEntries(FEAT.map(([k, , d]) => [k, (c.feat || {})[k] || d])), aus: Object.fromEntries(Object.keys(AUS).map(k => [k, !!c.aus[k]])) });
+function vUeb() {
+  const U = st.ueb; if (st.env !== 't') return '<h2>Auf die echte Seite übernehmen</h2><div class="card"><p>Stell oben auf der Übersicht zuerst auf „Testseite“. Von dort aus überträgst du.</p></div>';
+  return `<h2>Auf die echte Seite übernehmen</h2><div class="card"><p class="muted">Gefällt dir auf der Testseite, was du eingestellt hast? Hier siehst du, was auf der echten Seite anders ist, und überträgst es mit einem Tipp.</p>${!U ? '<button class="btn p" data-a="uebLad" style="margin-top:14px;width:100%">Vergleichen</button>' : U.length ? `<div style="margin-top:10px">${U.map(k => `<div class="li"><span>${UEB[k]}</span><button class="btn s" data-a="uebDo" data-v="${k}">Übernehmen</button></div>`).join('')}</div>` : '<p style="margin-top:12px;font-weight:600">Beide Seiten sind gleich eingestellt.</p>'}</div>`;
+}
+function vProt() {
+  const L = ((st.eig.protokoll || {}).L || []).filter(x => x && typeof x.was === 'string');
+  return `<h2>Meine Änderungen</h2><p class="muted" style="margin-bottom:12px">Die letzten 60. Mit „Zurück“ gilt wieder, was davor eingestellt war.</p><div class="card">${L.length ? L.map((x, i) => `<div class="li"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(x.was)}</b><br><span class="muted">${new Date(zahl(x.at)).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></span>${x.alt ? `<button class="btn s" data-a="protZur" data-i="${i}">Zurück</button>` : ''}</div>`).join('') : '<p class="muted">Noch nichts geändert.</p>'}</div>`;
+}
+function vSich() {
+  return `<h2>Sicherung</h2><div class="card"><b>Einstellungen und Codes</b><p class="muted" style="margin:4px 0 12px">Eine Datei mit Preisen, Funktionen, Nachrichten und allen Codes. Darin steht auch dein Impressum.</p><button class="btn p" data-a="sichEin" style="width:100%">Datei speichern</button><label style="margin-top:14px">Datei wieder einspielen<input id="datei" type="file" accept=".json,application/json" style="padding:10px 12px"></label></div>
+    <div class="card"><b>Liste der Leute</b><p class="muted" style="margin:4px 0 12px">Für Excel oder Numbers: Spitzname, letzter Besuch, Version und Abo. Gib die Datei nicht weiter.</p><button class="btn" data-a="sichLeu" style="width:100%">Liste speichern</button></div>`;
+}
+function vKonto() { return `<h2>Konto</h2><div class="card"><p class="muted">${esc(st.user ? st.user.email : '')}</p><button class="btn" data-a="out" style="margin-top:10px">Abmelden</button></div><h2>Foto-Erkennung</h2><div class="card"><p class="muted">Läuft direkt auf den Geräten der Leute. Kein Server, kein Schlüssel und keine Kosten nötig.</p></div>`; }
+// Menü einer Hauptseite. Rechts steht, was gerade eingestellt ist
+const rechts = k => { const c = st.cfg, m = c.msg, A = Object.keys(AUS).filter(x => c.aus[x]).length; return ({ msg: () => (m || c.banner) && !(m && m.bis && m.bis < Date.now()) ? 'an' : '', chal: () => c.chal && c.chal.bis >= heute() ? 'läuft' : '', aus: () => A ? A + ' aus' : '', upd: () => c.neu ? 'an' : '', ki: () => c.ki ? 'an' : 'aus', ios: () => c.ios.kauf ? 'an' : 'aus', droid: () => c.droid && c.droid.kauf ? 'an' : 'aus', price: () => 'ab ' + eur(c.price.plus[0]), promo: () => st.promo.length || '', weg: () => { const L = liste(); return WEG.flatMap(g => g[1]).filter(x => L.h[x[0]]).length + ' von ' + WEG.flatMap(g => g[1]).length; }, legal: () => [c.imp.name, c.imp.street, c.imp.city, c.imp.mail].every(Boolean) ? 'fertig' : 'fehlt noch' }[k] || (() => ''))(); };
+const menue = (titel, G) => () => `<h2>${titel}</h2>${G.map(L => `<div class="card zl">${L.map(k => zeile('tab', { v: k }, BLATT[k][0], BLATT[k][3], rechts(k))).join('')}</div>`).join('')}`;
+// Jede Seite: Name, Hauptseite darüber, Inhalt, ein Satz dazu, Wörter für die Suche
+const WURZ = ['home', 'users', 'app', 'geld', 'more'];
+const BLATT = {
+  home: ['Übersicht', '', vHome], users: ['Leute', '', vUsers], app: ['App', '', menue('Was die App zeigt', [['msg', 'chal', 'upd'], ['feat', 'aus', 'ki']])], geld: ['Geld', '', menue('Geld', [['price', 'promo', 'rech'], ['ios', 'droid']])], more: ['Mehr', '', menue('Mehr', [['weg', 'legal', 'meld'], ['ueb', 'prot', 'sich', 'konto']])],
+  person: ['Person', 'users', vPerson], meld: ['Meldungen und Fehler', 'home', vMeldS, 'Was Leute melden und wo die App abstürzt', 'absturz bug crash spitzname push nachricht handy'],
+  msg: ['Nachricht an alle', 'app', vMsg, 'Steht oben auf „Heute“', 'ankündigung banner wartung störung text mitteilung'], chal: ['Challenge', 'app', vChal, 'Ein Ziel, bei dem alle mitmachen', 'woche ziel liegestütze wettbewerb'], upd: ['Update-Hinweis', 'app', vUpd, 'Sagt Leuten mit alter Version Bescheid', 'version neu app store aktualisieren'],
+  feat: ['Funktionen', 'app', vFeat, 'Was gratis ist und was zu Plus oder Pro gehört', 'abo gesperrt frei plus pro'], aus: ['Notschalter', 'app', vAus, 'Kaputtes sofort abschalten', 'ausschalten kamera foto scanner gps freunde'], ki: ['KI-Coach', 'app', vKi, 'Dienst verbinden oder trennen', 'fragen künstliche intelligenz cloudflare'],
+  price: ['Preise', 'geld', vPrice, 'Plus, Pro, Gratis-Tage, Testmodus', 'kosten euro testmodus gratis tage'], promo: ['Codes', 'geld', vPromo, 'Rabatt oder Gratis-Monate', 'rabattcode gutschein'], rech: ['Einnahmen-Rechner', 'geld', vRechS, 'Was am Ende bei dir ankommt', 'umsatz verdienen geld apple anteil steuer'], ios: ['Abo in der App', 'geld', vIos, 'Plus und Pro zeigen oder verstecken', 'iphone kaufen abo einschalten'], droid: ['Bezahlen in Android', 'geld', () => vDroid() + vDroidKi(), 'Ruht gerade', 'google play kauf-dienst'],
+  weg: ['Bis zum App Store', 'more', vWeg, 'Deine Liste zum Abhaken', 'aufgaben todo checkliste start'], legal: ['Impressum', 'more', vLegal, 'Name und Anschrift für die Rechtstexte', 'adresse datenschutz rechtlich'], ueb: ['Auf die echte Seite übernehmen', 'more', vUeb, 'Von der Testseite mit einem Tipp', 'kopieren live testseite'], prot: ['Meine Änderungen', 'more', vProt, 'Ansehen und zurücknehmen', 'protokoll verlauf rückgängig'], sich: ['Sicherung', 'more', vSich, 'Einstellungen und Liste als Datei', 'backup export csv excel'], konto: ['Konto', 'more', vKonto, 'Abmelden', 'email']
+};
+const ZEI = { home: '<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>', users: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.6-3.8 3.1-5.8 6.5-5.8s5.900 2 6.500 5.800M16 4.800a3.400 3.400 0 0 1 0 6.400M18.200 14.700c1.900.8 3 2.600 3.300 5.300"/>', app: '<rect x="6.500" y="2.500" width="11" height="19" rx="3"/><path d="M10.500 18.500h3"/>', geld: '<circle cx="12" cy="12" r="9.300"/><path d="M15.500 8.600A4.300 4.300 0 0 0 8.800 12a4.300 4.300 0 0 0 6.700 3.400M7 10.900h5.500M7 13.300h5"/>', more: '<path d="M4 7h16M4 12h16M4 17h10"/>' };
 /* ---------- Anmelden mit Google: ganze Seite zu Google und zurück, wie in index.html (gStart, gPruef). Hier entsteht nie ein neues Konto ---------- */
 let gGeht = false, gHalt = !!gAntw;
 const gKnopf = () => GOOGLE_ID ? `<div class="oder">oder</div><button class="gbtn" data-a="gIn" ${gGeht || gHalt ? 'disabled' : ''}><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>${gGeht ? 'Google wird geöffnet …' : gHalt ? 'Bitte warten …' : 'Weiter mit Google'}</span></button>` : '';
@@ -316,18 +506,22 @@ const gFehler = e => typeof e === 'string' ? e : { 'auth/operation-not-allowed':
 function draw() {
   const app = $('#app'), tabs = $('#tabs');
   if (!st.user) { tabs.hidden = true; app.innerHTML = `<h1 style="margin:30px 0 6px">Mantaro Admin</h1><p class="muted" style="margin-bottom:18px">Nur für den Betreiber.</p><div class="card"><label>E-Mail<input id="m" type="email" autocomplete="username"></label><label style="margin-top:10px">Passwort<input id="pw" type="password" autocomplete="current-password"></label><button class="btn p" data-a="in" style="margin-top:14px;width:100%">Anmelden</button>${gKnopf()}${st.err ? `<p class="muted" role="alert" style="color:var(--bad);margin-top:10px">${esc(st.err)}</p>` : ''}${st.gmsg ? `<p class="muted" role="status" style="margin-top:10px">${esc(st.gmsg)}</p>` : ''}</div>`; return; }
-  const envBar = `<div class="row between" style="margin-bottom:6px"><h1>Admin</h1><button class="btn s" data-a="neu" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Lädt…' : 'Neu laden'}</button></div><div class="seg" style="margin-bottom:6px"><button data-a="env" data-v="t" aria-pressed="${st.env === 't'}">Testseite</button><button data-a="env" data-v="l" aria-pressed="${st.env === 'l'}">Echte Seite</button></div><p class="kopf"><span class="env ${st.env}">${st.env === 't' ? 'Testseite: Hier kannst du alles ausprobieren' : 'Echte Seite: Das sehen alle Leute'}</span></p>`;
+  const B = BLATT[st.tab] || BLATT.home, unter = !WURZ.includes(st.tab);
+  const envBar = `<div class="row between" style="margin-bottom:6px;flex-wrap:nowrap">${unter && st.ok ? `<button class="zur" data-a="tab" data-v="${B[1]}"><svg viewBox="0 0 9 15" aria-hidden="true"><path d="M7.5 1.5l-6 6 6 6"/></svg>${BLATT[B[1]][0]}</button>` : '<h1>Mantaro</h1>'}<button class="btn s" data-a="neu" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Lädt…' : 'Neu laden'}</button></div>${unter && st.ok ? '' : `<div class="seg" style="margin-bottom:6px"><button data-a="env" data-v="t" aria-pressed="${st.env === 't'}">Testseite</button><button data-a="env" data-v="l" aria-pressed="${st.env === 'l'}">Echte Seite</button></div>`}<p class="kopf"><span class="env ${st.env}">${st.env === 't' ? 'Testseite: Hier kannst du alles ausprobieren' : 'Echte Seite: Das sehen alle Leute'}</span></p>`;
   if (st.busy && !st.cfg) { app.innerHTML = envBar + '<p class="muted">Lädt…</p>'; return; }
   if (!st.ok) { tabs.hidden = true; app.innerHTML = envBar + `<div class="card"><p style="overflow-wrap:anywhere">${esc(st.err)}</p><div class="row" style="margin-top:12px"><button class="btn p" data-a="neu">Noch einmal versuchen</button><button class="btn" data-a="out">Abmelden</button></div></div>`; return; }
-  tabs.hidden = false; tabs.innerHTML = TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" ${st.tab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('');
-  app.innerHTML = envBar + TABS.find(t => t[0] === st.tab)[2]();
+  tabs.hidden = false; const oben = unter ? B[1] : st.tab; tabs.innerHTML = WURZ.map(k => `<button data-a="tab" data-v="${k}" ${oben === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ZEI[k]}</svg>${BLATT[k][0]}</button>`).join('');
+  app.innerHTML = envBar + B[2]();
   app.querySelectorAll('input,select,textarea').forEach(i => { const k = feldId(i); if (k in st.entw) i.value = st.entw[k]; });
 }
-const offen = () => Object.keys(st.entw).some(k => /^(k:|i:|ban$|trial$|kiadr$)/.test(k));
+const offen = () => Object.keys(st.entw).some(k => /^(k:|i:|ban$|trial$|kiadr$|mt$|ct$|cz$|ut$|gr$)/.test(k));
+function kurvZeig(ev) { const s = ev.target.closest && ev.target.closest('#kurve'); if (!s || !st.kp) return; const b = s.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * 340, p = st.kp.reduce((a, q) => Math.abs(q.x - x) < Math.abs(a.x - x) ? q : a); $('#kw').textContent = p.t; $('#kp').setAttribute('cx', p.x); $('#kp').setAttribute('cy', p.y); $('#kl').setAttribute('d', `M${p.x} 12V126`); }
+// Einmal erinnern reicht, nicht auf jeder weiteren Seite
+function erinner() { const k = offen() ? JSON.stringify(st.entw) : ''; if (k && k !== st.erinnert) toast('Nicht vergessen: Deine Änderung ist noch nicht gespeichert.'); st.erinnert = k; }
 const A = {
   async in() { const m = $('#m').value.trim(), p = $('#pw').value; st.err = st.gmsg = ''; try { await auth.signInWithEmailAndPassword(m, p); } catch (e) { st.err = 'Anmeldung fehlgeschlagen.'; draw(); } },
   async out() { st.err = ''; await auth.signOut(); }, gIn: gStart,
-  tab(d) { if (st.tab !== d.v && offen()) toast('Nicht vergessen: Deine Änderung ist noch nicht gespeichert.'); st.tab = d.v; st.kerr = ''; dWeg(); draw(); scrollTo(0, 0); },
+  tab(d) { if (st.tab !== d.v) erinner(); if (!BLATT[d.v] || d.v === 'person') return; st.tab = d.v; st.ueb = null; if (d.f) st.filt = d.f; st.kerr = ''; st.viele = null; st.alle = false; dWeg(); draw(); scrollTo(0, 0); },
   neu() { load(); draw(); },
   droidKi(d) { return saveCfg(() => ({ droid: { ki: d.v === '1' } })); },
   async kiSave() {
@@ -356,9 +550,9 @@ const A = {
   // Der Name geht dann nicht mehr. Das Profil verschwindet, bis die Person einen anderen wählt
   async nameZu(d) {
     const m = (st.meld || []).find(x => x.id === d.id); if (!m || !m.wen || !m.name || !confirm(`Namen „${m.name}“ für diese Person sperren?` + (m.jetzt != null && m.jetzt !== m.name ? ` Sie heißt jetzt „${m.jetzt}“.` : ''))) return;
-    const n = ref('namen', m.wen), p = ref('pub', m.wen); if (await schreib(async t => { t.set(n, { name: m.name, at: Date.now() }); t.delete(p); }, 'Name gesperrt.')) meldLad();
+    const n = ref('namen', m.wen), p = ref('pub', m.wen); if (await schreib(async t => { t.set(n, { name: m.name, at: Date.now() }, { merge: true }); t.delete(p); }, 'Name gesperrt.')) meldLad();
   },
-  env(d) { if (d.v === st.env || (offen() && !confirm('Deine Änderung ist noch nicht gespeichert. Trotzdem wechseln?'))) return; st.entw = {}; st.pf = null; st.kerr = ''; st.meld = undefined; st.env = d.v; localStorage.setItem('ht-admin-env', d.v); st.cfg = null; dWeg(); load(); },
+  env(d) { if (d.v === st.env || (offen() && !confirm('Deine Änderung ist noch nicht gespeichert. Trotzdem wechseln?'))) return; st.entw = {}; st.pf = null; st.kerr = ''; st.meld = undefined; st.abst = undefined; st.viele = null; st.pid = ''; if (st.tab === 'person') st.tab = 'users'; st.env = d.v; localStorage.setItem('ht-admin-env', d.v); st.cfg = null; dWeg(); load(); },
   pGen() { if (!st.pf) return; leer('pc'); st.pf.code = genCode(); draw(); },
   pKind(d) { if (!st.pf || d.v === st.pf.kind) return; leer('pv'); st.pf.kind = d.v; st.pf.val = d.v === 'pct' ? 20 : 1; draw(); },
   async pAdd() {
@@ -397,32 +591,104 @@ const A = {
     if (N.mail && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(N.mail)) return toast('Die E-Mail-Adresse stimmt nicht.');
     return saveCfg(alt => ({ imp: Object.assign({}, alt.imp, N) }), '', 'i:');
   },
-  banSave() { const b = $('#ban').value.trim().slice(0, 300); return saveCfg(() => ({ banner: b }), b ? 'Gespeichert.' : 'Es steht keine Ankündigung mehr in der App.', 'ban'); },
-  gWahl(d) { st.entw.gid = d.id; draw(); scrollTo(0, 0); $('#gid').focus({ preventScroll: true }); },
+  kurv(d) { st.kurv = d.v; draw(); },
+  filt(d) { st.filt = d.v; draw(); },
+  person(d) { erinner(); leer('gid', 'gm', 'gt', 'gr'); st.pid = d.id; st.tab = 'person'; st.alle = false; draw(); scrollTo(0, 0); },
+  stern(d) { const S = sterne(), da = S.includes(d.id); localStorage.setItem('ht-admin-stern', JSON.stringify(da ? S.filter(x => x !== d.id) : S.concat(d.id))); toast(da ? 'Nicht mehr gemerkt.' : 'Gemerkt. Du findest die Person bei den Leuten unter „Gemerkt“.'); draw(); },
+  kop(d) { return kopier(d.t); },
+  // ---- Nachricht, Challenge, Notschalter, Update
+  vorl(d) { const V = VORL[d.v]; if (!V) return; $('#mt').value = st.entw.mt = V[0]; $('#ban').value = st.entw.ban = V[1]; $('#vor').innerHTML = vVor(); },
+  banSave() {
+    const t = $('#mt').value.trim().slice(0, 60), b = $('#ban').value.trim().slice(0, 300), z = $('#mz').value, wer = $('#mw').value, e = $('#mb').value; if (!t && !b) return A.banWeg();
+    const bis = e ? Date.parse(e + 'T23:59:59') : 0; if (e && !(bis > Date.now())) return toast('Das Datum liegt in der Vergangenheit.');
+    // banner ist der alte Platz für den Text. Ihn liest noch die Fassung vor der Nachricht mit Knopf
+    return saveCfg(() => ({ banner: wer === 'alle' ? b || t : '', msg: { id: Date.now().toString(36), t, k: b, z: MZ[z] && z ? z : '', wer: MW[wer] ? wer : 'alle', bis, zu: $('#mx').value !== '0' } }), 'Veröffentlicht.', 'ban', 'mt', 'mz', 'mw', 'mb', 'mx');
+  },
+  banWeg() { return saveCfg(() => ({ banner: '', msg: null }), 'Es steht keine Nachricht mehr in der App.', 'ban', 'mt', 'mz', 'mw', 'mb', 'mx'); },
+  chalSave() {
+    const t = $('#ct').value.trim().slice(0, 60), art = $('#ca').value, ziel = ganz($('#cz').value, 1, 99999), von = $('#cv').value, bis = $('#cb').value; if (!CHAL[art]) return;
+    if (ziel === null) return toast('Trag beim Ziel eine ganze Zahl ein.'); if (!von || !bis || bis < von || bis < heute()) return toast('Prüf die beiden Tage. „Bis“ muss nach „Von“ liegen.');
+    if (art === 'tage' && ziel > (Date.parse(bis) - Date.parse(von)) / TAG + 1) return toast('So viele Tage hat der Zeitraum nicht.');
+    if (st.cfg.chal && st.cfg.chal.bis >= heute() && !confirm('Es läuft schon eine Challenge. Durch die neue ersetzen?')) return;
+    return saveCfg(() => ({ chal: { id: Date.now().toString(36), t: t || ziel + ' ' + CHAL[art][0], art, ziel, von, bis } }), 'Die Challenge ist in der App.', 'ct', 'ca', 'cz', 'cv', 'cb');
+  },
+  chalWeg() { if (confirm('Challenge beenden? Sie verschwindet bei allen.')) return saveCfg(() => ({ chal: null }), 'Beendet.'); },
+  ausTog(d) { if (!AUS[d.v]) return; const aus = !st.cfg.aus[d.v]; if (aus && !confirm(`${AUS[d.v]} für alle ausschalten?`)) return; return saveCfg(() => ({ aus: { [d.v]: aus } }), aus ? 'Ausgeschaltet.' : 'Wieder an.'); },
+  updSave() {
+    const ver = ganz($('#uv').value, 1, 99999), t = $('#ut').value.trim().slice(0, 200), url = $('#uu').value.trim(); if (ver === null) return toast('Trag eine Versionsnummer ein, zum Beispiel 37.');
+    if (url && !/^https:\/\/apps\.apple\.com\/[\w\/.?=&%-]+$/.test(url)) return toast('Der Link muss mit https://apps.apple.com/ anfangen.'); return saveCfg(() => ({ neu: { ver, t, url } }), 'Gespeichert.', 'uv', 'ut', 'uu');
+  },
+  updWeg() { return saveCfg(() => ({ neu: null }), 'Der Hinweis ist weg.', 'uv', 'ut', 'uu'); },
+  iosTog() { const an = st.cfg.ios.kauf !== true; if (an && st.env !== 't') return; if (!confirm(an ? 'Plus und Pro auf der Testseite zeigen?' : 'Plus und Pro überall ausblenden? Dann ist wieder alles kostenlos.')) return; return saveCfg(() => ({ ios: { kauf: an } }), an ? 'Eingeschaltet. Öffne die Testseite neu.' : 'Ausgeblendet.'); },
+  // ---- Codes
+  async pViele() {
+    if (!st.pf) return; const n = ganz($('#pn').value, 1, 50), pct = st.pf.kind === 'pct', v = ganz($('#pv').value, 1, pct ? 100 : 24), tier = $('#pt').value, exp = $('#pe').value; if (n === null) return toast('Bitte 1 bis 50 eingeben.');
+    if (v === null) return toast(pct ? 'Der Rabatt muss eine ganze Zahl von 1 bis 100 sein.' : 'Bitte 1 bis 24 Monate eingeben.'); if (exp && !(exp >= heute())) return toast('Das Datum liegt in der Vergangenheit.');
+    const L = [...new Set(Array.from({ length: n }, genCode))], j = Date.now(); if (await schreib(async t => { L.forEach((c, i) => { const d = { on: true, used: 0, c: j + i, max: 1 }; if (pct) d.pct = v; else d.months = v; if (tier) d.tier = tier; else if (!pct) d.tier = 'plus'; if (exp) d.exp = exp; t.set(ref('promo', c), d); }); }, zahlW(L.length, 'Code', 'Codes') + ' angelegt.')) { st.viele = L; await load(); }
+  },
+  pVielKop() { return kopier((st.viele || []).join('\n')); },
+  async pTeil(d) { try { await navigator.share({ text: `Dein Code für Mantaro: ${d.id}` }); } catch (e) {} },
+  // ---- Bis zum App Store
+  async weg(d) {
+    const r = db.collection('meta').doc('liste'); let n; if (await schreib(async t => { const x = await t.get(r); st.eig.liste = x.exists ? x.data() : {}; n = liste(); if (d.v.startsWith('e:')) n.e = n.e.map(p => p.id === d.v.slice(2) ? Object.assign({}, p, { ok: !p.ok }) : p); else if (n.h[d.v]) delete n.h[d.v]; else n.h[d.v] = Date.now(); t.set(r, n); }, '')) { st.eig.liste = n; draw(); }
+  },
+  async wegNeu() { const v = $('#wn').value.trim().slice(0, 120), r = db.collection('meta').doc('liste'); let n; if (!v) return toast('Schreib zuerst, was du machen willst.'); if (await schreib(async t => { const x = await t.get(r); st.eig.liste = x.exists ? x.data() : {}; n = liste(); n.e.push({ id: genCode(), t: v, ok: false }); t.set(r, n); }, 'Hinzugefügt.')) { st.eig.liste = n; leer('wn'); draw(); } },
+  async wegAuf() { const r = db.collection('meta').doc('liste'); let n; if (await schreib(async t => { const x = await t.get(r); st.eig.liste = x.exists ? x.data() : {}; n = liste(); n.e = n.e.filter(p => !p.ok); t.set(r, n); }, 'Aufgeräumt.')) { st.eig.liste = n; draw(); } },
+  // ---- Übernehmen, Zurücknehmen, Sicherung
+  async uebLad() { if (!navigator.onLine) return toast(grund({})); try { const d = await db.collection('config').doc('app').get({ source: 'server' }), e = voll(cfgRein(d.exists ? d.data() : {})), t = voll(st.cfg); st.ueb = Object.keys(UEB).filter(k => gleich(t[k] === undefined ? null : t[k]) !== gleich(e[k] === undefined ? null : e[k])); } catch (e) { return toast(grund(e)); } draw(); },
+  async uebDo(d) {
+    if (st.env !== 't' || !UEB[d.v] || !confirm(`„${UEB[d.v]}“ auf die echte Seite übernehmen? Das sehen dann alle Leute.`)) return; const r = db.collection('config').doc('app'), pr = db.collection('meta').doc('protokoll'), w = voll(st.cfg)[d.v], n = { [d.v]: w === undefined ? null : w };
+    if (d.v === 'msg') n.banner = st.cfg.banner;
+    if (await schreib(async t => { const x = await t.get(r), p = await t.get(pr), e = voll(cfgRein(x.exists ? x.data() : {})), alt = {}; for (const k in n) alt[k] = e[k] === undefined ? null : e[k]; t.set(r, n, { merge: true }); t.set(pr, { L: [{ at: Date.now(), was: UEB[d.v] + ' von der Testseite übernommen', alt: JSON.stringify(alt) }].concat(p.exists && Array.isArray(p.data().L) ? p.data().L : []).slice(0, 60) }); }, 'Übernommen. Auf der echten Seite gilt es jetzt.')) A.uebLad();
+  },
+  protZur(d) { const x = ((st.eig.protokoll || {}).L || []).filter(x => x && typeof x.was === 'string')[+d.i]; let a; try { a = JSON.parse(x.alt); } catch (e) { return; } if (!confirm(`„${x.was}“ zurücknehmen? Dann gilt wieder, was davor eingestellt war.`)) return; return saveCfg(() => a, 'Zurückgenommen.'); },
+  sichEin() { const c = Object.assign({}, st.cfg); return datei('mantaro-sicherung-' + (st.env === 't' ? 'test-' : '') + heute() + '.json', JSON.stringify({ mantaro: 1, am: heute(), cfg: c, promo: st.promo }, null, 1), 'application/json'); },
+  sichLeu() {
+    const z = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, V = new Map(st.meta.map(m => [m.id, m.ver])), P = new Map(st.pub.map(p => [p.id, p])); // ein Spitzname darf in Excel keine Formel werden
+    const L = [['Spitzname', 'Code', 'Zuletzt da', 'Version', 'Abo', 'Endet', 'Geschenk', 'Level', 'Serie', 'Nutzer-ID']].concat(leute().map(x => { const a = x.s && active(x.s), p = P.get(x.id) || {}; return [x.name, x.code, x.last ? fmtD(x.last) : '', V.get(x.id) || '', a ? TN[x.s.tier] : 'Kostenlos', a && x.s.until ? fmtD(x.s.until) : '', a && x.s.gift ? 'ja' : '', p.lvl || '', p.streak || '', x.id]; }));
+    return datei('mantaro-leute-' + heute() + '.csv', '\ufeff' + L.map(r => r.map(z).join(';')).join('\r\n'), 'text/csv');
+  },
+  async zurueck(f) {
+    let j; try { if (f.size > 4e6) throw 0; j = JSON.parse(await f.text()); if (!j || j.mantaro !== 1 || !j.cfg || typeof j.cfg !== 'object') throw 0; } catch (e) { draw(); return toast('Das ist keine Sicherung aus der Master-App.'); }
+    if (!confirm(`Einstellungen vom ${String(j.am || '').slice(0, 10)} auf der ${st.env === 't' ? 'Testseite' : 'echten Seite'} einspielen? Codes, die es noch nicht gibt, kommen dazu. Es wird nichts gelöscht.`)) return draw();
+    const s = voll(cfgRein(j.cfg)), n = { imp: Object.fromEntries(Object.keys(DEF.imp).map(k => [k, String(s.imp[k] || '').slice(0, 150)])), banner: s.banner.slice(0, 300) }; for (const k in UEB) n[k] = s[k] === undefined ? null : s[k];
+    if (!await saveCfg(() => n, 'Eingespielt.')) return draw(); const da = new Set(st.promo.map(p => p.id)), P = (Array.isArray(j.promo) ? j.promo : []).filter(p => p && /^[A-Z0-9-]{6,20}$/.test(p.id) && !da.has(p.id)).slice(0, 300);
+    if (P.length) await schreib(async t => { for (const p of P) { const q = promoRein(p.id, p), d = { on: q.on, used: q.used, c: q.c || Date.now() }; if (q.months) d.months = q.months; else d.pct = q.pct || 1; for (const k of ['tier', 'max', 'exp']) if (q[k]) d[k] = q[k]; t.set(ref('promo', p.id), d); } }, 'Eingespielt, mit ' + zahlW(P.length, 'Code', 'Codes') + '.'); load();
+  },
+  // ---- Leute
+  gAlleUm() { st.alle = !st.alle; draw(); },
+  async giftAlle() {
+    const L = auswahl().L.map(x => x.id), t = $('#gt').value, m = ganz($('#gm').value, 1, 24); if (!L.length) return toast('In der Liste ist gerade niemand.'); if (L.length > 200) return toast('Das geht für höchstens 200 Leute auf einmal. Filter die Liste etwas enger.'); if (m === null) return toast('Bitte 1 bis 24 Monate eingeben.');
+    if (!confirm(`${TN[t]} für ${zahlW(m, 'Monat', 'Monate')} an ${zahlW(L.length, 'Person', 'Leute')} verschenken?`)) return; const bis = Date.now() + m * 30.44 * TAG; let n = 0;
+    if (await schreib(async z => { n = 0; const D = []; for (const id of L) D.push([id, await z.get(ref('subs', id))]); for (const [id, s] of D) { const neu = geschenk(id, s.exists ? s.data() : {}, s.exists, t, bis); if (neu) { z.set(ref('subs', id), neu, { merge: true }); n++; } } }, '')) { toast(`${zahlW(n, 'Person hat', 'Leute haben')} jetzt ${TN[t]}${n < L.length ? `. ${L.length - n} hatten schon etwas Besseres` : ''}.`); st.alle = false; leer('gm', 'gt'); load(); }
+  },
   async gift() {
     let id = $('#gid').value.trim(); const t = $('#gt').value, m = ganz($('#gm').value, 1, 24), da = i => [st.meta, st.pub, st.subs].some(L => L.some(x => x.id === i)); if (!id) return toast('Trag zuerst einen Freundescode oder eine Nutzer-ID ein.');
     if (m === null) return toast('Bitte 1 bis 24 Monate eingeben.'); if (!navigator.onLine) return toast(grund({}));
     try {
       if (!da(id) && /^[A-Za-z0-9]{6}$/.test(id)) { const c = await ref('fcodes', id.toUpperCase()).get(); if (c.exists) id = c.data().uid; else return toast('Diesen Freundescode gibt es nicht.'); }
-      if (!/^[A-Za-z0-9_-]{1,128}$/.test(id) || (!da(id) && !(await ref('meta', id).get()).exists)) return toast('Diese Person gibt es nicht. Prüf den Code oder die Nutzer-ID.');
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(id) || EIGEN.includes(id) || (!da(id) && !(await ref('meta', id).get()).exists)) return toast('Diese Person gibt es nicht. Prüf den Code oder die Nutzer-ID.');
     } catch (e) { return toast(grund(e)); }
     const r = ref('subs', id), bis = Date.now() + m * 30.44 * 864e5, x = st.subs.find(s => s.id === id);
     if (x && active(x) && x.tier === 'plus' && t === 'pro' && !x.bez && x.until > bis && !confirm(`${wer(id)} hat schon Plus bis ${fmtD(x.until)}. Pro ersetzt es und endet am ${fmtD(bis)}. Trotzdem schenken?`)) return;
-    if (await schreib(async z => { const s = await z.get(r), d = s.exists ? s.data() : {}, a = s.exists ? subRein(id, aboJetzt(d)) : null;
-      if (a && active(a) && (a.tier === 'pro' && t === 'plus' || a.tier === t && (!a.until || a.until > bis))) throw { sag: wer(id) + ' hat schon ' + TN[a.tier] + (a.until ? ' bis ' + fmtD(a.until) : '') + '.' };
-      // Neben einem gekauften Abo steht das Geschenk extra, damit der Kauf erhalten bleibt
-      z.set(r, Object.assign({ uid: id, gTier: t, gBis: bis, u: Date.now() }, bezahlt(d) ? {} : { tier: t, gift: true, trial: false, renew: false, since: Date.now(), until: bis, price: 0 }), { merge: true });
+    if (await schreib(async z => { const s = await z.get(r), d = s.exists ? s.data() : {}, neu = geschenk(id, d, s.exists, t, bis); if (!neu) { const a = subRein(id, aboJetzt(d)); throw { sag: wer(id) + ' hat schon ' + TN[a.tier] + (a.until ? ' bis ' + fmtD(a.until) : '') + '.' }; } z.set(r, neu, { merge: true });
     }, `${wer(id)} hat jetzt ${TN[t]} bis ${fmtD(bis)}.`)) { leer('gid', 'gm', 'gt'); load(); }
   },
+  // Liegt in namen/{uid}: Das kann nur die Person selbst lesen, und es verschwindet mit ihrem Konto
+  async grAb() { const t = $('#gr').value.trim().slice(0, 300), r = ref('namen', st.pid); if (!t) return toast('Schreib zuerst einen Text.'); if (/[<>]/.test(t)) return toast('Bitte ohne die Zeichen < und >.'); if (await schreib(async z => { z.set(r, { gruss: { t, at: Date.now() } }, { merge: true }); }, 'Abgeschickt.')) { leer('gr'); draw(); } },
+  async grWeg() { const r = ref('namen', st.pid); let da = false; if (await schreib(async z => { const x = await z.get(r); da = x.exists && !!x.data().gruss; if (!da) return; const d = Object.assign({}, x.data()); delete d.gruss; if (d.name) z.set(r, d); else z.delete(r); }, '')) toast(da ? 'Zurückgeholt.' : 'Da ist gerade keine Nachricht.'); },
+  async nameSp(d) { const x = st.pub.find(q => q.id === d.id); if (!x || !x.name || !confirm(`Namen „${x.name}“ für diese Person sperren? Sie muss sich dann einen anderen aussuchen.`)) return; const n = ref('namen', d.id), p = ref('pub', d.id); if (await schreib(async t => { t.set(n, { name: x.name, at: Date.now() }, { merge: true }); t.delete(p); }, 'Name gesperrt.')) load(); },
   async subEnd(d) {
     const s = st.subs.find(x => x.id === d.id), r = ref('subs', d.id), play = 'Dieses Abo hat die Person bei Google Play bezahlt. Beenden und erstatten kannst du es nur in der Play Console unter „Bestellungen“. Hier ändert sich danach alles von selbst.'; if (!s) return; if (s.bez && !s.gift) return alert(play);
     if (!confirm(s.bez ? `Nur das Geschenk von ${wer(d.id)} beenden? Das gekaufte Abo läuft weiter.` : `Abo sofort beenden? ${wer(d.id)} hat dann nur noch die kostenlosen Funktionen.`)) return;
     if (await schreib(async t => { const x = await t.get(r); if (!x.exists) throw { sag: 'Dieses Abo gibt es nicht mehr.' }; t.set(r, Object.assign({ gBis: 0, refBis: 0, u: Date.now() }, bezahlt(x.data()) ? {} : { until: Date.now(), renew: false }), { merge: true }); }, 'Beendet.')) load();
   }
 };
-document.addEventListener('input', ev => { const i = ev.target, k = feldId(i); if (!k || !st.user) return; if (geaendert(i)) st.entw[k] = i.value; else delete st.entw[k]; if (k === 'su') $('#ul').innerHTML = vListe(); });
+document.addEventListener('input', ev => { const i = ev.target, k = feldId(i); if (!k || !st.user) return; if (geaendert(i)) st.entw[k] = i.value; else delete st.entw[k]; if (k === 'su') $('#ul').innerHTML = vListe(); if (k === 'find') $('#fund').innerHTML = vFund(); if (['mt', 'ban'].includes(k)) $('#vor').innerHTML = vVor(); if (/^r[0-9]$/.test(k)) $('#rech').innerHTML = vRech(); });
+document.addEventListener('change', ev => { const i = ev.target; if (i.id === 'datei' && i.files[0]) return A.zurueck(i.files[0]); if (i.id === 'so') { st.sort = i.value; $('#ul').innerHTML = vListe(); } if (i.id === 'mz') $('#vor').innerHTML = vVor(); });
 // Nach einer Pause wieder geöffnet: neu laden. Als Symbol auf dem Startbildschirm gibt es dafür keinen Knopf im Browser
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st.ok && !st.busy && !st.zu && !st.dbusy && !st.dfrag && Date.now() - (st.zeit || 0) > 6e5) load(); });
+document.addEventListener('pointermove', kurvZeig); document.addEventListener('pointerdown', kurvZeig);
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
 const da = u => { st.user = u; st.ok = false; st.cfg = null; if (u) load(); else draw(); };
 auth.onAuthStateChanged(async u => {

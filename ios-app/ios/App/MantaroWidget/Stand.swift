@@ -8,6 +8,7 @@ struct Stand: Codable {
     var tag = "", fertig = 0, geplant = 0, serie = 0
     var woche: [Tag] = []
     var essen: Essen?
+    var farbe = "#7c5cff" // Akzentfarbe der App
 
     init() {}
     init(from d: Decoder) throws {
@@ -17,6 +18,7 @@ struct Stand: Codable {
         geplant = (try? c.decode(Int.self, forKey: .geplant)) ?? 0
         serie = (try? c.decode(Int.self, forKey: .serie)) ?? 0
         woche = (try? c.decode([Tag].self, forKey: .woche)) ?? []
+        farbe = (try? c.decode(String.self, forKey: .farbe)) ?? "#7c5cff"
         essen = try? c.decode(Essen.self, forKey: .essen)
     }
 
