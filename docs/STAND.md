@@ -3,7 +3,7 @@
 | Wo | Version |
 |---|---|
 | Echte Website | 33, seit dem 25. Dezember |
-| Testseite `/test/` | 36 (1.0), zuletzt am 1. Januar mit den offenen Diagrammen |
+| Testseite `/test/` | 36 (1.0), zuletzt am 2. Januar mit Gerichten, Essensvorschlägen, Kamera-Coach und neuer Person |
 | Zweig `werkstatt` | 36, für Nutzer „Version 1.0“, auf der Testseite. Auf GitHub gesichert (Entwurf Nr. 1, nie zusammenführen) |
 
 ## Der große Auftrag
@@ -39,14 +39,14 @@ Wunsch: Diagramme nie verstecken, die wichtigste Zahl steht dabei, Einzelheiten 
 ## Liste „App-Verbesserungen“ (PDF vom 1. Januar), eine Aufgabe nach der anderen, nach jeder zeigen
 
 1. Schneller Fix: **fertig, auf der Testseite.** Sie beginnt wieder ganz von vorn und abgemeldet (`NR` in `werkstatt/testseite.js`). „Essen & Trinken“ steht nicht mehr auf „Heute“. Die Einrichtung fragt auf einer eigenen Folie nach dem Geburtsdatum (`prof.geb`, nur gespeichert, wenn es eins gibt). `prof()` rechnet daraus das Alter, wer nur das Alter eingetragen hatte, behält es.
-2. Figur und Übungen: **fertig, noch nicht hochgeladen.** Neuer Körper für Mann und Frau mit echten Muskeln, Haut und Haaren. Beim Klimmzug beult sich nichts mehr aus. Farben am Körper und Schilder unter der Übung kommen beide aus `werkstatt/mensch/muskeln.txt`. Frogstand: beide Knie auf den Oberarmen, beide Füße in der Luft. Alle 123 Übungen für beide durchgesehen, repariert wurden vor allem Mountain Climbers, Burpees, Aufstehen auf einem Bein und der Aufschwung zum Handstand. Auf einem echten iPhone noch nicht angesehen.
-3. Essen als Gerichte: **fertig, noch nicht hochgeladen.** 130 Gerichte mit Zutaten (`GER_TXT`), Inhaltsangaben je Zutat (`DRIN_TXT`). Ein Gericht ist ein Eintrag mit Zutatenliste `z`, alte Versionen lesen es wie ein normales Essen. Eigene Gerichte liegen in `myFood` mit `z`. Test `neu33/gerichte.py`.
-4. Coach mit Essensvorschlägen: **fertig, noch nicht hochgeladen.** Gehört zu Pro (`nutriCoach`). Rechnet mit offenen Kalorien und Eiweiß, Ziel, Gewicht, Training des Tages und dem, was in den letzten 3 Tagen gegessen wurde. Vorlieben `set.es_*`, Daumen `set.ed_*`, beides gilt als Gesundheitsdaten und fällt beim Widerruf weg. Der KI-Coach bekommt die Unverträglichkeiten noch nicht, das gehört zum KI-Coach-Tag. Test `neu33/essenscoach.py`.
+2. Figur und Übungen: **fertig, auf der Testseite.** Neuer Körper für Mann und Frau mit echten Muskeln, Haut und Haaren. Beim Klimmzug beult sich nichts mehr aus. Farben am Körper und Schilder unter der Übung kommen beide aus `werkstatt/mensch/muskeln.txt`. Frogstand: beide Knie auf den Oberarmen, beide Füße in der Luft. Alle 123 Übungen für beide durchgesehen, repariert wurden vor allem Mountain Climbers, Burpees, Aufstehen auf einem Bein und der Aufschwung zum Handstand. Auf einem echten iPhone noch nicht angesehen.
+3. Essen als Gerichte: **fertig, auf der Testseite.** 130 Gerichte mit Zutaten (`GER_TXT`), Inhaltsangaben je Zutat (`DRIN_TXT`). Ein Gericht ist ein Eintrag mit Zutatenliste `z`, alte Versionen lesen es wie ein normales Essen. Eigene Gerichte liegen in `myFood` mit `z`. Test `neu33/gerichte.py`.
+4. Coach mit Essensvorschlägen: **fertig, auf der Testseite.** Gehört zu Pro (`nutriCoach`). Rechnet mit offenen Kalorien und Eiweiß, Ziel, Gewicht, Training des Tages und dem, was in den letzten 3 Tagen gegessen wurde. Vorlieben `set.es_*`, Daumen `set.ed_*`, beides gilt als Gesundheitsdaten und fällt beim Widerruf weg. Der KI-Coach bekommt die Unverträglichkeiten noch nicht, das gehört zum KI-Coach-Tag. Test `neu33/essenscoach.py`.
 5. Treuepreis: **gerechnet, Vorschlag ist beim Nutzer** (privates Blatt, nicht im Repo). Am Preis ist nichts geändert. Apple senkt nicht von selbst je Kunde, es ginge nur mit Aktionsangeboten, die jeder selbst abholt.
 
 Dazu im Chat gewünscht:
 
-- Kamera-Coach für Skills: **fertig, noch nicht hochgeladen.** Gehört zu Pro (`kamera`). Siehe „Kamera-Coach“ in `docs/TECHNIK.md`. Nur mit der 3D-Person geprüft, nie mit echten Menschen.
+- Kamera-Coach für Skills: **fertig, auf der Testseite.** Gehört zu Pro (`kamera`). Siehe „Kamera-Coach“ in `docs/TECHNIK.md`. Nur mit der 3D-Person geprüft, nie mit echten Menschen.
 - Widgets: **fertig**, auf GitHubs Mac gebaut und im Simulator auf dem Startbildschirm geprüft (1. Januar). Nie auf einem echten iPhone. Anleitung in der App unter Einstellungen, Training (nur iPhone).
 - Anmelden mit Apple und Google: **fertig, unsichtbar**, bis `APPLE_ID` und `GOOGLE_IOS` gesetzt sind. Nie mit echtem Apple oder Google gelaufen.
 - E-Mail-Bestätigung, Anmeldung auf jeder privaten Seite, Nachricht bei Abstürzen: **fertig.** Der Nutzer muss noch die neuen Datenbank-Regeln in Firebase einfügen. Für die Nachricht aufs Handy braucht es den Kauf-Dienst bei Cloudflare.
