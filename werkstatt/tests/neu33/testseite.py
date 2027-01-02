@@ -19,8 +19,8 @@ with sync_playwright() as p:
     ok('Testseite: eigener Speicher an', pg.evaluate("window.HT_NEBEN") == 'mantaro-test3'); ok('abgemeldet, kein Beispiel-Konto', pg.evaluate("!window.HT_DEMO")); ok('Testseite beginnt mit der Tour, auch wenn sie vorher schon benutzt wurde', pg.evaluate("!!document.querySelector('#onb')&&document.querySelector('#onb').getClientRects().length>0"), pg.evaluate("document.body.innerText.slice(0,200)"))
     ok('echte Daten unberührt', all(R.get(k) == v for k, v in vor.items()), {k: R.get(k) for k in vor}); ok('alles Neue trägt den eigenen Anfang', all(k in vor or k.startswith('mantaro-test3:') for k in R), [k for k in R if k not in vor and not k.startswith('mantaro-test3:')])
     ok('Object.keys, length und key passen', pg.evaluate("()=>{localStorage.setItem('x1','1');const k=Object.keys(localStorage);const r=k.includes('x1')&&k.length===localStorage.length&&k.includes(localStorage.key(0))&&localStorage.x1==='1'&&!k.includes('echt-merker');localStorage.removeItem('x1');return r&&localStorage.getItem('x1')===null}"))
-    ok('fünf Folien, jede mit Bild', pg.evaluate("[...document.querySelectorAll('.obahn section')].filter(s=>s.querySelector('.obild>*')&&s.querySelector('h1')).length") == 5)
-    for i in range(5):
+    ok('sechs Folien, jede mit Bild', pg.evaluate("[...document.querySelectorAll('.obahn section')].filter(s=>s.querySelector('.obild>*')&&s.querySelector('h1')).length") == 6)
+    for i in range(6):
         if i == 2: pg.wait_for_timeout(300)
         if i == 1: pg.wait_for_timeout(1700); ok('Kamera-Folie zählt mit', int(pg.evaluate("document.querySelector('.ofk b').textContent")) > 0)
         pg.click('[data-a=onbVor]'); pg.wait_for_timeout(900)
